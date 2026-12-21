@@ -4,67 +4,79 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1A1918">
-<title>Kakeibo-Kompass</title>
+<script>
+// Old WebKit (Android 4.3 WebView in the BB10 Android runtime) only knows the 2009 box model (-webkit-box):
+// it cannot wrap, and it merges inline children (span, button) into one anonymous block. Mark it so CSS can adapt.
+(function () { var st = document.createElement('div').style; if (!('flexWrap' in st) && !('webkitFlexWrap' in st)) { document.documentElement.className += ' oldbox'; } })();
+</script>
+<title>Kakeibo</title>
 <style>
 html { color-scheme: dark; }
 * { box-sizing: border-box; }
-body { margin: 0; background: #1A1918; color: #ECE8E1; font-family: "Slate Pro", sans-serif; font-size: 17px; line-height: 1.35; -webkit-text-size-adjust: 100%; }
-.screen { display: none; padding: 12px 12px 80px 12px; }
+body { margin: 0; background: #1A1918; color: #ECE8E1; font-family: "Slate Pro", sans-serif; font-size: 13px; line-height: 1.3; -webkit-text-size-adjust: 100%; }
+.screen { display: none; padding: 10px 10px 70px 10px; }
 .screen.on { display: block; }
 .muted { color: #9A958C; }
-.small { font-size: 12px; }
-.lbl { font-size: 14px; color: #9A958C; }
+.small { font-size: 10px; }
+.lbl { font-size: 12px; color: #9A958C; }
 .ok { color: #7FB77E; } .warn { color: #E0B45A; } .bad { color: #E07A6F; }
 .flex { display: -webkit-box; display: -webkit-flex; display: flex; }
 .between { -webkit-box-pack: justify; -webkit-justify-content: space-between; justify-content: space-between; }
 .center { -webkit-box-align: center; -webkit-align-items: center; align-items: center; }
 .grow { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; min-width: 0; }
 .wrap { -webkit-flex-wrap: wrap; flex-wrap: wrap; }
-.card { background: #24221F; border: 1px solid #3A3733; border-radius: 4px; padding: 12px; margin-bottom: 12px; }
-.hero { font-size: 40px; font-weight: bold; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.mid { font-size: 22px; font-weight: bold; font-variant-numeric: tabular-nums; }
-.title { font-size: 20px; font-weight: bold; }
-.status { font-size: 14px; font-weight: bold; letter-spacing: 0.05em; padding: 2px 8px; border: 1px solid #3A3733; border-radius: 4px; }
-button, input { font-family: inherit; font-size: 17px; color: #ECE8E1; background: #1A1918; border: 1px solid #3A3733; border-radius: 4px; min-height: 44px; padding: 6px 10px; }
+.card { background: #24221F; border: 1px solid #3A3733; border-radius: 4px; padding: 10px; margin-bottom: 10px; }
+.hero { font-size: 28px; font-weight: bold; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.mid { font-size: 18px; font-weight: bold; font-variant-numeric: tabular-nums; }
+.title { font-size: 18px; font-weight: bold; }
+.status { font-size: 12px; font-weight: bold; letter-spacing: 0.05em; padding: 2px 8px; border: 1px solid #3A3733; border-radius: 4px; }
+button, input { font-family: inherit; font-size: 13px; color: #ECE8E1; background: #1A1918; border: 1px solid #3A3733; border-radius: 4px; min-height: 40px; padding: 5px 8px; }
 button { cursor: pointer; }
 button:active { background: #3A3733; }
 button:focus, input:focus { outline: 2px solid #E0B45A; outline-offset: 1px; }
 button.sel { border-color: #E0B45A; color: #E0B45A; }
 button:disabled { opacity: 0.4; }
-.amount { width: 100%; font-size: 28px; text-align: right; font-variant-numeric: tabular-nums; }
-.wide { width: 100%; margin-top: 12px; }
+.amount { width: 100%; font-size: 20px; text-align: right; font-variant-numeric: tabular-nums; }
+.wide { width: 100%; margin-top: 10px; }
 .mbar { height: 8px; background: #3A3733; border-radius: 4px; margin-top: 6px; overflow: hidden; }
 .mbar div { height: 8px; background: #ECE8E1; }
-.day { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; text-align: center; font-size: 13px; padding: 4px 0; min-height: 52px; margin: 0 2px; }
-.dot { display: block; font-size: 18px; font-weight: bold; margin-top: 2px; }
-.row { padding: 8px 0; border-bottom: 1px solid #3A3733; }
+.day { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; text-align: center; font-size: 10px; padding: 3px 0; min-height: 46px; margin: 0 2px; }
+.dot { display: block; font-size: 13px; font-weight: bold; margin-top: 2px; }
+.row { padding: 6px 0; border-bottom: 1px solid #3A3733; }
 .row:last-child { border-bottom: 0; }
 .tap { cursor: pointer; }
 .bar { font-family: monospace; letter-spacing: -1px; color: #9A958C; margin: 0 8px; white-space: nowrap; }
 .num { min-width: 70px; text-align: right; font-variant-numeric: tabular-nums; }
 .actionbar { position: fixed; left: 0; right: 0; bottom: 0; background: #24221F; border-top: 1px solid #3A3733; padding: 6px; }
-.actionbar button { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; margin: 0 3px; background: #24221F; border-color: #24221F; font-size: 15px; }
+.actionbar button { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; margin: 0 3px; background: #24221F; border-color: #24221F; font-size: 13px; }
 .actionbar button.cur { border-color: #3A3733; background: #1A1918; }
-kbd { font-family: monospace; font-size: 11px; color: #9A958C; border: 1px solid #3A3733; border-radius: 3px; padding: 0 3px; margin-right: 4px; }
-.head { margin-bottom: 12px; }
+kbd { font-family: monospace; font-size: 9px; color: #9A958C; border: 1px solid #3A3733; border-radius: 3px; padding: 0 3px; margin-right: 4px; }
+.head { margin-bottom: 10px; }
 .back { min-width: 44px; margin-right: 8px; }
-.field { margin-bottom: 12px; }
+.field { margin-bottom: 10px; }
 .field input { width: 100%; }
 .cgrid { margin: 0 -3px; }
-.cgrid button { width: 33.33%; margin: 0; border-width: 3px; border-color: #1A1918; background: #24221F; font-size: 15px; padding: 6px 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cgrid button { width: 33.33%; margin: 0; border-width: 3px; border-color: #1A1918; background: #24221F; font-size: 13px; padding: 6px 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .cgrid button.sel { background: #1A1918; color: #E0B45A; outline: 2px solid #E0B45A; outline-offset: -5px; }
 .toast { position: fixed; left: 12px; right: 12px; bottom: 70px; background: #ECE8E1; color: #1A1918; border-radius: 4px; padding: 8px 12px; display: none; }
 .toast.on { display: -webkit-box; display: -webkit-flex; display: flex; }
 .toast button { background: #ECE8E1; color: #1A1918; border-color: #1A1918; min-height: 36px; }
 .hint { min-height: 18px; }
 .donuts { -webkit-flex-wrap: wrap; flex-wrap: wrap; }
-.donut { width: 33.33%; text-align: center; padding: 4px 2px; cursor: pointer; font-size: 15px; line-height: 1.25; }
+.donut { width: 33.33%; text-align: center; padding: 4px 2px; cursor: pointer; font-size: 13px; line-height: 1.25; }
 .donut svg { display: block; margin: 0 auto; }
 body.noscroll { overflow: hidden; height: 100%; }
-.kbclose { position: fixed; right: 8px; top: 8px; display: none; background: #24221F; border-color: #E0B45A; color: #E0B45A; font-size: 15px; z-index: 5; }
+.kbclose { position: fixed; right: 8px; top: 8px; display: none; background: #24221F; border-color: #E0B45A; color: #E0B45A; font-size: 13px; z-index: 5; }
 .kbclose.on { display: block; }
 .danger { border-color: #E07A6F; color: #E07A6F; }
 .pctin { width: 72px; text-align: right; margin-left: 6px; }
+/* old box model (Android 4.3 WebView): every flex child must be a block, wrapping lists use inline-blocks instead */
+.oldbox .flex > * { display: block; }
+.oldbox .flex > kbd { display: inline; }
+.oldbox .toast > * { display: block; }
+.oldbox .wrap, .oldbox .donuts { display: block; }
+.oldbox .wrap > *, .oldbox .donuts > * { display: inline-block; vertical-align: top; }
+.oldbox .cgrid > button { width: 33.33%; }
 </style>
 </head>
 <body>
@@ -97,7 +109,7 @@ body.noscroll { overflow: hidden; height: 100%; }
   </div>
 
   <div class="card">
-    <div class="flex between center"><span class="lbl">Heute gebucht</span><button id="allBk" style="min-height:36px;font-size:14px">Alle Buchungen</button></div>
+    <div class="flex between center"><span class="lbl">Heute gebucht</span><button id="allBk" style="min-height:36px;font-size:12px">Alle Buchungen</button></div>
     <div id="todayList"></div>
   </div>
 
@@ -158,7 +170,7 @@ body.noscroll { overflow: hidden; height: 100%; }
   <div class="field"><label class="lbl" for="bAmt">Betrag</label><input id="bAmt" class="amount" type="number" step="0.01" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
   <div class="field"><div class="flex between center"><span class="lbl">Kategorie</span><b id="bCatShow" class="warn">keine</b></div>
     <div class="cgrid flex wrap" id="catGrid"></div>
-    <button class="wide" id="bAllCats" style="margin-top:6px;min-height:36px;font-size:14px">Alle Kategorien zeigen</button></div>
+    <button class="wide" id="bAllCats" style="margin-top:6px;min-height:36px;font-size:12px">Alle Kategorien zeigen</button></div>
   <div class="field"><label class="lbl" for="bDateTxt">Datum (Pfeile, Knopf oder TT.MM. tippen)</label>
     <div class="flex center"><button id="dMinus" aria-label="Einen Tag zurück" style="min-width:56px">&lt;</button>
       <input id="bDateTxt" class="grow" type="text" placeholder="TT.MM." style="text-align:center;margin:0 6px" autocomplete="off">
@@ -221,8 +233,17 @@ body.noscroll { overflow: hidden; height: 100%; }
   <button class="wide" data-go="goals">Ziele: Notgroschen, Reisen, Schulden</button>
   <button class="wide" data-go="wealth">Wohlstand: Anlagen und Freiheit</button>
   <div class="card">
+    <div class="lbl">Sicherung</div>
+    <p class="small muted" id="bkInfo">Speichert alle Daten als Datei. Per USB auf den PC kopieren = Backup.</p>
+    <button class="wide" id="bkSave" style="margin-top:0">Sicherung speichern</button>
+    <button class="wide" id="bkLoad">Sicherung laden …</button>
+    <input type="file" id="bkFile" accept=".json,application/json,text/plain" style="display:none">
+    <div id="bkList"></div>
+    <div class="hint small warn" id="bkHint"></div>
+  </div>
+  <div class="card">
     <div class="lbl">Prototyp</div>
-    <p class="small muted">Alle Zahlen sind Beispieldaten. Deine echten Daten kommen erst in M6.</p>
+    <p class="small muted">Zum Ausprobieren: ersetzt alle Daten durch Beispieldaten.</p>
     <button class="wide" id="reset" style="margin-top:0">Beispieldaten neu laden</button>
   </div>
 </div>
@@ -443,6 +464,9 @@ body.noscroll { overflow: hidden; height: 100%; }
   function load() {
     try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) { state = null; }
     if (!state || !state.bookings) { state = sample(); save(); }
+    migrateLoaded();
+  }
+  function migrateLoaded() {
     if (!state.weeks) { state.weeks = {}; }
     if (!state.months) { state.months = {}; }
     migrateM5();
@@ -635,7 +659,7 @@ body.noscroll { overflow: hidden; height: 100%; }
   // ---- render: pockets ----
   function donut(r, cls, size) {
     size = size || 88;
-    var c = size / 2, sw = 4, R = c - sw, C = 2 * Math.PI * R, f = Math.max(0, Math.min(1, r)), fs = Math.round(size / 5.5);
+    var c = size / 2, sw = 4, R = c - sw, C = 2 * Math.PI * R, f = Math.max(0, Math.min(1, r)), fs = Math.round(size / 5.5) - 2;
     var col = cls === 'bad' ? '#E07A6F' : (cls === 'warn' ? '#E0B45A' : '#7FB77E');
     return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '"><circle cx="' + c + '" cy="' + c + '" r="' + R + '" fill="none" stroke="#3A3733" stroke-width="' + sw + '"/>' +
       (f > 0 ? '<circle cx="' + c + '" cy="' + c + '" r="' + R + '" fill="none" stroke="' + col + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-dasharray="' + (C * f).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 ' + c + ' ' + c + ')"/>' : '') +
@@ -1370,6 +1394,7 @@ body.noscroll { overflow: hidden; height: 100%; }
     else if (current === 'wealth') { renderWealth(); }
     else if (current === 'form') { renderForm(); }
   }
+  window.KK_back = function () { if (current === 'start' && window.Android && window.Android.exit) { window.Android.exit(); } else { goBack(); } };
   function goBack() {
     var back = { form: form ? form.back : 'mehr', wait: 'mehr', goals: 'mehr', wealth: 'mehr', book: edit.back, day: dayBack, month: 'sonntag', pdetail: 'pockets', settings: 'mehr', chips: 'mehr', income: incBack, abos: 'mehr', incedit: 'income', aboedit: 'abos' };
     if (current === 'sonntag' && soStep) { soStep--; renderSonntag(); return; }
@@ -1442,7 +1467,8 @@ body.noscroll { overflow: hidden; height: 100%; }
         if ((a = t.getAttribute('data-debt'))) { openDebt(parseInt(a, 10)); return; }
         if ((a = t.getAttribute('data-asset'))) { openAsset(parseInt(a, 10)); return; }
         if ((a = t.getAttribute('data-dep'))) { openDep(parseInt(a, 10)); return; }
-        if ((a = t.getAttribute('data-act'))) { soAction(a); return; }
+        if ((a = t.getAttribute('data-bkfile'))) { bkApply(window.Android.readFile(a)); return; }
+        if ((a = t.getAttribute('data-act'))) { if (a === 'bkConfirm') { bkConfirm(); } else { soAction(a); } return; }
         if ((a = t.getAttribute('data-go'))) { go(a); return; }
       }
       t = t.parentNode;
@@ -1607,6 +1633,52 @@ body.noscroll { overflow: hidden; height: 100%; }
     for (var i = 0; i < POCKETS.length; i++) { state.shares[POCKETS[i][0]] = parseFloat($('sh-' + i).value) || 0; state.extra[POCKETS[i][0]] = parseFloat($('sx-' + i).value) || 0; }
     save(); toast('Einstellungen gespeichert'); go('mehr');
   }, false);
+
+  // ---- Sicherung (export / import). In the Android app the bridge "Android" writes to the shared documents folder ----
+  var bkPending = null;
+  function bkName() { var t = today0(); return 'kakeibo-sicherung-' + t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()) + '.json'; }
+  function bkApply(txt) {
+    var st;
+    try { st = JSON.parse(txt); } catch (e) { st = null; }
+    if (!st || !st.bookings || !st.shares) { $('bkHint').innerHTML = 'Das ist keine Kakeibo-Sicherung.'; return; }
+    bkPending = st;
+    $('bkList').innerHTML = '<div class="small" style="margin-top:6px">Gefunden: ' + st.bookings.length + ' Buchungen. Deine jetzigen Daten werden ersetzt.</div><button class="wide danger" data-act="bkConfirm">Ja, Daten ersetzen</button>';
+  }
+  $('bkSave').addEventListener('click', function () {
+    var txt = JSON.stringify(state), name = bkName();
+    $('bkHint').innerHTML = '';
+    if (window.Android && window.Android.saveFile) {
+      var path = window.Android.saveFile(name, txt);
+      $('bkInfo').innerHTML = path ? 'Gespeichert: <b>' + esc(path) + '</b>' : '<span class="bad">Speichern ging nicht.</span>';
+      return;
+    }
+    var a = document.createElement('a');
+    a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(txt);
+    a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    $('bkInfo').innerHTML = 'Datei <b>' + name + '</b> wird gespeichert (Ordner Downloads).';
+  }, false);
+  $('bkLoad').addEventListener('click', function () {
+    $('bkHint').innerHTML = ''; $('bkList').innerHTML = '';
+    if (window.Android && window.Android.listFiles) {
+      var files = JSON.parse(window.Android.listFiles() || '[]'), h = '', i;
+      for (i = 0; i < files.length; i++) { h += '<button class="wide" data-bkfile="' + esc(files[i]) + '">' + esc(files[i]) + '</button>'; }
+      $('bkList').innerHTML = h || '<div class="small muted" style="margin-top:6px">Keine Sicherung gefunden. Lege die .json-Datei per USB in den Ordner ' + esc(window.Android.folder()) + '.</div>';
+      return;
+    }
+    $('bkFile').value = ''; $('bkFile').click();
+  }, false);
+  $('bkFile').addEventListener('change', function () {
+    var f = $('bkFile').files && $('bkFile').files[0];
+    if (!f) { return; }
+    var r = new FileReader();
+    r.onload = function () { bkApply(r.result); };
+    r.readAsText(f);
+  }, false);
+  function bkConfirm() {
+    if (!bkPending) { return; }
+    snap(); state = bkPending; bkPending = null; migrateLoaded(); save(); weekOffset = 0;
+    $('bkList').innerHTML = ''; $('bkInfo').innerHTML = '<span class="ok">Sicherung geladen.</span>';
+  }
 
   $('reset').addEventListener('click', function () { snap(); state = sample(); save(); weekOffset = 0; toast('Beispieldaten neu geladen'); }, false);
 
