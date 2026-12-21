@@ -25,16 +25,13 @@ body { margin: 0; background: #1A1918; color: #ECE8E1; font-family: "Slate Pro",
 .mid { font-size: 22px; font-weight: bold; font-variant-numeric: tabular-nums; }
 .title { font-size: 20px; font-weight: bold; }
 .status { font-size: 14px; font-weight: bold; letter-spacing: 0.05em; padding: 2px 8px; border: 1px solid #3A3733; border-radius: 4px; }
-button, input, select { font-family: inherit; font-size: 17px; color: #ECE8E1; background: #1A1918; border: 1px solid #3A3733; border-radius: 4px; min-height: 44px; padding: 6px 10px; }
-select { background-color: #1A1918; color: #ECE8E1; }
+button, input { font-family: inherit; font-size: 17px; color: #ECE8E1; background: #1A1918; border: 1px solid #3A3733; border-radius: 4px; min-height: 44px; padding: 6px 10px; }
 button { cursor: pointer; }
 button:active { background: #3A3733; }
-button:focus, input:focus, select:focus { outline: 2px solid #E0B45A; outline-offset: 1px; }
+button:focus, input:focus { outline: 2px solid #E0B45A; outline-offset: 1px; }
 button.sel { border-color: #E0B45A; color: #E0B45A; }
+button:disabled { opacity: 0.4; }
 .amount { width: 100%; font-size: 28px; text-align: right; font-variant-numeric: tabular-nums; }
-.chips button { margin: 6px 6px 0 0; }
-.pillar { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; margin: 6px 6px 0 0; padding: 6px 2px; font-size: 15px; }
-.pillar:last-child { margin-right: 0; }
 .wide { width: 100%; margin-top: 12px; }
 .mbar { height: 8px; background: #3A3733; border-radius: 4px; margin-top: 6px; overflow: hidden; }
 .mbar div { height: 8px; background: #ECE8E1; }
@@ -52,26 +49,22 @@ kbd { font-family: monospace; font-size: 11px; color: #9A958C; border: 1px solid
 .head { margin-bottom: 12px; }
 .back { min-width: 44px; margin-right: 8px; }
 .field { margin-bottom: 12px; }
-.field input, .field select { width: 100%; }
-.grp { margin-top: 8px; }
-.grp .lbl { display: block; margin-top: 6px; }
-.grp button { margin: 4px 4px 0 0; font-size: 15px; min-height: 40px; padding: 4px 8px; }
+.field input { width: 100%; }
+.cgrid { margin: 0 -3px; }
+.cgrid button { width: 33.33%; margin: 0; border-width: 3px; border-color: #1A1918; background: #24221F; font-size: 15px; padding: 6px 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cgrid button.sel { background: #1A1918; color: #E0B45A; outline: 2px solid #E0B45A; outline-offset: -5px; }
 .toast { position: fixed; left: 12px; right: 12px; bottom: 70px; background: #ECE8E1; color: #1A1918; border-radius: 4px; padding: 8px 12px; display: none; }
 .toast.on { display: -webkit-box; display: -webkit-flex; display: flex; }
 .toast button { background: #ECE8E1; color: #1A1918; border-color: #1A1918; min-height: 36px; }
 .hint { min-height: 18px; }
 .donuts { -webkit-flex-wrap: wrap; flex-wrap: wrap; }
 .donut { width: 33.33%; text-align: center; padding: 4px 2px; cursor: pointer; font-size: 15px; line-height: 1.25; }
-body.noscroll { overflow: hidden; height: 100%; }
-body.noscroll #s-pockets { height: 100%; overflow: hidden; }
 .donut svg { display: block; margin: 0 auto; }
-.cgrid { margin: 0 -3px; }
-.cgrid button { width: 33.33%; margin: 0; border-width: 3px; border-color: #1A1918; background: #24221F; font-size: 15px; padding: 6px 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.cgrid button.sel { background: #1A1918; color: #E0B45A; outline: 2px solid #E0B45A; outline-offset: -5px; }
+body.noscroll { overflow: hidden; height: 100%; }
 .kbclose { position: fixed; right: 8px; top: 8px; display: none; background: #24221F; border-color: #E0B45A; color: #E0B45A; font-size: 15px; z-index: 5; }
 .kbclose.on { display: block; }
 .danger { border-color: #E07A6F; color: #E07A6F; }
-.pctin { width: 80px; text-align: right; }
+.pctin { width: 72px; text-align: right; margin-left: 6px; }
 </style>
 </head>
 <body>
@@ -91,6 +84,7 @@ body.noscroll #s-pockets { height: 100%; overflow: hidden; }
       <span id="dayCount">Tag 1 von 31</span><span id="monthRest">Alltag-Rest 0 €</span>
     </div>
     <div class="mbar"><div id="monthBar" style="width:0%"></div></div>
+    <div class="small" style="margin-top:6px" id="verfLine"></div>
   </div>
 
   <div class="card">
@@ -98,7 +92,7 @@ body.noscroll #s-pockets { height: 100%; overflow: hidden; }
     <input class="amount" id="amt" type="number" step="0.01" inputmode="decimal" placeholder="0,00" autocomplete="off">
     <div class="cgrid flex wrap" id="quick" style="margin-top:6px"></div>
     <div class="hint small warn" id="hint" aria-live="polite"></div>
-    <button class="wide" id="more">Andere Kategorie, Datum oder Notiz …</button>
+    <button class="wide" id="more" style="margin-top:6px">Andere Kategorie, Datum oder Notiz …</button>
   </div>
 
   <div class="card">
@@ -146,7 +140,8 @@ body.noscroll #s-pockets { height: 100%; overflow: hidden; }
 <div class="screen" id="s-pockets">
   <div class="flex center head"><span class="title grow">Pockets</span><span class="status" id="ampel2">GRÜN</span></div>
   <div class="card"><div class="flex donuts" id="donuts"></div></div>
-  <div class="small muted">Antippen für Kategorien · Budget unter Mehr → Einstellungen</div>
+  <div class="flex between small" id="pkFacts"></div>
+  <div class="small muted" style="margin-top:4px">Antippen für Kategorien · Budget unter Mehr → Einstellungen</div>
 </div>
 
 <!-- POCKET DETAIL -->
@@ -170,7 +165,7 @@ body.noscroll #s-pockets { height: 100%; overflow: hidden; }
     <div class="flex" style="margin-top:6px"><button class="grow" id="dToday" style="margin-right:6px">heute</button><button class="grow" id="dYest">gestern</button></div>
     <div class="small muted" id="dLabel" style="margin-top:4px"></div></div>
   <div class="field"><label class="lbl" for="bNote">Notiz</label><input id="bNote" type="text" placeholder="optional" autocomplete="off"></div>
-  <div class="card" id="afterBox"><span class="lbl">Danach heute frei</span> <b id="after">–</b></div>
+  <div class="card"><span class="lbl">Danach heute frei</span> <b id="after">–</b></div>
   <div class="hint small warn" id="bHint" aria-live="polite"></div>
   <div class="flex"><button class="grow danger" id="bDel" style="margin-right:6px;display:none">Löschen</button><button class="grow" id="bSave">Speichern</button></div>
 </div>
@@ -178,16 +173,25 @@ body.noscroll #s-pockets { height: 100%; overflow: hidden; }
 <!-- SONNTAG -->
 <div class="screen" id="s-sonntag">
   <div class="flex center head"><span class="title grow">Sonntag</span></div>
+  <div class="card">
+    <div class="lbl">Kontostand Hauptkonto (Bank)</div>
+    <div class="small muted" id="balInfo" style="margin:4px 0 6px 0">Noch nicht eingetragen.</div>
+    <input id="balAmt" class="amount" type="number" step="0.01" inputmode="decimal" placeholder="0,00" autocomplete="off">
+    <button class="wide" id="balSave">Kontostand speichern</button>
+    <div class="small muted" style="margin-top:6px">Damit rechnet die App „Verfügbar“ aus: Konto minus offene Abos/Fixkosten minus offene Spar-Pockets.</div>
+  </div>
   <div class="card">Die Sonntags-Routine mit den 4 Kakeibo-Fragen kommt in <b>M4</b>.</div>
 </div>
 
 <!-- MEHR -->
 <div class="screen" id="s-mehr">
   <div class="flex center head"><span class="title grow">Mehr</span></div>
-  <button class="wide" data-go="settings" style="margin-top:0">Einstellungen: Netto und Budgets</button>
+  <button class="wide" data-go="income" style="margin-top:0">Einnahmen (Gehalt und Extras)</button>
+  <button class="wide" data-go="abos">Abos und Verträge</button>
+  <button class="wide" data-go="settings">Einstellungen: Netto und Budgets</button>
   <button class="wide" data-go="chips">Schnell-Chips anpassen</button>
   <button class="wide" data-go="list">Alle Buchungen</button>
-  <div class="card" style="margin-top:12px">Ziele, Warteliste, Abos und Wohlstand kommen in <b>M5</b>.</div>
+  <div class="card" style="margin-top:12px">Ziele, Warteliste und Wohlstand kommen in <b>M5</b>.</div>
   <div class="card">
     <div class="lbl">Prototyp</div>
     <p class="small muted">Alle Zahlen sind Beispieldaten. Deine echten Daten kommen erst in M6.</p>
@@ -195,14 +199,51 @@ body.noscroll #s-pockets { height: 100%; overflow: hidden; }
   </div>
 </div>
 
+<!-- EINNAHMEN -->
+<div class="screen" id="s-income">
+  <div class="flex center head"><button class="back" data-go="mehr" aria-label="Zurück">&lt;</button><span class="title grow">Einnahmen</span></div>
+  <div class="card" id="incHead"></div>
+  <button class="wide" id="incNew" style="margin-top:0;margin-bottom:12px">+ Einnahme</button>
+  <div class="card" id="incList"></div>
+</div>
+<div class="screen" id="s-incedit">
+  <div class="flex center head"><button class="back" data-go="income" aria-label="Zurück">&lt;</button><span class="title grow" id="ieTitle">Einnahme</span></div>
+  <div class="field"><label class="lbl" for="ieAmt">Betrag</label><input id="ieAmt" class="amount" type="number" step="0.01" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+  <div class="field"><span class="lbl">Art</span><div class="cgrid flex wrap" id="ieArt"></div>
+    <div class="small muted" style="margin-top:4px">Alles außer Gehalt zählt als Extra und wird nach Extra-% auf die Pockets verteilt.</div></div>
+  <div class="field"><label class="lbl" for="ieDate">Datum (TT.MM.JJJJ)</label><input id="ieDate" type="text" autocomplete="off"></div>
+  <div class="field"><label class="lbl" for="ieNote">Notiz</label><input id="ieNote" type="text" placeholder="optional" autocomplete="off"></div>
+  <div class="hint small warn" id="ieHint"></div>
+  <div class="flex"><button class="grow danger" id="ieDel" style="margin-right:6px">Löschen</button><button class="grow" id="ieSave">Speichern</button></div>
+</div>
+
+<!-- ABOS -->
+<div class="screen" id="s-abos">
+  <div class="flex center head"><button class="back" data-go="mehr" aria-label="Zurück">&lt;</button><span class="title grow">Abos und Verträge</span></div>
+  <div class="card" id="aboHead"></div>
+  <button class="wide" id="aboNew" style="margin-top:0;margin-bottom:12px">+ Abo oder Vertrag</button>
+  <div class="card" id="aboList"></div>
+</div>
+<div class="screen" id="s-aboedit">
+  <div class="flex center head"><button class="back" data-go="abos" aria-label="Zurück">&lt;</button><span class="title grow" id="aeTitle">Abo</span></div>
+  <div class="field"><label class="lbl" for="aeName">Name</label><input id="aeName" type="text" autocomplete="off"></div>
+  <div class="field"><label class="lbl" for="aeAmt">Betrag pro Abbuchung</label><input id="aeAmt" class="amount" type="number" step="0.01" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+  <div class="field"><span class="lbl">Intervall</span><div class="cgrid flex wrap" id="aeInt"></div></div>
+  <div class="field"><label class="lbl" for="aeFirst">Eine bisherige Abbuchung (TT.MM.JJJJ)</label><input id="aeFirst" type="text" autocomplete="off"></div>
+  <div class="field"><label class="lbl" for="aeCancel">Kündbar bis (optional, TT.MM.JJJJ)</label><input id="aeCancel" type="text" autocomplete="off"></div>
+  <div class="hint small warn" id="aeHint"></div>
+  <div class="flex"><button class="grow danger" id="aeDel" style="margin-right:6px">Löschen</button><button class="grow" id="aeSave">Speichern</button></div>
+</div>
+
 <!-- EINSTELLUNGEN -->
 <div class="screen" id="s-settings">
   <div class="flex center head"><button class="back" data-go="mehr" aria-label="Zurück">&lt;</button><span class="title grow">Einstellungen</span></div>
   <div class="card">
-    <div class="field"><label class="lbl" for="setNet">Netto-Gehalt pro Monat (€)</label><input id="setNet" type="number" step="0.01" inputmode="decimal" autocomplete="off"></div>
-    <div class="lbl">Anteile der Pockets (%)</div>
+    <div class="field"><label class="lbl" for="setNet">Netto-Gehalt pro Monat, Plan (€)</label><input id="setNet" type="number" step="0.01" inputmode="decimal" autocomplete="off"></div>
+    <div class="small muted">Gilt, bis das echte Gehalt des Monats unter Einnahmen steht.</div>
+    <div class="flex between lbl" style="margin-top:10px"><span class="grow">Pocket</span><span style="width:78px;text-align:right">Anteil %</span><span style="width:78px;text-align:right">Extra %</span></div>
     <div id="setShares"></div>
-    <div class="flex between" style="margin-top:8px"><span>Summe</span><b id="setSum">100 %</b></div>
+    <div class="flex between" style="margin-top:8px"><span class="grow">Summe</span><b id="setSum" style="width:78px;text-align:right">100 %</b><b id="setSumX" style="width:78px;text-align:right">100 %</b></div>
   </div>
   <div class="hint small warn" id="setHint"></div>
   <button class="wide" id="setSave">Speichern</button>
@@ -211,8 +252,8 @@ body.noscroll #s-pockets { height: 100%; overflow: hidden; }
 <!-- CHIPS -->
 <div class="screen" id="s-chips">
   <div class="flex center head"><button class="back" data-go="mehr" aria-label="Zurück">&lt;</button><span class="title grow">Schnell-Chips</span></div>
-  <div class="card"><div class="lbl">Deine Chips (antippen = entfernen, höchstens 12)</div><div class="chips flex wrap" id="chipMine"></div></div>
-  <div class="card"><div class="lbl">Hinzufügen</div><div class="grp" id="chipAdd"></div></div>
+  <div class="card"><div class="lbl">Deine Chips (antippen = entfernen, höchstens 12)</div><div class="cgrid flex wrap" id="chipMine" style="margin-top:6px"></div></div>
+  <div class="card"><div class="lbl">Hinzufügen</div><div class="cgrid flex wrap" id="chipAdd" style="margin-top:6px"></div></div>
 </div>
 
 <button id="kbClose" class="kbclose">Tastatur ausblenden ✓</button>
@@ -227,13 +268,14 @@ body.noscroll #s-pockets { height: 100%; overflow: hidden; }
 
 <script>
 (function () {
-  var KEY = 'kk_proto_v2';
+  var KEY = 'kk_proto_v3';
   var DAY = 86400000;
   var MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
   var WD = ['Mo','Di','Mi','Do','Fr','Sa','So'];
   var WDL = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+  var WDLONG = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
 
-  // Categories from cockpit v2: name, pocket, pillar
+  // Categories from cockpit v2: name, pocket, Kakeibo pillar (pillar is used internally only)
   var CATS = [
     ['Miete','Fixkosten','Notwendig'],['Strom','Fixkosten','Notwendig'],['Internet','Fixkosten','Notwendig'],
     ['Handy','Fixkosten','Notwendig'],['Versicherung','Fixkosten','Notwendig'],['Kredit','Fixkosten','Notwendig'],
@@ -247,19 +289,26 @@ body.noscroll #s-pockets { height: 100%; overflow: hidden; }
     ['Notgroschen','Notgroschen','Sparen'],['Jahreskosten','Jahreskosten','Sparen'],['Reisekasse','Reisen','Sparen'],
     ['Investieren','Investieren','Sparen']
   ];
-  var PILLARS = ['Notwendig', 'Wunsch', 'Kultur', 'Unerwartet', 'Sparen'];
+  // pocket name, type (as in v2 Einstellungen)
   var POCKETS = [['Fixkosten', 'Fix'], ['Notgroschen', 'Sparen'], ['Jahreskosten', 'Ruecklage'], ['Reisen', 'Ruecklage'], ['Investieren', 'Sparen'], ['Alltag', 'Variabel']];
-  var PILLAR_DEFAULT = { Notwendig: 'Lebensmittel', Wunsch: 'Ausgehen', Kultur: 'Ausflug', Unerwartet: 'Sonstiges' };
+  var INCOME_ARTS = ['Gehalt', '13. Gehalt', 'Urlaubsgeld', 'Bonus', 'Steuererstattung', 'Geschenk', 'Nebenjob', 'Verkauf', 'Sonstiges'];
+  var INTERVALS = [[1, 'monatlich'], [3, 'vierteljährlich'], [6, 'halbjährlich'], [12, 'jährlich']];
 
   var state, undoSnap = null, toastTimer = null, weekOffset = 0;
-  var edit = { id: null, cat: '', back: 'start' }, dayView = null;
+  var edit = { id: null, cat: '', back: 'start' }, dayView = null, incEditId = null, incArt = 'Gehalt', aboEditId = null, aboInt = 1;
 
   function $(id) { return document.getElementById(id); }
-  function today0() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+  // window.KK_TODAY ('YYYY-MM-DD') lets the test harness fix the date
+  function today0() {
+    var d;
+    if (window.KK_TODAY) { var p = window.KK_TODAY.split('-'); d = new Date(+p[0], +p[1] - 1, +p[2]); } else { d = new Date(); }
+    d.setHours(0, 0, 0, 0); return d;
+  }
   function dkey(d) { return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
   function kdate(k) { return new Date(Math.floor(k / 10000), Math.floor(k / 100) % 100 - 1, k % 100); }
-  function dshort(k) { var d = kdate(k); return WDL[d.getDay()] + ' ' + pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.'; }
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function dshort(k) { var d = kdate(k); return WDL[d.getDay()] + ' ' + pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.'; }
+  function dfull(k) { var d = kdate(k); return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear(); }
   function catInfo(name) {
     for (var i = 0; i < CATS.length; i++) { if (CATS[i][0].toLowerCase() === String(name).toLowerCase()) { return CATS[i]; } }
     return null;
@@ -269,77 +318,155 @@ body.noscroll #s-pockets { height: 100%; overflow: hidden; }
     var n = parseFloat(v);
     return isNaN(n) || n <= 0 ? 0 : Math.round(n * 100) / 100;
   }
+  // "5.12", "05.12.2026", "5.12.26" -> date key; 0 = empty/unreadable, -1 = invalid; allowFuture for abos
+  function parseDateStr(str, allowFuture) {
+    var m = /^(\d{1,2})[.\-\/,](\d{1,2})[.\-\/,]?(\d{2,4})?$/.exec(String(str || '').replace(/\s/g, ''));
+    if (!m) { return 0; }
+    var t = today0(), y = m[3] ? (m[3].length === 2 ? 2000 + parseInt(m[3], 10) : parseInt(m[3], 10)) : t.getFullYear();
+    var d = new Date(y, parseInt(m[2], 10) - 1, parseInt(m[1], 10));
+    if (!m[3] && !allowFuture && d > t) { d = new Date(y - 1, d.getMonth(), d.getDate()); }
+    if (d.getDate() !== parseInt(m[1], 10) || d.getMonth() !== parseInt(m[2], 10) - 1) { return -1; }
+    if (!allowFuture && d > t) { return -1; }
+    return dkey(d);
+  }
   function eur(n, dec) {
-    var neg = n < 0, s = Math.abs(n).toFixed(dec === 0 ? 0 : 2), parts = s.split('.'), int = parts[0], out = '';
+    var neg = n < -0.004, s = Math.abs(n).toFixed(dec === 0 ? 0 : 2), parts = s.split('.'), int = parts[0], out = '';
     while (int.length > 3) { out = '.' + int.substr(int.length - 3) + out; int = int.substr(0, int.length - 3); }
     return (neg ? '-' : '') + int + out + (parts[1] ? ',' + parts[1] : '') + ' €';
   }
   function pct(n) { return Math.round(n * 100) + ' %'; }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function nextId() { return state.nextId++; }
 
+  // ---- sample data ----
   function sample() {
     var t = today0(), y = t.getFullYear(), m = t.getMonth(), b = [], id = 1;
     function on(day, cat, amt, note) { if (day <= t.getDate()) { b.push({ id: id++, d: dkey(new Date(y, m, day)), cat: cat, amt: amt, note: note || '' }); } }
     on(1, 'Miete', 790); on(1, 'Strom', 90); on(1, 'Internet', 40); on(1, 'Handy', 20); on(1, 'Versicherung', 45);
-    on(1, 'Notgroschen', 200); on(1, 'Jahreskosten', 100); on(1, 'Reisekasse', 140);
+    on(1, 'Notgroschen', 200); on(1, 'Jahreskosten', 100); on(1, 'Reisekasse', 140); on(2, 'Investieren', 100, 'ETF-Sparplan');
     var spend = [['Lebensmittel', 38.4], ['Tanken', 45], ['Restaurant', 24.5], ['Lebensmittel', 21.9], ['Drogerie', 12.3], ['Kino', 11], ['Lebensmittel', 33.7], ['Lieferdienst', 17.8], ['Apotheke', 8.5], ['Lebensmittel', 26.2]];
     for (var i = 0; i < spend.length; i++) { on(2 + i * 3, spend[i][0], spend[i][1]); }
     var none = {};
     if (t.getDate() > 4) { none[dkey(new Date(y, m, t.getDate() - 2))] = 1; }
-    return { income: 2000, shares: { Fixkosten: 50, Notgroschen: 10, Jahreskosten: 5, Reisen: 7, Investieren: 6, Alltag: 22 },
-      bookings: b, noSpend: none, nextId: id, chips: ['Lebensmittel', 'Tanken', 'Restaurant', 'Drogerie', 'Lieferdienst', 'Kino'] };
+    var inc = [{ id: id++, d: dkey(new Date(y, m, 1)), art: 'Gehalt', amt: 2000, note: 'Beispiel' }];
+    var abos = [
+      { id: id++, name: 'Fitnessstudio', amt: 24, every: 1, first: dkey(new Date(y, m - 2, 1)), cancel: 0 },
+      { id: id++, name: 'Streaming', amt: 4.99, every: 1, first: dkey(new Date(y, m - 3, 27)), cancel: 0 },
+      { id: id++, name: 'Haftpflicht', amt: 65, every: 12, first: dkey(new Date(y - 1, m + 1, 15)), cancel: dkey(new Date(y, m, 28)) }
+    ];
+    return { income: 2000,
+      shares: { Fixkosten: 50, Notgroschen: 10, Jahreskosten: 5, Reisen: 7, Investieren: 6, Alltag: 22 },
+      extra: { Fixkosten: 0, Notgroschen: 50, Jahreskosten: 0, Reisen: 0, Investieren: 30, Alltag: 20 },
+      bookings: b, incomes: inc, abos: abos, balance: null, noSpend: none, nextId: id,
+      chips: ['Lebensmittel', 'Tanken', 'Restaurant', 'Drogerie', 'Lieferdienst', 'Kino'] };
   }
   function load() {
     try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) { state = null; }
     if (!state || !state.bookings) { state = sample(); save(); }
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
-  // every change: snapshot first, then change, then toast with undo
   function snap() { undoSnap = JSON.stringify(state); }
 
-  // ---- calculations ----
+  // ---- abos: next due date (same rule as v2 sheet Abos, column F) ----
+  function aboNext(a, t) {
+    var f = kdate(a.first), months = (t.getFullYear() - f.getFullYear()) * 12 + t.getMonth() - f.getMonth();
+    var i = Math.max(0, Math.floor(months / a.every));
+    var d = new Date(f.getFullYear(), f.getMonth() + i * a.every, f.getDate());
+    if (d < t) { d = new Date(f.getFullYear(), f.getMonth() + (i + 1) * a.every, f.getDate()); }
+    return d;
+  }
+
+  // ---- the cockpit calculation (ported from Finanz-Cockpit_2027_v2, sheet Cockpit) ----
   function calc() {
     var t = today0(), y = t.getFullYear(), m = t.getMonth();
     var last = new Date(y, m + 1, 0), daysInMonth = last.getDate(), daysLeft = daysInMonth - t.getDate() + 1;
-    var mFrom = dkey(new Date(y, m, 1)), mTo = dkey(last);
-    var soll = {}, ist = {}, i;
-    for (i = 0; i < POCKETS.length; i++) { soll[POCKETS[i][0]] = state.income * (state.shares[POCKETS[i][0]] || 0) / 100; ist[POCKETS[i][0]] = 0; }
-    var todayK = dkey(t), spentToday = 0, perDay = {};
+    var mFrom = dkey(new Date(y, m, 1)), mTo = dkey(last), todayK = dkey(t), i;
+    // income: Gehalt = basis, everything else = extras (Cockpit B3, D3, B6)
+    var salary = 0, extras = 0;
+    for (i = 0; i < state.incomes.length; i++) {
+      var inc = state.incomes[i];
+      if (inc.d < mFrom || inc.d > mTo) { continue; }
+      if (inc.art === 'Gehalt') { salary += inc.amt; } else { extras += inc.amt; }
+    }
+    var basis = salary > 0 ? salary : state.income, incomeTotal = salary + extras;
+    // pockets: Soll = ROUND(basis*share + extras*extra%), Ist = bookings of the month (Cockpit B9:C14)
+    var soll = {}, ist = {}, st = {}, pil = { Notwendig: 0, Wunsch: 0, Kultur: 0, Unerwartet: 0 };
+    for (i = 0; i < POCKETS.length; i++) {
+      var pn = POCKETS[i][0];
+      soll[pn] = Math.round(basis * (state.shares[pn] || 0) / 100 + extras * ((state.extra && state.extra[pn]) || 0) / 100);
+      ist[pn] = 0;
+    }
+    var spentToday = 0, perDay = {};
     for (i = 0; i < state.bookings.length; i++) {
       var bk = state.bookings[i], ci = catInfo(bk.cat), p = ci ? ci[1] : 'Alltag';
       if (p === 'Alltag') { perDay[bk.d] = (perDay[bk.d] || 0) + bk.amt; }
       if (bk.d < mFrom || bk.d > mTo) { continue; }
       ist[p] += bk.amt;
+      if (ci && pil.hasOwnProperty(ci[2])) { pil[ci[2]] += bk.amt; }
       if (p === 'Alltag' && bk.d === todayK) { spentToday += bk.amt; }
     }
-    var aSoll = soll.Alltag, aRest = aSoll - ist.Alltag;
-    var dayBudget = Math.max(0, aRest + spentToday) / daysLeft;
-    var dayFree = dayBudget - spentToday;
-    var wd = (t.getDay() + 6) % 7, daysLeftWeek = Math.min(7 - wd, daysLeft);
-    var weekFree = Math.min(aRest, dayBudget * daysLeftWeek - spentToday);
-    var monthDone = t.getDate() / daysInMonth;
+    var monthDone = t.getDate() / daysInMonth;   // Cockpit F3
+    // status per pocket (Cockpit F9:F14)
     var ampel = 'GRÜN';
     for (i = 0; i < POCKETS.length; i++) {
-      var n = POCKETS[i][0], typ = POCKETS[i][1];
-      if (typ === 'Fix' || typ === 'Variabel') {
-        if (ist[n] > soll[n] + 0.001) { ampel = 'ROT'; }
-        else if (typ === 'Variabel' && soll[n] > 0 && ist[n] / soll[n] > monthDone + 0.1 && ampel !== 'ROT') { ampel = 'GELB'; }
+      var n = POCKETS[i][0], typ = POCKETS[i][1], s = '';
+      if (soll[n] !== 0) {
+        if (typ === 'Sparen' || typ === 'Ruecklage') { s = ist[n] >= soll[n] - 0.004 ? 'ERLEDIGT' : 'OFFEN'; }
+        else if (ist[n] > soll[n] + 0.004) { s = 'ROT'; }
+        else if (typ === 'Variabel' && ist[n] / soll[n] > monthDone + 0.1) { s = 'GELB'; }
+        else { s = 'GRÜN'; }
       }
+      st[n] = s;
+      if (s === 'ROT') { ampel = 'ROT'; } else if (s === 'GELB' && ampel !== 'ROT') { ampel = 'GELB'; }
     }
+    // abos: open until month end (Abos L, Cockpit H3), due in 7 days (Abos J), per month (Abos D)
+    var abosOpen = 0, abosWeek = 0, abosMonth = 0, t7 = new Date(t.getTime() + 7 * DAY), cancelSoon = 0;
+    for (i = 0; i < state.abos.length; i++) {
+      var a = state.abos[i], nx = aboNext(a, t);
+      abosMonth += a.amt / a.every;
+      if (nx > t && nx <= last) { abosOpen += a.amt; }
+      if (nx > t && nx <= t7) { abosWeek += a.amt; }
+      if (a.cancel && a.cancel >= todayK && a.cancel <= dkey(new Date(t.getTime() + 30 * DAY))) { cancelSoon++; }
+    }
+    // Verfuegbar (Cockpit B7 = Kontostand + H6 - H4 - H5)
+    var H4 = Math.max(abosOpen, Math.max(0, soll.Fixkosten - ist.Fixkosten));
+    var H5 = 0;
+    for (i = 0; i < POCKETS.length; i++) { if (st[POCKETS[i][0]] === 'OFFEN') { H5 += soll[POCKETS[i][0]] - ist[POCKETS[i][0]]; } }
+    var H6 = salary === 0 ? state.income : 0;
+    var hasBal = !!(state.balance && state.balance.amt);
+    var verf = hasBal ? state.balance.amt + H6 - H4 - H5 : null;
+    var aRest = soll.Alltag - ist.Alltag;
+    // weekly budget as in v2 (Cockpit D4): MIN(Alltag rest, Verfuegbar) / weeks left
+    var weeksLeft = Math.ceil(daysLeft / 7);
+    var weekV2 = weeksLeft === 0 ? 0 : (hasBal ? Math.max(0, Math.min(aRest, verf)) : Math.max(0, aRest)) / weeksLeft;
+    // app: per day and rest of this week, capped by Verfuegbar
+    var cap = hasBal ? Math.min(aRest, verf) : aRest;
+    var dayBudget = Math.max(0, cap + spentToday) / daysLeft;
+    var dayFree = dayBudget - spentToday;
+    var wd = (t.getDay() + 6) % 7, daysLeftWeek = Math.min(7 - wd, daysLeft);
+    var weekFree = Math.min(cap, dayBudget * daysLeftWeek - spentToday);
     if (dayFree < 0 && ampel === 'GRÜN') { ampel = 'GELB'; }
-    return { t: t, soll: soll, ist: ist, aSoll: aSoll, aRest: aRest, dayBudget: dayBudget, dayFree: dayFree, weekFree: weekFree,
-      monthDone: monthDone, ampel: ampel, perDay: perDay, wd: wd, day: t.getDate(), daysInMonth: daysInMonth };
+    var quoteBase = incomeTotal > 0 ? incomeTotal : basis;
+    return { t: t, soll: soll, ist: ist, st: st, basis: basis, salary: salary, extras: extras, incomeTotal: incomeTotal,
+      aRest: aRest, dayBudget: dayBudget, dayFree: dayFree, weekFree: weekFree, weekV2: weekV2, monthDone: monthDone,
+      ampel: ampel, perDay: perDay, wd: wd, day: t.getDate(), daysInMonth: daysInMonth, abosOpen: abosOpen, abosWeek: abosWeek,
+      abosMonth: abosMonth, cancelSoon: cancelSoon, H4: H4, H5: H5, H6: H6, verf: verf, hasBal: hasBal, pillars: pil,
+      sparquote: quoteBase ? (ist.Notgroschen + ist.Investieren) / quoteBase : 0,
+      prognose: hasBal ? verf - Math.max(0, aRest) : 0 };
   }
-  function ampelClass(a) { return a === 'ROT' ? 'bad' : (a === 'GELB' ? 'warn' : 'ok'); }
-  function bar(r, len) { var n = Math.round(Math.max(0, Math.min(1, r)) * len), s = '', i; for (i = 0; i < len; i++) { s += i < n ? '|' : '.'; } return s; }
+  window.KK_calc = calc;   // for the test harness
 
+  function ampelClass(a) { return a === 'ROT' ? 'bad' : (a === 'GELB' ? 'warn' : 'ok'); }
+  function stClass(s) { return s === 'ROT' ? 'bad' : (s === 'GELB' || s === 'OFFEN' ? 'warn' : 'ok'); }
+  function stLabel(s) { return s === 'ERLEDIGT' ? 'fertig' : (s === 'OFFEN' ? 'offen' : s); }
+  function bar(r, len) { var n = Math.round(Math.max(0, Math.min(1, r)) * len), s = '', i; for (i = 0; i < len; i++) { s += i < n ? '|' : '.'; } return s; }
   function bookingRow(b, showDate) {
     return '<div class="row flex tap" data-edit="' + b.id + '">' + (showDate ? '<span class="muted" style="width:76px">' + dshort(b.d) + '</span>' : '') +
       '<span class="grow">' + esc(b.cat) + (b.note ? ' <span class="muted small">' + esc(b.note) + '</span>' : '') + '</span><span class="num">' + eur(b.amt) + '</span></div>';
   }
   function sorted() { return state.bookings.slice().sort(function (a, b) { return b.d - a.d || b.id - a.id; }); }
 
-  // ---- render ----
+  // ---- render: start ----
   function renderStart() {
     var c = calc(), i;
     $('monthName').innerHTML = MONTHS[c.t.getMonth()] + ' ' + c.t.getFullYear();
@@ -349,6 +476,9 @@ body.noscroll #s-pockets { height: 100%; overflow: hidden; }
     $('dayCount').innerHTML = 'Tag ' + c.day + ' von ' + c.daysInMonth + ' · noch ' + (c.daysInMonth - c.day) + ' Tage';
     $('monthRest').innerHTML = 'Alltag-Rest ' + eur(c.aRest, 0);
     $('monthBar').style.width = Math.round(c.monthDone * 100) + '%';
+    $('verfLine').innerHTML = c.hasBal
+      ? '<span class="muted">Konto verfügbar</span> <b class="' + (c.verf < 0 ? 'bad' : '') + '">' + eur(c.verf, 0) + '</b>' + (c.abosWeek ? ' <span class="muted">· Abos in 7 Tagen ' + eur(c.abosWeek, 0) + '</span>' : '')
+      : '<span class="warn">Kontostand fehlt</span> <span class="muted">– unter Sonntag eintragen, dann rechnet die App „Verfügbar“.</span>';
     var h = '';
     for (i = 0; i < state.chips.length; i++) { h += '<button data-cat="' + esc(state.chips[i]) + '">' + esc(state.chips[i]) + '</button>'; }
     h += '<button data-go="chips" aria-label="Chips anpassen">+ Chip</button>';
@@ -382,7 +512,8 @@ body.noscroll #s-pockets { height: 100%; overflow: hidden; }
     $('dayNone').innerHTML = state.noSpend[k] ? '„Nichts ausgegeben“ entfernen' : 'Nichts ausgegeben';
     $('dayNone').disabled = !!l;
   }
-  // filter: month or whole year (< > steps), plus keyword search over category, note and amount
+
+  // ---- render: list with month/year filter and search ----
   var lf = { mode: 'm', y: 0, m: 0 };
   function renderList() {
     if (!lf.y) { var t0 = today0(); lf.y = t0.getFullYear(); lf.m = t0.getMonth(); }
@@ -409,7 +540,8 @@ body.noscroll #s-pockets { height: 100%; overflow: hidden; }
     if (lf.mode === 'm') { var x = lf.y * 12 + lf.m + n; lf.y = Math.floor(x / 12); lf.m = x % 12; } else { lf.y += n; }
     renderList();
   }
-  // thin ring; size in px
+
+  // ---- render: pockets ----
   function donut(r, cls, size) {
     size = size || 88;
     var c = size / 2, sw = 4, R = c - sw, C = 2 * Math.PI * R, f = Math.max(0, Math.min(1, r)), fs = Math.round(size / 5.5);
@@ -418,28 +550,21 @@ body.noscroll #s-pockets { height: 100%; overflow: hidden; }
       (f > 0 ? '<circle cx="' + c + '" cy="' + c + '" r="' + R + '" fill="none" stroke="' + col + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-dasharray="' + (C * f).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 ' + c + ' ' + c + ')"/>' : '') +
       '<text x="' + c + '" y="' + (c + fs / 3) + '" text-anchor="middle" font-size="' + fs + '" font-weight="bold" fill="#ECE8E1">' + Math.round(r * 100) + '%</text></svg>';
   }
-  function pocketStatus(n, typ, r, c) {
-    if (typ === 'Sparen' || typ === 'Ruecklage') { return r >= 1 ? ['fertig', 'ok'] : ['offen', 'warn']; }
-    if (r > 1.00001) { return ['ROT', 'bad']; }
-    if (typ === 'Variabel' && r > c.monthDone + 0.1) { return ['GELB', 'warn']; }
-    return ['GRÜN', 'ok'];
-  }
   function renderPockets() {
     var c = calc(), h = '', i;
-    // fit 2 rows x 3 donuts into the visible area, no scrolling
-    var availH = window.innerHeight - 64 - 24 - 56 - 40 - 24, availW = window.innerWidth - 24 - 26;
+    var availH = window.innerHeight - 64 - 24 - 56 - 40 - 24 - 22, availW = window.innerWidth - 24 - 26;
     var size = Math.floor(Math.min(availW / 3 - 12, availH / 2 - 60));
     size = Math.max(48, Math.min(130, size));
     $('ampel2').innerHTML = c.ampel; $('ampel2').className = 'status ' + ampelClass(c.ampel);
     for (i = 0; i < POCKETS.length; i++) {
-      var n = POCKETS[i][0], r = c.soll[n] ? c.ist[n] / c.soll[n] : 0, st = pocketStatus(n, POCKETS[i][1], r, c);
-      h += '<div class="donut" data-pocket="' + n + '">' + donut(r, st[1], size) + '<div>' + n + '</div><div class="small ' + st[1] + '">' + st[0] + '</div><div class="small muted">' + eur(c.ist[n], 0) + ' / ' + eur(c.soll[n], 0) + '</div></div>';
+      var n = POCKETS[i][0], r = c.soll[n] ? c.ist[n] / c.soll[n] : 0, s = c.st[n];
+      h += '<div class="donut" data-pocket="' + n + '">' + donut(r, stClass(s), size) + '<div>' + n + '</div><div class="small ' + stClass(s) + '">' + stLabel(s) + '</div><div class="small muted">' + eur(c.ist[n], 0) + ' / ' + eur(c.soll[n], 0) + '</div></div>';
     }
     $('donuts').innerHTML = h;
+    $('pkFacts').innerHTML = '<span>Sparquote <b>' + pct(c.sparquote) + '</b></span><span>Abos offen <b>' + eur(c.abosOpen, 0) + '</b></span><span>Verfügbar <b>' + (c.hasBal ? eur(c.verf, 0) : '–') + '</b></span>';
   }
   function renderPocketDetail(n) {
-    var c = calc(), i, per = {}, list = [], typ = '';
-    for (i = 0; i < POCKETS.length; i++) { if (POCKETS[i][0] === n) { typ = POCKETS[i][1]; } }
+    var c = calc(), i, per = {}, list = [];
     var t = c.t, mFrom = dkey(new Date(t.getFullYear(), t.getMonth(), 1)), mTo = dkey(new Date(t.getFullYear(), t.getMonth() + 1, 0));
     for (i = 0; i < state.bookings.length; i++) {
       var b = state.bookings[i], ci = catInfo(b.cat);
@@ -447,9 +572,10 @@ body.noscroll #s-pockets { height: 100%; overflow: hidden; }
     }
     for (var k in per) { if (per.hasOwnProperty(k)) { list.push([k, per[k]]); } }
     list.sort(function (a, b) { return b[1] - a[1]; });
-    var r = c.soll[n] ? c.ist[n] / c.soll[n] : 0, st = pocketStatus(n, typ, r, c);
+    var r = c.soll[n] ? c.ist[n] / c.soll[n] : 0, s = c.st[n];
+    var extraPart = c.extras ? ' + ' + (state.extra[n] || 0) + ' % der Extras' : '';
     $('pdTitle').innerHTML = n;
-    $('pdHead').innerHTML = '<div class="flex center">' + donut(r, st[1]) + '<div style="margin-left:12px"><div class="mid">' + eur(c.ist[n]) + '</div><div class="muted">von ' + eur(c.soll[n]) + ' · ' + state.shares[n] + ' % vom Netto</div><div class="' + st[1] + '">' + st[0] + '</div></div></div>';
+    $('pdHead').innerHTML = '<div class="flex center">' + donut(r, stClass(s), 88) + '<div style="margin-left:12px"><div class="mid">' + eur(c.ist[n]) + '</div><div class="muted">von ' + eur(c.soll[n]) + ' · ' + state.shares[n] + ' % vom Netto' + extraPart + '</div><div class="' + stClass(s) + '">' + stLabel(s) + '</div></div></div>';
     var h = '';
     for (i = 0; i < list.length; i++) {
       var share = c.ist[n] ? list[i][1] / c.ist[n] : 0;
@@ -459,23 +585,7 @@ body.noscroll #s-pockets { height: 100%; overflow: hidden; }
   }
 
   // ---- booking screen ----
-  // date: one text field that always shows the chosen date, plus < > and heute/gestern
-  var bookDk = 0;
-  function setDate(k, keepTxt) {
-    var t = dkey(today0()), d = kdate(k);
-    if (k > t) { k = t; d = kdate(k); }
-    bookDk = k;
-    if (!keepTxt) { $('bDateTxt').value = pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear(); }
-    var y = dkey(new Date(today0().getTime() - DAY));
-    $('dLabel').innerHTML = (k === t ? 'heute, ' : (k === y ? 'gestern, ' : '')) + ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'][d.getDay()];
-    $('dPlus').disabled = k >= t;
-    $('dToday').className = 'grow' + (k === t ? ' sel' : '');
-    $('dYest').className = 'grow' + (k === y ? ' sel' : '');
-    updateAfter();
-  }
-  function shiftDate(n) { var d = kdate(bookDk); d.setDate(d.getDate() + n); setDate(dkey(d)); }
-  // flat list: your quick chips first, then the rest (only when "alle" is open), no pillars shown
-  var showAll = false;
+  var showAll = false, bookDk = 0;
   function renderCats() {
     var names = state.chips.slice(), i, h = '';
     if (edit.cat && names.indexOf(edit.cat) < 0) { names.push(edit.cat); }
@@ -490,11 +600,24 @@ body.noscroll #s-pockets { height: 100%; overflow: hidden; }
     $('bAllCats').innerHTML = showAll ? 'Weniger zeigen' : 'Alle Kategorien zeigen';
     $('bCatShow').innerHTML = edit.cat || 'keine';
   }
+  function setDate(k, keepTxt) {
+    var t = dkey(today0());
+    if (k > t) { k = t; }
+    var d = kdate(k);
+    bookDk = k;
+    if (!keepTxt) { $('bDateTxt').value = dfull(k); }
+    var y = dkey(new Date(today0().getTime() - DAY));
+    $('dLabel').innerHTML = (k === t ? 'heute, ' : (k === y ? 'gestern, ' : '')) + WDLONG[d.getDay()];
+    $('dPlus').disabled = k >= t;
+    $('dToday').className = 'grow' + (k === t ? ' sel' : '');
+    $('dYest').className = 'grow' + (k === y ? ' sel' : '');
+    updateAfter();
+  }
+  function shiftDate(n) { var d = kdate(bookDk); d.setDate(d.getDate() + n); setDate(dkey(d)); }
   function updateAfter() {
-    var c = calc(), amt = parseAmount($('bAmt').value), ci = catInfo(edit.cat), k = bookDk;
-    var old = 0, i;
+    var c = calc(), amt = parseAmount($('bAmt').value), ci = catInfo(edit.cat), old = 0, i;
     if (edit.id) { for (i = 0; i < state.bookings.length; i++) { if (state.bookings[i].id === edit.id && state.bookings[i].d === dkey(c.t)) { var oc = catInfo(state.bookings[i].cat); if (!oc || oc[1] === 'Alltag') { old = state.bookings[i].amt; } } } }
-    if (!amt || (ci && ci[1] !== 'Alltag') || k !== dkey(c.t)) { $('after').innerHTML = eur(c.dayFree + old); return; }
+    if (!amt || (ci && ci[1] !== 'Alltag') || bookDk !== dkey(c.t)) { $('after').innerHTML = eur(c.dayFree + old); return; }
     var v = c.dayFree + old - amt;
     $('after').innerHTML = '<span class="' + (v < 0 ? 'bad' : '') + '">' + eur(v) + '</span>';
   }
@@ -517,11 +640,120 @@ body.noscroll #s-pockets { height: 100%; overflow: hidden; }
     }
   }
 
+  // ---- Sonntag: Kontostand ----
+  function renderSonntag() {
+    var b = state.balance;
+    $('balInfo').innerHTML = b && b.amt ? 'Zuletzt: <b>' + eur(b.amt) + '</b> am ' + dfull(b.d) : 'Noch nicht eingetragen.';
+    $('balAmt').value = '';
+  }
+
+  // ---- Einnahmen ----
+  function renderIncome() {
+    var c = calc(), s = state.incomes.slice().sort(function (a, b) { return b.d - a.d || b.id - a.id; }), h = '', i;
+    $('incHead').innerHTML = '<div class="flex between"><span>Gehalt diesen Monat</span><b>' + (c.salary ? eur(c.salary) : '<span class="warn">fehlt – Plan ' + eur(state.income, 0) + '</span>') + '</b></div>' +
+      '<div class="flex between" style="margin-top:4px"><span>Extras diesen Monat</span><b>' + eur(c.extras) + '</b></div>';
+    for (i = 0; i < s.length; i++) {
+      h += '<div class="row flex tap" data-inc="' + s[i].id + '"><span class="muted" style="width:76px">' + dshort(s[i].d) + '</span><span class="grow">' + esc(s[i].art) + (s[i].art !== 'Gehalt' ? ' <span class="small warn">Extra</span>' : '') + (s[i].note ? ' <span class="muted small">' + esc(s[i].note) + '</span>' : '') + '</span><span class="num">' + eur(s[i].amt) + '</span></div>';
+    }
+    $('incList').innerHTML = h || '<div class="small muted">Noch keine Einnahmen.</div>';
+  }
+  function renderArt() {
+    var h = '', i;
+    for (i = 0; i < INCOME_ARTS.length; i++) { h += '<button data-art="' + INCOME_ARTS[i] + '"' + (INCOME_ARTS[i] === incArt ? ' class="sel"' : '') + '>' + INCOME_ARTS[i] + '</button>'; }
+    $('ieArt').innerHTML = h;
+  }
+  function openIncome(id) {
+    incEditId = id || null;
+    var inc = null, i;
+    for (i = 0; i < state.incomes.length; i++) { if (state.incomes[i].id === id) { inc = state.incomes[i]; } }
+    incArt = inc ? inc.art : 'Gehalt';
+    $('ieTitle').innerHTML = inc ? 'Einnahme ändern' : 'Neue Einnahme';
+    $('ieAmt').value = inc ? String(inc.amt) : '';
+    $('ieDate').value = dfull(inc ? inc.d : dkey(today0()));
+    $('ieNote').value = inc ? inc.note : '';
+    $('ieHint').innerHTML = '';
+    $('ieDel').style.display = inc ? '' : 'none';
+    go('incedit'); renderArt();
+  }
+
+  // ---- Abos ----
+  function intervalName(n) { for (var i = 0; i < INTERVALS.length; i++) { if (INTERVALS[i][0] === n) { return INTERVALS[i][1]; } } return n + ' Monate'; }
+  function renderAbos() {
+    var c = calc(), t = c.t, list = [], h = '', i;
+    for (i = 0; i < state.abos.length; i++) { list.push([state.abos[i], aboNext(state.abos[i], t)]); }
+    list.sort(function (a, b) { return a[1] - b[1]; });
+    $('aboHead').innerHTML = '<div class="flex between"><span>Pro Monat</span><b>' + eur(c.abosMonth) + '</b></div>' +
+      '<div class="flex between" style="margin-top:4px"><span>Diesen Monat noch fällig</span><b>' + eur(c.abosOpen) + '</b></div>' +
+      '<div class="flex between" style="margin-top:4px"><span>In den nächsten 7 Tagen</span><b>' + eur(c.abosWeek) + '</b></div>' +
+      (c.cancelSoon ? '<div class="warn" style="margin-top:4px">' + c.cancelSoon + 'x Kündigungsfrist in den nächsten 30 Tagen</div>' : '');
+    for (i = 0; i < list.length; i++) {
+      var a = list[i][0], nx = list[i][1], days = Math.round((nx - t) / DAY);
+      var cancel = a.cancel ? ' <span class="small ' + (a.cancel >= dkey(t) && a.cancel - dkey(t) < 100 ? 'warn' : 'muted') + '">kündbar bis ' + dfull(a.cancel) + '</span>' : '';
+      h += '<div class="row tap" data-abo="' + a.id + '"><div class="flex"><span class="grow">' + esc(a.name) + '</span><span class="num">' + eur(a.amt) + '</span></div>' +
+        '<div class="small muted">' + intervalName(a.every) + ' · nächste ' + dshort(dkey(nx)) + (days === 0 ? ' (heute)' : ' (in ' + days + ' Tagen)') + cancel + '</div></div>';
+    }
+    $('aboList').innerHTML = h || '<div class="small muted">Noch keine Abos.</div>';
+  }
+  function renderInt() {
+    var h = '', i;
+    for (i = 0; i < INTERVALS.length; i++) { h += '<button data-int="' + INTERVALS[i][0] + '"' + (INTERVALS[i][0] === aboInt ? ' class="sel"' : '') + '>' + INTERVALS[i][1] + '</button>'; }
+    $('aeInt').innerHTML = h;
+  }
+  function openAbo(id) {
+    aboEditId = id || null;
+    var a = null, i;
+    for (i = 0; i < state.abos.length; i++) { if (state.abos[i].id === id) { a = state.abos[i]; } }
+    aboInt = a ? a.every : 1;
+    $('aeTitle').innerHTML = a ? 'Abo ändern' : 'Neues Abo';
+    $('aeName').value = a ? a.name : '';
+    $('aeAmt').value = a ? String(a.amt) : '';
+    $('aeFirst').value = a ? dfull(a.first) : '';
+    $('aeCancel').value = a && a.cancel ? dfull(a.cancel) : '';
+    $('aeHint').innerHTML = '';
+    $('aeDel').style.display = a ? '' : 'none';
+    go('aboedit'); renderInt();
+  }
+
+  // ---- settings ----
+  function renderSettings() {
+    $('setNet').value = state.income;
+    var h = '', i;
+    for (i = 0; i < POCKETS.length; i++) {
+      var n = POCKETS[i][0];
+      h += '<div class="flex center" style="margin-top:6px"><span class="grow">' + n + '</span>' +
+        '<input class="pctin" id="sh-' + i + '" type="number" step="1" inputmode="numeric" value="' + state.shares[n] + '" aria-label="Anteil ' + n + '">' +
+        '<input class="pctin" id="sx-' + i + '" type="number" step="1" inputmode="numeric" value="' + (state.extra[n] || 0) + '" aria-label="Extra ' + n + '"></div>';
+    }
+    $('setShares').innerHTML = h; $('setHint').innerHTML = '';
+    sumShares();
+  }
+  function sumShares() {
+    var s = 0, x = 0, i;
+    for (i = 0; i < POCKETS.length; i++) { s += parseFloat($('sh-' + i).value) || 0; x += parseFloat($('sx-' + i).value) || 0; }
+    $('setSum').innerHTML = Math.round(s * 10) / 10 + ' %'; $('setSum').className = s === 100 ? 'ok' : 'bad';
+    $('setSumX').innerHTML = Math.round(x * 10) / 10 + ' %'; $('setSumX').className = x === 100 ? 'ok' : 'bad';
+    return [s, x];
+  }
+
+  // ---- chips editor ----
+  function renderChips() {
+    var h = '', i;
+    for (i = 0; i < state.chips.length; i++) { h += '<button data-chipdel="' + i + '">' + esc(state.chips[i]) + ' ×</button>'; }
+    $('chipMine').innerHTML = h || '<div class="small muted">Keine Chips.</div>';
+    var add = [];
+    for (i = 0; i < CATS.length; i++) { if (state.chips.indexOf(CATS[i][0]) < 0) { add.push(CATS[i][0]); } }
+    add.sort();
+    h = '';
+    for (i = 0; i < add.length; i++) { h += '<button data-chipadd="' + add[i] + '">+ ' + add[i] + '</button>'; }
+    $('chipAdd').innerHTML = h;
+  }
+
   // ---- navigation ----
   var current = 'start';
+  var SCREENS = ['start', 'day', 'list', 'pockets', 'pdetail', 'book', 'sonntag', 'mehr', 'income', 'incedit', 'abos', 'aboedit', 'settings', 'chips'];
   function go(name) {
-    var all = ['start', 'day', 'list', 'pockets', 'pdetail', 'book', 'sonntag', 'mehr', 'settings', 'chips'], i;
-    for (i = 0; i < all.length; i++) { $('s-' + all[i]).className = 'screen' + (all[i] === name ? ' on' : ''); }
+    var i;
+    for (i = 0; i < SCREENS.length; i++) { $('s-' + SCREENS[i]).className = 'screen' + (SCREENS[i] === name ? ' on' : ''); }
     var nav = ['start', 'pockets', 'sonntag', 'mehr'];
     for (i = 0; i < nav.length; i++) { $('nav-' + nav[i]).className = nav[i] === name ? 'cur' : ''; }
     current = name;
@@ -536,6 +768,13 @@ body.noscroll #s-pockets { height: 100%; overflow: hidden; }
     else if (current === 'list') { renderList(); }
     else if (current === 'settings') { renderSettings(); }
     else if (current === 'chips') { renderChips(); }
+    else if (current === 'sonntag') { renderSonntag(); }
+    else if (current === 'income') { renderIncome(); }
+    else if (current === 'abos') { renderAbos(); }
+  }
+  function goBack() {
+    var back = { book: edit.back, pdetail: 'pockets', settings: 'mehr', chips: 'mehr', income: 'mehr', abos: 'mehr', incedit: 'income', aboedit: 'abos' };
+    if (back[current]) { go(back[current]); } else if (current !== 'start') { go('start'); }
   }
 
   // ---- toast and undo ----
@@ -550,13 +789,13 @@ body.noscroll #s-pockets { height: 100%; overflow: hidden; }
     if (!undoSnap) { return; }
     state = JSON.parse(undoSnap); undoSnap = null; save();
     $('toast').className = 'toast center';
-    if (current === 'book') { go(edit.back); } else { render(); }
+    if (current === 'book' || current === 'incedit' || current === 'aboedit') { goBack(); } else { render(); }
   }, false);
 
   // ---- actions ----
   function addBooking(amt, cat, note, dk) {
     snap();
-    state.bookings.push({ id: state.nextId++, d: dk, cat: cat, amt: amt, note: note || '' });
+    state.bookings.push({ id: nextId(), d: dk, cat: cat, amt: amt, note: note || '' });
     delete state.noSpend[dk];
     save();
     toast('Gebucht: ' + eur(amt) + ' ' + cat);
@@ -581,6 +820,10 @@ body.noscroll #s-pockets { height: 100%; overflow: hidden; }
         if ((a = t.getAttribute('data-day'))) { dayView = parseInt(a, 10); go('day'); return; }
         if ((a = t.getAttribute('data-pocket'))) { go('pdetail'); renderPocketDetail(a); return; }
         if ((a = t.getAttribute('data-pick'))) { edit.cat = a; renderCats(); updateAfter(); return; }
+        if ((a = t.getAttribute('data-inc'))) { openIncome(parseInt(a, 10)); return; }
+        if ((a = t.getAttribute('data-art'))) { incArt = a; renderArt(); return; }
+        if ((a = t.getAttribute('data-abo'))) { openAbo(parseInt(a, 10)); return; }
+        if ((a = t.getAttribute('data-int'))) { aboInt = parseInt(a, 10); renderInt(); return; }
         if ((a = t.getAttribute('data-chipdel'))) { snap(); state.chips.splice(parseInt(a, 10), 1); save(); renderChips(); toast('Chip entfernt'); return; }
         if ((a = t.getAttribute('data-chipadd'))) {
           if (state.chips.length >= 12) { toast('Höchstens 12 Chips'); return; }
@@ -617,23 +860,14 @@ body.noscroll #s-pockets { height: 100%; overflow: hidden; }
   $('dPlus').addEventListener('click', function () { shiftDate(1); }, false);
   $('dToday').addEventListener('click', function () { setDate(dkey(today0())); }, false);
   $('dYest').addEventListener('click', function () { setDate(dkey(new Date(today0().getTime() - DAY))); }, false);
-  function parseDateTxt() {
-    var m = /^(\d{1,2})[.\-\/,](\d{1,2})[.\-\/,]?(\d{2,4})?$/.exec($('bDateTxt').value.replace(/\s/g, ''));
-    if (!m) { return 0; }
-    var t = today0(), y = m[3] ? (m[3].length === 2 ? 2000 + parseInt(m[3], 10) : parseInt(m[3], 10)) : t.getFullYear();
-    var d = new Date(y, parseInt(m[2], 10) - 1, parseInt(m[1], 10));
-    if (!m[3] && d > t) { d = new Date(y - 1, d.getMonth(), d.getDate()); }
-    if (d.getDate() !== parseInt(m[1], 10) || d.getMonth() !== parseInt(m[2], 10) - 1 || d > t) { return -1; }
-    return dkey(d);
-  }
   $('bDateTxt').addEventListener('input', function () {
-    var k = parseDateTxt();
+    var k = parseDateStr($('bDateTxt').value);
     if (k > 0) { $('bHint').innerHTML = ''; setDate(k, true); }
     else if (k < 0) { $('bHint').innerHTML = 'Datum ungültig oder in der Zukunft.'; }
   }, false);
-  $('bDateTxt').addEventListener('blur', function () { var k = parseDateTxt(); if (k > 0) { $('bHint').innerHTML = ''; } setDate(k > 0 ? k : bookDk); }, false);
+  $('bDateTxt').addEventListener('blur', function () { var k = parseDateStr($('bDateTxt').value); if (k > 0) { $('bHint').innerHTML = ''; } setDate(k > 0 ? k : bookDk); }, false);
   $('bSave').addEventListener('click', function () {
-    var amt = parseAmount($('bAmt').value), ci = catInfo(edit.cat), dk = parseDateTxt() > 0 ? parseDateTxt() : bookDk;
+    var amt = parseAmount($('bAmt').value), ci = catInfo(edit.cat), k = parseDateStr($('bDateTxt').value), dk = k > 0 ? k : bookDk;
     if (!amt) { $('bHint').innerHTML = 'Betrag fehlt: tippe ihn oben ein, z. B. 12.50.'; $('bAmt').focus(); return; }
     if (!ci) { $('bHint').innerHTML = 'Kategorie fehlt: tippe eine Kategorie an.'; return; }
     if (edit.id) {
@@ -656,45 +890,69 @@ body.noscroll #s-pockets { height: 100%; overflow: hidden; }
     go(edit.back);
   }, false);
 
-  // settings
-  function renderSettings() {
-    $('setNet').value = state.income;
-    var h = '', i;
-    for (i = 0; i < POCKETS.length; i++) {
-      h += '<div class="flex between center" style="margin-top:6px"><label for="sh-' + i + '">' + POCKETS[i][0] + '</label><input class="pctin" id="sh-' + i + '" type="number" step="1" inputmode="numeric" value="' + state.shares[POCKETS[i][0]] + '"></div>';
-    }
-    $('setShares').innerHTML = h; $('setHint').innerHTML = '';
-    sumShares();
-  }
-  function sumShares() {
-    var s = 0, i;
-    for (i = 0; i < POCKETS.length; i++) { s += parseFloat($('sh-' + i).value) || 0; }
-    $('setSum').innerHTML = Math.round(s * 10) / 10 + ' %'; $('setSum').className = s === 100 ? 'ok' : 'bad';
-    return s;
-  }
-  $('setShares').addEventListener('input', sumShares, false);
-  $('setSave').addEventListener('click', function () {
-    var net = parseAmount($('setNet').value);
-    if (!net) { $('setHint').innerHTML = 'Netto fehlt.'; return; }
-    if (sumShares() !== 100) { $('setHint').innerHTML = 'Die Anteile müssen zusammen 100 % ergeben.'; return; }
-    snap();
-    state.income = net;
-    for (var i = 0; i < POCKETS.length; i++) { state.shares[POCKETS[i][0]] = parseFloat($('sh-' + i).value) || 0; }
-    save(); toast('Einstellungen gespeichert'); go('mehr');
+  // Sonntag
+  $('balSave').addEventListener('click', function () {
+    var v = parseAmount($('balAmt').value);
+    if (!v) { $('balInfo').innerHTML = '<span class="warn">Bitte den Kontostand eintippen, z. B. 512.30.</span>'; $('balAmt').focus(); return; }
+    snap(); state.balance = { d: dkey(today0()), amt: v }; save();
+    toast('Kontostand gespeichert: ' + eur(v)); renderSonntag();
   }, false);
 
-  // chips editor
-  function renderChips() {
-    var h = '', i, p;
-    for (i = 0; i < state.chips.length; i++) { h += '<button data-chipdel="' + i + '">' + esc(state.chips[i]) + ' ×</button>'; }
-    $('chipMine').innerHTML = h || '<div class="small muted">Keine Chips.</div>';
-    h = '';
-    var add = [];
-    for (i = 0; i < CATS.length; i++) { if (state.chips.indexOf(CATS[i][0]) < 0) { add.push(CATS[i][0]); } }
-    add.sort();
-    for (i = 0; i < add.length; i++) { h += '<button data-chipadd="' + add[i] + '">+ ' + add[i] + '</button>'; }
-    $('chipAdd').innerHTML = h;
-  }
+  // Einnahmen
+  $('incNew').addEventListener('click', function () { openIncome(null); }, false);
+  $('ieSave').addEventListener('click', function () {
+    var amt = parseAmount($('ieAmt').value), dk = parseDateStr($('ieDate').value);
+    if (!amt) { $('ieHint').innerHTML = 'Betrag fehlt.'; return; }
+    if (dk <= 0) { $('ieHint').innerHTML = 'Datum fehlt oder ist ungültig (TT.MM.JJJJ).'; return; }
+    snap();
+    if (incEditId) {
+      for (var i = 0; i < state.incomes.length; i++) { if (state.incomes[i].id === incEditId) { state.incomes[i].amt = amt; state.incomes[i].art = incArt; state.incomes[i].d = dk; state.incomes[i].note = $('ieNote').value; } }
+    } else {
+      state.incomes.push({ id: nextId(), d: dk, art: incArt, amt: amt, note: $('ieNote').value });
+    }
+    save(); toast('Einnahme gespeichert: ' + eur(amt) + ' ' + incArt); go('income');
+  }, false);
+  $('ieDel').addEventListener('click', function () {
+    snap();
+    for (var i = state.incomes.length - 1; i >= 0; i--) { if (state.incomes[i].id === incEditId) { state.incomes.splice(i, 1); } }
+    save(); toast('Einnahme gelöscht'); go('income');
+  }, false);
+
+  // Abos
+  $('aboNew').addEventListener('click', function () { openAbo(null); }, false);
+  $('aeSave').addEventListener('click', function () {
+    var name = $('aeName').value.replace(/^\s+|\s+$/g, ''), amt = parseAmount($('aeAmt').value), first = parseDateStr($('aeFirst').value, true);
+    var cTxt = $('aeCancel').value.replace(/\s/g, ''), cancel = cTxt ? parseDateStr(cTxt, true) : 0;
+    if (!name) { $('aeHint').innerHTML = 'Name fehlt.'; return; }
+    if (!amt) { $('aeHint').innerHTML = 'Betrag fehlt.'; return; }
+    if (first <= 0) { $('aeHint').innerHTML = 'Datum einer Abbuchung fehlt oder ist ungültig (TT.MM.JJJJ).'; return; }
+    if (cancel < 0) { $('aeHint').innerHTML = '„Kündbar bis“ ist ungültig (TT.MM.JJJJ) – oder leer lassen.'; return; }
+    snap();
+    if (aboEditId) {
+      for (var i = 0; i < state.abos.length; i++) { if (state.abos[i].id === aboEditId) { state.abos[i].name = name; state.abos[i].amt = amt; state.abos[i].every = aboInt; state.abos[i].first = first; state.abos[i].cancel = cancel; } }
+    } else {
+      state.abos.push({ id: nextId(), name: name, amt: amt, every: aboInt, first: first, cancel: cancel });
+    }
+    save(); toast('Abo gespeichert: ' + name); go('abos');
+  }, false);
+  $('aeDel').addEventListener('click', function () {
+    snap();
+    for (var i = state.abos.length - 1; i >= 0; i--) { if (state.abos[i].id === aboEditId) { state.abos.splice(i, 1); } }
+    save(); toast('Abo gelöscht'); go('abos');
+  }, false);
+
+  // settings
+  $('setShares').addEventListener('input', sumShares, false);
+  $('setSave').addEventListener('click', function () {
+    var net = parseAmount($('setNet').value), sums = sumShares();
+    if (!net) { $('setHint').innerHTML = 'Netto fehlt.'; return; }
+    if (sums[0] !== 100) { $('setHint').innerHTML = 'Die Anteile müssen zusammen 100 % ergeben.'; return; }
+    if (sums[1] !== 100) { $('setHint').innerHTML = 'Die Extra-Anteile müssen zusammen 100 % ergeben.'; return; }
+    snap();
+    state.income = net;
+    for (var i = 0; i < POCKETS.length; i++) { state.shares[POCKETS[i][0]] = parseFloat($('sh-' + i).value) || 0; state.extra[POCKETS[i][0]] = parseFloat($('sx-' + i).value) || 0; }
+    save(); toast('Einstellungen gespeichert'); go('mehr');
+  }, false);
 
   $('reset').addEventListener('click', function () { snap(); state = sample(); save(); weekOffset = 0; toast('Beispieldaten neu geladen'); }, false);
 
@@ -702,7 +960,7 @@ body.noscroll #s-pockets { height: 100%; overflow: hidden; }
   var KEYS = { 66: 'start', 80: 'pockets', 83: 'sonntag', 77: 'mehr' };
   function keyHandler(e) {
     var tag = e.target && e.target.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') { return; }
+    if (tag === 'INPUT' || tag === 'TEXTAREA') { return; }
     var k = e.keyCode || e.which;
     if (k >= 97 && k <= 122) { k -= 32; }
     if (!KEYS[k]) { return; }
@@ -717,12 +975,6 @@ body.noscroll #s-pockets { height: 100%; overflow: hidden; }
   document.addEventListener('keypress', keyHandler, true);
   document.addEventListener('keyup', keyHandler, true);
 
-  function goBack() {
-    if (current === 'book') { go(edit.back); }
-    else if (current === 'pdetail') { go('pockets'); }
-    else if (current === 'settings' || current === 'chips') { go('mehr'); }
-    else if (current !== 'start') { go('start'); }
-  }
   // swipe right on the screen = back
   var sx = null, sy = null;
   document.addEventListener('touchstart', function (e) { if (e.touches.length === 1) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, false);
@@ -743,16 +995,13 @@ body.noscroll #s-pockets { height: 100%; overflow: hidden; }
     var a = document.activeElement, t = a && a.tagName;
     if (t !== 'INPUT' && t !== 'TEXTAREA') { $('kbClose').className = 'kbclose'; }
   }, 50); }, false);
-  // tap on the button: close keyboard (mousedown so the input does not lose focus to the button first)
   $('kbClose').addEventListener('mousedown', function (e) { e.preventDefault(); closeKb(); }, false);
   $('kbClose').addEventListener('touchstart', function (e) { e.preventDefault(); closeKb(); }, false);
   $('kbClose').addEventListener('click', closeKb, false);
-  // Enter in a field also closes the keyboard
   document.addEventListener('keydown', function (e) {
     var t = e.target && e.target.tagName;
     if ((t === 'INPUT' || t === 'TEXTAREA') && (e.keyCode || e.which) === 13) { e.preventDefault(); closeKb(); }
   }, false);
-  // tapping empty space outside fields and buttons closes it too
   document.addEventListener('touchstart', function (e) {
     var t = e.target, tag = t && t.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON') { return; }
