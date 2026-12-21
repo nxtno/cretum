@@ -202,6 +202,7 @@ body.noscroll { overflow: hidden; height: 100%; }
     <input id="moRueck" type="text" placeholder="ein Satz reicht" autocomplete="off" style="width:100%;margin-top:4px">
     <div class="small" id="moRueckShow" style="margin-top:4px"></div>
   </div>
+  <div class="small muted" style="margin-bottom:8px">Tipp: Vorher unter Mehr → Wohlstand die Anlagen-Stände laut Bank eintragen.</div>
   <div class="hint small warn" id="moHint"></div>
   <button class="wide" id="moClose" style="margin-top:0">Monat abschließen</button>
   <button class="wide danger" id="moOpen">Monat wieder öffnen</button>
@@ -216,7 +217,9 @@ body.noscroll { overflow: hidden; height: 100%; }
   <button class="wide" data-go="settings">Einstellungen: Netto und Budgets</button>
   <button class="wide" data-go="chips">Schnell-Chips anpassen</button>
   <button class="wide" data-go="list">Alle Buchungen</button>
-  <div class="card" style="margin-top:12px">Ziele, Warteliste und Wohlstand kommen in <b>M5</b>.</div>
+  <button class="wide" data-go="wait">Warteliste</button>
+  <button class="wide" data-go="goals">Ziele: Notgroschen, Reisen, Schulden</button>
+  <button class="wide" data-go="wealth">Wohlstand: Anlagen und Freiheit</button>
   <div class="card">
     <div class="lbl">Prototyp</div>
     <p class="small muted">Alle Zahlen sind Beispieldaten. Deine echten Daten kommen erst in M6.</p>
@@ -260,6 +263,43 @@ body.noscroll { overflow: hidden; height: 100%; }
   <div class="flex"><button class="grow danger" id="aeDel" style="margin-right:6px">Löschen</button><button class="grow" id="aeSave">Speichern</button></div>
 </div>
 
+<!-- WARTELISTE -->
+<div class="screen" id="s-wait">
+  <div class="flex center head"><button class="back" data-go="mehr" aria-label="Zurück">&lt;</button><span class="title grow">Warteliste</span></div>
+  <div class="card" id="waitHead"></div>
+  <button class="wide" data-act="newWish" style="margin-top:0;margin-bottom:12px">+ Wunsch</button>
+  <div class="card" id="waitList"></div>
+  <div class="small muted">Wünsche über der Grenze erst eintragen, nicht kaufen. Nach der Wartezeit entscheiden: kaufen, gekauft oder gestrichen. Gestrichen = gespartes Geld.</div>
+</div>
+
+<!-- ZIELE -->
+<div class="screen" id="s-goals">
+  <div class="flex center head"><button class="back" data-go="mehr" aria-label="Zurück">&lt;</button><span class="title grow">Ziele</span></div>
+  <div class="card" id="goalNG"></div>
+  <div class="card"><div class="lbl">Reisen</div><div id="goalTrips"></div><button class="wide" data-act="newTrip">+ Reise</button></div>
+  <div class="card"><div class="lbl">Schulden</div><div id="goalDebts"></div><button class="wide" data-act="newDebt">+ Schuld</button>
+    <div class="small muted" style="margin-top:6px">Reihenfolge = Schneeball: kleinste Schuld zuerst. Ist eine weg, geht ihre Rate an die nächste.</div></div>
+</div>
+
+<!-- WOHLSTAND -->
+<div class="screen" id="s-wealth">
+  <div class="flex center head"><button class="back" data-go="mehr" aria-label="Zurück">&lt;</button><span class="title grow">Wohlstand</span></div>
+  <div class="card" id="wTop"></div>
+  <div class="card" id="wRate"></div>
+  <div class="card" id="wFree"></div>
+  <div class="card" id="wMiles"></div>
+  <div class="card"><div class="lbl">Anlagen (Stand 1x im Monat eintragen)</div><div id="wAssets"></div></div>
+  <div class="card"><div class="lbl">Einzahlungen (Sparplan und Käufe)</div><button class="wide" data-act="newDep" style="margin-top:6px">+ Einzahlung</button><div id="wDeps" style="margin-top:6px"></div></div>
+</div>
+
+<!-- FORMULAR (Wunsch, Reise, Schuld, Anlage, Einzahlung) -->
+<div class="screen" id="s-form">
+  <div class="flex center head"><button class="back" id="fBack" aria-label="Zurück">&lt;</button><span class="title grow" id="fTitle">Eintrag</span></div>
+  <div id="fBody"></div>
+  <div class="hint small warn" id="fHint"></div>
+  <div class="flex"><button class="grow danger" id="fDel" style="margin-right:6px">Löschen</button><button class="grow" id="fSave">Speichern</button></div>
+</div>
+
 <!-- EINSTELLUNGEN -->
 <div class="screen" id="s-settings">
   <div class="flex center head"><button class="back" data-go="mehr" aria-label="Zurück">&lt;</button><span class="title grow">Einstellungen</span></div>
@@ -269,6 +309,15 @@ body.noscroll { overflow: hidden; height: 100%; }
     <div class="flex between lbl" style="margin-top:10px"><span class="grow">Pocket</span><span style="width:78px;text-align:right">Anteil %</span><span style="width:78px;text-align:right">Extra %</span></div>
     <div id="setShares"></div>
     <div class="flex between" style="margin-top:8px"><span class="grow">Summe</span><b id="setSum" style="width:78px;text-align:right">100 %</b><b id="setSumX" style="width:78px;text-align:right">100 %</b></div>
+  </div>
+  <div class="card">
+    <div class="lbl">Warteliste, Ziele und Wohlstand</div>
+    <div class="flex center" style="margin-top:6px"><span class="grow">Wartetage</span><input class="pctin" id="cfWaitDays" type="number" step="1" inputmode="numeric"></div>
+    <div class="flex center" style="margin-top:6px"><span class="grow">Grenze Warteliste (€)</span><input class="pctin" id="cfWaitLimit" type="number" step="1" inputmode="numeric"></div>
+    <div class="flex center" style="margin-top:6px"><span class="grow">Notgroschen-Ziel (Monate)</span><input class="pctin" id="cfNgMonths" type="number" step="1" inputmode="numeric"></div>
+    <div class="flex center" style="margin-top:6px"><span class="grow">Rendite-Annahme p.a. (%)</span><input class="pctin" id="cfRendite" type="number" step="0.1" inputmode="decimal"></div>
+    <div class="flex center" style="margin-top:6px"><span class="grow">Entnahmerate (%)</span><input class="pctin" id="cfEntnahme" type="number" step="0.1" inputmode="decimal"></div>
+    <div class="flex center" style="margin-top:6px"><span class="grow">Jahresausgaben manuell (€, leer = aus Pockets)</span><input class="pctin" id="cfJahres" type="number" step="1" inputmode="numeric" style="width:96px"></div>
   </div>
   <div class="hint small warn" id="setHint"></div>
   <button class="wide" id="setSave">Speichern</button>
@@ -311,8 +360,7 @@ body.noscroll { overflow: hidden; height: 100%; }
     ['Sport','Alltag','Wunsch'],['Ausgehen','Alltag','Wunsch'],['Geschenke','Alltag','Wunsch'],
     ['Bildung','Alltag','Kultur'],['Kino','Alltag','Kultur'],['Ausflug','Alltag','Kultur'],
     ['Reparatur','Alltag','Unerwartet'],['Arzt','Alltag','Unerwartet'],['Sonstiges','Alltag','Unerwartet'],
-    ['Notgroschen','Notgroschen','Sparen'],['Jahreskosten','Jahreskosten','Sparen'],['Reisekasse','Reisen','Sparen'],
-    ['Investieren','Investieren','Sparen']
+    ['Notgroschen','Notgroschen','Sparen'],['Jahreskosten','Jahreskosten','Sparen'],['Reisekasse','Reisen','Sparen']
   ];
   // pocket name, type (as in v2 Einstellungen)
   var POCKETS = [['Fixkosten', 'Fix'], ['Notgroschen', 'Sparen'], ['Jahreskosten', 'Ruecklage'], ['Reisen', 'Ruecklage'], ['Investieren', 'Sparen'], ['Alltag', 'Variabel']];
@@ -369,7 +417,7 @@ body.noscroll { overflow: hidden; height: 100%; }
     var t = today0(), y = t.getFullYear(), m = t.getMonth(), b = [], id = 1;
     function on(day, cat, amt, note) { if (day <= t.getDate()) { b.push({ id: id++, d: dkey(new Date(y, m, day)), cat: cat, amt: amt, note: note || '' }); } }
     on(1, 'Miete', 790); on(1, 'Strom', 90); on(1, 'Internet', 40); on(1, 'Handy', 20); on(1, 'Versicherung', 45);
-    on(1, 'Notgroschen', 200); on(1, 'Jahreskosten', 100); on(1, 'Reisekasse', 140); on(2, 'Investieren', 100, 'ETF-Sparplan');
+    on(1, 'Notgroschen', 200); on(1, 'Jahreskosten', 100); on(1, 'Reisekasse', 140); 
     var spend = [['Lebensmittel', 38.4], ['Tanken', 45], ['Restaurant', 24.5], ['Lebensmittel', 21.9], ['Drogerie', 12.3], ['Kino', 11], ['Lebensmittel', 33.7], ['Lieferdienst', 17.8], ['Apotheke', 8.5], ['Lebensmittel', 26.2]];
     for (var i = 0; i < spend.length; i++) { on(2 + i * 3, spend[i][0], spend[i][1]); }
     var none = {};
@@ -384,13 +432,20 @@ body.noscroll { overflow: hidden; height: 100%; }
       shares: { Fixkosten: 50, Notgroschen: 10, Jahreskosten: 5, Reisen: 7, Investieren: 6, Alltag: 22 },
       extra: { Fixkosten: 0, Notgroschen: 50, Jahreskosten: 0, Reisen: 0, Investieren: 30, Alltag: 20 },
       bookings: b, incomes: inc, abos: abos, balance: null, noSpend: none, nextId: id, weeks: {}, months: {},
-      chips: ['Lebensmittel', 'Tanken', 'Restaurant', 'Drogerie', 'Lieferdienst', 'Kino'] };
+      chips: ['Lebensmittel', 'Tanken', 'Restaurant', 'Drogerie', 'Lieferdienst', 'Kino'],
+      deposits: [{ id: id++, d: dkey(new Date(y, m, Math.min(2, t.getDate()))), asset: 'ETF Welt', amt: 70, note: 'Sparplan' },
+                 { id: id++, d: dkey(new Date(y, m, Math.min(2, t.getDate()))), asset: 'ETF 2', amt: 30, note: 'Sparplan' }],
+      wishes: [{ id: id++, d: dkey(new Date(y, m, Math.max(1, t.getDate() - 7))), name: 'Kopfhörer', price: 129, status: 'wartet' },
+               { id: id++, d: dkey(new Date(y, m, Math.max(1, t.getDate() - 1))), name: 'Jacke', price: 89, status: 'wartet' }],
+      trips: [{ id: id++, name: 'Thailand', cost: 3000, saved: 140, until: dkey(new Date(y + 1, 9, 1)) }],
+      debts: [{ id: id++, name: 'Beispiel Kredit', rest: 1800, zins: 1.5, rate: 100 }, { id: id++, name: 'Beispiel Rechnung', rest: 120, zins: 0, rate: 40 }] };
   }
   function load() {
     try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) { state = null; }
     if (!state || !state.bookings) { state = sample(); save(); }
     if (!state.weeks) { state.weeks = {}; }
     if (!state.months) { state.months = {}; }
+    migrateM5();
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
   function snap() { undoSnap = JSON.stringify(state); }
@@ -433,6 +488,7 @@ body.noscroll { overflow: hidden; height: 100%; }
       if (ci && pil.hasOwnProperty(ci[2])) { pil[ci[2]] += bk.amt; }
       if (p === 'Alltag' && bk.d === todayK) { spentToday += bk.amt; }
     }
+    ist.Investieren += invMonth(ymOf(todayK));   // Cockpit C13: deposits from Wohlstand
     var monthDone = t.getDate() / daysInMonth;   // Cockpit F3
     // status per pocket (Cockpit F9:F14)
     var ampel = 'GRÜN';
@@ -499,7 +555,9 @@ body.noscroll { overflow: hidden; height: 100%; }
     var c = calc(), i;
     $('monthName').innerHTML = MONTHS[c.t.getMonth()] + ' ' + c.t.getFullYear();
     var rw = routineWeek(), sh = $('startHint'), vz;
+    sh.setAttribute('data-go', 'sonntag');
     if (!weekDone(rw.key)) { sh.innerHTML = '<div class="flex between center"><span><b class="warn">Sonntags-Routine offen</b><br><span class="small muted">Woche ' + weekLabel(rw) + '</span></span><b>&gt;</b></div>'; sh.style.display = ''; }
+    else if (wishCounts().decide) { sh.innerHTML = '<div class="flex between center"><span><b class="warn">Warteliste: ' + wishCounts().decide + ' zu entscheiden</b><br><span class="small muted">Wartezeit ist um</span></span><b>&gt;</b></div>'; sh.setAttribute('data-go', 'wait'); sh.style.display = ''; }
     else if (monthToClose()) { sh.innerHTML = '<div class="flex between center"><span><b class="warn">Monatsabschluss offen</b><br><span class="small muted">' + ymName(monthToClose()) + '</span></span><b>&gt;</b></div>'; sh.style.display = ''; }
     else if ((vz = state.weeks[rw.key].vorsatz)) { sh.innerHTML = '<span class="small"><span class="muted">Vorsatz der Woche:</span> ' + esc(vz) + '</span>'; sh.style.display = ''; }
     else { sh.style.display = 'none'; }
@@ -674,6 +732,302 @@ body.noscroll { overflow: hidden; height: 100%; }
   }
 
 
+
+  // ---- M5: Warteliste, Ziele, Wohlstand (ported from v2 sheets Warteliste, Ziele, Wohlstand) ----
+  var ASSET_DEFAULT = [['Notgroschen', 'Tagesgeld/Pocket'], ['Reise-Pocket', 'Tagesgeld/Pocket'], ['ETF Welt', 'ETF'], ['ETF 2', 'ETF'], ['Aktien', 'Aktie'], ['Krypto', 'Krypto'], ['Altersvorsorge', 'Altersvorsorge'], ['Sonstiges', 'Sonstiges']];
+  var CFG_DEFAULT = { waitDays: 5, waitLimit: 50, ngMonths: 3, rendite: 5, entnahme: 4, jahresManual: 0 };
+  var WISH_ST = ['wartet', 'kaufen', 'gekauft', 'gestrichen'];
+  function migrateM5() {
+    var i, k;
+    if (!state.cfg) { state.cfg = {}; }
+    for (k in CFG_DEFAULT) { if (CFG_DEFAULT.hasOwnProperty(k) && state.cfg[k] === undefined) { state.cfg[k] = CFG_DEFAULT[k]; } }
+    if (!state.assets) { state.assets = []; for (i = 0; i < ASSET_DEFAULT.length; i++) { state.assets.push({ name: ASSET_DEFAULT[i][0], type: ASSET_DEFAULT[i][1], stand: null }); } }
+    if (!state.deposits) { state.deposits = []; }
+    if (!state.wishes) { state.wishes = []; }
+    if (!state.trips) { state.trips = []; }
+    if (!state.debts) { state.debts = []; }
+    // investments are no longer a booking category: move old "Investieren" bookings to Wohlstand deposits
+    for (i = state.bookings.length - 1; i >= 0; i--) {
+      var b = state.bookings[i];
+      if (String(b.cat).toLowerCase() === 'investieren') { state.deposits.push({ id: state.nextId++, d: b.d, asset: 'Sonstiges', amt: b.amt, note: b.note || 'aus Buchung' }); state.bookings.splice(i, 1); }
+    }
+    for (i = state.chips.length - 1; i >= 0; i--) { if (!catInfo(state.chips[i])) { state.chips.splice(i, 1); } }
+  }
+  function assetType(name) { for (var i = 0; i < state.assets.length; i++) { if (state.assets[i].name === name) { return state.assets[i].type; } } return ''; }
+  // a deposit counts as investment (Sparrate, pocket Investieren) unless it goes to a pocket or is an old holding (note "Altb...")
+  function isInvest(dp) { return assetType(dp.asset) !== 'Tagesgeld/Pocket' && !/^altb/i.test(dp.note || '') && !!assetType(dp.asset); }
+  function invMonth(ym) {
+    var s = 0, i;
+    for (i = 0; i < state.deposits.length; i++) { if (ymOf(state.deposits[i].d) === ym && isInvest(state.deposits[i])) { s += state.deposits[i].amt; } }
+    return s;
+  }
+  function incomeMonth(ym) {
+    var s = 0, i;
+    for (i = 0; i < state.incomes.length; i++) { if (ymOf(state.incomes[i].d) === ym) { s += state.incomes[i].amt; } }
+    return s;
+  }
+  function addMonths(ym, n) { var x = Math.floor(ym / 100) * 12 + ym % 100 - 1 + n; return Math.floor(x / 12) * 100 + x % 12 + 1; }
+  function num(v) { v = String(v === null || v === undefined ? '' : v).replace(/\s/g, '').replace(',', '.'); if (v === '') { return null; } var n = parseFloat(v); return isNaN(n) ? null : n; }
+  function round1(x) { return Math.round(x * 10) / 10; }
+
+  function wishInfo(w, t) {
+    var ab = new Date(kdate(w.d).getTime() + state.cfg.waitDays * DAY);
+    ab = new Date(ab.getFullYear(), ab.getMonth(), ab.getDate());
+    if (w.status && w.status !== 'wartet') { return { ab: ab, text: w.status, decide: false, wait: false }; }
+    if (t >= ab) { return { ab: ab, text: 'Entscheiden!', decide: true, wait: false }; }
+    return { ab: ab, text: 'noch ' + Math.round((ab - t) / DAY) + ' Tage', decide: false, wait: true };
+  }
+  function wishCounts() {
+    var t = today0(), r = { decide: 0, wait: 0, saved: 0 }, i;
+    for (i = 0; i < state.wishes.length; i++) {
+      var w = state.wishes[i], inf = wishInfo(w, t);
+      if (inf.decide) { r.decide++; } if (inf.wait) { r.wait++; }
+      if (w.status === 'gestrichen') { r.saved += w.price; }
+    }
+    return r;
+  }
+  // debts: months to pay off (Ziele E) and snowball rank (Ziele F)
+  function debtMonths(d) {
+    if (!d.rest || !d.rate || d.rate <= 0) { return ''; }
+    var z = (d.zins || 0) / 100;
+    if (z === 0) { return Math.ceil(d.rest / d.rate); }
+    if (z / 12 * d.rest >= d.rate) { return 'Rate zu klein'; }
+    return Math.ceil(-Math.log(1 - z / 12 * d.rest / d.rate) / Math.log(1 + z / 12));
+  }
+  function debtRank(d) {
+    if (!d.rest) { return ''; }
+    var r = 1, i;
+    for (i = 0; i < state.debts.length; i++) { var o = state.debts[i]; if (o !== d && o.rest > 0 && o.rest < d.rest) { r++; } }
+    return r;
+  }
+  function yearsFree(N, F, r, S) {
+    if (F <= 0) { return 0; }
+    if (N >= F) { return 0; }
+    if (S <= 0) { return 'nie'; }
+    return round1((N < 0 ? -N / S : 0) + (r === 0 ? (F - Math.max(0, N)) / S : Math.log((F * r + S) / (Math.max(0, N) * r + S)) / Math.log(1 + r)));
+  }
+  function wealth() {
+    var c = calc(), t = c.t, ym = ymOf(dkey(t)), cfg = state.cfg, sh = state.shares, i, j;
+    var assets = [], verm = 0, inv = 0, einz = 0;
+    for (i = 0; i < state.assets.length; i++) {
+      var a = state.assets[i], e = 0;
+      for (j = 0; j < state.deposits.length; j++) { if (state.deposits[j].asset === a.name) { e += state.deposits[j].amt; } }
+      if (i === 0 || i === 1) {   // Notgroschen and Reise-Pocket also get the bookings of their pocket (v2 Wohlstand B40/B41)
+        for (j = 0; j < state.bookings.length; j++) { var ci = catInfo(state.bookings[j].cat); if (ci && ci[1] === (i === 0 ? 'Notgroschen' : 'Reisen')) { e += state.bookings[j].amt; } }
+      }
+      var wert = a.stand !== null && a.stand !== undefined ? a.stand : e;
+      assets.push({ name: a.name, type: a.type, einz: e, stand: a.stand, wert: wert });
+      verm += wert; einz += e;
+      if (a.type !== 'Tagesgeld/Pocket') { inv += e; }
+    }
+    var schulden = 0, rateSum = 0;
+    for (i = 0; i < state.debts.length; i++) { schulden += state.debts[i].rest || 0; rateSum += state.debts[i].rate || 0; }
+    var netto = verm - schulden;
+    var jahres = cfg.jahresManual > 0 ? cfg.jahresManual : state.income * (sh.Fixkosten + sh.Jahreskosten + sh.Reisen + sh.Alltag) / 100 * 12;
+    var entn = cfg.entnahme / 100, rend = cfg.rendite / 100, freiheit = entn === 0 ? 0 : jahres / entn;
+    var fort = freiheit <= 0 ? 0 : Math.max(0, Math.min(1, netto / freiheit));
+    // Sparrate: Soll = share Investieren, Ist = this month, Schnitt = last 3 months / months with income
+    var soll = (sh.Investieren || 0) / 100, ist = c.basis ? c.ist.Investieren / c.basis : 0, sum3 = 0, mInc = 0;
+    for (i = 0; i < 3; i++) { var mm = addMonths(ym, -i); sum3 += invMonth(mm); if (incomeMonth(mm) > 0) { mInc++; } }
+    var schnitt = c.basis ? sum3 / Math.max(1, mInc) / c.basis : 0, sparJahr = schnitt * c.basis * 12;
+    var years = yearsFree(netto, freiheit, rend, sparJahr), sc = [], pcts = [0.03, 0.1, 0.2];
+    for (i = 0; i < pcts.length; i++) { sc.push({ p: pcts[i], m: pcts[i] * c.basis, y: yearsFree(netto, freiheit, rend, pcts[i] * c.basis * 12) }); }
+    // Notgroschen goal (Ziele B4:B8)
+    var ngMonthly = state.income * (sh.Fixkosten + sh.Jahreskosten + sh.Alltag) / 100, ngZiel = Math.round(ngMonthly * cfg.ngMonths), ngStand = assets[0] ? assets[0].wert : 0;
+    var ngStatus = ngZiel === 0 ? 'Ziel fehlt' : (ngStand >= ngZiel ? 'VOLL' : 'AUFBAU');
+    var miles = [[ngStatus === 'VOLL', 'Notgroschen voll'], [schulden === 0 && verm > 0, 'Schuldenfrei'], [inv >= 1000, '1.000 € investiert'], [inv >= 10000, '10.000 € investiert'],
+      [netto >= 50000, '50.000 € Nettovermögen'], [freiheit > 0 && fort >= 0.25, '25 % der Freiheitszahl'], [freiheit > 0 && fort >= 0.5, '50 % der Freiheitszahl'], [freiheit > 0 && fort >= 1, 'FINANZIELL FREI']];
+    return { assets: assets, verm: verm, schulden: schulden, rateSum: rateSum, netto: netto, jahres: jahres, freiheit: freiheit, fort: fort, inv: inv, einz: einz,
+      soll: soll, ist: ist, schnitt: schnitt, sparJahr: sparJahr, years: years, sc: sc, rend: rend, entn: entn,
+      ngMonthly: ngMonthly, ngZiel: ngZiel, ngStand: ngStand, ngStatus: ngStatus, ngFehlt: Math.max(0, ngZiel - ngStand), miles: miles };
+  }
+  window.KK_wealth = wealth;
+
+  // ---- render: Warteliste ----
+  function renderWait() {
+    var t = today0(), wc = wishCounts(), list = state.wishes.slice(), h = '', i;
+    $('waitHead').innerHTML = line('Zu entscheiden', wc.decide, wc.decide ? 'warn' : '') + line('Wartet noch', wc.wait) + line('Gespart durch Verzicht', eur(wc.saved, 0), 'ok') +
+      '<div class="small muted" style="margin-top:4px">Grenze ' + eur(state.cfg.waitLimit, 0) + ' · Wartezeit ' + state.cfg.waitDays + ' Tage</div>';
+    list.sort(function (a, b) { var A = wishInfo(a, t), B = wishInfo(b, t); return (B.decide - A.decide) || ((A.text === 'gekauft' || A.text === 'gestrichen') - (B.text === 'gekauft' || B.text === 'gestrichen')) || b.d - a.d; });
+    for (i = 0; i < list.length; i++) {
+      var w = list[i], inf = wishInfo(w, t), cls = inf.decide ? 'warn' : (w.status === 'gestrichen' ? 'ok' : 'muted');
+      h += '<div class="row tap" data-wish="' + w.id + '"><div class="flex"><span class="grow">' + esc(w.name) + '</span><span class="num">' + eur(w.price, 0) + '</span></div>' +
+        '<div class="small"><span class="muted">' + dshort(w.d) + ' · ab ' + dshort(dkey(inf.ab)) + '</span> · <b class="' + cls + '">' + inf.text + '</b></div></div>';
+    }
+    $('waitList').innerHTML = h || '<div class="small muted">Keine Wünsche. Gut so.</div>';
+  }
+  // ---- render: Ziele ----
+  function renderGoals() {
+    var W = wealth(), t = today0(), h = '', i;
+    $('goalNG').innerHTML = '<div class="flex between center"><span class="lbl">Notgroschen</span><span class="status ' + (W.ngStatus === 'VOLL' ? 'ok' : 'warn') + '">' + W.ngStatus + '</span></div>' +
+      line('Ziel (' + state.cfg.ngMonths + ' Monatsausgaben)', eur(W.ngZiel, 0)) + line('Stand', eur(W.ngStand, 0)) + pbar(W.ngZiel ? W.ngStand / W.ngZiel : 0) +
+      line('Fehlt', eur(W.ngFehlt, 0)) + '<div class="small muted" style="margin-top:4px">Monatsausgaben = Netto × (Fixkosten + Jahreskosten + Alltag) = ' + eur(W.ngMonthly, 0) + '. Stand aus Wohlstand, Anlage Notgroschen.</div>';
+    var ts = 0;
+    for (i = 0; i < state.trips.length; i++) {
+      var tr = state.trips[i], rate = '';
+      if (tr.until) { var u = kdate(tr.until); rate = Math.max(0, tr.cost - (tr.saved || 0)) / Math.max(1, (u.getFullYear() - t.getFullYear()) * 12 + u.getMonth() - t.getMonth()); ts += rate; }
+      h += '<div class="row tap" data-trip="' + tr.id + '"><div class="flex"><span class="grow">' + esc(tr.name) + '</span><span class="num">' + eur(tr.saved || 0, 0) + ' / ' + eur(tr.cost, 0) + '</span></div>' + pbar(tr.cost ? (tr.saved || 0) / tr.cost : 0) +
+        '<div class="small muted" style="margin-top:2px">' + (tr.until ? 'bis ' + dfull(tr.until) + ' · ' + eur(rate, 0) + ' pro Monat' : 'kein Datum') + '</div></div>';
+    }
+    $('goalTrips').innerHTML = (h || '<div class="small muted" style="margin-top:4px">Noch keine Reise.</div>') + (state.trips.length ? line('Summe pro Monat', eur(ts, 0)) : '');
+    var ds = state.debts.slice(); ds.sort(function (a, b) { return (debtRank(a) || 99) - (debtRank(b) || 99); }); h = '';
+    for (i = 0; i < ds.length; i++) {
+      var d = ds[i], mo = debtMonths(d);
+      h += '<div class="row tap" data-debt="' + d.id + '"><div class="flex"><span class="muted" style="width:26px">' + debtRank(d) + '.</span><span class="grow">' + esc(d.name) + '</span><span class="num">' + eur(d.rest) + '</span></div>' +
+        '<div class="small muted" style="margin-left:26px">' + (d.zins ? String(d.zins).replace('.', ',') + ' % Zins' : 'ohne Zins') + (d.rate ? ' · Rate ' + eur(d.rate, 0) : ' · keine Rate') + (mo !== '' ? ' · <span class="' + (mo === 'Rate zu klein' ? 'bad' : '') + '">' + (mo === 'Rate zu klein' ? mo : mo + ' Monate') + '</span>' : '') + '</div></div>';
+    }
+    $('goalDebts').innerHTML = (h || '<div class="small muted" style="margin-top:4px">Keine Schulden.</div>') + (state.debts.length ? line('Summe', eur(W.schulden)) + line('Raten pro Monat', eur(W.rateSum, 0)) : '');
+  }
+  // ---- render: Wohlstand ----
+  function renderWealth() {
+    var W = wealth(), h = '', i;
+    $('wTop').innerHTML = line('Vermögen', eur(W.verm, 0)) + line('Schulden', eur(W.schulden, 0)) + line('Nettovermögen', eur(W.netto, 0), W.netto < 0 ? 'bad' : 'ok') +
+      line('Freiheitszahl', eur(W.freiheit, 0)) + pbar(W.fort) + '<div class="small muted" style="margin-top:2px">' + pct(W.fort) + ' geschafft · investiert gesamt ' + eur(W.inv, 0) + '</div>';
+    $('wRate').innerHTML = '<div class="lbl">Sparrate (Investieren)</div>' + line('Soll', pct(W.soll)) + line('Ist diesen Monat', (Math.round(W.ist * 1000) / 10 + ' %').replace('.', ','), W.ist >= W.soll ? 'ok' : 'warn') +
+      line('Schnitt (max. 3 Monate)', (Math.round(W.schnitt * 1000) / 10 + ' %').replace('.', ',')) +
+      '<div class="small muted" style="margin-top:4px">' + (W.soll ? (W.ist >= W.soll ? 'Soll erreicht. ' : 'Unter Soll. ') : '') + 'Nächstes Ziel: ' + pct(W.soll + 0.01) + ' (+1 % pro Quartal)</div>';
+    var sc = '';
+    for (i = 0; i < W.sc.length; i++) { sc += '<div class="flex between small" style="margin-top:4px"><span>Sparrate ' + pct(W.sc[i].p) + ' (' + eur(W.sc[i].m, 0) + '/Monat)</span><b>' + (W.sc[i].y === 'nie' ? 'nie' : String(W.sc[i].y).replace('.', ',') + ' J.') + '</b></div>'; }
+    $('wFree').innerHTML = '<div class="lbl">Freiheits-Rechner</div>' + line('Jahresausgaben', eur(W.jahres, 0)) + line('Entnahmerate', (state.cfg.entnahme + ' %').replace('.', ',')) +
+      line('Rendite p.a.', (state.cfg.rendite + ' %').replace('.', ',')) + line('Sparen pro Jahr', eur(W.sparJahr, 0)) +
+      line('Jahre bis frei', W.years === 'nie' ? 'nie' : String(W.years).replace('.', ','), 'warn') + '<div class="lbl" style="margin-top:8px">Szenarien</div>' + sc;
+    var ms = '';
+    for (i = 0; i < W.miles.length; i++) { ms += '<div class="flex small" style="margin-top:4px"><b class="' + (W.miles[i][0] ? 'ok' : 'muted') + '" style="width:26px">' + (W.miles[i][0] ? '✓' : '–') + '</b><span class="' + (W.miles[i][0] ? '' : 'muted') + '">' + W.miles[i][1] + '</span></div>'; }
+    $('wMiles').innerHTML = '<div class="lbl">Meilensteine</div>' + ms;
+    for (i = 0; i < W.assets.length; i++) {
+      var a = W.assets[i], diff = a.wert - a.einz;
+      h += '<div class="row tap" data-asset="' + i + '"><div class="flex"><span class="grow">' + esc(a.name) + '</span><span class="num">' + eur(a.wert, 0) + '</span></div>' +
+        '<div class="small muted">' + a.type + ' · eingezahlt ' + eur(a.einz, 0) + (a.stand !== null && a.stand !== undefined ? ' · <span class="' + (diff < 0 ? 'bad' : 'ok') + '">' + (diff >= 0 ? '+' : '') + eur(diff, 0) + (a.einz ? ' (' + (diff >= 0 ? '+' : '') + pct(diff / a.einz) + ')' : '') + '</span>' : ' · Stand leer = eingezahlt') + '</div></div>';
+    }
+    $('wAssets').innerHTML = h + line('Summe', eur(W.verm, 0));
+    var dl = state.deposits.slice().sort(function (a, b) { return b.d - a.d || b.id - a.id; }); h = '';
+    for (i = 0; i < dl.length && i < 30; i++) {
+      var dp = dl[i];
+      h += '<div class="row flex tap" data-dep="' + dp.id + '"><span class="muted" style="width:76px">' + dshort(dp.d) + '</span><span class="grow">' + esc(dp.asset) + (dp.note ? ' <span class="muted small">' + esc(dp.note) + '</span>' : '') + (isInvest(dp) ? '' : ' <span class="small muted">(keine Sparrate)</span>') + '</span><span class="num">' + eur(dp.amt) + '</span></div>';
+    }
+    $('wDeps').innerHTML = h || '<div class="small muted">Noch keine Einzahlungen.</div>';
+  }
+
+  // ---- generic form (wish, trip, debt, asset, deposit) ----
+  var form = null;
+  function findById(list, id) { for (var i = 0; i < list.length; i++) { if (list[i].id === id) { return list[i]; } } return null; }
+  function removeById(list, id) { for (var i = list.length - 1; i >= 0; i--) { if (list[i].id === id) { list.splice(i, 1); } } }
+  function openForm(spec) { form = spec; $('fHint').innerHTML = ''; go('form'); }
+  function renderForm() {
+    if (!form) { return; }
+    var h = '', i, j;
+    $('fTitle').innerHTML = form.title;
+    for (i = 0; i < form.fields.length; i++) {
+      var f = form.fields[i], v = form.vals[f.id];
+      if (f.type === 'tiles') {
+        h += '<div class="field"><span class="lbl">' + f.label + '</span><div class="cgrid flex wrap">';
+        for (j = 0; j < f.options.length; j++) { h += '<button data-ftile="' + i + '|' + j + '"' + (String(v) === String(f.options[j]) ? ' class="sel"' : '') + '>' + esc(f.options[j]) + '</button>'; }
+        h += '</div></div>';
+      } else {
+        var isNum = f.type === 'amount' || f.type === 'num';
+        h += '<div class="field"><label class="lbl" for="f-' + f.id + '">' + f.label + '</label><input id="f-' + f.id + '"' + (f.type === 'amount' ? ' class="amount"' : '') +
+          ' type="' + (isNum ? 'number' : 'text') + '"' + (isNum ? ' step="0.01" inputmode="decimal"' : '') + ' autocomplete="off" placeholder="' + (f.ph || '') + '" value="' + esc(v === null || v === undefined ? '' : v) + '"></div>';
+      }
+    }
+    $('fBody').innerHTML = h;
+    $('fDel').style.display = form.onDelete ? '' : 'none';
+    $('fBack').setAttribute('data-go', form.back);
+  }
+  function readForm() { for (var i = 0; i < form.fields.length; i++) { var f = form.fields[i]; if (f.type !== 'tiles' && $('f-' + f.id)) { form.vals[f.id] = $('f-' + f.id).value; } } }
+  function dateVal(v, allowFuture, required) {
+    if (!String(v || '').replace(/\s/g, '')) { return required ? -2 : 0; }
+    var k = parseDateStr(v, allowFuture); return k > 0 ? k : -1;
+  }
+
+  function openWish(id) {
+    var w = id ? findById(state.wishes, id) : null;
+    openForm({ title: w ? 'Wunsch ändern' : 'Neuer Wunsch', back: 'wait',
+      fields: [{ id: 'name', label: 'Wunsch / Notiz', type: 'text', ph: 'z. B. Kopfhörer' }, { id: 'price', label: 'Preis (€)', type: 'amount', ph: '0,00' },
+        { id: 'd', label: 'Eingetragen am (TT.MM.JJJJ)', type: 'text' }, { id: 'status', label: 'Status', type: 'tiles', options: WISH_ST }],
+      vals: { name: w ? w.name : '', price: w ? w.price : '', d: dfull(w ? w.d : dkey(today0())), status: w ? w.status : 'wartet' },
+      onSave: function (v) {
+        var price = parseAmount(v.price), d = dateVal(v.d, false, true), name = String(v.name).replace(/^\s+|\s+$/g, '');
+        if (!name) { return 'Bitte den Wunsch eintragen.'; }
+        if (!price) { return 'Preis fehlt.'; }
+        if (d < 0) { return 'Datum fehlt oder ist ungültig.'; }
+        if (!w && price < state.cfg.waitLimit) { $('fHint').innerHTML = ''; }
+        var o = w || { id: nextId() };
+        o.name = name; o.price = price; o.d = d; o.status = v.status;
+        if (!w) { state.wishes.push(o); }
+        return '';
+      },
+      onDelete: w ? function () { removeById(state.wishes, w.id); } : null });
+  }
+  function openTrip(id) {
+    var tr = id ? findById(state.trips, id) : null;
+    openForm({ title: tr ? 'Reise ändern' : 'Neue Reise', back: 'goals',
+      fields: [{ id: 'name', label: 'Reise', type: 'text', ph: 'z. B. Thailand' }, { id: 'cost', label: 'Kosten (€)', type: 'amount', ph: '0' },
+        { id: 'saved', label: 'Schon dafür gespart (€)', type: 'num', ph: '0' }, { id: 'until', label: 'Bis (TT.MM.JJJJ, optional)', type: 'text' }],
+      vals: { name: tr ? tr.name : '', cost: tr ? tr.cost : '', saved: tr ? tr.saved : '', until: tr && tr.until ? dfull(tr.until) : '' },
+      onSave: function (v) {
+        var name = String(v.name).replace(/^\s+|\s+$/g, ''), cost = parseAmount(v.cost), saved = num(v.saved) || 0, until = dateVal(v.until, true, false);
+        if (!name) { return 'Name fehlt.'; }
+        if (!cost) { return 'Kosten fehlen.'; }
+        if (until < 0) { return 'Datum ungültig (TT.MM.JJJJ).'; }
+        var o = tr || { id: nextId() };
+        o.name = name; o.cost = cost; o.saved = Math.max(0, saved); o.until = until;
+        if (!tr) { state.trips.push(o); }
+        return '';
+      },
+      onDelete: tr ? function () { removeById(state.trips, tr.id); } : null });
+  }
+  function openDebt(id) {
+    var d = id ? findById(state.debts, id) : null;
+    openForm({ title: d ? 'Schuld ändern' : 'Neue Schuld', back: 'goals',
+      fields: [{ id: 'name', label: 'Gläubiger', type: 'text' }, { id: 'rest', label: 'Restschuld (€)', type: 'amount', ph: '0,00' },
+        { id: 'zins', label: 'Zins pro Jahr (%)', type: 'num', ph: '0' }, { id: 'rate', label: 'Rate pro Monat (€, optional)', type: 'num', ph: '0' }],
+      vals: { name: d ? d.name : '', rest: d ? d.rest : '', zins: d ? d.zins : '', rate: d ? d.rate : '' },
+      onSave: function (v) {
+        var name = String(v.name).replace(/^\s+|\s+$/g, ''), rest = num(v.rest);
+        if (!name) { return 'Gläubiger fehlt.'; }
+        if (rest === null || rest < 0) { return 'Restschuld fehlt.'; }
+        var o = d || { id: nextId() };
+        o.name = name; o.rest = Math.round(rest * 100) / 100; o.zins = Math.max(0, num(v.zins) || 0); o.rate = Math.max(0, num(v.rate) || 0);
+        if (!d) { state.debts.push(o); }
+        return '';
+      },
+      onDelete: d ? function () { removeById(state.debts, d.id); } : null });
+  }
+  function openAsset(i) {
+    var a = state.assets[i];
+    openForm({ title: 'Anlage: ' + esc(a.name), back: 'wealth',
+      fields: [{ id: 'name', label: 'Name', type: 'text' }, { id: 'stand', label: 'Stand laut Bank (€, leer = eingezahlt)', type: 'num', ph: 'leer' }],
+      vals: { name: a.name, stand: a.stand === null || a.stand === undefined ? '' : a.stand },
+      onSave: function (v) {
+        var name = String(v.name).replace(/^\s+|\s+$/g, ''), st = num(v.stand), k;
+        if (!name) { return 'Name fehlt.'; }
+        for (k = 0; k < state.assets.length; k++) { if (k !== i && state.assets[k].name === name) { return 'Diesen Namen gibt es schon.'; } }
+        for (k = 0; k < state.deposits.length; k++) { if (state.deposits[k].asset === a.name) { state.deposits[k].asset = name; } }
+        a.name = name; a.stand = st === null ? null : Math.round(st * 100) / 100;
+        return '';
+      }, onDelete: null });
+  }
+  function openDep(id) {
+    var dp = id ? findById(state.deposits, id) : null, names = [], k;
+    for (k = 0; k < state.assets.length; k++) { names.push(state.assets[k].name); }
+    openForm({ title: dp ? 'Einzahlung ändern' : 'Neue Einzahlung', back: 'wealth',
+      fields: [{ id: 'amt', label: 'Betrag (€)', type: 'amount', ph: '0,00' }, { id: 'asset', label: 'Anlage', type: 'tiles', options: names },
+        { id: 'd', label: 'Datum (TT.MM.JJJJ)', type: 'text' }, { id: 'note', label: 'Notiz („Altbestand“ = zählt nicht zur Sparrate)', type: 'text', ph: 'z. B. Sparplan' }],
+      vals: { amt: dp ? dp.amt : '', asset: dp ? dp.asset : (names[2] || names[0]), d: dfull(dp ? dp.d : dkey(today0())), note: dp ? dp.note : '' },
+      onSave: function (v) {
+        var amt = parseAmount(v.amt), d = dateVal(v.d, false, true);
+        if (!amt) { return 'Betrag fehlt.'; }
+        if (d < 0) { return 'Datum fehlt oder ist ungültig.'; }
+        var bl = blockedMonth(d) || (dp && blockedMonth(dp.d));
+        if (bl) { return bl; }
+        var o = dp || { id: nextId() };
+        o.amt = amt; o.asset = v.asset; o.d = d; o.note = String(v.note || '').replace(/^\s+|\s+$/g, '');
+        if (!dp) { state.deposits.push(o); }
+        return '';
+      },
+      onDelete: dp ? function () { removeById(state.deposits, dp.id); } : null });
+  }
+
   // ---- M4: Sonntags-Routine, Serie, Monatsabschluss ----
   // routine week = Mon..Sun of the most recent Sunday (today, if today is Sunday)
   function routineWeek(t) {
@@ -720,6 +1074,7 @@ body.noscroll { overflow: hidden; height: 100%; }
       ist[p] += b.amt;
       if (ci && pil.hasOwnProperty(ci[2])) { pil[ci[2]] += b.amt; }
     }
+    ist.Investieren += invMonth(ym);
     var mo = state.months[ym] || {}, goalDefault = soll.Notgroschen + soll.Investieren;
     var spent = pil.Notwendig + pil.Wunsch + pil.Kultur + pil.Unerwartet;
     return { ym: ym, salary: salary, extras: extras, basis: basis, einnahmen: salary + extras > 0 ? salary + extras : basis, planOnly: salary + extras === 0,
@@ -823,6 +1178,7 @@ body.noscroll { overflow: hidden; height: 100%; }
       h = '<div class="card"><div class="flex between center"><span>Gesamtstatus</span><span class="status ' + ampelClass(c.ampel) + '">' + c.ampel + '</span></div>' + stl + '</div>' +
         '<div class="card">' + line('Alltag diese Woche', eur(ws.alltag)) + line('Ausgaben gesamt (ohne Sparen)', eur(ws.all)) +
         line('Wochenbudget ab jetzt', eur(c.weekV2, 0)) + line('Abos in den nächsten 7 Tagen', eur(c.abosWeek, 0)) +
+        (wishCounts().decide ? '<div class="row flex tap" data-go="wait" style="margin-top:4px"><span class="grow warn">Warteliste: ' + wishCounts().decide + ' zu entscheiden</span><b>&gt;</b></div>' : '') +
         (c.cancelSoon ? '<div class="warn small" style="margin-top:4px">' + c.cancelSoon + 'x Kündigungsfrist in den nächsten 30 Tagen (Mehr → Abos)</div>' : '') + '</div>' +
         '<div class="card"><div class="lbl">Wofür ging das Geld diese Woche?</div>' + pr + '</div>';
     } else if (soStep === 5) {
@@ -950,6 +1306,8 @@ body.noscroll { overflow: hidden; height: 100%; }
   // ---- settings ----
   function renderSettings() {
     $('setNet').value = state.income;
+    $('cfWaitDays').value = state.cfg.waitDays; $('cfWaitLimit').value = state.cfg.waitLimit; $('cfNgMonths').value = state.cfg.ngMonths;
+    $('cfRendite').value = state.cfg.rendite; $('cfEntnahme').value = state.cfg.entnahme; $('cfJahres').value = state.cfg.jahresManual || '';
     var h = '', i;
     for (i = 0; i < POCKETS.length; i++) {
       var n = POCKETS[i][0];
@@ -983,7 +1341,7 @@ body.noscroll { overflow: hidden; height: 100%; }
 
   // ---- navigation ----
   var current = 'start';
-  var SCREENS = ['start', 'day', 'list', 'pockets', 'pdetail', 'book', 'sonntag', 'mehr', 'income', 'incedit', 'abos', 'aboedit', 'settings', 'chips', 'month'];
+  var SCREENS = ['start', 'day', 'list', 'pockets', 'pdetail', 'book', 'sonntag', 'mehr', 'income', 'incedit', 'abos', 'aboedit', 'settings', 'chips', 'month', 'wait', 'goals', 'wealth', 'form'];
   function go(name) {
     var i;
     if (name === 'day' && (current === 'start' || current === 'sonntag')) { dayBack = current; $('dayBackBtn').setAttribute('data-go', dayBack); }
@@ -1007,9 +1365,13 @@ body.noscroll { overflow: hidden; height: 100%; }
     else if (current === 'income') { renderIncome(); }
     else if (current === 'abos') { renderAbos(); }
     else if (current === 'month') { renderMonth(); }
+    else if (current === 'wait') { renderWait(); }
+    else if (current === 'goals') { renderGoals(); }
+    else if (current === 'wealth') { renderWealth(); }
+    else if (current === 'form') { renderForm(); }
   }
   function goBack() {
-    var back = { book: edit.back, day: dayBack, month: 'sonntag', pdetail: 'pockets', settings: 'mehr', chips: 'mehr', income: incBack, abos: 'mehr', incedit: 'income', aboedit: 'abos' };
+    var back = { form: form ? form.back : 'mehr', wait: 'mehr', goals: 'mehr', wealth: 'mehr', book: edit.back, day: dayBack, month: 'sonntag', pdetail: 'pockets', settings: 'mehr', chips: 'mehr', income: incBack, abos: 'mehr', incedit: 'income', aboedit: 'abos' };
     if (current === 'sonntag' && soStep) { soStep--; renderSonntag(); return; }
     if (back[current]) { go(back[current]); } else if (current !== 'start') { go('start'); }
   }
@@ -1074,6 +1436,12 @@ body.noscroll { overflow: hidden; height: 100%; }
           snap(); state.chips.push(a); save(); renderChips(); toast('Chip hinzugefügt: ' + a); return;
         }
         if ((a = t.getAttribute('data-month'))) { monthView = parseInt(a, 10); go('month'); return; }
+        if ((a = t.getAttribute('data-ftile'))) { readForm(); var fp = a.split('|'), ff = form.fields[+fp[0]]; form.vals[ff.id] = ff.options[+fp[1]]; renderForm(); return; }
+        if ((a = t.getAttribute('data-wish'))) { openWish(parseInt(a, 10)); return; }
+        if ((a = t.getAttribute('data-trip'))) { openTrip(parseInt(a, 10)); return; }
+        if ((a = t.getAttribute('data-debt'))) { openDebt(parseInt(a, 10)); return; }
+        if ((a = t.getAttribute('data-asset'))) { openAsset(parseInt(a, 10)); return; }
+        if ((a = t.getAttribute('data-dep'))) { openDep(parseInt(a, 10)); return; }
         if ((a = t.getAttribute('data-act'))) { soAction(a); return; }
         if ((a = t.getAttribute('data-go'))) { go(a); return; }
       }
@@ -1145,6 +1513,10 @@ body.noscroll { overflow: hidden; height: 100%; }
   function soAction(a) {
     if (a === 'soStart') { soStep = 1; renderSonntag(); window.scrollTo(0, 0); }
     else if (a === 'soInc') { go('income'); }
+    else if (a === 'newWish') { openWish(null); }
+    else if (a === 'newTrip') { openTrip(null); }
+    else if (a === 'newDebt') { openDebt(null); }
+    else if (a === 'newDep') { openDep(null); }
     else if (a === 'soBal') {
       var v = parseAmount($('balAmt').value);
       if (!v) { $('soHint').innerHTML = 'Bitte den Kontostand eintippen, z. B. 512.30.'; $('balAmt').focus(); return; }
@@ -1168,6 +1540,14 @@ body.noscroll { overflow: hidden; height: 100%; }
   $('moOpen').addEventListener('click', function () {
     snap(); state.months[monthView].closed = 0; save(); toast(ymName(monthView) + ' wieder offen'); renderMonth();
   }, false);
+
+  $('fSave').addEventListener('click', function () {
+    readForm(); snap();
+    var err = form.onSave(form.vals);
+    if (err) { $('fHint').innerHTML = err; return; }
+    save(); toast('Gespeichert'); go(form.back);
+  }, false);
+  $('fDel').addEventListener('click', function () { if (!form.onDelete) { return; } snap(); form.onDelete(); save(); toast('Gelöscht'); go(form.back); }, false);
 
   // Einnahmen
   $('incNew').addEventListener('click', function () { openIncome(null); }, false);
@@ -1221,6 +1601,9 @@ body.noscroll { overflow: hidden; height: 100%; }
     if (sums[1] !== 100) { $('setHint').innerHTML = 'Die Extra-Anteile müssen zusammen 100 % ergeben.'; return; }
     snap();
     state.income = net;
+    var cf = { waitDays: num($('cfWaitDays').value), waitLimit: num($('cfWaitLimit').value), ngMonths: num($('cfNgMonths').value), rendite: num($('cfRendite').value), entnahme: num($('cfEntnahme').value) };
+    for (var ck in cf) { if (cf.hasOwnProperty(ck) && cf[ck] !== null && cf[ck] >= 0) { state.cfg[ck] = cf[ck]; } }
+    state.cfg.jahresManual = Math.max(0, num($('cfJahres').value) || 0);
     for (var i = 0; i < POCKETS.length; i++) { state.shares[POCKETS[i][0]] = parseFloat($('sh-' + i).value) || 0; state.extra[POCKETS[i][0]] = parseFloat($('sx-' + i).value) || 0; }
     save(); toast('Einstellungen gespeichert'); go('mehr');
   }, false);
