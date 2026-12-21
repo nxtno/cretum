@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1A1918">
+<title>Kakeibo-Kompass</title>
+<style>
+html { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #1A1918; color: #ECE8E1; font-family: "Slate Pro", sans-serif; font-size: 17px; line-height: 1.35; -webkit-text-size-adjust: 100%; }
+.screen { display: none; padding: 12px 12px 80px 12px; }
+.screen.on { display: block; }
+.muted { color: #9A958C; }
+.small { font-size: 12px; }
+.lbl { font-size: 14px; color: #9A958C; }
+.ok { color: #7FB77E; } .warn { color: #E0B45A; } .bad { color: #E07A6F; }
+.flex { display: -webkit-box; display: -webkit-flex; display: flex; }
+.between { -webkit-box-pack: justify; -webkit-justify-content: space-between; justify-content: space-between; }
+.center { -webkit-box-align: center; -webkit-align-items: center; align-items: center; }
+.grow { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; min-width: 0; }
+.wrap { -webkit-flex-wrap: wrap; flex-wrap: wrap; }
+.card { background: #24221F; border: 1px solid #3A3733; border-radius: 4px; padding: 12px; margin-bottom: 12px; }
+.hero { font-size: 40px; font-weight: bold; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.mid { font-size: 22px; font-weight: bold; font-variant-numeric: tabular-nums; }
+.title { font-size: 20px; font-weight: bold; }
+.status { font-size: 14px; font-weight: bold; letter-spacing: 0.05em; padding: 2px 8px; border: 1px solid #3A3733; border-radius: 4px; }
+button, input, select { font-family: inherit; font-size: 17px; color: #ECE8E1; background: #1A1918; border: 1px solid #3A3733; border-radius: 4px; min-height: 44px; padding: 6px 10px; }
+select { background-color: #1A1918; color: #ECE8E1; }
+button { cursor: pointer; }
+button:active { background: #3A3733; }
+button:focus, input:focus, select:focus { outline: 2px solid #E0B45A; outline-offset: 1px; }
+button.sel { border-color: #E0B45A; color: #E0B45A; }
+.amount { width: 100%; font-size: 28px; text-align: right; font-variant-numeric: tabular-nums; }
+.chips button { margin: 6px 6px 0 0; }
+.pillar { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; margin: 6px 6px 0 0; padding: 6px 2px; font-size: 15px; }
+.pillar:last-child { margin-right: 0; }
+.wide { width: 100%; margin-top: 12px; }
+.mbar { height: 8px; background: #3A3733; border-radius: 4px; margin-top: 6px; overflow: hidden; }
+.mbar div { height: 8px; background: #ECE8E1; }
+.day { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; text-align: center; font-size: 13px; padding: 4px 0; min-height: 52px; margin: 0 2px; }
+.dot { display: block; font-size: 18px; font-weight: bold; margin-top: 2px; }
+.row { padding: 8px 0; border-bottom: 1px solid #3A3733; }
+.row:last-child { border-bottom: 0; }
+.tap { cursor: pointer; }
+.bar { font-family: monospace; letter-spacing: -1px; color: #9A958C; margin: 0 8px; white-space: nowrap; }
+.num { min-width: 70px; text-align: right; font-variant-numeric: tabular-nums; }
+.actionbar { position: fixed; left: 0; right: 0; bottom: 0; background: #24221F; border-top: 1px solid #3A3733; padding: 6px; }
+.actionbar button { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; margin: 0 3px; background: #24221F; border-color: #24221F; font-size: 15px; }
+.actionbar button.cur { border-color: #3A3733; background: #1A1918; }
+kbd { font-family: monospace; font-size: 11px; color: #9A958C; border: 1px solid #3A3733; border-radius: 3px; padding: 0 3px; margin-right: 4px; }
+.head { margin-bottom: 12px; }
+.back { min-width: 44px; margin-right: 8px; }
+.field { margin-bottom: 12px; }
+.field input, .field select { width: 100%; }
+.grp { margin-top: 8px; }
+.grp .lbl { display: block; margin-top: 6px; }
+.grp button { margin: 4px 4px 0 0; font-size: 15px; min-height: 40px; padding: 4px 8px; }
+.toast { position: fixed; left: 12px; right: 12px; bottom: 70px; background: #ECE8E1; color: #1A1918; border-radius: 4px; padding: 8px 12px; display: none; }
+.toast.on { display: -webkit-box; display: -webkit-flex; display: flex; }
+.toast button { background: #ECE8E1; color: #1A1918; border-color: #1A1918; min-height: 36px; }
+.hint { min-height: 18px; }
+.donuts { -webkit-flex-wrap: wrap; flex-wrap: wrap; }
+.donut { width: 33.33%; text-align: center; padding: 4px 2px; cursor: pointer; font-size: 15px; line-height: 1.25; }
+body.noscroll { overflow: hidden; height: 100%; }
+body.noscroll #s-pockets { height: 100%; overflow: hidden; }
+.donut svg { display: block; margin: 0 auto; }
+.cgrid { margin: 0 -3px; }
+.cgrid button { width: 33.33%; margin: 0; border-width: 3px; border-color: #1A1918; background: #24221F; font-size: 15px; padding: 6px 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cgrid button.sel { background: #1A1918; color: #E0B45A; outline: 2px solid #E0B45A; outline-offset: -5px; }
+.kbclose { position: fixed; right: 8px; top: 8px; display: none; background: #24221F; border-color: #E0B45A; color: #E0B45A; font-size: 15px; z-index: 5; }
+.kbclose.on { display: block; }
+.danger { border-color: #E07A6F; color: #E07A6F; }
+.pctin { width: 80px; text-align: right; }
+</style>
+</head>
+<body>
+
+<!-- START -->
+<div class="screen on" id="s-start">
+  <div class="card">
+    <div class="flex between center">
+      <span class="lbl" id="monthName">Monat</span>
+      <span class="status" id="ampel">GRÜN</span>
+    </div>
+    <div class="flex between" style="margin-top:6px">
+      <div><div class="lbl">Heute frei</div><div class="hero" id="dayFree">0,00 €</div></div>
+      <div style="text-align:right"><div class="lbl">Woche noch</div><div class="mid" id="weekFree">0 €</div></div>
+    </div>
+    <div class="flex between small muted" style="margin-top:10px">
+      <span id="dayCount">Tag 1 von 31</span><span id="monthRest">Alltag-Rest 0 €</span>
+    </div>
+    <div class="mbar"><div id="monthBar" style="width:0%"></div></div>
+  </div>
+
+  <div class="card">
+    <label class="lbl" for="amt">Betrag tippen, dann Kategorie antippen</label>
+    <input class="amount" id="amt" type="number" step="0.01" inputmode="decimal" placeholder="0,00" autocomplete="off">
+    <div class="cgrid flex wrap" id="quick" style="margin-top:6px"></div>
+    <div class="hint small warn" id="hint" aria-live="polite"></div>
+    <button class="wide" id="more">Andere Kategorie, Datum oder Notiz …</button>
+  </div>
+
+  <div class="card">
+    <div class="flex between center"><span class="lbl">Heute gebucht</span><button id="allBk" style="min-height:36px;font-size:14px">Alle Buchungen</button></div>
+    <div id="todayList"></div>
+  </div>
+
+  <div class="card">
+    <div class="flex between center">
+      <button id="wPrev" aria-label="Woche zurück">&lt;</button>
+      <span class="lbl" id="wLabel">Diese Woche</span>
+      <button id="wNext" aria-label="Woche vor">&gt;</button>
+    </div>
+    <div class="flex" id="week" style="margin-top:8px"></div>
+    <div class="small muted" style="margin-top:6px">Tag antippen: Buchungen sehen, nachtragen oder „nichts ausgegeben“ setzen.<br><span class="ok">●</span> im Budget &nbsp; <span class="bad">●</span> drüber &nbsp; <span class="ok">○</span> nichts ausgegeben &nbsp; · offen</div>
+  </div>
+</div>
+
+<!-- TAG -->
+<div class="screen" id="s-day">
+  <div class="flex center head"><button class="back" data-go="start" aria-label="Zurück">&lt;</button><span class="title grow" id="dayTitle">Tag</span></div>
+  <div class="card"><div id="dayList"></div><div class="mid" style="margin-top:6px" id="daySum"></div></div>
+  <button class="wide" id="dayNone" style="margin-top:0">Nichts ausgegeben</button>
+  <button class="wide" id="dayBook">Für diesen Tag buchen …</button>
+</div>
+
+<!-- ALLE BUCHUNGEN -->
+<div class="screen" id="s-list">
+  <div class="flex center head"><button class="back" data-go="start" aria-label="Zurück">&lt;</button><span class="title grow">Buchungen</span></div>
+  <div class="card">
+    <div class="flex center">
+      <button id="lPrev" aria-label="Zurück" style="min-width:56px">&lt;</button>
+      <span class="grow" style="text-align:center;font-weight:bold" id="lPeriod">Monat</span>
+      <button id="lNext" aria-label="Vor" style="min-width:56px">&gt;</button>
+    </div>
+    <div class="flex" style="margin-top:6px"><button class="grow" id="lModeM" style="margin-right:6px">Monat</button><button class="grow" id="lModeY">Jahr</button></div>
+    <input id="lSearch" type="text" placeholder="Suchen: Kategorie, Notiz oder Betrag …" autocomplete="off" style="width:100%;margin-top:6px">
+    <div class="flex between small muted" style="margin-top:6px"><span id="lCount">0 Buchungen</span><span id="lSum">0,00 €</span></div>
+  </div>
+  <div class="small muted" style="margin-bottom:8px">Antippen zum Ändern oder Löschen.</div>
+  <div class="card" id="allList"></div>
+</div>
+
+<!-- POCKETS -->
+<div class="screen" id="s-pockets">
+  <div class="flex center head"><span class="title grow">Pockets</span><span class="status" id="ampel2">GRÜN</span></div>
+  <div class="card"><div class="flex donuts" id="donuts"></div></div>
+  <div class="small muted">Antippen für Kategorien · Budget unter Mehr → Einstellungen</div>
+</div>
+
+<!-- POCKET DETAIL -->
+<div class="screen" id="s-pdetail">
+  <div class="flex center head"><button class="back" data-go="pockets" aria-label="Zurück">&lt;</button><span class="title grow" id="pdTitle">Pocket</span></div>
+  <div class="card" id="pdHead"></div>
+  <div class="card" id="pdList"></div>
+</div>
+
+<!-- BUCHEN -->
+<div class="screen" id="s-book">
+  <div class="flex center head"><button class="back" id="bBack" aria-label="Zurück">&lt;</button><span class="title grow" id="bTitle">Buchen</span></div>
+  <div class="field"><label class="lbl" for="bAmt">Betrag</label><input id="bAmt" class="amount" type="number" step="0.01" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+  <div class="field"><div class="flex between center"><span class="lbl">Kategorie</span><b id="bCatShow" class="warn">keine</b></div>
+    <div class="cgrid flex wrap" id="catGrid"></div>
+    <button class="wide" id="bAllCats" style="margin-top:6px;min-height:36px;font-size:14px">Alle Kategorien zeigen</button></div>
+  <div class="field"><label class="lbl" for="bDateTxt">Datum (Pfeile, Knopf oder TT.MM. tippen)</label>
+    <div class="flex center"><button id="dMinus" aria-label="Einen Tag zurück" style="min-width:56px">&lt;</button>
+      <input id="bDateTxt" class="grow" type="text" placeholder="TT.MM." style="text-align:center;margin:0 6px" autocomplete="off">
+      <button id="dPlus" aria-label="Einen Tag vor" style="min-width:56px">&gt;</button></div>
+    <div class="flex" style="margin-top:6px"><button class="grow" id="dToday" style="margin-right:6px">heute</button><button class="grow" id="dYest">gestern</button></div>
+    <div class="small muted" id="dLabel" style="margin-top:4px"></div></div>
+  <div class="field"><label class="lbl" for="bNote">Notiz</label><input id="bNote" type="text" placeholder="optional" autocomplete="off"></div>
+  <div class="card" id="afterBox"><span class="lbl">Danach heute frei</span> <b id="after">–</b></div>
+  <div class="hint small warn" id="bHint" aria-live="polite"></div>
+  <div class="flex"><button class="grow danger" id="bDel" style="margin-right:6px;display:none">Löschen</button><button class="grow" id="bSave">Speichern</button></div>
+</div>
+
+<!-- SONNTAG -->
+<div class="screen" id="s-sonntag">
+  <div class="flex center head"><span class="title grow">Sonntag</span></div>
+  <div class="card">Die Sonntags-Routine mit den 4 Kakeibo-Fragen kommt in <b>M4</b>.</div>
+</div>
+
+<!-- MEHR -->
+<div class="screen" id="s-mehr">
+  <div class="flex center head"><span class="title grow">Mehr</span></div>
+  <button class="wide" data-go="settings" style="margin-top:0">Einstellungen: Netto und Budgets</button>
+  <button class="wide" data-go="chips">Schnell-Chips anpassen</button>
+  <button class="wide" data-go="list">Alle Buchungen</button>
+  <div class="card" style="margin-top:12px">Ziele, Warteliste, Abos und Wohlstand kommen in <b>M5</b>.</div>
+  <div class="card">
+    <div class="lbl">Prototyp</div>
+    <p class="small muted">Alle Zahlen sind Beispieldaten. Deine echten Daten kommen erst in M6.</p>
+    <button class="wide" id="reset" style="margin-top:0">Beispieldaten neu laden</button>
+  </div>
+</div>
+
+<!-- EINSTELLUNGEN -->
+<div class="screen" id="s-settings">
+  <div class="flex center head"><button class="back" data-go="mehr" aria-label="Zurück">&lt;</button><span class="title grow">Einstellungen</span></div>
+  <div class="card">
+    <div class="field"><label class="lbl" for="setNet">Netto-Gehalt pro Monat (€)</label><input id="setNet" type="number" step="0.01" inputmode="decimal" autocomplete="off"></div>
+    <div class="lbl">Anteile der Pockets (%)</div>
+    <div id="setShares"></div>
+    <div class="flex between" style="margin-top:8px"><span>Summe</span><b id="setSum">100 %</b></div>
+  </div>
+  <div class="hint small warn" id="setHint"></div>
+  <button class="wide" id="setSave">Speichern</button>
+</div>
+
+<!-- CHIPS -->
+<div class="screen" id="s-chips">
+  <div class="flex center head"><button class="back" data-go="mehr" aria-label="Zurück">&lt;</button><span class="title grow">Schnell-Chips</span></div>
+  <div class="card"><div class="lbl">Deine Chips (antippen = entfernen, höchstens 12)</div><div class="chips flex wrap" id="chipMine"></div></div>
+  <div class="card"><div class="lbl">Hinzufügen</div><div class="grp" id="chipAdd"></div></div>
+</div>
+
+<button id="kbClose" class="kbclose">Tastatur ausblenden ✓</button>
+<div class="toast center" id="toast"><span class="grow" id="toastText"></span><button id="undo">Rückgängig</button></div>
+
+<div class="actionbar flex">
+  <button data-go="start" id="nav-start"><kbd>B</kbd>Start</button>
+  <button data-go="pockets" id="nav-pockets"><kbd>P</kbd>Pockets</button>
+  <button data-go="sonntag" id="nav-sonntag"><kbd>S</kbd>Sonntag</button>
+  <button data-go="mehr" id="nav-mehr"><kbd>M</kbd>Mehr</button>
+</div>
+
+<script>
+(function () {
+  var KEY = 'kk_proto_v2';
+  var DAY = 86400000;
+  var MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+  var WD = ['Mo','Di','Mi','Do','Fr','Sa','So'];
+  var WDL = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+
+  // Categories from cockpit v2: name, pocket, pillar
+  var CATS = [
+    ['Miete','Fixkosten','Notwendig'],['Strom','Fixkosten','Notwendig'],['Internet','Fixkosten','Notwendig'],
+    ['Handy','Fixkosten','Notwendig'],['Versicherung','Fixkosten','Notwendig'],['Kredit','Fixkosten','Notwendig'],
+    ['Abos','Fixkosten','Wunsch'],['Auto','Fixkosten','Notwendig'],['Bahn','Fixkosten','Notwendig'],
+    ['Lebensmittel','Alltag','Notwendig'],['Drogerie','Alltag','Notwendig'],['Tanken','Alltag','Notwendig'],
+    ['Apotheke','Alltag','Notwendig'],['Restaurant','Alltag','Wunsch'],['Lieferdienst','Alltag','Wunsch'],
+    ['Kleidung','Alltag','Wunsch'],['Elektronik','Alltag','Wunsch'],['Hobby','Alltag','Wunsch'],
+    ['Sport','Alltag','Wunsch'],['Ausgehen','Alltag','Wunsch'],['Geschenke','Alltag','Wunsch'],
+    ['Bildung','Alltag','Kultur'],['Kino','Alltag','Kultur'],['Ausflug','Alltag','Kultur'],
+    ['Reparatur','Alltag','Unerwartet'],['Arzt','Alltag','Unerwartet'],['Sonstiges','Alltag','Unerwartet'],
+    ['Notgroschen','Notgroschen','Sparen'],['Jahreskosten','Jahreskosten','Sparen'],['Reisekasse','Reisen','Sparen'],
+    ['Investieren','Investieren','Sparen']
+  ];
+  var PILLARS = ['Notwendig', 'Wunsch', 'Kultur', 'Unerwartet', 'Sparen'];
+  var POCKETS = [['Fixkosten', 'Fix'], ['Notgroschen', 'Sparen'], ['Jahreskosten', 'Ruecklage'], ['Reisen', 'Ruecklage'], ['Investieren', 'Sparen'], ['Alltag', 'Variabel']];
+  var PILLAR_DEFAULT = { Notwendig: 'Lebensmittel', Wunsch: 'Ausgehen', Kultur: 'Ausflug', Unerwartet: 'Sonstiges' };
+
+  var state, undoSnap = null, toastTimer = null, weekOffset = 0;
+  var edit = { id: null, cat: '', back: 'start' }, dayView = null;
+
+  function $(id) { return document.getElementById(id); }
+  function today0() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+  function dkey(d) { return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+  function kdate(k) { return new Date(Math.floor(k / 10000), Math.floor(k / 100) % 100 - 1, k % 100); }
+  function dshort(k) { var d = kdate(k); return WDL[d.getDay()] + ' ' + pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.'; }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function catInfo(name) {
+    for (var i = 0; i < CATS.length; i++) { if (CATS[i][0].toLowerCase() === String(name).toLowerCase()) { return CATS[i]; } }
+    return null;
+  }
+  function parseAmount(v) {
+    v = String(v || '').replace(/\s/g, '').replace(',', '.');
+    var n = parseFloat(v);
+    return isNaN(n) || n <= 0 ? 0 : Math.round(n * 100) / 100;
+  }
+  function eur(n, dec) {
+    var neg = n < 0, s = Math.abs(n).toFixed(dec === 0 ? 0 : 2), parts = s.split('.'), int = parts[0], out = '';
+    while (int.length > 3) { out = '.' + int.substr(int.length - 3) + out; int = int.substr(0, int.length - 3); }
+    return (neg ? '-' : '') + int + out + (parts[1] ? ',' + parts[1] : '') + ' €';
+  }
+  function pct(n) { return Math.round(n * 100) + ' %'; }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+
+  function sample() {
+    var t = today0(), y = t.getFullYear(), m = t.getMonth(), b = [], id = 1;
+    function on(day, cat, amt, note) { if (day <= t.getDate()) { b.push({ id: id++, d: dkey(new Date(y, m, day)), cat: cat, amt: amt, note: note || '' }); } }
+    on(1, 'Miete', 790); on(1, 'Strom', 90); on(1, 'Internet', 40); on(1, 'Handy', 20); on(1, 'Versicherung', 45);
+    on(1, 'Notgroschen', 200); on(1, 'Jahreskosten', 100); on(1, 'Reisekasse', 140);
+    var spend = [['Lebensmittel', 38.4], ['Tanken', 45], ['Restaurant', 24.5], ['Lebensmittel', 21.9], ['Drogerie', 12.3], ['Kino', 11], ['Lebensmittel', 33.7], ['Lieferdienst', 17.8], ['Apotheke', 8.5], ['Lebensmittel', 26.2]];
+    for (var i = 0; i < spend.length; i++) { on(2 + i * 3, spend[i][0], spend[i][1]); }
+    var none = {};
+    if (t.getDate() > 4) { none[dkey(new Date(y, m, t.getDate() - 2))] = 1; }
+    return { income: 2000, shares: { Fixkosten: 50, Notgroschen: 10, Jahreskosten: 5, Reisen: 7, Investieren: 6, Alltag: 22 },
+      bookings: b, noSpend: none, nextId: id, chips: ['Lebensmittel', 'Tanken', 'Restaurant', 'Drogerie', 'Lieferdienst', 'Kino'] };
+  }
+  function load() {
+    try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) { state = null; }
+    if (!state || !state.bookings) { state = sample(); save(); }
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  // every change: snapshot first, then change, then toast with undo
+  function snap() { undoSnap = JSON.stringify(state); }
+
+  // ---- calculations ----
+  function calc() {
+    var t = today0(), y = t.getFullYear(), m = t.getMonth();
+    var last = new Date(y, m + 1, 0), daysInMonth = last.getDate(), daysLeft = daysInMonth - t.getDate() + 1;
+    var mFrom = dkey(new Date(y, m, 1)), mTo = dkey(last);
+    var soll = {}, ist = {}, i;
+    for (i = 0; i < POCKETS.length; i++) { soll[POCKETS[i][0]] = state.income * (state.shares[POCKETS[i][0]] || 0) / 100; ist[POCKETS[i][0]] = 0; }
+    var todayK = dkey(t), spentToday = 0, perDay = {};
+    for (i = 0; i < state.bookings.length; i++) {
+      var bk = state.bookings[i], ci = catInfo(bk.cat), p = ci ? ci[1] : 'Alltag';
+      if (p === 'Alltag') { perDay[bk.d] = (perDay[bk.d] || 0) + bk.amt; }
+      if (bk.d < mFrom || bk.d > mTo) { continue; }
+      ist[p] += bk.amt;
+      if (p === 'Alltag' && bk.d === todayK) { spentToday += bk.amt; }
+    }
+    var aSoll = soll.Alltag, aRest = aSoll - ist.Alltag;
+    var dayBudget = Math.max(0, aRest + spentToday) / daysLeft;
+    var dayFree = dayBudget - spentToday;
+    var wd = (t.getDay() + 6) % 7, daysLeftWeek = Math.min(7 - wd, daysLeft);
+    var weekFree = Math.min(aRest, dayBudget * daysLeftWeek - spentToday);
+    var monthDone = t.getDate() / daysInMonth;
+    var ampel = 'GRÜN';
+    for (i = 0; i < POCKETS.length; i++) {
+      var n = POCKETS[i][0], typ = POCKETS[i][1];
+      if (typ === 'Fix' || typ === 'Variabel') {
+        if (ist[n] > soll[n] + 0.001) { ampel = 'ROT'; }
+        else if (typ === 'Variabel' && soll[n] > 0 && ist[n] / soll[n] > monthDone + 0.1 && ampel !== 'ROT') { ampel = 'GELB'; }
+      }
+    }
+    if (dayFree < 0 && ampel === 'GRÜN') { ampel = 'GELB'; }
+    return { t: t, soll: soll, ist: ist, aSoll: aSoll, aRest: aRest, dayBudget: dayBudget, dayFree: dayFree, weekFree: weekFree,
+      monthDone: monthDone, ampel: ampel, perDay: perDay, wd: wd, day: t.getDate(), daysInMonth: daysInMonth };
+  }
+  function ampelClass(a) { return a === 'ROT' ? 'bad' : (a === 'GELB' ? 'warn' : 'ok'); }
+  function bar(r, len) { var n = Math.round(Math.max(0, Math.min(1, r)) * len), s = '', i; for (i = 0; i < len; i++) { s += i < n ? '|' : '.'; } return s; }
+
+  function bookingRow(b, showDate) {
+    return '<div class="row flex tap" data-edit="' + b.id + '">' + (showDate ? '<span class="muted" style="width:76px">' + dshort(b.d) + '</span>' : '') +
+      '<span class="grow">' + esc(b.cat) + (b.note ? ' <span class="muted small">' + esc(b.note) + '</span>' : '') + '</span><span class="num">' + eur(b.amt) + '</span></div>';
+  }
+  function sorted() { return state.bookings.slice().sort(function (a, b) { return b.d - a.d || b.id - a.id; }); }
+
+  // ---- render ----
+  function renderStart() {
+    var c = calc(), i;
+    $('monthName').innerHTML = MONTHS[c.t.getMonth()] + ' ' + c.t.getFullYear();
+    $('ampel').innerHTML = c.ampel; $('ampel').className = 'status ' + ampelClass(c.ampel);
+    $('dayFree').innerHTML = eur(c.dayFree); $('dayFree').className = 'hero' + (c.dayFree < 0 ? ' bad' : '');
+    $('weekFree').innerHTML = eur(c.weekFree, 0); $('weekFree').className = 'mid' + (c.weekFree < 0 ? ' bad' : '');
+    $('dayCount').innerHTML = 'Tag ' + c.day + ' von ' + c.daysInMonth + ' · noch ' + (c.daysInMonth - c.day) + ' Tage';
+    $('monthRest').innerHTML = 'Alltag-Rest ' + eur(c.aRest, 0);
+    $('monthBar').style.width = Math.round(c.monthDone * 100) + '%';
+    var h = '';
+    for (i = 0; i < state.chips.length; i++) { h += '<button data-cat="' + esc(state.chips[i]) + '">' + esc(state.chips[i]) + '</button>'; }
+    h += '<button data-go="chips" aria-label="Chips anpassen">+ Chip</button>';
+    $('quick').innerHTML = h;
+    var tk = dkey(c.t), l = '', s = sorted();
+    for (i = 0; i < s.length; i++) { if (s[i].d === tk) { l += bookingRow(s[i], false); } }
+    $('todayList').innerHTML = l || '<div class="small muted">Heute noch nichts gebucht.</div>';
+    renderWeek(c);
+  }
+  function renderWeek(c) {
+    var mon = new Date(c.t.getTime() - c.wd * DAY + weekOffset * 7 * DAY), w = '', i;
+    var sun = new Date(mon.getTime() + 6 * DAY);
+    $('wLabel').innerHTML = weekOffset === 0 ? 'Diese Woche' : pad(mon.getDate()) + '.' + pad(mon.getMonth() + 1) + '. – ' + pad(sun.getDate()) + '.' + pad(sun.getMonth() + 1) + '.';
+    $('wNext').disabled = weekOffset >= 0;
+    for (i = 0; i < 7; i++) {
+      var d = new Date(mon.getTime() + i * DAY), k = dkey(d), mark = '·', cls = 'muted', future = d > c.t;
+      if (!future) {
+        if (c.perDay[k]) { mark = '●'; cls = c.perDay[k] > c.dayBudget * 1.0001 ? 'bad' : 'ok'; }
+        else if (state.noSpend[k]) { mark = '○'; cls = 'ok'; }
+      }
+      w += '<button class="day' + (k === dkey(c.t) ? ' sel' : '') + '"' + (future ? ' disabled' : ' data-day="' + k + '"') + '>' + WD[i] + '<br>' + d.getDate() + '<span class="dot ' + cls + '">' + mark + '</span></button>';
+    }
+    $('week').innerHTML = w;
+  }
+  function renderDay() {
+    var k = dayView, s = sorted(), l = '', sum = 0, i;
+    $('dayTitle').innerHTML = dshort(k) + kdate(k).getFullYear();
+    for (i = 0; i < s.length; i++) { if (s[i].d === k) { l += bookingRow(s[i], false); sum += s[i].amt; } }
+    $('dayList').innerHTML = l || '<div class="small muted">Keine Buchungen an diesem Tag.</div>';
+    $('daySum').innerHTML = l ? 'Summe ' + eur(sum) : '';
+    $('dayNone').innerHTML = state.noSpend[k] ? '„Nichts ausgegeben“ entfernen' : 'Nichts ausgegeben';
+    $('dayNone').disabled = !!l;
+  }
+  // filter: month or whole year (< > steps), plus keyword search over category, note and amount
+  var lf = { mode: 'm', y: 0, m: 0 };
+  function renderList() {
+    if (!lf.y) { var t0 = today0(); lf.y = t0.getFullYear(); lf.m = t0.getMonth(); }
+    var t = today0(), from, to;
+    if (lf.mode === 'm') { from = lf.y * 10000 + (lf.m + 1) * 100; to = from + 31; $('lPeriod').innerHTML = MONTHS[lf.m] + ' ' + lf.y; }
+    else { from = lf.y * 10000; to = lf.y * 10000 + 1231; $('lPeriod').innerHTML = 'Jahr ' + lf.y; }
+    $('lNext').disabled = lf.mode === 'm' ? (lf.y * 12 + lf.m >= t.getFullYear() * 12 + t.getMonth()) : (lf.y >= t.getFullYear());
+    $('lModeM').className = 'grow' + (lf.mode === 'm' ? ' sel' : '');
+    $('lModeY').className = 'grow' + (lf.mode === 'y' ? ' sel' : '');
+    var words = $('lSearch').value.toLowerCase().replace(',', '.').split(/\s+/), s = sorted(), l = '', i, j, n = 0, sum = 0;
+    for (i = 0; i < s.length; i++) {
+      var b = s[i];
+      if (b.d < from || b.d > to) { continue; }
+      var hay = (b.cat + ' ' + (b.note || '') + ' ' + b.amt.toFixed(2) + ' ' + dshort(b.d)).toLowerCase(), ok = true;
+      for (j = 0; j < words.length; j++) { if (words[j] && hay.indexOf(words[j]) < 0) { ok = false; break; } }
+      if (!ok) { continue; }
+      l += bookingRow(b, true); n++; sum += b.amt;
+    }
+    $('lCount').innerHTML = n + (n === 1 ? ' Buchung' : ' Buchungen');
+    $('lSum').innerHTML = 'Summe ' + eur(sum);
+    $('allList').innerHTML = l || '<div class="small muted">Keine Buchungen für diese Auswahl.</div>';
+  }
+  function stepList(n) {
+    if (lf.mode === 'm') { var x = lf.y * 12 + lf.m + n; lf.y = Math.floor(x / 12); lf.m = x % 12; } else { lf.y += n; }
+    renderList();
+  }
+  // thin ring; size in px
+  function donut(r, cls, size) {
+    size = size || 88;
+    var c = size / 2, sw = 4, R = c - sw, C = 2 * Math.PI * R, f = Math.max(0, Math.min(1, r)), fs = Math.round(size / 5.5);
+    var col = cls === 'bad' ? '#E07A6F' : (cls === 'warn' ? '#E0B45A' : '#7FB77E');
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '"><circle cx="' + c + '" cy="' + c + '" r="' + R + '" fill="none" stroke="#3A3733" stroke-width="' + sw + '"/>' +
+      (f > 0 ? '<circle cx="' + c + '" cy="' + c + '" r="' + R + '" fill="none" stroke="' + col + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-dasharray="' + (C * f).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 ' + c + ' ' + c + ')"/>' : '') +
+      '<text x="' + c + '" y="' + (c + fs / 3) + '" text-anchor="middle" font-size="' + fs + '" font-weight="bold" fill="#ECE8E1">' + Math.round(r * 100) + '%</text></svg>';
+  }
+  function pocketStatus(n, typ, r, c) {
+    if (typ === 'Sparen' || typ === 'Ruecklage') { return r >= 1 ? ['fertig', 'ok'] : ['offen', 'warn']; }
+    if (r > 1.00001) { return ['ROT', 'bad']; }
+    if (typ === 'Variabel' && r > c.monthDone + 0.1) { return ['GELB', 'warn']; }
+    return ['GRÜN', 'ok'];
+  }
+  function renderPockets() {
+    var c = calc(), h = '', i;
+    // fit 2 rows x 3 donuts into the visible area, no scrolling
+    var availH = window.innerHeight - 64 - 24 - 56 - 40 - 24, availW = window.innerWidth - 24 - 26;
+    var size = Math.floor(Math.min(availW / 3 - 12, availH / 2 - 60));
+    size = Math.max(48, Math.min(130, size));
+    $('ampel2').innerHTML = c.ampel; $('ampel2').className = 'status ' + ampelClass(c.ampel);
+    for (i = 0; i < POCKETS.length; i++) {
+      var n = POCKETS[i][0], r = c.soll[n] ? c.ist[n] / c.soll[n] : 0, st = pocketStatus(n, POCKETS[i][1], r, c);
+      h += '<div class="donut" data-pocket="' + n + '">' + donut(r, st[1], size) + '<div>' + n + '</div><div class="small ' + st[1] + '">' + st[0] + '</div><div class="small muted">' + eur(c.ist[n], 0) + ' / ' + eur(c.soll[n], 0) + '</div></div>';
+    }
+    $('donuts').innerHTML = h;
+  }
+  function renderPocketDetail(n) {
+    var c = calc(), i, per = {}, list = [], typ = '';
+    for (i = 0; i < POCKETS.length; i++) { if (POCKETS[i][0] === n) { typ = POCKETS[i][1]; } }
+    var t = c.t, mFrom = dkey(new Date(t.getFullYear(), t.getMonth(), 1)), mTo = dkey(new Date(t.getFullYear(), t.getMonth() + 1, 0));
+    for (i = 0; i < state.bookings.length; i++) {
+      var b = state.bookings[i], ci = catInfo(b.cat);
+      if ((ci ? ci[1] : 'Alltag') === n && b.d >= mFrom && b.d <= mTo) { per[b.cat] = (per[b.cat] || 0) + b.amt; }
+    }
+    for (var k in per) { if (per.hasOwnProperty(k)) { list.push([k, per[k]]); } }
+    list.sort(function (a, b) { return b[1] - a[1]; });
+    var r = c.soll[n] ? c.ist[n] / c.soll[n] : 0, st = pocketStatus(n, typ, r, c);
+    $('pdTitle').innerHTML = n;
+    $('pdHead').innerHTML = '<div class="flex center">' + donut(r, st[1]) + '<div style="margin-left:12px"><div class="mid">' + eur(c.ist[n]) + '</div><div class="muted">von ' + eur(c.soll[n]) + ' · ' + state.shares[n] + ' % vom Netto</div><div class="' + st[1] + '">' + st[0] + '</div></div></div>';
+    var h = '';
+    for (i = 0; i < list.length; i++) {
+      var share = c.ist[n] ? list[i][1] / c.ist[n] : 0;
+      h += '<div class="row flex center"><span class="grow">' + esc(list[i][0]) + '</span><span class="bar">' + bar(share, 10) + '</span><span class="num">' + pct(share) + '</span><span class="num">' + eur(list[i][1]) + '</span></div>';
+    }
+    $('pdList').innerHTML = h || '<div class="small muted">Diesen Monat noch nichts in diesem Pocket.</div>';
+  }
+
+  // ---- booking screen ----
+  // date: one text field that always shows the chosen date, plus < > and heute/gestern
+  var bookDk = 0;
+  function setDate(k, keepTxt) {
+    var t = dkey(today0()), d = kdate(k);
+    if (k > t) { k = t; d = kdate(k); }
+    bookDk = k;
+    if (!keepTxt) { $('bDateTxt').value = pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear(); }
+    var y = dkey(new Date(today0().getTime() - DAY));
+    $('dLabel').innerHTML = (k === t ? 'heute, ' : (k === y ? 'gestern, ' : '')) + ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'][d.getDay()];
+    $('dPlus').disabled = k >= t;
+    $('dToday').className = 'grow' + (k === t ? ' sel' : '');
+    $('dYest').className = 'grow' + (k === y ? ' sel' : '');
+    updateAfter();
+  }
+  function shiftDate(n) { var d = kdate(bookDk); d.setDate(d.getDate() + n); setDate(dkey(d)); }
+  // flat list: your quick chips first, then the rest (only when "alle" is open), no pillars shown
+  var showAll = false;
+  function renderCats() {
+    var names = state.chips.slice(), i, h = '';
+    if (edit.cat && names.indexOf(edit.cat) < 0) { names.push(edit.cat); }
+    if (showAll) {
+      var rest = [];
+      for (i = 0; i < CATS.length; i++) { if (names.indexOf(CATS[i][0]) < 0) { rest.push(CATS[i][0]); } }
+      rest.sort();
+      names = names.concat(rest);
+    }
+    for (i = 0; i < names.length; i++) { h += '<button data-pick="' + esc(names[i]) + '"' + (names[i] === edit.cat ? ' class="sel"' : '') + '>' + esc(names[i]) + '</button>'; }
+    $('catGrid').innerHTML = h;
+    $('bAllCats').innerHTML = showAll ? 'Weniger zeigen' : 'Alle Kategorien zeigen';
+    $('bCatShow').innerHTML = edit.cat || 'keine';
+  }
+  function updateAfter() {
+    var c = calc(), amt = parseAmount($('bAmt').value), ci = catInfo(edit.cat), k = bookDk;
+    var old = 0, i;
+    if (edit.id) { for (i = 0; i < state.bookings.length; i++) { if (state.bookings[i].id === edit.id && state.bookings[i].d === dkey(c.t)) { var oc = catInfo(state.bookings[i].cat); if (!oc || oc[1] === 'Alltag') { old = state.bookings[i].amt; } } } }
+    if (!amt || (ci && ci[1] !== 'Alltag') || k !== dkey(c.t)) { $('after').innerHTML = eur(c.dayFree + old); return; }
+    var v = c.dayFree + old - amt;
+    $('after').innerHTML = '<span class="' + (v < 0 ? 'bad' : '') + '">' + eur(v) + '</span>';
+  }
+  function openBook(opts) {
+    edit = { id: opts.id || null, cat: opts.cat || '', back: opts.back || 'start' };
+    $('bTitle').innerHTML = edit.id ? 'Buchung ändern' : 'Buchen';
+    $('bAmt').value = opts.amt ? String(opts.amt) : '';
+    $('bNote').value = opts.note || '';
+    showAll = false;
+    $('bHint').innerHTML = '';
+    $('bDel').style.display = edit.id ? '' : 'none';
+    renderCats();
+    go('book');
+    setDate(opts.d || dkey(today0()));
+  }
+  function openEdit(id, back) {
+    for (var i = 0; i < state.bookings.length; i++) {
+      var b = state.bookings[i];
+      if (b.id === id) { openBook({ id: b.id, amt: b.amt, cat: b.cat, note: b.note, d: b.d, back: back }); return; }
+    }
+  }
+
+  // ---- navigation ----
+  var current = 'start';
+  function go(name) {
+    var all = ['start', 'day', 'list', 'pockets', 'pdetail', 'book', 'sonntag', 'mehr', 'settings', 'chips'], i;
+    for (i = 0; i < all.length; i++) { $('s-' + all[i]).className = 'screen' + (all[i] === name ? ' on' : ''); }
+    var nav = ['start', 'pockets', 'sonntag', 'mehr'];
+    for (i = 0; i < nav.length; i++) { $('nav-' + nav[i]).className = nav[i] === name ? 'cur' : ''; }
+    current = name;
+    document.body.className = name === 'pockets' ? 'noscroll' : '';
+    render();
+    window.scrollTo(0, 0);
+  }
+  function render() {
+    if (current === 'start') { renderStart(); }
+    else if (current === 'pockets') { renderPockets(); }
+    else if (current === 'day') { renderDay(); }
+    else if (current === 'list') { renderList(); }
+    else if (current === 'settings') { renderSettings(); }
+    else if (current === 'chips') { renderChips(); }
+  }
+
+  // ---- toast and undo ----
+  function toast(text) {
+    $('toastText').innerHTML = text;
+    $('undo').style.display = undoSnap ? '' : 'none';
+    $('toast').className = 'toast center on';
+    if (toastTimer) { clearTimeout(toastTimer); }
+    toastTimer = setTimeout(function () { $('toast').className = 'toast center'; undoSnap = null; }, 6000);
+  }
+  $('undo').addEventListener('click', function () {
+    if (!undoSnap) { return; }
+    state = JSON.parse(undoSnap); undoSnap = null; save();
+    $('toast').className = 'toast center';
+    if (current === 'book') { go(edit.back); } else { render(); }
+  }, false);
+
+  // ---- actions ----
+  function addBooking(amt, cat, note, dk) {
+    snap();
+    state.bookings.push({ id: state.nextId++, d: dk, cat: cat, amt: amt, note: note || '' });
+    delete state.noSpend[dk];
+    save();
+    toast('Gebucht: ' + eur(amt) + ' ' + cat);
+  }
+  function quickBook(cat) {
+    var amt = parseAmount($('amt').value);
+    if (!amt) { $('hint').innerHTML = 'Tippe zuerst den Betrag ins Feld oben, z. B. 12.50.'; $('amt').focus(); return; }
+    $('hint').innerHTML = '';
+    addBooking(amt, cat, '', dkey(today0()));
+    $('amt').value = '';
+    renderStart();
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    while (t && t !== document) {
+      if (t.getAttribute) {
+        if (t.disabled) { return; }
+        var a;
+        if ((a = t.getAttribute('data-cat'))) { quickBook(a); return; }
+        if ((a = t.getAttribute('data-edit'))) { openEdit(parseInt(a, 10), current); return; }
+        if ((a = t.getAttribute('data-day'))) { dayView = parseInt(a, 10); go('day'); return; }
+        if ((a = t.getAttribute('data-pocket'))) { go('pdetail'); renderPocketDetail(a); return; }
+        if ((a = t.getAttribute('data-pick'))) { edit.cat = a; renderCats(); updateAfter(); return; }
+        if ((a = t.getAttribute('data-chipdel'))) { snap(); state.chips.splice(parseInt(a, 10), 1); save(); renderChips(); toast('Chip entfernt'); return; }
+        if ((a = t.getAttribute('data-chipadd'))) {
+          if (state.chips.length >= 12) { toast('Höchstens 12 Chips'); return; }
+          snap(); state.chips.push(a); save(); renderChips(); toast('Chip hinzugefügt: ' + a); return;
+        }
+        if ((a = t.getAttribute('data-go'))) { go(a); return; }
+      }
+      t = t.parentNode;
+    }
+  }, false);
+
+  $('more').addEventListener('click', function () { openBook({ amt: parseAmount($('amt').value), back: 'start' }); }, false);
+  $('allBk').addEventListener('click', function () { go('list'); }, false);
+  $('lPrev').addEventListener('click', function () { stepList(-1); }, false);
+  $('lNext').addEventListener('click', function () { stepList(1); }, false);
+  $('lModeM').addEventListener('click', function () { lf.mode = 'm'; renderList(); }, false);
+  $('lModeY').addEventListener('click', function () { lf.mode = 'y'; renderList(); }, false);
+  $('lSearch').addEventListener('input', renderList, false);
+  $('wPrev').addEventListener('click', function () { weekOffset--; renderStart(); }, false);
+  $('wNext').addEventListener('click', function () { if (weekOffset < 0) { weekOffset++; renderStart(); } }, false);
+
+  $('dayNone').addEventListener('click', function () {
+    snap();
+    if (state.noSpend[dayView]) { delete state.noSpend[dayView]; toast('Markierung entfernt'); }
+    else { state.noSpend[dayView] = 1; toast(dshort(dayView) + ' als „nichts ausgegeben“ markiert'); }
+    save(); renderDay();
+  }, false);
+  $('dayBook').addEventListener('click', function () { openBook({ d: dayView, back: 'day' }); }, false);
+
+  $('bBack').addEventListener('click', function () { go(edit.back); }, false);
+  $('bAllCats').addEventListener('click', function () { showAll = !showAll; renderCats(); }, false);
+  $('bAmt').addEventListener('input', updateAfter, false);
+  $('dMinus').addEventListener('click', function () { shiftDate(-1); }, false);
+  $('dPlus').addEventListener('click', function () { shiftDate(1); }, false);
+  $('dToday').addEventListener('click', function () { setDate(dkey(today0())); }, false);
+  $('dYest').addEventListener('click', function () { setDate(dkey(new Date(today0().getTime() - DAY))); }, false);
+  function parseDateTxt() {
+    var m = /^(\d{1,2})[.\-\/,](\d{1,2})[.\-\/,]?(\d{2,4})?$/.exec($('bDateTxt').value.replace(/\s/g, ''));
+    if (!m) { return 0; }
+    var t = today0(), y = m[3] ? (m[3].length === 2 ? 2000 + parseInt(m[3], 10) : parseInt(m[3], 10)) : t.getFullYear();
+    var d = new Date(y, parseInt(m[2], 10) - 1, parseInt(m[1], 10));
+    if (!m[3] && d > t) { d = new Date(y - 1, d.getMonth(), d.getDate()); }
+    if (d.getDate() !== parseInt(m[1], 10) || d.getMonth() !== parseInt(m[2], 10) - 1 || d > t) { return -1; }
+    return dkey(d);
+  }
+  $('bDateTxt').addEventListener('input', function () {
+    var k = parseDateTxt();
+    if (k > 0) { $('bHint').innerHTML = ''; setDate(k, true); }
+    else if (k < 0) { $('bHint').innerHTML = 'Datum ungültig oder in der Zukunft.'; }
+  }, false);
+  $('bDateTxt').addEventListener('blur', function () { var k = parseDateTxt(); if (k > 0) { $('bHint').innerHTML = ''; } setDate(k > 0 ? k : bookDk); }, false);
+  $('bSave').addEventListener('click', function () {
+    var amt = parseAmount($('bAmt').value), ci = catInfo(edit.cat), dk = parseDateTxt() > 0 ? parseDateTxt() : bookDk;
+    if (!amt) { $('bHint').innerHTML = 'Betrag fehlt: tippe ihn oben ein, z. B. 12.50.'; $('bAmt').focus(); return; }
+    if (!ci) { $('bHint').innerHTML = 'Kategorie fehlt: tippe eine Kategorie an.'; return; }
+    if (edit.id) {
+      snap();
+      for (var i = 0; i < state.bookings.length; i++) {
+        if (state.bookings[i].id === edit.id) { state.bookings[i].amt = amt; state.bookings[i].cat = ci[0]; state.bookings[i].note = $('bNote').value; state.bookings[i].d = dk; }
+      }
+      delete state.noSpend[dk];
+      save(); toast('Geändert: ' + eur(amt) + ' ' + ci[0]);
+    } else {
+      addBooking(amt, ci[0], $('bNote').value, dk);
+    }
+    $('amt').value = '';
+    go(edit.back);
+  }, false);
+  $('bDel').addEventListener('click', function () {
+    snap();
+    for (var i = state.bookings.length - 1; i >= 0; i--) { if (state.bookings[i].id === edit.id) { state.bookings.splice(i, 1); } }
+    save(); toast('Buchung gelöscht');
+    go(edit.back);
+  }, false);
+
+  // settings
+  function renderSettings() {
+    $('setNet').value = state.income;
+    var h = '', i;
+    for (i = 0; i < POCKETS.length; i++) {
+      h += '<div class="flex between center" style="margin-top:6px"><label for="sh-' + i + '">' + POCKETS[i][0] + '</label><input class="pctin" id="sh-' + i + '" type="number" step="1" inputmode="numeric" value="' + state.shares[POCKETS[i][0]] + '"></div>';
+    }
+    $('setShares').innerHTML = h; $('setHint').innerHTML = '';
+    sumShares();
+  }
+  function sumShares() {
+    var s = 0, i;
+    for (i = 0; i < POCKETS.length; i++) { s += parseFloat($('sh-' + i).value) || 0; }
+    $('setSum').innerHTML = Math.round(s * 10) / 10 + ' %'; $('setSum').className = s === 100 ? 'ok' : 'bad';
+    return s;
+  }
+  $('setShares').addEventListener('input', sumShares, false);
+  $('setSave').addEventListener('click', function () {
+    var net = parseAmount($('setNet').value);
+    if (!net) { $('setHint').innerHTML = 'Netto fehlt.'; return; }
+    if (sumShares() !== 100) { $('setHint').innerHTML = 'Die Anteile müssen zusammen 100 % ergeben.'; return; }
+    snap();
+    state.income = net;
+    for (var i = 0; i < POCKETS.length; i++) { state.shares[POCKETS[i][0]] = parseFloat($('sh-' + i).value) || 0; }
+    save(); toast('Einstellungen gespeichert'); go('mehr');
+  }, false);
+
+  // chips editor
+  function renderChips() {
+    var h = '', i, p;
+    for (i = 0; i < state.chips.length; i++) { h += '<button data-chipdel="' + i + '">' + esc(state.chips[i]) + ' ×</button>'; }
+    $('chipMine').innerHTML = h || '<div class="small muted">Keine Chips.</div>';
+    h = '';
+    var add = [];
+    for (i = 0; i < CATS.length; i++) { if (state.chips.indexOf(CATS[i][0]) < 0) { add.push(CATS[i][0]); } }
+    add.sort();
+    for (i = 0; i < add.length; i++) { h += '<button data-chipadd="' + add[i] + '">+ ' + add[i] + '</button>'; }
+    $('chipAdd').innerHTML = h;
+  }
+
+  $('reset').addEventListener('click', function () { snap(); state = sample(); save(); weekOffset = 0; toast('Beispieldaten neu geladen'); }, false);
+
+  // keyboard shortcuts (physical keys, only outside input fields)
+  var KEYS = { 66: 'start', 80: 'pockets', 83: 'sonntag', 77: 'mehr' };
+  function keyHandler(e) {
+    var tag = e.target && e.target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') { return; }
+    var k = e.keyCode || e.which;
+    if (k >= 97 && k <= 122) { k -= 32; }
+    if (!KEYS[k]) { return; }
+    e.preventDefault(); e.stopPropagation();
+    if (e.type === 'keydown') {
+      go(KEYS[k]);
+      if (k === 66) { setTimeout(function () { $('amt').focus(); }, 50); }
+    }
+    return false;
+  }
+  document.addEventListener('keydown', keyHandler, true);
+  document.addEventListener('keypress', keyHandler, true);
+  document.addEventListener('keyup', keyHandler, true);
+
+  function goBack() {
+    if (current === 'book') { go(edit.back); }
+    else if (current === 'pdetail') { go('pockets'); }
+    else if (current === 'settings' || current === 'chips') { go('mehr'); }
+    else if (current !== 'start') { go('start'); }
+  }
+  // swipe right on the screen = back
+  var sx = null, sy = null;
+  document.addEventListener('touchstart', function (e) { if (e.touches.length === 1) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, false);
+  document.addEventListener('touchend', function (e) {
+    if (sx === null) { return; }
+    var t = e.changedTouches[0], dx = t.clientX - sx, dy = Math.abs(t.clientY - sy);
+    if (dx > 80 && dy < 40) { goBack(); }
+    sx = null;
+  }, false);
+
+  // the page cannot hide the BB10 keyboard directly, but taking the focus away closes it
+  function closeKb() { var a = document.activeElement; if (a && a.blur) { a.blur(); } $('kbClose').className = 'kbclose'; }
+  document.addEventListener('focusin', function (e) {
+    var t = e.target && e.target.tagName;
+    if (t === 'INPUT' || t === 'TEXTAREA') { $('kbClose').className = 'kbclose on'; }
+  }, false);
+  document.addEventListener('focusout', function () { setTimeout(function () {
+    var a = document.activeElement, t = a && a.tagName;
+    if (t !== 'INPUT' && t !== 'TEXTAREA') { $('kbClose').className = 'kbclose'; }
+  }, 50); }, false);
+  // tap on the button: close keyboard (mousedown so the input does not lose focus to the button first)
+  $('kbClose').addEventListener('mousedown', function (e) { e.preventDefault(); closeKb(); }, false);
+  $('kbClose').addEventListener('touchstart', function (e) { e.preventDefault(); closeKb(); }, false);
+  $('kbClose').addEventListener('click', closeKb, false);
+  // Enter in a field also closes the keyboard
+  document.addEventListener('keydown', function (e) {
+    var t = e.target && e.target.tagName;
+    if ((t === 'INPUT' || t === 'TEXTAREA') && (e.keyCode || e.which) === 13) { e.preventDefault(); closeKb(); }
+  }, false);
+  // tapping empty space outside fields and buttons closes it too
+  document.addEventListener('touchstart', function (e) {
+    var t = e.target, tag = t && t.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON') { return; }
+    if (t && t.parentNode && t.parentNode.tagName === 'BUTTON') { return; }
+    var a = document.activeElement;
+    if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) { closeKb(); }
+  }, false);
+
+  window.addEventListener('resize', function () { if (current === 'pockets') { renderPockets(); } }, false);
+  load();
+  go('start');
+})();
+</script>
+</body>
+</html>
