@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1A1918">
+<title>Kakeibo-Kompass M0 Test</title>
+<style>
+html { color-scheme: dark; }
+body { margin: 0; background: #1A1918; color: #ECE8E1; font-family: "Slate Pro", sans-serif; font-size: 16px; line-height: 1.4; -webkit-text-size-adjust: 100%; }
+.wrap { padding: 12px; }
+h1 { font-size: 20px; margin: 0 0 4px 0; }
+.sub { color: #9A958C; font-size: 13px; margin-bottom: 10px; }
+.sum { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-justify-content: space-between; justify-content: space-between; background: #24221F; border: 1px solid #3A3733; padding: 10px; margin-bottom: 10px; }
+.sum b { font-size: 22px; }
+.row { display: -webkit-box; display: -webkit-flex; display: flex; border-bottom: 1px solid #3A3733; padding: 6px 0; }
+.nr { width: 34px; color: #9A958C; font-variant-numeric: tabular-nums; }
+.name { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; min-width: 0; }
+.det { color: #9A958C; font-size: 12px; word-wrap: break-word; }
+.st { width: 74px; text-align: right; font-weight: bold; }
+.ok { color: #7FB77E; } .no { color: #E07A6F; } .wait { color: #E0B45A; }
+.box { background: #24221F; border: 1px solid #3A3733; padding: 10px; margin: 10px 0; }
+button, input, textarea { font-size: 16px; background: #1A1918; color: #ECE8E1; border: 1px solid #3A3733; padding: 6px 8px; }
+button:focus, input:focus, textarea:focus { outline: 2px solid #E0B45A; }
+button { margin: 4px 4px 4px 0; }
+textarea { width: 100%; height: 60px; box-sizing: border-box; }
+.chip { display: inline-block; padding: 2px 8px; border: 1px solid #3A3733; margin-right: 4px; }
+kbd { border: 1px solid #3A3733; padding: 0 4px; background: #24221F; font-family: monospace; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Kakeibo-Kompass &middot; Technik-Test M0</h1>
+  <div class="sub" id="ua"></div>
+
+  <div class="sum">
+    <div>Ergebnis<br><b id="score">-</b></div>
+    <div style="text-align:right">Code für Claude<br><b id="code">-</b></div>
+  </div>
+
+  <div id="list"></div>
+
+  <div class="box">
+    <b>Handtests</b> (bitte selbst ausführen)<br>
+    <span class="det">A) Drücke auf der echten Tastatur den Buchstaben <kbd>B</kbd>, ohne vorher ein Feld anzutippen.</span><br>
+    <span class="det">A2) Tippe in dieses Betragsfeld. Erscheint die Zahlenleiste? </span><input id="betrag" type="number" step="0.01" inputmode="decimal" placeholder="12,50" style="width:120px"><br>
+    <span class="det">B) Tippe hier Umlaute: </span><input id="uml" placeholder="z. B. Größe…" autocomplete="off"><br>
+    <span class="det">C) Export: </span><button id="exp">Sicherung exportieren</button><br>
+    <span class="det">D) Import: Wähle die exportierte Datei: </span><input type="file" id="imp"><br>
+    <span class="det">E) Seite neu laden (oder schließen und wieder öffnen). Der Zähler bei Test 3 muss steigen.</span>
+  </div>
+
+  <div class="box">
+    <b>Darstellung</b><br>
+    <span class="chip ok">GRÜN</span><span class="chip wait">GELB</span><span class="chip no">ROT</span>
+    <span class="det">Sind die drei Farben gut zu unterscheiden und lesbar?</span><br>
+    <span>Fixkosten ||||||||||.... 71 %</span><br>
+    <span>Ä Ö Ü ä ö ü ß € – „“ …</span>
+  </div>
+
+  <div class="box">
+    <b>Fallback für Export</b> <span class="det">(falls C nicht klappt: Text markieren und kopieren)</span>
+    <textarea id="fallback" readonly></textarea>
+  </div>
+</div>
+
+<script>
+(function () {
+  var tests = [];
+  var listEl = document.getElementById('list');
+
+  function add(nr, name, fn) { tests.push({ nr: nr, name: name, fn: fn, status: 'wait', det: '' }); }
+  function render() {
+    var html = '', ok = 0, done = 0, code = '';
+    for (var i = 0; i < tests.length; i++) {
+      var t = tests[i];
+      var cls = t.status === 'OK' ? 'ok' : (t.status === 'FEHLER' ? 'no' : 'wait');
+      var label = t.status === 'wait' ? 'offen' : t.status;
+      if (t.status === 'OK') { ok++; code += '1'; }
+      else if (t.status === 'FEHLER') { code += '0'; }
+      else { code += '-'; }
+      if (t.status !== 'wait') { done++; }
+      html += '<div class="row"><div class="nr">' + t.nr + '</div><div class="name">' + t.name +
+        '<div class="det">' + esc(t.det) + '</div></div><div class="st ' + cls + '">' + label + '</div></div>';
+    }
+    listEl.innerHTML = html;
+    document.getElementById('score').innerHTML = ok + ' von ' + tests.length + ' OK';
+    document.getElementById('code').innerHTML = code;
+  }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function set(nr, ok, det) {
+    for (var i = 0; i < tests.length; i++) {
+      if (tests[i].nr === nr) { tests[i].status = ok ? 'OK' : 'FEHLER'; tests[i].det = det || ''; }
+    }
+    render();
+  }
+
+  document.getElementById('ua').innerHTML = esc(navigator.userAgent) + ' &middot; ' +
+    screen.width + 'x' + screen.height + ' &middot; dpr ' + (window.devicePixelRatio || 1) +
+    ' &middot; Fenster ' + window.innerWidth + 'x' + window.innerHeight;
+
+  // 1 JavaScript basics (ES5, JSON)
+  add(1, 'JavaScript und JSON', function () {
+    var o = JSON.parse(JSON.stringify({ a: [1, 2], b: 'Größe' }));
+    set(1, o.a[1] === 2 && o.b === 'Größe', 'JSON hin und zurück');
+  });
+
+  // 2 localStorage write/read
+  add(2, 'Speicher (localStorage)', function () {
+    try {
+      localStorage.setItem('kk_test', 'Größe 12,50');
+      set(2, localStorage.getItem('kk_test') === 'Größe 12,50', 'schreiben und lesen');
+    } catch (e) { set(2, false, e.message); }
+  });
+
+  // 3 persistence across reloads
+  add(3, 'Speicher bleibt nach Neuladen', function () {
+    try {
+      var n = parseInt(localStorage.getItem('kk_opens') || '0', 10) + 1;
+      localStorage.setItem('kk_opens', String(n));
+      if (n === 1) { tests[2].det = 'Seite 1x geöffnet – bitte neu laden (Handtest E)'; render(); }
+      else { set(3, true, 'Seite ' + n + 'x geöffnet'); }
+    } catch (e) { set(3, false, e.message); }
+  });
+
+  // 4 IndexedDB
+  add(4, 'Datenbank (IndexedDB)', function () {
+    var idb = window.indexedDB || window.webkitIndexedDB;
+    if (!idb) { set(4, false, 'nicht vorhanden'); return; }
+    setTimeout(function () {
+      if (tests[3].status === 'wait') { set(4, false, 'keine Antwort nach 5 Sekunden'); }
+    }, 5000);
+    try {
+      var req = idb.open('kk_test', 1);
+      req.onupgradeneeded = function (e) { e.target.result.createObjectStore('b', { keyPath: 'id' }); };
+      req.onerror = function () { set(4, false, 'Fehler beim Öffnen'); };
+      req.onsuccess = function (e) {
+        var db = e.target.result;
+        try {
+          var tx = db.transaction(['b'], 'readwrite');
+          tx.objectStore('b').put({ id: 1, betrag: 12.5 });
+          tx.oncomplete = function () { set(4, true, 'öffnen und schreiben'); db.close(); };
+          tx.onerror = function () { set(4, false, 'schreiben fehlgeschlagen'); };
+        } catch (x) { set(4, false, x.message); }
+      };
+    } catch (e) { set(4, false, e.message); }
+  });
+
+  // 5 Flexbox
+  add(5, 'Layout (Flexbox)', function () {
+    var d = document.createElement('div');
+    d.style.display = '-webkit-flex'; d.style.display = 'flex';
+    var ok = d.style.display === 'flex' || d.style.display === '-webkit-flex';
+    set(5, ok, 'display=' + d.style.display);
+  });
+
+  // 6 Dates and number format
+  add(6, 'Datum und Zahlen', function () {
+    var d = new Date(2027, 0, 31);
+    d.setMonth(d.getMonth() + 1, 1);
+    var s = (12.5).toFixed(2).replace('.', ',');
+    set(6, d.getMonth() === 1 && s === '12,50', 'Monatswechsel ok, Betrag ' + s);
+  });
+
+  // 7 Blob and download support
+  add(7, 'Export möglich (Blob/Download)', function () {
+    var a = document.createElement('a');
+    var hasBlob = typeof Blob !== 'undefined';
+    var hasUrl = !!(window.URL || window.webkitURL);
+    set(7, hasBlob && hasUrl, 'Blob ' + (hasBlob ? 'ja' : 'nein') + ', URL ' + (hasUrl ? 'ja' : 'nein') +
+      ', download-Attribut ' + ('download' in a ? 'ja' : 'nein'));
+  });
+
+  // 8 FileReader
+  add(8, 'Datei lesen (FileReader)', function () {
+    set(8, typeof FileReader !== 'undefined', typeof FileReader !== 'undefined' ? 'vorhanden' : 'fehlt');
+  });
+
+  // 9 Keyboard: digit without focus (hand test A)
+  add(9, 'Tastatur: Taste B ohne Feld', function () {
+    tests[8].det = 'Handtest A ausführen';
+  });
+  // 10 Umlaut input (hand test B)
+  add(10, 'Umlaute eintippen', function () { tests[9].det = 'Handtest B ausführen'; });
+  // 11 Export (hand test C)
+  add(11, 'Sicherung exportieren', function () { tests[10].det = 'Handtest C ausführen'; });
+  // 12 Import (hand test D)
+  add(12, 'Sicherung importieren', function () { tests[11].det = 'Handtest D ausführen'; });
+
+  render();
+  for (var i = 0; i < tests.length; i++) {
+    try { tests[i].fn(); } catch (e) { set(tests[i].nr, false, e.message); }
+  }
+  render();
+
+  // Hand test A
+  document.addEventListener('keydown', function (e) {
+    var t = e.target && e.target.tagName;
+    if (t === 'INPUT' || t === 'TEXTAREA') { return; }
+    var k = e.keyCode || e.which;
+    if (k === 66) {
+      set(9, true, 'Taste B erkannt – Buchen ginge per Kürzel');
+    }
+  }, false);
+
+  // Hand test B
+  var betrag = document.getElementById('betrag');
+  betrag.addEventListener('input', function () { if (betrag.value !== '') { tests[8].det = (tests[8].status === 'OK' ? 'Taste B erkannt' : 'B noch nicht erkannt') + ' · Betragsfeld: ' + betrag.value; render(); } }, false);
+  var uml = document.getElementById('uml');
+  function checkUml() {
+    if (/[äöüÄÖÜß]/.test(uml.value)) { set(10, true, 'eingegeben: ' + uml.value); }
+  }
+  uml.addEventListener('input', checkUml, false);
+  uml.addEventListener('keyup', checkUml, false);
+
+  // Hand test C
+  var payload = { app: 'kakeibo-kompass', test: true, zeit: new Date().toString(), text: 'Größe 12,50 €' };
+  var json = JSON.stringify(payload);
+  document.getElementById('fallback').value = json;
+  document.getElementById('exp').addEventListener('click', function () {
+    var how = '';
+    try {
+      var blob = new Blob([json], { type: 'application/json' });
+      var U = window.URL || window.webkitURL;
+      if (window.navigator.msSaveBlob) { window.navigator.msSaveBlob(blob, 'kk-test.json'); how = 'msSaveBlob'; }
+      else {
+        var a = document.createElement('a');
+        a.href = U.createObjectURL(blob);
+        a.download = 'kk-test.json';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        how = 'Blob-Link';
+      }
+    } catch (e) {
+      try {
+        window.open('data:application/json;charset=utf-8,' + encodeURIComponent(json));
+        how = 'data-Link (Fallback)';
+      } catch (x) { set(11, false, x.message); return; }
+    }
+    set(11, true, 'gestartet per ' + how + ' – kam eine Datei an? Sonst bitte melden');
+  }, false);
+
+  // Hand test D
+  document.getElementById('imp').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) { set(12, false, 'keine Datei'); return; }
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var o = JSON.parse(r.result);
+        set(12, o.app === 'kakeibo-kompass' && o.text === 'Größe 12,50 €', 'gelesen: ' + f.name);
+      } catch (x) { set(12, false, 'Datei nicht lesbar: ' + x.message); }
+    };
+    r.onerror = function () { set(12, false, 'Lesefehler'); };
+    r.readAsText(f, 'utf-8');
+  }, false);
+})();
+</script>
+</body>
+</html>
