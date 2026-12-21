@@ -71,6 +71,7 @@ body.noscroll { overflow: hidden; height: 100%; }
 
 <!-- START -->
 <div class="screen on" id="s-start">
+  <div class="card tap" id="startHint" data-go="sonntag" style="display:none"></div>
   <div class="card">
     <div class="flex between center">
       <span class="lbl" id="monthName">Monat</span>
@@ -113,7 +114,7 @@ body.noscroll { overflow: hidden; height: 100%; }
 
 <!-- TAG -->
 <div class="screen" id="s-day">
-  <div class="flex center head"><button class="back" data-go="start" aria-label="Zurück">&lt;</button><span class="title grow" id="dayTitle">Tag</span></div>
+  <div class="flex center head"><button class="back" id="dayBackBtn" data-go="start" aria-label="Zurück">&lt;</button><span class="title grow" id="dayTitle">Tag</span></div>
   <div class="card"><div id="dayList"></div><div class="mid" style="margin-top:6px" id="daySum"></div></div>
   <button class="wide" id="dayNone" style="margin-top:0">Nichts ausgegeben</button>
   <button class="wide" id="dayBook">Für diesen Tag buchen …</button>
@@ -172,15 +173,39 @@ body.noscroll { overflow: hidden; height: 100%; }
 
 <!-- SONNTAG -->
 <div class="screen" id="s-sonntag">
-  <div class="flex center head"><span class="title grow">Sonntag</span></div>
-  <div class="card">
-    <div class="lbl">Kontostand Hauptkonto (Bank)</div>
-    <div class="small muted" id="balInfo" style="margin:4px 0 6px 0">Noch nicht eingetragen.</div>
-    <input id="balAmt" class="amount" type="number" step="0.01" inputmode="decimal" placeholder="0,00" autocomplete="off">
-    <button class="wide" id="balSave">Kontostand speichern</button>
-    <div class="small muted" style="margin-top:6px">Damit rechnet die App „Verfügbar“ aus: Konto minus offene Abos/Fixkosten minus offene Spar-Pockets.</div>
+  <div class="flex center head"><span class="title grow">Sonntag</span><span class="status ok" id="soSerie">Serie 0</span></div>
+  <div id="soOverview">
+    <div class="card" id="soStatus"></div>
+    <div class="card" id="soMonth"></div>
+    <div class="card" id="soMonths"></div>
   </div>
-  <div class="card">Die Sonntags-Routine mit den 4 Kakeibo-Fragen kommt in <b>M4</b>.</div>
+  <div id="soWizard" style="display:none">
+    <div class="flex between center"><span class="lbl" id="soStepLbl">Schritt 1 von 5</span><span class="lbl" id="soDots"></span></div>
+    <div class="title" id="soStepTitle" style="margin:4px 0 10px 0"></div>
+    <div id="soBody"></div>
+    <div class="hint small warn" id="soHint" aria-live="polite"></div>
+    <div class="flex" style="margin-top:6px"><button class="grow" id="soPrev" style="margin-right:6px">&lt; Zurück</button><button class="grow" id="soNext">Weiter &gt;</button></div>
+  </div>
+</div>
+
+<!-- MONATSABSCHLUSS -->
+<div class="screen" id="s-month">
+  <div class="flex center head"><button class="back" data-go="sonntag" aria-label="Zurück">&lt;</button><span class="title grow" id="moTitle">Monat</span><span class="status" id="moState"></span></div>
+  <div class="card" id="moFacts"></div>
+  <div class="card" id="moGoalCard">
+    <label class="lbl" for="moGoal">Sparziel für diesen Monat (€)</label>
+    <input id="moGoal" class="amount" type="number" step="0.01" inputmode="decimal" autocomplete="off">
+    <div class="small muted" id="moGoalInfo" style="margin-top:4px"></div>
+  </div>
+  <div class="card">
+    <label class="lbl" for="moRueck">Rückblick: Was lief gut, was nicht?</label>
+    <input id="moRueck" type="text" placeholder="ein Satz reicht" autocomplete="off" style="width:100%;margin-top:4px">
+    <div class="small" id="moRueckShow" style="margin-top:4px"></div>
+  </div>
+  <div class="hint small warn" id="moHint"></div>
+  <button class="wide" id="moClose" style="margin-top:0">Monat abschließen</button>
+  <button class="wide danger" id="moOpen">Monat wieder öffnen</button>
+  <div class="small muted" style="margin-top:6px">Ein abgeschlossener Monat ist eingefroren: Buchungen darin lassen sich erst nach „wieder öffnen“ ändern.</div>
 </div>
 
 <!-- MEHR -->
@@ -201,7 +226,7 @@ body.noscroll { overflow: hidden; height: 100%; }
 
 <!-- EINNAHMEN -->
 <div class="screen" id="s-income">
-  <div class="flex center head"><button class="back" data-go="mehr" aria-label="Zurück">&lt;</button><span class="title grow">Einnahmen</span></div>
+  <div class="flex center head"><button class="back" id="incBackBtn" data-go="mehr" aria-label="Zurück">&lt;</button><span class="title grow">Einnahmen</span></div>
   <div class="card" id="incHead"></div>
   <button class="wide" id="incNew" style="margin-top:0;margin-bottom:12px">+ Einnahme</button>
   <div class="card" id="incList"></div>
@@ -295,6 +320,7 @@ body.noscroll { overflow: hidden; height: 100%; }
   var INTERVALS = [[1, 'monatlich'], [3, 'vierteljährlich'], [6, 'halbjährlich'], [12, 'jährlich']];
 
   var state, undoSnap = null, toastTimer = null, weekOffset = 0;
+  var soStep = 0, monthView = 0, dayBack = 'start', incBack = 'mehr';
   var edit = { id: null, cat: '', back: 'start' }, dayView = null, incEditId = null, incArt = 'Gehalt', aboEditId = null, aboInt = 1;
 
   function $(id) { return document.getElementById(id); }
@@ -357,12 +383,14 @@ body.noscroll { overflow: hidden; height: 100%; }
     return { income: 2000,
       shares: { Fixkosten: 50, Notgroschen: 10, Jahreskosten: 5, Reisen: 7, Investieren: 6, Alltag: 22 },
       extra: { Fixkosten: 0, Notgroschen: 50, Jahreskosten: 0, Reisen: 0, Investieren: 30, Alltag: 20 },
-      bookings: b, incomes: inc, abos: abos, balance: null, noSpend: none, nextId: id,
+      bookings: b, incomes: inc, abos: abos, balance: null, noSpend: none, nextId: id, weeks: {}, months: {},
       chips: ['Lebensmittel', 'Tanken', 'Restaurant', 'Drogerie', 'Lieferdienst', 'Kino'] };
   }
   function load() {
     try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) { state = null; }
     if (!state || !state.bookings) { state = sample(); save(); }
+    if (!state.weeks) { state.weeks = {}; }
+    if (!state.months) { state.months = {}; }
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
   function snap() { undoSnap = JSON.stringify(state); }
@@ -470,6 +498,11 @@ body.noscroll { overflow: hidden; height: 100%; }
   function renderStart() {
     var c = calc(), i;
     $('monthName').innerHTML = MONTHS[c.t.getMonth()] + ' ' + c.t.getFullYear();
+    var rw = routineWeek(), sh = $('startHint'), vz;
+    if (!weekDone(rw.key)) { sh.innerHTML = '<div class="flex between center"><span><b class="warn">Sonntags-Routine offen</b><br><span class="small muted">Woche ' + weekLabel(rw) + '</span></span><b>&gt;</b></div>'; sh.style.display = ''; }
+    else if (monthToClose()) { sh.innerHTML = '<div class="flex between center"><span><b class="warn">Monatsabschluss offen</b><br><span class="small muted">' + ymName(monthToClose()) + '</span></span><b>&gt;</b></div>'; sh.style.display = ''; }
+    else if ((vz = state.weeks[rw.key].vorsatz)) { sh.innerHTML = '<span class="small"><span class="muted">Vorsatz der Woche:</span> ' + esc(vz) + '</span>'; sh.style.display = ''; }
+    else { sh.style.display = 'none'; }
     $('ampel').innerHTML = c.ampel; $('ampel').className = 'status ' + ampelClass(c.ampel);
     $('dayFree').innerHTML = eur(c.dayFree); $('dayFree').className = 'hero' + (c.dayFree < 0 ? ' bad' : '');
     $('weekFree').innerHTML = eur(c.weekFree, 0); $('weekFree').className = 'mid' + (c.weekFree < 0 ? ' bad' : '');
@@ -640,11 +673,211 @@ body.noscroll { overflow: hidden; height: 100%; }
     }
   }
 
-  // ---- Sonntag: Kontostand ----
+
+  // ---- M4: Sonntags-Routine, Serie, Monatsabschluss ----
+  // routine week = Mon..Sun of the most recent Sunday (today, if today is Sunday)
+  function routineWeek(t) {
+    t = t || today0();
+    var sun = new Date(t.getFullYear(), t.getMonth(), t.getDate() - t.getDay());
+    var mon = new Date(sun.getFullYear(), sun.getMonth(), sun.getDate() - 6);
+    return { mon: mon, sun: sun, key: dkey(mon), from: dkey(mon), to: dkey(sun) };
+  }
+  function weekLabel(w) { return pad(w.mon.getDate()) + '.' + pad(w.mon.getMonth() + 1) + '. – ' + pad(w.sun.getDate()) + '.' + pad(w.sun.getMonth() + 1) + '.'; }
+  function weekDone(k) { return !!(state.weeks[k] && state.weeks[k].done); }
+  // Serie: done weeks in a row, counted back from the routine week (an open routine week does not break it yet)
+  function serie() {
+    var w = routineWeek(), mon = w.mon, n = 0;
+    if (!weekDone(dkey(mon))) { mon = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() - 7); }
+    while (weekDone(dkey(mon))) { n++; mon = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() - 7); }
+    return n;
+  }
+  function lastVorsatz(beforeKey) {
+    var best = 0, k;
+    for (k in state.weeks) { if (state.weeks.hasOwnProperty(k) && +k < beforeKey && state.weeks[k].vorsatz && +k > best) { best = +k; } }
+    return best ? state.weeks[best].vorsatz : '';
+  }
+  function ymOf(k) { return Math.floor(k / 100); }
+  function ymName(ym) { return MONTHS[ym % 100 - 1] + ' ' + Math.floor(ym / 100); }
+  function monthClosed(ym) { return !!(state.months[ym] && state.months[ym].closed); }
+  // the same rules as calc(), for any month (used for questions 1-3 and the month close)
+  function monthStats(ym) {
+    var from = ym * 100 + 1, to = ym * 100 + 31, salary = 0, extras = 0, i, pn;
+    for (i = 0; i < state.incomes.length; i++) {
+      var inc = state.incomes[i];
+      if (inc.d < from || inc.d > to) { continue; }
+      if (inc.art === 'Gehalt') { salary += inc.amt; } else { extras += inc.amt; }
+    }
+    var basis = salary > 0 ? salary : state.income, soll = {}, ist = {}, pil = { Notwendig: 0, Wunsch: 0, Kultur: 0, Unerwartet: 0 };
+    for (i = 0; i < POCKETS.length; i++) {
+      pn = POCKETS[i][0];
+      soll[pn] = Math.round(basis * (state.shares[pn] || 0) / 100 + extras * ((state.extra && state.extra[pn]) || 0) / 100);
+      ist[pn] = 0;
+    }
+    for (i = 0; i < state.bookings.length; i++) {
+      var b = state.bookings[i];
+      if (b.d < from || b.d > to) { continue; }
+      var ci = catInfo(b.cat), p = ci ? ci[1] : 'Alltag';
+      ist[p] += b.amt;
+      if (ci && pil.hasOwnProperty(ci[2])) { pil[ci[2]] += b.amt; }
+    }
+    var mo = state.months[ym] || {}, goalDefault = soll.Notgroschen + soll.Investieren;
+    var spent = pil.Notwendig + pil.Wunsch + pil.Kultur + pil.Unerwartet;
+    return { ym: ym, salary: salary, extras: extras, basis: basis, einnahmen: salary + extras > 0 ? salary + extras : basis, planOnly: salary + extras === 0,
+      soll: soll, ist: ist, pillars: pil, gespart: ist.Notgroschen + ist.Investieren, goal: mo.goal > 0 ? mo.goal : goalDefault, goalDefault: goalDefault,
+      ausgaben: ist.Fixkosten + ist.Alltag, wunschPct: spent > 0 ? pil.Wunsch / spent : 0 };
+  }
+  function weekStats(w) {
+    var pil = { Notwendig: 0, Wunsch: 0, Kultur: 0, Unerwartet: 0 }, alltag = 0, all = 0, days = {}, i;
+    for (i = 0; i < state.bookings.length; i++) {
+      var b = state.bookings[i];
+      if (b.d < w.from || b.d > w.to) { continue; }
+      var ci = catInfo(b.cat), p = ci ? ci[1] : 'Alltag';
+      days[b.d] = (days[b.d] || 0) + b.amt;
+      if (ci && pil.hasOwnProperty(ci[2])) { pil[ci[2]] += b.amt; }
+      if (p === 'Alltag') { alltag += b.amt; }
+      if (!ci || ci[2] !== 'Sparen') { all += b.amt; }
+    }
+    var spent = pil.Notwendig + pil.Wunsch + pil.Kultur + pil.Unerwartet;
+    return { pillars: pil, alltag: alltag, all: all, days: days, wunschPct: spent > 0 ? pil.Wunsch / spent : 0, spent: spent };
+  }
+  // which month should be closed now: last month if still open and it has data, or this month on its last day
+  function monthToClose() {
+    var t = today0(), cur = ymOf(dkey(t)), prev = ymOf(dkey(new Date(t.getFullYear(), t.getMonth() - 1, 1))), i, has = false;
+    for (i = 0; i < state.bookings.length; i++) { if (ymOf(state.bookings[i].d) === prev) { has = true; break; } }
+    if (has && !monthClosed(prev)) { return prev; }
+    if (new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1).getDate() === 1 && !monthClosed(cur)) { return cur; }
+    return 0;
+  }
+  function pbar(r) { return '<div class="mbar"><div style="width:' + Math.round(Math.max(0, Math.min(1, r)) * 100) + '%"></div></div>'; }
+  function line(label, val, cls) { return '<div class="flex between" style="margin-top:4px"><span>' + label + '</span><b class="' + (cls || '') + '">' + val + '</b></div>'; }
+
   function renderSonntag() {
-    var b = state.balance;
-    $('balInfo').innerHTML = b && b.amt ? 'Zuletzt: <b>' + eur(b.amt) + '</b> am ' + dfull(b.d) : 'Noch nicht eingetragen.';
-    $('balAmt').value = '';
+    var w = routineWeek(), done = weekDone(w.key), n = serie();
+    $('soSerie').innerHTML = 'Serie ' + n; $('soSerie').className = 'status ' + (n > 0 ? 'ok' : 'muted');
+    $('soOverview').style.display = soStep ? 'none' : '';
+    $('soWizard').style.display = soStep ? '' : 'none';
+    if (soStep) { renderStep(); return; }
+    var wk = state.weeks[w.key], vz = done ? (wk.vorsatz || '') : lastVorsatz(w.key);
+    $('soStatus').innerHTML = '<div class="lbl">Routine für die Woche ' + weekLabel(w) + '</div>' +
+      (done ? '<div class="mid ok" style="margin-top:4px">Erledigt ✓</div><div class="small muted">am ' + dfull(wk.at) + '</div>'
+            : '<div class="mid warn" style="margin-top:4px">Offen</div><div class="small muted">5 Schritte, etwa 10 Minuten</div>') +
+      '<div style="margin-top:8px">' + (n === 1 ? '1 Woche in Folge' : n + ' Wochen in Folge') + '</div>' +
+      (vz ? '<div class="small" style="margin-top:6px"><span class="muted">Vorsatz:</span> ' + esc(vz) + '</div>' : '') +
+      '<button class="wide" data-act="soStart">' + (done ? 'Routine noch einmal durchgehen' : 'Routine starten') + '</button>';
+    var mc = monthToClose();
+    $('soMonth').style.display = mc ? '' : 'none';
+    if (mc) {
+      $('soMonth').innerHTML = '<div class="lbl">Monatsabschluss</div><div style="margin-top:4px">' + ymName(mc) + ' ist noch offen.</div>' +
+        '<button class="wide" data-month="' + mc + '">' + ymName(mc) + ' abschließen</button>';
+    }
+    var list = [], k, h = '';
+    for (k in state.months) { if (state.months.hasOwnProperty(k) && state.months[k].closed) { list.push(+k); } }
+    list.sort(function (a, b) { return b - a; });
+    for (var i = 0; i < list.length; i++) {
+      var mo = state.months[list[i]], sn = mo.snap || {};
+      h += '<div class="row flex tap" data-month="' + list[i] + '"><span class="grow">' + ymName(list[i]) + '</span><span class="small muted" style="margin-right:8px">gespart ' + eur(sn.gespart || 0, 0) + ' / ' + eur(mo.goal || 0, 0) + '</span><b class="' + (sn.ok ? 'ok' : 'warn') + '">' + (sn.ok ? '✓' : '–') + '</b></div>';
+    }
+    $('soMonths').innerHTML = '<div class="lbl">Abgeschlossene Monate</div>' + (h || '<div class="small muted" style="margin-top:4px">Noch keiner. Am Monatsende erscheint hier der Abschluss.</div>');
+  }
+
+  var STEPS = ['Belege der Woche', 'Einnahmen', 'Kontostand', 'Woche im Blick', 'Die 4 Kakeibo-Fragen'];
+  function renderStep() {
+    var w = routineWeek(), c = calc(), ws = weekStats(w), h = '', i, dots = '';
+    for (i = 1; i <= 5; i++) { dots += i <= soStep ? '●' : '○'; }
+    $('soStepLbl').innerHTML = 'Schritt ' + soStep + ' von 5 · Woche ' + weekLabel(w);
+    $('soDots').innerHTML = dots;
+    $('soStepTitle').innerHTML = STEPS[soStep - 1];
+    $('soPrev').innerHTML = soStep === 1 ? 'Abbrechen' : '&lt; Zurück';
+    $('soNext').innerHTML = soStep === 5 ? 'Routine abschließen ✓' : 'Weiter &gt;';
+    $('soHint').innerHTML = '';
+    if (soStep === 1) {
+      var empty = 0, rows = '';
+      for (i = 0; i < 7; i++) {
+        var d = new Date(w.mon.getFullYear(), w.mon.getMonth(), w.mon.getDate() + i), k = dkey(d), v;
+        if (ws.days[k]) { v = '<b>' + eur(ws.days[k]) + '</b>'; }
+        else if (state.noSpend[k]) { v = '<span class="ok">nichts ausgegeben ○</span>'; }
+        else { v = '<span class="warn">leer – antippen</span>'; empty++; }
+        rows += '<div class="row flex tap" data-day="' + k + '"><span class="grow">' + dshort(k) + '</span>' + v + '</div>';
+      }
+      h = '<div class="small muted" style="margin-bottom:8px">Sind alle Belege gebucht? Tippe einen Tag an, um nachzutragen oder „nichts ausgegeben“ zu setzen.</div>' +
+        '<div class="card">' + rows + '</div>' +
+        (empty ? '<div class="warn small">' + empty + (empty === 1 ? ' Tag ist' : ' Tage sind') + ' noch leer.</div>' : '<div class="ok small">Alle 7 Tage erfasst.</div>');
+    } else if (soStep === 2) {
+      h = '<div class="small muted" style="margin-bottom:8px">Ist das Gehalt da? Gab es Extras wie Bonus, Erstattung oder Verkauf?</div><div class="card">' +
+        line('Gehalt ' + MONTHS[c.t.getMonth()], c.salary ? eur(c.salary) : 'fehlt', c.salary ? 'ok' : 'warn') +
+        line('Extras', eur(c.extras)) + '</div>' +
+        '<button class="wide" data-act="soInc" style="margin-top:0">Einnahmen öffnen und eintragen</button>' +
+        (c.salary ? '' : '<div class="small muted" style="margin-top:6px">Ohne Gehalt rechnet die App mit dem Plan-Netto aus den Einstellungen.</div>');
+    } else if (soStep === 3) {
+      var b = state.balance, old = !b || !b.amt || b.d < w.from;
+      h = '<div class="small muted" style="margin-bottom:8px">Schau in die Bank-App und tippe den Kontostand des Hauptkontos ein.</div><div class="card">' +
+        '<div class="small ' + (old ? 'warn' : 'muted') + '">' + (b && b.amt ? 'Zuletzt: <b>' + eur(b.amt) + '</b> am ' + dfull(b.d) + (old ? ' – bitte aktualisieren' : '') : 'Noch nicht eingetragen.') + '</div>' +
+        '<input id="balAmt" class="amount" type="number" step="0.01" inputmode="decimal" placeholder="0,00" autocomplete="off" style="margin-top:6px">' +
+        '<button class="wide" data-act="soBal">Kontostand speichern</button></div>' +
+        (c.hasBal ? '<div class="card">' + line('Konto verfügbar', eur(c.verf, 0), c.verf < 0 ? 'bad' : '') + '<div class="small muted">Konto minus offene Abos und Fixkosten minus offene Spar-Pockets.</div></div>' : '');
+    } else if (soStep === 4) {
+      var p = ws.pillars, sp = ws.spent || 1, pl = ['Notwendig', 'Wunsch', 'Kultur', 'Unerwartet'], pr = '';
+      for (i = 0; i < pl.length; i++) { pr += '<div class="flex between small" style="margin-top:6px"><span>' + pl[i] + '</span><span>' + eur(p[pl[i]], 0) + ' · ' + pct(ws.spent ? p[pl[i]] / sp : 0) + '</span></div>' + pbar(ws.spent ? p[pl[i]] / sp : 0); }
+      var stl = '';
+      for (i = 0; i < POCKETS.length; i++) { var pn = POCKETS[i][0]; if (c.st[pn]) { stl += '<div class="flex between small" style="margin-top:4px"><span>' + pn + '</span><b class="' + stClass(c.st[pn]) + '">' + stLabel(c.st[pn]) + '</b></div>'; } }
+      h = '<div class="card"><div class="flex between center"><span>Gesamtstatus</span><span class="status ' + ampelClass(c.ampel) + '">' + c.ampel + '</span></div>' + stl + '</div>' +
+        '<div class="card">' + line('Alltag diese Woche', eur(ws.alltag)) + line('Ausgaben gesamt (ohne Sparen)', eur(ws.all)) +
+        line('Wochenbudget ab jetzt', eur(c.weekV2, 0)) + line('Abos in den nächsten 7 Tagen', eur(c.abosWeek, 0)) +
+        (c.cancelSoon ? '<div class="warn small" style="margin-top:4px">' + c.cancelSoon + 'x Kündigungsfrist in den nächsten 30 Tagen (Mehr → Abos)</div>' : '') + '</div>' +
+        '<div class="card"><div class="lbl">Wofür ging das Geld diese Woche?</div>' + pr + '</div>';
+    } else if (soStep === 5) {
+      var ms = monthStats(ymOf(dkey(c.t))), prevV = lastVorsatz(w.key), cur = state.weeks[w.key] || {};
+      h = '<div class="card"><div class="lbl">1. Wie viel Geld habe ich?</div>' + line('Einnahmen ' + MONTHS[c.t.getMonth()], eur(ms.einnahmen, 0)) + (ms.planOnly ? '<div class="small muted">noch Plan-Netto, Gehalt fehlt</div>' : '') + '</div>' +
+        '<div class="card"><div class="lbl">2. Wie viel möchte ich sparen?</div>' +
+        '<div class="flex center" style="margin-top:4px"><span class="grow">Sparziel (€)</span><input id="soGoal" class="pctin" style="width:110px" type="number" step="1" inputmode="numeric" value="' + Math.round(ms.goal) + '"></div>' +
+        line('Bisher gespart', eur(ms.gespart, 0), ms.gespart >= ms.goal ? 'ok' : '') + pbar(ms.goal ? ms.gespart / ms.goal : 0) +
+        '<div class="small muted" style="margin-top:4px">Notgroschen + Investieren. Vorschlag aus den Pockets: ' + eur(ms.goalDefault, 0) + '</div></div>' +
+        '<div class="card"><div class="lbl">3. Wie viel gebe ich aus?</div>' + line('Diesen Monat (Fixkosten + Alltag)', eur(ms.ausgaben, 0)) + line('Diese Woche', eur(ws.all, 0)) + '</div>' +
+        '<div class="card"><div class="lbl">4. Wie kann ich mich verbessern?</div>' +
+        line('Wunsch-Anteil diese Woche', pct(ws.wunschPct), ws.wunschPct > 0.3 ? 'warn' : '') +
+        (prevV ? '<div class="small" style="margin-top:6px"><span class="muted">Letzter Vorsatz:</span> ' + esc(prevV) + '</div>' : '') +
+        '<label class="lbl" for="soVorsatz" style="display:block;margin-top:8px">Vorsatz für die nächste Woche</label>' +
+        '<input id="soVorsatz" type="text" placeholder="z. B. nur 1x Lieferdienst" autocomplete="off" style="width:100%;margin-top:4px" value="' + esc(cur.vorsatz || '') + '"></div>';
+    }
+    $('soBody').innerHTML = h;
+  }
+  function soFinish() {
+    var w = routineWeek(), t = today0(), ym = ymOf(dkey(t)), g = parseAmount($('soGoal').value);
+    snap();
+    if (!state.months[ym]) { state.months[ym] = {}; }
+    if (g) { state.months[ym].goal = g; }
+    state.weeks[w.key] = { done: 1, at: dkey(t), vorsatz: $('soVorsatz').value.replace(/^\s+|\s+$/g, '') };
+    save(); soStep = 0;
+    var n = serie();
+    toast('Routine erledigt ✓ Serie: ' + n + (n === 1 ? ' Woche' : ' Wochen'));
+    renderSonntag(); window.scrollTo(0, 0);
+  }
+
+  // ---- month close screen ----
+  function renderMonth() {
+    var ym = monthView, mo = state.months[ym] || {}, closed = !!mo.closed, ms = monthStats(ym), sn = closed && mo.snap ? mo.snap : null;
+    var v = sn || { einnahmen: ms.einnahmen, gespart: ms.gespart, ausgaben: ms.ausgaben, pillars: ms.pillars };
+    var goal = closed ? (mo.goal || 0) : ms.goal, pl = ['Notwendig', 'Wunsch', 'Kultur', 'Unerwartet'], sp = 0, pr = '', i;
+    for (i = 0; i < pl.length; i++) { sp += v.pillars[pl[i]] || 0; }
+    for (i = 0; i < pl.length; i++) { pr += '<div class="flex between small" style="margin-top:4px"><span>' + pl[i] + '</span><span>' + eur(v.pillars[pl[i]] || 0, 0) + ' · ' + pct(sp ? (v.pillars[pl[i]] || 0) / sp : 0) + '</span></div>'; }
+    $('moTitle').innerHTML = ymName(ym);
+    $('moState').innerHTML = closed ? 'ABGESCHLOSSEN' : 'OFFEN'; $('moState').className = 'status ' + (closed ? 'ok' : 'warn');
+    $('moFacts').innerHTML = line('Einnahmen', eur(v.einnahmen, 0)) + line('Ausgaben (Fixkosten + Alltag)', eur(v.ausgaben, 0)) +
+      line('Gespart', eur(v.gespart, 0) + ' / ' + eur(goal, 0), v.gespart >= goal ? 'ok' : 'warn') + pbar(goal ? v.gespart / goal : 0) +
+      '<div class="lbl" style="margin-top:8px">Wofür ging das Geld?</div>' + pr;
+    $('moGoalCard').style.display = closed ? 'none' : '';
+    $('moGoal').value = Math.round(goal);
+    $('moGoalInfo').innerHTML = 'Vorschlag aus den Pockets (Notgroschen + Investieren): ' + eur(ms.goalDefault, 0);
+    $('moRueck').style.display = closed ? 'none' : '';
+    $('moRueck').value = mo.rueck || '';
+    $('moRueckShow').innerHTML = closed ? (mo.rueck ? esc(mo.rueck) : '<span class="muted">kein Rückblick</span>') : '';
+    $('moClose').style.display = closed ? 'none' : '';
+    $('moOpen').style.display = closed ? '' : 'none';
+    $('moHint').innerHTML = '';
+  }
+  function blockedMonth(dk) {
+    if (dk && monthClosed(ymOf(dk))) { return ymName(ymOf(dk)) + ' ist abgeschlossen. Unter Sonntag → Monat wieder öffnen.'; }
+    return '';
   }
 
   // ---- Einnahmen ----
@@ -750,9 +983,11 @@ body.noscroll { overflow: hidden; height: 100%; }
 
   // ---- navigation ----
   var current = 'start';
-  var SCREENS = ['start', 'day', 'list', 'pockets', 'pdetail', 'book', 'sonntag', 'mehr', 'income', 'incedit', 'abos', 'aboedit', 'settings', 'chips'];
+  var SCREENS = ['start', 'day', 'list', 'pockets', 'pdetail', 'book', 'sonntag', 'mehr', 'income', 'incedit', 'abos', 'aboedit', 'settings', 'chips', 'month'];
   function go(name) {
     var i;
+    if (name === 'day' && (current === 'start' || current === 'sonntag')) { dayBack = current; $('dayBackBtn').setAttribute('data-go', dayBack); }
+    if (name === 'income' && (current === 'mehr' || current === 'sonntag')) { incBack = current; $('incBackBtn').setAttribute('data-go', incBack); }
     for (i = 0; i < SCREENS.length; i++) { $('s-' + SCREENS[i]).className = 'screen' + (SCREENS[i] === name ? ' on' : ''); }
     var nav = ['start', 'pockets', 'sonntag', 'mehr'];
     for (i = 0; i < nav.length; i++) { $('nav-' + nav[i]).className = nav[i] === name ? 'cur' : ''; }
@@ -771,19 +1006,26 @@ body.noscroll { overflow: hidden; height: 100%; }
     else if (current === 'sonntag') { renderSonntag(); }
     else if (current === 'income') { renderIncome(); }
     else if (current === 'abos') { renderAbos(); }
+    else if (current === 'month') { renderMonth(); }
   }
   function goBack() {
-    var back = { book: edit.back, pdetail: 'pockets', settings: 'mehr', chips: 'mehr', income: 'mehr', abos: 'mehr', incedit: 'income', aboedit: 'abos' };
+    var back = { book: edit.back, day: dayBack, month: 'sonntag', pdetail: 'pockets', settings: 'mehr', chips: 'mehr', income: incBack, abos: 'mehr', incedit: 'income', aboedit: 'abos' };
+    if (current === 'sonntag' && soStep) { soStep--; renderSonntag(); return; }
     if (back[current]) { go(back[current]); } else if (current !== 'start') { go('start'); }
   }
 
   // ---- toast and undo ----
+  // Banner mit "Rueckgaengig" auf Wunsch von owner ausgeschaltet (21.12.2026).
+  // Zum Wiedereinschalten den Kommentar um die Zeilen unten entfernen.
   function toast(text) {
+    undoSnap = null;
+    /*
     $('toastText').innerHTML = text;
     $('undo').style.display = undoSnap ? '' : 'none';
     $('toast').className = 'toast center on';
     if (toastTimer) { clearTimeout(toastTimer); }
     toastTimer = setTimeout(function () { $('toast').className = 'toast center'; undoSnap = null; }, 6000);
+    */
   }
   $('undo').addEventListener('click', function () {
     if (!undoSnap) { return; }
@@ -803,6 +1045,8 @@ body.noscroll { overflow: hidden; height: 100%; }
   function quickBook(cat) {
     var amt = parseAmount($('amt').value);
     if (!amt) { $('hint').innerHTML = 'Tippe zuerst den Betrag ins Feld oben, z. B. 12.50.'; $('amt').focus(); return; }
+    var bl = blockedMonth(dkey(today0()));
+    if (bl) { $('hint').innerHTML = bl; return; }
     $('hint').innerHTML = '';
     addBooking(amt, cat, '', dkey(today0()));
     $('amt').value = '';
@@ -829,6 +1073,8 @@ body.noscroll { overflow: hidden; height: 100%; }
           if (state.chips.length >= 12) { toast('Höchstens 12 Chips'); return; }
           snap(); state.chips.push(a); save(); renderChips(); toast('Chip hinzugefügt: ' + a); return;
         }
+        if ((a = t.getAttribute('data-month'))) { monthView = parseInt(a, 10); go('month'); return; }
+        if ((a = t.getAttribute('data-act'))) { soAction(a); return; }
         if ((a = t.getAttribute('data-go'))) { go(a); return; }
       }
       t = t.parentNode;
@@ -870,6 +1116,8 @@ body.noscroll { overflow: hidden; height: 100%; }
     var amt = parseAmount($('bAmt').value), ci = catInfo(edit.cat), k = parseDateStr($('bDateTxt').value), dk = k > 0 ? k : bookDk;
     if (!amt) { $('bHint').innerHTML = 'Betrag fehlt: tippe ihn oben ein, z. B. 12.50.'; $('bAmt').focus(); return; }
     if (!ci) { $('bHint').innerHTML = 'Kategorie fehlt: tippe eine Kategorie an.'; return; }
+    var bl = blockedMonth(dk) || (edit.id && blockedMonth(editOldDate()));
+    if (bl) { $('bHint').innerHTML = bl; return; }
     if (edit.id) {
       snap();
       for (var i = 0; i < state.bookings.length; i++) {
@@ -883,7 +1131,10 @@ body.noscroll { overflow: hidden; height: 100%; }
     $('amt').value = '';
     go(edit.back);
   }, false);
+  function editOldDate() { for (var i = 0; i < state.bookings.length; i++) { if (state.bookings[i].id === edit.id) { return state.bookings[i].d; } } return 0; }
   $('bDel').addEventListener('click', function () {
+    var bl = blockedMonth(editOldDate());
+    if (bl) { $('bHint').innerHTML = bl; return; }
     snap();
     for (var i = state.bookings.length - 1; i >= 0; i--) { if (state.bookings[i].id === edit.id) { state.bookings.splice(i, 1); } }
     save(); toast('Buchung gelöscht');
@@ -891,11 +1142,31 @@ body.noscroll { overflow: hidden; height: 100%; }
   }, false);
 
   // Sonntag
-  $('balSave').addEventListener('click', function () {
-    var v = parseAmount($('balAmt').value);
-    if (!v) { $('balInfo').innerHTML = '<span class="warn">Bitte den Kontostand eintippen, z. B. 512.30.</span>'; $('balAmt').focus(); return; }
-    snap(); state.balance = { d: dkey(today0()), amt: v }; save();
-    toast('Kontostand gespeichert: ' + eur(v)); renderSonntag();
+  function soAction(a) {
+    if (a === 'soStart') { soStep = 1; renderSonntag(); window.scrollTo(0, 0); }
+    else if (a === 'soInc') { go('income'); }
+    else if (a === 'soBal') {
+      var v = parseAmount($('balAmt').value);
+      if (!v) { $('soHint').innerHTML = 'Bitte den Kontostand eintippen, z. B. 512.30.'; $('balAmt').focus(); return; }
+      snap(); state.balance = { d: dkey(today0()), amt: v }; save();
+      toast('Kontostand gespeichert: ' + eur(v)); renderStep();
+    }
+  }
+  $('soPrev').addEventListener('click', function () { soStep = Math.max(0, soStep - 1); renderSonntag(); window.scrollTo(0, 0); }, false);
+  $('soNext').addEventListener('click', function () {
+    if (soStep === 3) { var v = parseAmount($('balAmt').value); if (v) { soAction('soBal'); } }
+    if (soStep === 5) { soFinish(); return; }
+    soStep++; renderSonntag(); window.scrollTo(0, 0);
+  }, false);
+  $('moClose').addEventListener('click', function () {
+    var ym = monthView, ms = monthStats(ym), g = parseAmount($('moGoal').value) || ms.goal;
+    snap();
+    state.months[ym] = { closed: 1, at: dkey(today0()), goal: g, rueck: $('moRueck').value.replace(/^\s+|\s+$/g, ''),
+      snap: { einnahmen: ms.einnahmen, gespart: ms.gespart, ausgaben: ms.ausgaben, pillars: ms.pillars, ok: ms.gespart >= g - 0.004 } };
+    save(); toast(ymName(ym) + ' abgeschlossen'); go('sonntag');
+  }, false);
+  $('moOpen').addEventListener('click', function () {
+    snap(); state.months[monthView].closed = 0; save(); toast(ymName(monthView) + ' wieder offen'); renderMonth();
   }, false);
 
   // Einnahmen
@@ -989,7 +1260,9 @@ body.noscroll { overflow: hidden; height: 100%; }
   function closeKb() { var a = document.activeElement; if (a && a.blur) { a.blur(); } $('kbClose').className = 'kbclose'; }
   document.addEventListener('focusin', function (e) {
     var t = e.target && e.target.tagName;
-    if (t === 'INPUT' || t === 'TEXTAREA') { $('kbClose').className = 'kbclose on'; }
+    // Knopf "Tastatur ausblenden" auf Wunsch von owner ausgeschaltet (21.12.2026), Enter reicht.
+    // Zum Wiedereinschalten die naechste Zeile wieder aktivieren.
+    // if (t === 'INPUT' || t === 'TEXTAREA') { $('kbClose').className = 'kbclose on'; }
   }, false);
   document.addEventListener('focusout', function () { setTimeout(function () {
     var a = document.activeElement, t = a && a.tagName;
