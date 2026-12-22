@@ -94,3 +94,4 @@ Contrast at least 4.5:1.
 - 4.0: charts per page, see CLAUDE.md 7c. Status colours only for Ampel/over target; amounts one green ramp.
 - 4.2: vertical timelines use absolute positions (no flex) so dots line up on the old WebView.
 - 4.3: the Sunday wizard keeps its step while day, booking, income, Warteliste or wish form are opened from it; Back returns to the same step (test fn10 walks the whole routine).
+- 4.4: burn-down line is green where the rest is on/above plan, red where below (split at the crossing).
