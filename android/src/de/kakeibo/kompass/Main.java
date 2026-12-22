@@ -4,7 +4,14 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
+import android.content.Context;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
+import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.View;
+import android.widget.FrameLayout;
 import android.view.Window;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.JavascriptInterface;
@@ -21,6 +28,33 @@ import java.util.Arrays;
 /** Kakeibo-Kompass: the offline HTML app in a WebView, plus a small bridge for backups and the back key. */
 public class Main extends Activity {
     private WebView web;
+    private PlusView plus;
+
+    /** The green "+" circle of the action bar, drawn natively so it is sharp at the screen's full resolution. */
+    static class PlusView extends View {
+        private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private boolean down;
+        PlusView(Context c) { super(c); fill.setStyle(Paint.Style.FILL); line.setColor(Color.WHITE); line.setStyle(Paint.Style.FILL); }
+        @Override protected void onDraw(Canvas c) {
+            float w = getWidth(), r = w / 2f;
+            fill.setColor(down ? Color.rgb(0x4C, 0x80, 0x0C) : Color.rgb(0x5E, 0x9A, 0x12));
+            c.drawCircle(r, r, r, fill);
+            float arm = w * 0.25f, th = w * 0.045f;       // same proportions as the CSS icon (22 of 44 px, 4 px thick)
+            c.drawRect(r - th, r - arm, r + th, r + arm, line);
+            c.drawRect(r - arm, r - th, r + arm, r + th, line);
+        }
+        @Override public boolean onTouchEvent(MotionEvent e) {
+            int a = e.getAction();
+            if (a == MotionEvent.ACTION_DOWN) { down = true; invalidate(); return true; }
+            if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
+                boolean inside = e.getX() >= 0 && e.getY() >= 0 && e.getX() <= getWidth() && e.getY() <= getHeight();
+                down = false; invalidate();
+                if (a == MotionEvent.ACTION_UP && inside) { performClick(); }
+                return true;
+            }
+            return true;
+        }
+    }
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -42,7 +76,13 @@ public class Main extends Activity {
         });
         web.setWebChromeClient(new WebChromeClient());
         web.addJavascriptInterface(new Bridge(), "Android");
-        setContentView(web);
+        FrameLayout root = new FrameLayout(this);
+        root.addView(web, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        plus = new PlusView(this);
+        plus.setVisibility(View.GONE);
+        plus.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { web.loadUrl("javascript:window.KK_plusTap&&window.KK_plusTap()"); } });
+        root.addView(plus, new FrameLayout.LayoutParams(1, 1, Gravity.TOP | Gravity.LEFT));
+        setContentView(root);
         web.loadUrl("file:///android_asset/index.html");
     }
 
@@ -146,6 +186,21 @@ public class Main extends Activity {
             String n = new File(name).getName();
             if (!n.startsWith("kakeibo-auto-") || !n.endsWith(".json")) return false;
             return new File(Main.folder(), n).delete();
+        }
+
+        /** Position (CSS px, relative to the visible page) and visibility of the "+" circle. */
+        @JavascriptInterface
+        public boolean plus(final float x, final float y, final float size, final boolean show) {
+            runOnUiThread(new Runnable() { public void run() {
+                float k = web.getScale();
+                int d = Math.round(size * k);
+                FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(d, d, Gravity.TOP | Gravity.LEFT);
+                lp.leftMargin = Math.round(x * k); lp.topMargin = Math.round(y * k);
+                plus.setLayoutParams(lp);
+                plus.setVisibility(show && d > 0 ? View.VISIBLE : View.GONE);
+                plus.invalidate();
+            } });
+            return true;
         }
 
         @JavascriptInterface

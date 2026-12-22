@@ -22,15 +22,31 @@ i = s.index('<style>', s.index('</style>')) + len('<style>')
 j = s.index('</style>', i)
 css = re.sub(r'/\*.*?\*/', '', s[i:j], flags=re.S)
 col = re.compile('|'.join(re.escape(c) for c in DARK), re.I)
+# 'transparent' must be repeated too, or an older dark rule for the same element would win over it
+keep = re.compile(r'\btransparent\b', re.I)
 out = []
 for sel, body in re.findall(r'([^{}]+)\{([^{}]*)\}', css):
     sel = ' '.join(sel.split())
     if sel.startswith('html') and 'color-scheme' in body:
         continue
-    decls = [d.strip() for d in body.split(';') if col.search(d)]
+    decls = [d.strip() for d in body.split(';') if col.search(d) or keep.search(d)]
     if not decls:
         continue
     decls = [col.sub(lambda m: DARK[m.group(0).upper()], d) for d in decls]
+    # border shorthands would also reset the width: repeat only their color
+    fixed = []
+    for d in decls:
+        prop, _, val = d.partition(':')
+        prop = prop.strip()
+        if re.match(r'^border(-top|-right|-bottom|-left)?$', prop):
+            m = re.search(r'#[0-9A-Fa-f]{6}|transparent', val)
+            if m:
+                fixed.append('%s-color: %s' % (prop, m.group(0)))
+            continue
+        fixed.append(d)
+    decls = fixed
+    if not decls:
+        continue
     sels = ', '.join('html.dark ' + x.strip() for x in sel.split(','))
     out.append('%s { %s; }' % (sels, '; '.join(decls)))
 # donut SVG uses literal colors
