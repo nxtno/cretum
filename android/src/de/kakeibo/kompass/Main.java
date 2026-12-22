@@ -13,6 +13,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.view.Window;
+import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
@@ -98,6 +99,17 @@ public class Main extends Activity {
         super.onPause();
     }
 
+    /** Experiment (3.3): ask for full screen without status and navigation bar. Plain Android 4.3 shows the
+     *  navigation bar again on the next touch; whether the BB10 runtime hides its black bar is to be tested. */
+    private void fullscreen() {
+        try {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+            if (android.os.Build.VERSION.SDK_INT >= 14) {
+                getWindow().getDecorView().setSystemUiVisibility(0x2 /* HIDE_NAVIGATION */ | 0x4 /* FULLSCREEN */ | 0x1 /* LOW_PROFILE */);
+            }
+        } catch (Exception e) { }
+    }
+
     private final Handler ui = new Handler();
     private final int[] REDRAW_MS = { 0, 120, 400, 1000 };
     /** Ask the WebView to draw again a few times (the old WebView sometimes skips a frame). */
@@ -111,6 +123,7 @@ public class Main extends Activity {
     protected void onResume() {
         super.onResume();
         if (web != null) { redrawSoon(); }
+        fullscreen();
     }
 
     @Override
