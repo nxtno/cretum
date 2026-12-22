@@ -92,7 +92,6 @@ button:active { background: #E4EED6; }
 .mbar div { background: #5E9A12; }
 .card { border-radius: 2px; }
 .head { margin: -10px -10px 10px -10px; padding: 0 12px; min-height: 48px; background: #FAFAF7; border-bottom: 2px solid #5E9A12; }
-.head .title { font-size: 19px; font-weight: normal; }
 .head .back { display: none; }
 .screen { padding-bottom: 76px; }
 .actionbar { height: 60px; padding: 0; background: #FAFAF7; border-top: 1px solid #D3D3CA; z-index: 10; }
@@ -125,8 +124,68 @@ body.sheet .screen { padding-bottom: 16px; }
 .screen { padding-top: 64px; }
 .head .hsave, .sheethead .sok { min-width: 96px; min-height: 40px; border: 0; background: transparent; color: #3F7A0A; font-weight: bold; font-size: 15px; }
 .head .back.sback { display: block; min-width: 96px; margin: 0; border: 0; background: transparent; font-size: 15px; text-align: left; }
-.head .sback + .title { text-align: center; font-size: 17px; }
+.head .sback + .title { text-align: center; }
 #s-mehr > button.wide { display: none; }
+/* ==== 2.6: one type scale for all pages ====
+   header title 18 · header buttons 15 · section heading 16 bold · text/buttons/lists 14 · labels 13 · details 11
+   numbers: hero 28 · amount input 20 · mid 18 */
+.head .title, .sheethead .stitle, .head .sback + .title, .head .hbtn + .title { font-size: 18px; font-weight: normal; }
+.head .title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.head .hsave, .sheethead .sok, .sheethead button, .head .back.sback, .head .hbtn, .drawer .dbtn { font-size: 15px; }
+.head .hbtn { min-width: 96px; min-height: 40px; margin: 0; border: 0; background: transparent; text-align: left; }
+.head .hbtn + .title { text-align: center; }
+.head .hsave, .head .hbtn, .head .back.sback { padding: 0 6px; }
+.h2 { font-size: 16px; font-weight: bold; margin: 0 0 10px 0; }
+.title { font-size: 18px; }
+.day { font-size: 11px; }
+.drawer .item { font-size: 15px; }
+.drawer .badge { font-size: 11px; }
+.drawer .dbtn { min-height: 34px; border: 0; background: transparent; color: #3F7A0A; font-weight: bold; }
+.sbtn { min-height: 36px; font-size: 13px; }
+.newbtn { margin: 0 0 10px 0; }
+#lSummary { padding: 8px 10px; }
+body.lock { position: fixed; left: 0; right: 0; overflow: hidden; }
+.drawer { -webkit-overflow-scrolling: touch; }
+/* ---- Einführung (2.9) ---- */
+.tour-mock { background: #FFFFFF; border: 1px solid #D3D3CA; border-radius: 2px; padding: 10px; margin-bottom: 10px; }
+.tour-text p { margin: 0 0 8px 0; }
+.flow { text-align: center; }
+.flow .box { display: block; border: 2px solid #5E9A12; background: #EEF6E2; border-radius: 2px; padding: 6px 8px; margin: 0 auto; width: 82%; }
+.flow .box b { display: block; }
+.flow .box span { font-size: 11px; color: #6E6E66; }
+.flow .arr { display: block; width: 0; height: 0; margin: 3px auto; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 9px solid #5E9A12; }
+.flow .box.loop { border-color: #A87400; background: #FBF4E4; }
+.mini { border: 1px solid #D3D3CA; background: #F0F0EA; }
+.mini .mh { background: #FAFAF7; border-bottom: 2px solid #5E9A12; padding: 4px 8px; font-size: 13px; }
+.mini .mb { padding: 6px 8px; font-size: 12px; }
+.mini .mf { background: #FAFAF7; border-top: 1px solid #D3D3CA; height: 34px; position: relative; }
+.mini .mf i { position: absolute; top: 9px; }
+.mini .mf .ic-menu { left: 10px; -webkit-transform: scale(0.7); transform: scale(0.7); }
+.mini .mf .ic-more { right: 14px; top: 5px; -webkit-transform: scale(0.7); transform: scale(0.7); }
+.mini .mf .plus { position: absolute; left: 50%; margin-left: -15px; top: 2px; width: 30px; height: 30px; border-radius: 15px; background: #5E9A12; }
+.mini .mf .plus .ic-plus { left: 4px; top: 4px; -webkit-transform: scale(0.6); transform: scale(0.6); }
+.mini .mf .ic-menu b, .mini .mf .ic-more b { background: #262626; }
+.mini .mf .ic-plus b { background: #FFFFFF; }
+.mark { outline: 2px solid #A87400; outline-offset: 1px; }
+.ring { display: inline-block; width: 26px; height: 26px; border-radius: 13px; border: 3px solid #3F8A2E; } .ring.r2 { border-color: #A87400; } .ring.r3 { border-color: #D3D3CA; border-top-color: #3F8A2E; }
+.tipbar { background: #FBF4E4; border: 1px solid #E3C98A; border-radius: 2px; padding: 6px 10px; margin-bottom: 10px; }
+.tipbar button { min-height: 32px; margin-left: 8px; }
+.setup .row { padding: 6px 0; }
+.setup .chk { display: inline-block; width: 22px; font-weight: bold; }
+.rbar { width: 90px; margin: 0 8px; } .rbar .mbar { margin-top: 0; }
+/* action bar icons drawn with CSS boxes (SVG was blurry in the Android 4.3 WebView) */
+.actionbar i { display: block; position: relative; margin: 0 auto; }
+.ic-menu { width: 24px; height: 18px; }
+.ic-menu b { position: absolute; left: 0; width: 24px; height: 3px; background: #262626; }
+.ic-menu b:nth-child(1) { top: 0; } .ic-menu b:nth-child(2) { top: 7px; } .ic-menu b:nth-child(3) { top: 14px; }
+.ic-more { width: 6px; height: 24px; }
+.ic-more b { position: absolute; left: 0; width: 6px; height: 6px; border-radius: 3px; background: #262626; }
+.ic-more b:nth-child(1) { top: 0; } .ic-more b:nth-child(2) { top: 9px; } .ic-more b:nth-child(3) { top: 18px; }
+.ic-plus { width: 22px; height: 22px; }
+.ic-plus b { position: absolute; background: #FFFFFF; }
+.ic-plus b:nth-child(1) { left: 9px; top: 0; width: 4px; height: 22px; } .ic-plus b:nth-child(2) { left: 0; top: 9px; width: 22px; height: 4px; }
+.ic-back { width: 22px; height: 22px; }
+.ic-back b { position: absolute; left: 7px; top: 4px; width: 13px; height: 13px; border-left: 3px solid #262626; border-bottom: 3px solid #262626; -webkit-transform: rotate(45deg); transform: rotate(45deg); }
 </style>
 </head>
 <body>
@@ -134,6 +193,7 @@ body.sheet .screen { padding-bottom: 16px; }
 <!-- START -->
 <div class="screen on" id="s-start">
   <div class="flex center head"><span class="title grow">Übersicht</span></div>
+  <div class="card" id="setupCard" style="display:none"></div>
   <div class="card tap" id="startHint" data-go="sonntag" style="display:none"></div>
   <div class="card">
     <div class="flex between center">
@@ -160,7 +220,7 @@ body.sheet .screen { padding-bottom: 16px; }
   </div>
 
   <div class="card">
-    <div class="flex between center"><span class="lbl">Heute gebucht</span><button id="allBk" style="min-height:36px;font-size:12px">Alle Buchungen</button></div>
+    <div class="flex between center"><span class="lbl">Heute gebucht</span><button id="allBk" class="sbtn">Alle Buchungen</button></div>
     <div id="todayList"></div>
   </div>
 
@@ -175,6 +235,14 @@ body.sheet .screen { padding-bottom: 16px; }
   </div>
 </div>
 
+<!-- EINFUEHRUNG (Vorstellungsraum) -->
+<div class="screen" id="s-tour">
+  <div class="flex center head"><button id="tourSkip" class="hbtn">Überspringen</button><span class="title grow" id="tourTitle" style="text-align:center">Willkommen</span><button id="tourNext" class="hsave">Weiter</button></div>
+  <div class="flex between center" style="margin-bottom:8px"><span class="lbl" id="tourStep">Seite 1 von 5</span><span class="lbl" id="tourDots"></span></div>
+  <div id="tourBody"></div>
+  <button class="wide" id="tourPrev">Zurück</button>
+</div>
+
 <!-- TAG -->
 <div class="screen" id="s-day">
   <div class="flex center head"><button class="back" id="dayBackBtn" data-go="start" aria-label="Zurück">&lt;</button><span class="title grow" id="dayTitle">Tag</span></div>
@@ -186,7 +254,7 @@ body.sheet .screen { padding-bottom: 16px; }
 <!-- ALLE BUCHUNGEN -->
 <div class="screen" id="s-list">
   <div class="flex center head"><button class="back" data-go="start" aria-label="Zurück">&lt;</button><span class="title grow">Buchungen</span></div>
-  <div class="card tap" id="lSummary" style="padding:8px 10px">
+  <div class="card tap" id="lSummary">
     <div class="flex between center"><b id="lPeriod">Monat</b><span class="small muted">Filter ändern</span></div>
     <div class="flex between small muted" style="margin-top:2px"><span id="lCount">0 Buchungen</span><span id="lSum">0,00 €</span></div>
     <div class="small ok" id="lActive"></div>
@@ -215,7 +283,7 @@ body.sheet .screen { padding-bottom: 16px; }
   <div class="field"><label class="lbl" for="bAmt">Betrag</label><input id="bAmt" class="amount" type="number" step="0.01" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
   <div class="field"><div class="flex between center"><span class="lbl">Kategorie</span><b id="bCatShow" class="warn">keine</b></div>
     <div class="cgrid flex wrap" id="catGrid"></div>
-    <button class="wide" id="bAllCats" style="margin-top:6px;min-height:36px;font-size:12px">Alle Kategorien zeigen</button></div>
+    <button class="wide sbtn" id="bAllCats" style="margin-top:6px">Alle Kategorien zeigen</button></div>
   <div class="field"><label class="lbl" for="bDateTxt">Datum (Pfeile, Knopf oder TT.MM. tippen)</label>
     <div class="flex center"><button id="dMinus" aria-label="Einen Tag zurück" style="min-width:56px">&lt;</button>
       <input id="bDateTxt" class="grow" type="text" placeholder="TT.MM." style="text-align:center;margin:0 6px" autocomplete="off">
@@ -230,7 +298,7 @@ body.sheet .screen { padding-bottom: 16px; }
 
 <!-- SONNTAG -->
 <div class="screen" id="s-sonntag">
-  <div class="flex center head"><span class="title grow">Sonntag</span><span class="status ok" id="soSerie">Serie 0</span></div>
+  <div class="flex center head"><button id="soPrev" class="hbtn" style="display:none">Abbrechen</button><span class="title grow" id="soHeadTitle">Sonntag</span><span class="status ok" id="soSerie">Serie 0</span><button id="soNext" class="hsave" style="display:none">Weiter</button></div>
   <div id="soOverview">
     <div class="card" id="soStatus"></div>
     <div class="card" id="soMonth"></div>
@@ -238,16 +306,15 @@ body.sheet .screen { padding-bottom: 16px; }
   </div>
   <div id="soWizard" style="display:none">
     <div class="flex between center"><span class="lbl" id="soStepLbl">Schritt 1 von 5</span><span class="lbl" id="soDots"></span></div>
-    <div class="title" id="soStepTitle" style="margin:4px 0 10px 0"></div>
+    <div class="h2" id="soStepTitle"></div>
     <div id="soBody"></div>
     <div class="hint small warn" id="soHint" aria-live="polite"></div>
-    <div class="flex" style="margin-top:6px"><button class="grow" id="soPrev" style="margin-right:6px">&lt; Zurück</button><button class="grow" id="soNext">Weiter &gt;</button></div>
   </div>
 </div>
 
 <!-- MONATSABSCHLUSS -->
 <div class="screen" id="s-month">
-  <div class="flex center head"><button class="back" data-go="sonntag" aria-label="Zurück">&lt;</button><span class="title grow" id="moTitle">Monat</span><span class="status" id="moState"></span></div>
+  <div class="flex center head"><button class="back" data-go="sonntag" aria-label="Zurück">&lt;</button><span class="title grow" id="moTitle">Monat</span><span class="status" id="moState"></span><button id="moClose" class="hsave">Abschließen</button></div>
   <div class="card" id="moFacts"></div>
   <div class="card" id="moGoalCard">
     <label class="lbl" for="moGoal">Sparziel für diesen Monat (€)</label>
@@ -261,8 +328,7 @@ body.sheet .screen { padding-bottom: 16px; }
   </div>
   <div class="small muted" style="margin-bottom:8px">Tipp: Vorher unter Menü → Wohlstand die Anlagen-Stände laut Bank eintragen.</div>
   <div class="hint small warn" id="moHint"></div>
-  <button class="wide" id="moClose" style="margin-top:0">Monat abschließen</button>
-  <button class="wide danger" id="moOpen">Monat wieder öffnen</button>
+  <button class="wide danger" id="moOpen" style="margin-top:0">Monat wieder öffnen</button>
   <div class="small muted" style="margin-top:6px">Ein abgeschlossener Monat ist eingefroren: Buchungen darin lassen sich erst nach „wieder öffnen“ ändern.</div>
 </div>
 
@@ -287,9 +353,9 @@ body.sheet .screen { padding-bottom: 16px; }
     <div class="hint small warn" id="bkHint"></div>
   </div>
   <div class="card">
-    <div class="lbl">Prototyp</div>
-    <p class="small muted">Zum Ausprobieren: ersetzt alle Daten durch Beispieldaten.</p>
-    <button class="wide" id="reset" style="margin-top:0">Beispieldaten neu laden</button>
+    <div class="lbl">Neu anfangen</div>
+    <p class="small muted">Löscht alle Einträge (Buchungen, Einnahmen, Abos, Ziele, Wohlstand). Pocket-Plan, Chips und Einstellungen bleiben. Vorher wird automatisch eine Sicherung gespeichert.</p>
+    <button class="wide danger" id="reset" style="margin-top:0">Alle Einträge löschen …</button>
   </div>
 </div>
 
@@ -297,7 +363,7 @@ body.sheet .screen { padding-bottom: 16px; }
 <div class="screen" id="s-income">
   <div class="flex center head"><button class="back" id="incBackBtn" data-go="mehr" aria-label="Zurück">&lt;</button><span class="title grow">Einnahmen</span></div>
   <div class="card" id="incHead"></div>
-  <button class="wide" id="incNew" style="margin-top:0;margin-bottom:12px">+ Einnahme</button>
+  <button class="wide newbtn" id="incNew">+ Neue Einnahme</button>
   <div class="card" id="incList"></div>
 </div>
 <div class="screen" id="s-incedit">
@@ -315,7 +381,7 @@ body.sheet .screen { padding-bottom: 16px; }
 <div class="screen" id="s-abos">
   <div class="flex center head"><button class="back" data-go="mehr" aria-label="Zurück">&lt;</button><span class="title grow">Abos und Verträge</span></div>
   <div class="card" id="aboHead"></div>
-  <button class="wide" id="aboNew" style="margin-top:0;margin-bottom:12px">+ Abo oder Vertrag</button>
+  <button class="wide newbtn" id="aboNew">+ Neues Abo</button>
   <div class="card" id="aboList"></div>
 </div>
 <div class="screen" id="s-aboedit">
@@ -333,7 +399,7 @@ body.sheet .screen { padding-bottom: 16px; }
 <div class="screen" id="s-wait">
   <div class="flex center head"><button class="back" data-go="mehr" aria-label="Zurück">&lt;</button><span class="title grow">Warteliste</span></div>
   <div class="card" id="waitHead"></div>
-  <button class="wide" data-act="newWish" style="margin-top:0;margin-bottom:12px">+ Wunsch</button>
+  <button class="wide newbtn" data-act="newWish">+ Neuer Wunsch</button>
   <div class="card" id="waitList"></div>
   <div class="small muted">Wünsche über der Grenze erst eintragen, nicht kaufen. Nach der Wartezeit entscheiden: kaufen, gekauft oder gestrichen. Gestrichen = gespartes Geld.</div>
 </div>
@@ -342,8 +408,8 @@ body.sheet .screen { padding-bottom: 16px; }
 <div class="screen" id="s-goals">
   <div class="flex center head"><button class="back" data-go="mehr" aria-label="Zurück">&lt;</button><span class="title grow">Ziele</span></div>
   <div class="card" id="goalNG"></div>
-  <div class="card"><div class="lbl">Reisen</div><div id="goalTrips"></div><button class="wide" data-act="newTrip">+ Reise</button></div>
-  <div class="card"><div class="lbl">Schulden</div><div id="goalDebts"></div><button class="wide" data-act="newDebt">+ Schuld</button>
+  <div class="card"><div class="lbl">Reisen</div><div id="goalTrips"></div><button class="wide" data-act="newTrip">+ Neue Reise</button></div>
+  <div class="card"><div class="lbl">Schulden</div><div id="goalDebts"></div><button class="wide" data-act="newDebt">+ Neue Schuld</button>
     <div class="small muted" style="margin-top:6px">Reihenfolge = Schneeball: kleinste Schuld zuerst. Ist eine weg, geht ihre Rate an die nächste.</div></div>
 </div>
 
@@ -355,7 +421,7 @@ body.sheet .screen { padding-bottom: 16px; }
   <div class="card" id="wFree"></div>
   <div class="card" id="wMiles"></div>
   <div class="card"><div class="lbl">Anlagen (Stand 1x im Monat eintragen)</div><div id="wAssets"></div></div>
-  <div class="card"><div class="lbl">Einzahlungen (Sparplan und Käufe)</div><button class="wide" data-act="newDep" style="margin-top:6px">+ Einzahlung</button><div id="wDeps" style="margin-top:6px"></div></div>
+  <div class="card"><div class="lbl">Einzahlungen (Sparplan und Käufe)</div><div id="wDeps"></div><button class="wide" data-act="newDep">+ Neue Einzahlung</button></div>
 </div>
 
 <!-- FORMULAR (Wunsch, Reise, Schuld, Anlage, Einzahlung) -->
@@ -391,23 +457,24 @@ body.sheet .screen { padding-bottom: 16px; }
 <!-- CHIPS -->
 <div class="screen" id="s-chips">
   <div class="flex center head"><button class="back" data-go="mehr" aria-label="Zurück">&lt;</button><span class="title grow">Schnell-Chips</span></div>
+  <button class="wide newbtn" id="chipNew">+ Neuer Chip</button>
   <div class="card"><div class="lbl">Deine Chips (antippen = Ändern oder Löschen, höchstens 20, <span class="ok">●</span> = eigene)</div><div class="cgrid flex wrap" id="chipMine" style="margin-top:6px"></div></div>
-  <div class="card"><button class="wide" id="chipNew" style="margin:0 0 8px 0">+ Neuer Chip (eigene Kategorie)</button><div class="lbl">Hinzufügen</div><div class="cgrid flex wrap" id="chipAdd" style="margin-top:6px"></div></div>
+  <div class="card"><div class="lbl">Hinzufügen</div><div class="cgrid flex wrap" id="chipAdd" style="margin-top:6px"></div></div>
 </div>
 
 <button id="kbClose" class="kbclose">Tastatur ausblenden ✓</button>
 <div class="toast center" id="toast"><span class="grow" id="toastText"></span><button id="undo">Rückgängig</button></div>
 
 <div class="actionbar" id="abar">
-  <button id="abLeft" aria-label="Menü"><span id="abLeftIcon"><svg width="26" height="22" viewBox="0 0 26 22"><rect x="1" y="2" width="24" height="3" fill="#262626"/><rect x="1" y="9.5" width="24" height="3" fill="#262626"/><rect x="1" y="17" width="24" height="3" fill="#262626"/></svg></span></button>
-  <button id="abPlus" aria-label="Buchen"><svg width="24" height="24" viewBox="0 0 24 24"><rect x="10.5" y="2" width="3" height="20" fill="#FFFFFF"/><rect x="2" y="10.5" width="20" height="3" fill="#FFFFFF"/></svg></button>
-  <button id="abMore" aria-label="Aktionen"><svg width="8" height="26" viewBox="0 0 8 26"><circle cx="4" cy="4" r="2.6" fill="#262626"/><circle cx="4" cy="13" r="2.6" fill="#262626"/><circle cx="4" cy="22" r="2.6" fill="#262626"/></svg></button>
+  <button id="abLeft" aria-label="Menü"><span id="abLeftIcon"><i class="ic-menu"><b></b><b></b><b></b></i></span></button>
+  <button id="abPlus" aria-label="Buchen"><i class="ic-plus"><b></b><b></b></i></button>
+  <button id="abMore" aria-label="Aktionen"><i class="ic-more"><b></b><b></b><b></b></i></button>
 </div>
 <div class="scrim" id="scrim"></div>
 <div class="drawer l" id="side"></div>
 <div class="drawer r" id="amenu"></div>
 <div class="drawer r" id="lfilter">
-  <div class="dhead flex between center"><span>Filter</span><button id="lfDone" class="sok" style="min-height:34px;border:0;background:transparent;color:#3F7A0A;font-weight:bold">Fertig</button></div>
+  <div class="dhead flex between center"><span>Filter</span><button id="lfDone" class="dbtn">Fertig</button></div>
   <div style="padding:10px 12px">
     <div class="lbl">Zeitraum</div>
     <div class="flex center" style="margin-top:4px">
@@ -530,10 +597,31 @@ body.sheet .screen { padding-bottom: 16px; }
       trips: [{ id: id++, name: 'Thailand', cost: 3000, saved: 140, until: dkey(new Date(y + 1, 9, 1)) }],
       debts: [{ id: id++, name: 'Beispiel Kredit', rest: 1800, zins: 1.5, rate: 100 }, { id: id++, name: 'Beispiel Rechnung', rest: 120, zins: 0, rate: 40 }] };
   }
+  // empty start (22.12., owner): no sample entries; pocket plan, chips and settings stay
+  function emptyState(keep) {
+    var e = { income: 0,
+      shares: { Fixkosten: 50, Notgroschen: 10, Jahreskosten: 5, Reisen: 7, Investieren: 6, Alltag: 22 },
+      extra: { Fixkosten: 0, Notgroschen: 50, Jahreskosten: 0, Reisen: 0, Investieren: 30, Alltag: 20 },
+      bookings: [], incomes: [], abos: [], balance: null, noSpend: {}, nextId: 1, weeks: {}, months: {},
+      chips: ['Lebensmittel', 'Tanken', 'Restaurant', 'Drogerie', 'Lieferdienst', 'Kino'],
+      deposits: [], wishes: [], trips: [], debts: [], customCats: [], cleared: 1 };
+    if (keep) {
+      e.shares = keep.shares || e.shares; e.extra = keep.extra || e.extra; e.cfg = keep.cfg;
+      e.chips = keep.chips || e.chips; e.customCats = keep.customCats || []; e.tour = keep.tour;
+      if (keep.assets) { e.assets = []; for (var i = 0; i < keep.assets.length; i++) { e.assets.push({ name: keep.assets[i].name, type: keep.assets[i].type, stand: null }); } }
+    }
+    return e;
+  }
+  function clearEntries(backupName) {
+    if (window.Android && window.Android.saveFile) { window.Android.saveFile(backupName, JSON.stringify(state)); }
+    state = emptyState(state); migrateLoaded(); save();
+  }
   function load() {
     try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) { state = null; }
-    if (!state || !state.bookings) { state = sample(); save(); }
+    if (!state || !state.bookings) { state = emptyState(null); save(); }
     migrateLoaded();
+    // one-time: the app still holds the old sample data -> start empty (a backup file is written first)
+    if (!state.cleared) { var t = today0(); clearEntries('kakeibo-sicherung-vor-leeren-' + t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()) + '.json'); }
   }
   function migrateLoaded() {
     if (!state.weeks) { state.weeks = {}; }
@@ -719,7 +807,7 @@ body.sheet .screen { padding-bottom: 16px; }
     for (i = 0; i < LF_SORT.length; i++) { h += '<button data-lfs="' + i + '"' + (lf.sort === i ? ' class="sel"' : '') + '>' + LF_SORT[i] + '</button>'; }
     $('lfSort').innerHTML = h;
   }
-  function openFilter() { renderFilter(); renderList(); $('scrim').className = 'scrim on'; $('lfilter').className = 'drawer r on'; }
+  function openFilter() { renderFilter(); renderList(); lockPage(); $('scrim').className = 'scrim on'; $('lfilter').className = 'drawer r on'; }
   function renderList() {
     if (!lf.y) { var t0 = today0(); lf.y = t0.getFullYear(); lf.m = t0.getMonth(); }
     var t = today0(), from, to;
@@ -799,7 +887,7 @@ body.sheet .screen { padding-bottom: 16px; }
     var h = '';
     for (i = 0; i < list.length; i++) {
       var share = c.ist[n] ? list[i][1] / c.ist[n] : 0;
-      h += '<div class="row flex center"><span class="grow">' + esc(list[i][0]) + '</span><span class="bar">' + bar(share, 10) + '</span><span class="num">' + pct(share) + '</span><span class="num">' + eur(list[i][1]) + '</span></div>';
+      h += '<div class="row flex center"><span class="grow">' + esc(list[i][0]) + '</span><span class="rbar">' + pbar(share) + '</span><span class="num">' + pct(share) + '</span><span class="num">' + eur(list[i][1]) + '</span></div>';
     }
     $('pdList').innerHTML = h || '<div class="small muted">Diesen Monat noch nichts in diesem Pocket.</div>';
   }
@@ -844,7 +932,7 @@ body.sheet .screen { padding-bottom: 16px; }
   function openBook(opts) {
     edit = { id: opts.id || null, cat: opts.cat || '', back: opts.back || 'start' };
     $('bTitle').innerHTML = edit.id ? 'Buchung ändern' : 'Buchen';
-    $('bAmt').value = opts.amt ? String(opts.amt) : '';
+    $('bAmt').value = opts.amt ? (+opts.amt).toFixed(2) : '';
     $('bNote').value = opts.note || '';
     showAll = false;
     $('bHint').innerHTML = '';
@@ -942,8 +1030,9 @@ body.sheet .screen { padding-bottom: 16px; }
     for (i = 0; i < state.assets.length; i++) {
       var a = state.assets[i], e = 0;
       for (j = 0; j < state.deposits.length; j++) { if (state.deposits[j].asset === a.name) { e += state.deposits[j].amt; } }
-      if (i === 0 || i === 1) {   // Notgroschen and Reise-Pocket also get the bookings of their pocket (v2 Wohlstand B40/B41)
-        for (j = 0; j < state.bookings.length; j++) { var ci = catInfo(state.bookings[j].cat); if (ci && ci[1] === (i === 0 ? 'Notgroschen' : 'Reisen')) { e += state.bookings[j].amt; } }
+      var apk = { 'Notgroschen': 'Notgroschen', 'Reise-Pocket': 'Reisen', 'Jahreskosten': 'Jahreskosten' }[a.name];
+      if (apk) {   // pocket assets also get the bookings of their pocket (Cockpit Wohlstand B40/B41/B47)
+        for (j = 0; j < state.bookings.length; j++) { var ci = catInfo(state.bookings[j].cat); if (ci && ci[1] === apk) { e += state.bookings[j].amt; } }
       }
       var wert = a.stand !== null && a.stand !== undefined ? a.stand : e;
       assets.push({ name: a.name, type: a.type, einz: e, stand: a.stand, wert: wert });
@@ -1017,12 +1106,12 @@ body.sheet .screen { padding-bottom: 16px; }
       line('Schnitt (max. 3 Monate)', (Math.round(W.schnitt * 1000) / 10 + ' %').replace('.', ',')) +
       '<div class="small muted" style="margin-top:4px">' + (W.soll ? (W.ist >= W.soll ? 'Soll erreicht. ' : 'Unter Soll. ') : '') + 'Nächstes Ziel: ' + pct(W.soll + 0.01) + ' (+1 % pro Quartal)</div>';
     var sc = '';
-    for (i = 0; i < W.sc.length; i++) { sc += '<div class="flex between small" style="margin-top:4px"><span>Sparrate ' + pct(W.sc[i].p) + ' (' + eur(W.sc[i].m, 0) + '/Monat)</span><b>' + (W.sc[i].y === 'nie' ? 'nie' : String(W.sc[i].y).replace('.', ',') + ' J.') + '</b></div>'; }
+    for (i = 0; i < W.sc.length; i++) { sc += '<div class="flex between" style="margin-top:4px"><span>Sparrate ' + pct(W.sc[i].p) + ' (' + eur(W.sc[i].m, 0) + '/Monat)</span><b>' + (W.sc[i].y === 'nie' ? 'nie' : String(W.sc[i].y).replace('.', ',') + ' J.') + '</b></div>'; }
     $('wFree').innerHTML = '<div class="lbl">Freiheits-Rechner</div>' + line('Jahresausgaben', eur(W.jahres, 0)) + line('Entnahmerate', (state.cfg.entnahme + ' %').replace('.', ',')) +
       line('Rendite p.a.', (state.cfg.rendite + ' %').replace('.', ',')) + line('Sparen pro Jahr', eur(W.sparJahr, 0)) +
       line('Jahre bis frei', W.years === 'nie' ? 'nie' : String(W.years).replace('.', ','), 'warn') + '<div class="lbl" style="margin-top:8px">Szenarien</div>' + sc;
     var ms = '';
-    for (i = 0; i < W.miles.length; i++) { ms += '<div class="flex small" style="margin-top:4px"><b class="' + (W.miles[i][0] ? 'ok' : 'muted') + '" style="width:26px">' + (W.miles[i][0] ? '✓' : '–') + '</b><span class="' + (W.miles[i][0] ? '' : 'muted') + '">' + W.miles[i][1] + '</span></div>'; }
+    for (i = 0; i < W.miles.length; i++) { ms += '<div class="flex" style="margin-top:4px"><b class="' + (W.miles[i][0] ? 'ok' : 'muted') + '" style="width:26px">' + (W.miles[i][0] ? '✓' : '–') + '</b><span class="' + (W.miles[i][0] ? '' : 'muted') + '">' + W.miles[i][1] + '</span></div>'; }
     $('wMiles').innerHTML = '<div class="lbl">Meilensteine</div>' + ms;
     for (i = 0; i < W.assets.length; i++) {
       var a = W.assets[i], diff = a.wert - a.einz;
@@ -1056,7 +1145,7 @@ body.sheet .screen { padding-bottom: 16px; }
       } else {
         var isNum = f.type === 'amount' || f.type === 'num';
         h += '<div class="field"><label class="lbl" for="f-' + f.id + '">' + f.label + '</label><input id="f-' + f.id + '"' + (f.type === 'amount' ? ' class="amount"' : '') +
-          ' type="' + (isNum ? 'number' : 'text') + '"' + (isNum ? ' step="0.01" inputmode="decimal"' : '') + ' autocomplete="off" placeholder="' + (f.ph || '') + '" value="' + esc(v === null || v === undefined ? '' : v) + '"></div>';
+          ' type="' + (isNum ? 'number' : 'text') + '"' + (isNum ? ' step="0.01" inputmode="decimal"' : '') + ' autocomplete="off" placeholder="' + (f.ph || '') + '" value="' + esc(v === null || v === undefined || v === '' ? '' : (f.type === 'amount' && !isNaN(+v) ? (+v).toFixed(2) : v)) + '"></div>';
       }
     }
     $('fBody').innerHTML = h;
@@ -1240,6 +1329,10 @@ body.sheet .screen { padding-bottom: 16px; }
     var w = routineWeek(), done = weekDone(w.key), n = serie();
     $('soSerie').innerHTML = 'Serie ' + n; $('soSerie').className = 'status ' + (n > 0 ? 'ok' : 'muted');
     $('soOverview').style.display = soStep ? 'none' : '';
+    // wizard = sheet: Zurück/Abbrechen left, Weiter/Fertig right in the title bar, no action bar
+    $('soPrev').style.display = soStep ? '' : 'none'; $('soNext').style.display = soStep ? '' : 'none'; $('soSerie').style.display = soStep ? 'none' : '';
+    $('soHeadTitle').innerHTML = soStep ? 'Sonntags-Routine' : 'Sonntag'; $('soHeadTitle').style.textAlign = soStep ? 'center' : 'left';
+    if (current === 'sonntag') { document.body.className = soStep ? 'sheet' : ''; }
     $('soWizard').style.display = soStep ? '' : 'none';
     if (soStep) { renderStep(); return; }
     var wk = state.weeks[w.key], vz = done ? (wk.vorsatz || '') : lastVorsatz(w.key);
@@ -1248,6 +1341,7 @@ body.sheet .screen { padding-bottom: 16px; }
             : '<div class="mid warn" style="margin-top:4px">Offen</div><div class="small muted">5 Schritte, etwa 10 Minuten</div>') +
       '<div style="margin-top:8px">' + (n === 1 ? '1 Woche in Folge' : n + ' Wochen in Folge') + '</div>' +
       (vz ? '<div class="small" style="margin-top:6px"><span class="muted">Vorsatz:</span> ' + esc(vz) + '</div>' : '') +
+      '<div class="small muted" style="margin-top:6px">' + backupLine() + '</div>' +
       '<button class="wide" data-act="soStart">' + (done ? 'Routine noch einmal durchgehen' : 'Routine starten') + '</button>';
     var mc = monthToClose();
     $('soMonth').style.display = mc ? '' : 'none';
@@ -1272,8 +1366,8 @@ body.sheet .screen { padding-bottom: 16px; }
     $('soStepLbl').innerHTML = 'Schritt ' + soStep + ' von 5 · Woche ' + weekLabel(w);
     $('soDots').innerHTML = dots;
     $('soStepTitle').innerHTML = STEPS[soStep - 1];
-    $('soPrev').innerHTML = soStep === 1 ? 'Abbrechen' : '&lt; Zurück';
-    $('soNext').innerHTML = soStep === 5 ? 'Routine abschließen ✓' : 'Weiter &gt;';
+    $('soPrev').innerHTML = soStep === 1 ? 'Abbrechen' : 'Zurück';
+    $('soNext').innerHTML = soStep === 5 ? 'Fertig' : 'Weiter';
     $('soHint').innerHTML = '';
     if (soStep === 1) {
       var empty = 0, rows = '';
@@ -1298,7 +1392,7 @@ body.sheet .screen { padding-bottom: 16px; }
       h = '<div class="small muted" style="margin-bottom:8px">Schau in die Bank-App und tippe den Kontostand des Hauptkontos ein.</div><div class="card">' +
         '<div class="small ' + (old ? 'warn' : 'muted') + '">' + (b && b.amt ? 'Zuletzt: <b>' + eur(b.amt) + '</b> am ' + dfull(b.d) + (old ? ' – bitte aktualisieren' : '') : 'Noch nicht eingetragen.') + '</div>' +
         '<input id="balAmt" class="amount" type="number" step="0.01" inputmode="decimal" placeholder="0,00" autocomplete="off" style="margin-top:6px">' +
-        '<button class="wide" data-act="soBal">Kontostand speichern</button></div>' +
+        '<div class="small muted" style="margin-top:4px">Wird mit „Weiter“ gespeichert.</div></div>' +
         (c.hasBal ? '<div class="card">' + line('Konto verfügbar', eur(c.verf, 0), c.verf < 0 ? 'bad' : '') + '<div class="small muted">Konto minus offene Abos und Fixkosten minus offene Spar-Pockets.</div></div>' : '');
     } else if (soStep === 4) {
       var p = ws.pillars, sp = ws.spent || 1, pl = ['Notwendig', 'Wunsch', 'Kultur', 'Unerwartet'], pr = '';
@@ -1327,6 +1421,28 @@ body.sheet .screen { padding-bottom: 16px; }
     }
     $('soBody').innerHTML = h;
   }
+  // automatic backup at the end of the Sunday routine (22.12., owner): one file per day, the newest 8 are kept
+  var AUTO_KEEP = 8;
+  function backupLine() {
+    var b = state.lastBackup;
+    if (!(window.Android && window.Android.saveFile)) { return 'Sicherung: im Browser bitte unter Menü → Sicherung von Hand speichern.'; }
+    return b ? 'Letzte Sicherung: ' + dfull(b.d) + (b.auto ? ' (automatisch bei „Fertig“)' : '') : 'Sicherung: wird bei „Fertig“ automatisch gespeichert.';
+  }
+  function autoBackup() {
+    if (!(window.Android && window.Android.saveFile)) { return ''; }
+    var t = today0(), name = 'kakeibo-auto-' + t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()) + '.json';
+    state.lastBackup = { d: dkey(t), name: name, auto: 1 };
+    var path = window.Android.saveFile(name, JSON.stringify(state));
+    if (!path) { delete state.lastBackup; return ''; }
+    save();
+    try {
+      var files = JSON.parse(window.Android.listFiles() || '[]'), autos = [], i;
+      for (i = 0; i < files.length; i++) { if (/^kakeibo-auto-\d{4}-\d\d-\d\d\.json$/.test(files[i])) { autos.push(files[i]); } }
+      autos.sort(); autos.reverse();
+      if (window.Android.deleteFile) { for (i = AUTO_KEEP; i < autos.length; i++) { window.Android.deleteFile(autos[i]); } }
+    } catch (e) {}
+    return path;
+  }
   function soFinish() {
     var w = routineWeek(), t = today0(), ym = ymOf(dkey(t)), g = parseAmount($('soGoal').value);
     snap();
@@ -1334,6 +1450,7 @@ body.sheet .screen { padding-bottom: 16px; }
     if (g) { state.months[ym].goal = g; }
     state.weeks[w.key] = { done: 1, at: dkey(t), vorsatz: $('soVorsatz').value.replace(/^\s+|\s+$/g, '') };
     save(); soStep = 0;
+    autoBackup();
     var n = serie();
     toast('Routine erledigt ✓ Serie: ' + n + (n === 1 ? ' Woche' : ' Wochen'));
     renderSonntag(); window.scrollTo(0, 0);
@@ -1387,7 +1504,7 @@ body.sheet .screen { padding-bottom: 16px; }
     for (i = 0; i < state.incomes.length; i++) { if (state.incomes[i].id === id) { inc = state.incomes[i]; } }
     incArt = inc ? inc.art : 'Gehalt';
     $('ieTitle').innerHTML = inc ? 'Einnahme ändern' : 'Neue Einnahme';
-    $('ieAmt').value = inc ? String(inc.amt) : '';
+    $('ieAmt').value = inc ? (+inc.amt).toFixed(2) : '';
     $('ieDate').value = dfull(inc ? inc.d : dkey(today0()));
     $('ieNote').value = inc ? inc.note : '';
     $('ieHint').innerHTML = '';
@@ -1425,7 +1542,7 @@ body.sheet .screen { padding-bottom: 16px; }
     aboInt = a ? a.every : 1;
     $('aeTitle').innerHTML = a ? 'Abo ändern' : 'Neues Abo';
     $('aeName').value = a ? a.name : '';
-    $('aeAmt').value = a ? String(a.amt) : '';
+    $('aeAmt').value = a ? (+a.amt).toFixed(2) : '';
     $('aeFirst').value = a ? dfull(a.first) : '';
     $('aeCancel').value = a && a.cancel ? dfull(a.cancel) : '';
     $('aeHint').innerHTML = '';
@@ -1522,8 +1639,8 @@ body.sheet .screen { padding-bottom: 16px; }
 
   // ---- navigation ----
   var current = 'start';
-  var SHEETS = { book: 1, incedit: 1, aboedit: 1, form: 1 };
-  var SCREENS = ['start', 'day', 'list', 'pockets', 'pdetail', 'book', 'sonntag', 'mehr', 'income', 'incedit', 'abos', 'aboedit', 'settings', 'chips', 'month', 'wait', 'goals', 'wealth', 'form'];
+  var SHEETS = { book: 1, incedit: 1, aboedit: 1, form: 1, tour: 1 };
+  var SCREENS = ['tour', 'start', 'day', 'list', 'pockets', 'pdetail', 'book', 'sonntag', 'mehr', 'income', 'incedit', 'abos', 'aboedit', 'settings', 'chips', 'month', 'wait', 'goals', 'wealth', 'form'];
   function go(name) {
     var i;
     if (name === 'day' && (current === 'start' || current === 'sonntag')) { dayBack = current; $('dayBackBtn').setAttribute('data-go', dayBack); }
@@ -1533,13 +1650,17 @@ body.sheet .screen { padding-bottom: 16px; }
     $('abLeftIcon').innerHTML = TOP[name] ? SVG_MENU : SVG_BACK;
     $('abPlus').style.display = name === 'start' ? '' : 'none';   // + only on Übersicht (owner 22.12.)
     $('abLeft').setAttribute('aria-label', TOP[name] ? 'Menü' : 'Zurück');
+    if (name !== 'sonntag') { soStep = 0; }
     current = name;
     document.body.className = name === 'pockets' ? 'noscroll' : (SHEETS[name] ? 'sheet' : '');
     render();
+    if (name === 'abos' && !tourState().abos) { tourState().abos = 1; save(); }
+    showTip(name);
     window.scrollTo(0, 0);
   }
   function render() {
-    if (current === 'start') { renderStart(); }
+    if (current === 'tour') { renderTour(); }
+    else if (current === 'start') { renderStart(); renderSetup(); }
     else if (current === 'pockets') { renderPockets(); }
     else if (current === 'day') { renderDay(); }
     else if (current === 'list') { renderList(); }
@@ -1556,6 +1677,7 @@ body.sheet .screen { padding-bottom: 16px; }
   }
   window.KK_back = function () { if (current === 'start' && window.Android && window.Android.exit) { window.Android.exit(); } else { goBack(); } };
   window.KK_go = function (n) { go(n); };   // for the test harness
+  window.KK_loadSample = function () { state = sample(); state.cleared = 1; migrateLoaded(); save(); go('start'); };   // test harness only
   function goBack() {
     var back = { form: form ? form.back : 'start', book: edit.back, day: dayBack, month: 'sonntag', pdetail: 'pockets', income: incBack === 'sonntag' ? 'sonntag' : 'start', incedit: 'income', aboedit: 'abos' };
     if (closeDrawers()) { return; }
@@ -1810,7 +1932,7 @@ body.sheet .screen { padding-bottom: 16px; }
     for (var ck in cf) { if (cf.hasOwnProperty(ck) && cf[ck] !== null && cf[ck] >= 0) { state.cfg[ck] = cf[ck]; } }
     state.cfg.jahresManual = Math.max(0, num($('cfJahres').value) || 0);
     for (var i = 0; i < POCKETS.length; i++) { state.shares[POCKETS[i][0]] = parseFloat($('sh-' + i).value) || 0; state.extra[POCKETS[i][0]] = parseFloat($('sx-' + i).value) || 0; }
-    save(); toast('Einstellungen gespeichert'); go('mehr');
+    tourState().plan = 1; save(); toast('Einstellungen gespeichert'); go('start');
   }, false);
 
   // ---- Sicherung (export / import). In the Android app the bridge "Android" writes to the shared documents folder ----
@@ -1828,6 +1950,7 @@ body.sheet .screen { padding-bottom: 16px; }
     $('bkHint').innerHTML = '';
     if (window.Android && window.Android.saveFile) {
       var path = window.Android.saveFile(name, txt);
+      if (path) { state.lastBackup = { d: dkey(today0()), name: name, auto: 0 }; save(); }
       $('bkInfo').innerHTML = path ? 'Gespeichert: <b>' + esc(path) + '</b>' : '<span class="bad">Speichern ging nicht.</span>';
       return;
     }
@@ -1855,22 +1978,151 @@ body.sheet .screen { padding-bottom: 16px; }
   }, false);
   function bkConfirm() {
     if (!bkPending) { return; }
-    snap(); state = bkPending; bkPending = null; migrateLoaded(); save(); weekOffset = 0;
+    snap(); state = bkPending; bkPending = null; state.cleared = 1; migrateLoaded(); save(); weekOffset = 0;
     $('bkList').innerHTML = ''; $('bkInfo').innerHTML = '<span class="ok">Sicherung geladen.</span>';
   }
 
-  $('reset').addEventListener('click', function () { snap(); state = sample(); migrateLoaded(); save(); weekOffset = 0; toast('Beispieldaten neu geladen'); }, false);
+  $('reset').addEventListener('click', function () {
+    openMenu('Wirklich alle Einträge löschen?', [['Abbrechen', function () {}], ['Ja, alle Einträge löschen', function () {
+      var t = today0(); clearEntries('kakeibo-sicherung-vor-leeren-' + t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()) + '.json');
+      weekOffset = 0; go('start');
+    }, 'del']]);
+  }, false);
 
+
+
+  // ==== 2.9 Einführung: Vorstellungsraum, Einrichtungs-Karte, Tipps beim ersten Besuch ====
+  function tourState() { if (!state.tour) { state.tour = {}; } if (!state.tour.tips) { state.tour.tips = {}; } return state.tour; }
+  var tourPage = 0, tourBack = 'start';
+  function mini(title, body, plus) {
+    return '<div class="mini"><div class="mh">' + title + '</div><div class="mb">' + body + '</div><div class="mf"><i class="ic-menu"><b></b><b></b><b></b></i>' +
+      (plus ? '<span class="plus' + (plus === 'mark' ? ' mark' : '') + '"><i class="ic-plus"><b></b><b></b></i></span>' : '') + '<i class="ic-more"><b></b><b></b><b></b></i></div></div>';
+  }
+  var TOUR = [
+    { t: 'So hängt alles zusammen', h: function () {
+      return '<div class="tour-mock flow">' +
+        '<div class="box"><b>Netto-Gehalt</b><span>einmal unter Einstellungen eintragen</span></div><i class="arr"></i>' +
+        '<div class="box"><b>Pocket-Plan</b><span>Fixkosten 50 % · Alltag 22 % · Notgroschen 10 % · …</span></div><i class="arr"></i>' +
+        '<div class="box"><b>Jede Ausgabe buchen</b><span>Betrag + Kategorie, die Kategorie gehört zu einem Pocket</span></div><i class="arr"></i>' +
+        '<div class="box"><b>Heute frei</b><span>so viel geht heute noch, ohne das Budget zu sprengen</span></div><i class="arr"></i>' +
+        '<div class="box loop"><b>Sonntag</b><span>Woche prüfen, 4 Kakeibo-Fragen, Sicherung</span></div></div>' +
+        '<div class="tour-text"><p>Kakeibo ist ein japanisches Haushaltsbuch: <b>bewusst ausgeben, jede Woche kurz zurückschauen.</b></p><p>Die App rechnet alles aus deinen Buchungen. Du musst nur buchen und sonntags 10 Minuten nachsehen.</p></div>'; } },
+    { t: 'Die Übersicht', h: function () {
+      return '<div class="tour-mock">' + mini('Übersicht', '<div class="flex between"><span><span class="lbl">Heute frei</span><br><b style="font-size:18px">23,00 €</b></span><span class="mark" style="align-self:flex-start;padding:0 4px">GRÜN</span></div>' +
+        '<div class="mbar" style="margin-top:4px"><div style="width:60%"></div></div><div class="small muted" style="margin-top:4px">Mo Di Mi Do Fr Sa So</div>', true) + '</div>' +
+        '<div class="tour-text"><p><b>Heute frei</b> ist die wichtigste Zahl: So viel kannst du heute noch ausgeben. <b>Woche noch</b> zeigt den Rest der Woche.</p>' +
+        '<p>Die <b>Ampel</b> (GRÜN, GELB, ROT) zeigt, ob der Monat im Plan ist. Der grüne Balken ist der Monatsfortschritt.</p>' +
+        '<p>Im <b>Wochenkalender</b> tippst du einen Tag an, um nachzutragen oder „nichts ausgegeben“ zu setzen.</p></div>'; } },
+    { t: 'Buchen', h: function () {
+      return '<div class="tour-mock">' + mini('Übersicht', '<div class="small muted">… deine Zahlen …</div>', 'mark') + '</div>' +
+        '<div class="tour-text"><p>Das grüne <b>+</b> unten in der Mitte (nur auf der Übersicht) oder die Taste <b>B</b> öffnet „Buchen“.</p>' +
+        '<p>Betrag tippen, eine <b>Kategorie</b> antippen, oben rechts <b>Speichern</b>. Die Kategorie bestimmt, aus welchem Pocket das Geld kommt.</p>' +
+        '<p>Eine Buchung <b>lange drücken</b> = Kopieren oder Löschen. Eigene Kategorien legst du unter Menü → Schnell-Chips an.</p></div>'; } },
+    { t: 'Pockets', h: function () {
+      return '<div class="tour-mock">' + mini('Pockets', '<div class="flex between" style="text-align:center"><span><i class="ring"></i><br>Fixkosten</span><span><i class="ring r2"></i><br>Alltag</span><span><i class="ring r3"></i><br>Reisen</span></div>', false) + '</div>' +
+        '<div class="tour-text"><p>Jeder Ring ist ein <b>Pocket</b> aus deinem Plan. Bei Ausgaben-Pockets (Fixkosten, Alltag) zeigt er, wie viel schon <b>verbraucht</b> ist, bei Spar-Pockets, wie viel schon <b>gespart</b> ist.</p>' +
+        '<p>Ein Pocket antippen zeigt seine Kategorien. Die Anteile stellst du unter Menü → <b>Einstellungen</b> ein.</p></div>'; } },
+    { t: 'Menü, Sonntag und Sicherung', h: function () {
+      return '<div class="tour-mock">' + mini('Seite', '<div class="small muted">unten links: alle Seiten · unten rechts: Aktionen der Seite</div>', false) + '</div>' +
+        '<div class="tour-text"><p><b>Unten links</b> (drei Striche) öffnet das Menü mit allen Seiten. <b>Unten rechts</b> (drei Punkte) zeigt, was auf der aktuellen Seite geht, zum Beispiel Filter oder „Neu“.</p>' +
+        '<p><b>Sonntag:</b> Die Routine führt dich in 5 Schritten durch die Woche. Bei <b>Fertig</b> speichert die App automatisch eine Sicherung.</p>' +
+        '<p>Diese Einführung findest du jederzeit wieder unter Menü → <b>Einführung</b>.</p></div>'; } }
+  ];
+  function openTour(back) { tourPage = 0; tourBack = back || 'start'; go('tour'); }
+  function renderTour() {
+    var i, d = '', p = TOUR[tourPage];
+    for (i = 0; i < TOUR.length; i++) { d += i <= tourPage ? '●' : '○'; }
+    $('tourDots').innerHTML = d;
+    $('tourStep').innerHTML = 'Seite ' + (tourPage + 1) + ' von ' + TOUR.length;
+    $('tourTitle').innerHTML = p.t;
+    $('tourBody').innerHTML = p.h();
+    $('tourNext').innerHTML = tourPage === TOUR.length - 1 ? 'Los geht’s' : 'Weiter';
+    $('tourSkip').innerHTML = tourPage === TOUR.length - 1 ? '' : 'Überspringen';
+    $('tourPrev').style.display = tourPage ? '' : 'none';
+  }
+  function endTour() { tourState().seen = 1; save(); go(tourBack); }
+  $('tourNext').addEventListener('click', function () { if (tourPage < TOUR.length - 1) { tourPage++; renderTour(); window.scrollTo(0, 0); } else { endTour(); } }, false);
+  $('tourPrev').addEventListener('click', function () { if (tourPage) { tourPage--; renderTour(); window.scrollTo(0, 0); } }, false);
+  $('tourSkip').addEventListener('click', function () { endTour(); }, false);
+
+  // setup card on the Übersicht: learning by doing, disappears when all 5 steps are done
+  function setupSteps() {
+    var c = calc(), ts = tourState();
+    return [
+      ['Netto-Gehalt eintragen', !!(state.income || c.salary), function () { go('settings'); }],
+      ['Pocket-Plan prüfen', !!ts.plan, function () { go('settings'); }],
+      ['Kontostand eintragen', !!(state.balance && state.balance.amt), function () { go('sonntag'); soStep = 3; renderSonntag(); }],
+      ['Abos und Verträge eintragen', !!(state.abos.length || ts.abos), function () { go('abos'); }],
+      ['Erste Ausgabe buchen', state.bookings.length > 0, function () { newBooking(); }]
+    ];
+  }
+  var setupFns = [];
+  function renderSetup() {
+    var ts = tourState(), st = setupSteps(), n = 0, h = '', i;
+    for (i = 0; i < st.length; i++) { if (st[i][1]) { n++; } }
+    if (ts.setupDone || n === st.length) { if (n === st.length && !ts.setupDone) { ts.setupDone = 1; save(); } $('setupCard').style.display = 'none'; return; }
+    setupFns = [];
+    for (i = 0; i < st.length; i++) {
+      setupFns.push(st[i][2]);
+      h += '<div class="row flex center' + (st[i][1] ? '' : ' tap') + '"' + (st[i][1] ? '' : ' data-setup="' + i + '"') + '><span class="chk ' + (st[i][1] ? 'ok' : 'muted') + '">' + (st[i][1] ? '✓' : '○') + '</span><span class="grow' + (st[i][1] ? ' muted' : '') + '">' + st[i][0] + '</span>' + (st[i][1] ? '' : '<b>&gt;</b>') + '</div>';
+    }
+    $('setupCard').innerHTML = '<div class="flex between center"><b>Einrichtung ' + n + ' von ' + st.length + '</b><span class="small muted">antippen</span></div>' + pbar(n / st.length) + '<div class="setup" style="margin-top:4px">' + h + '</div>';
+    $('setupCard').style.display = '';
+  }
+  $('setupCard').addEventListener('click', function (e) {
+    var t = e.target; while (t && t !== this && !t.getAttribute('data-setup')) { t = t.parentNode; }
+    if (t && t !== this && t.getAttribute('data-setup')) { e.stopPropagation(); setupFns[+t.getAttribute('data-setup')](); }
+  }, false);
+
+  // one tip per page, shown on the first visit only
+  var TIPS = {
+    start: 'Tippe einen Tag im Wochenkalender an, um nachzutragen oder „nichts ausgegeben“ zu setzen.',
+    list: 'Die drei Punkte unten rechts öffnen die Filter. Eine Buchung lange drücken = Kopieren oder Löschen.',
+    pockets: 'Einen Pocket antippen zeigt seine Kategorien. Die Anteile stellst du unter Einstellungen ein.',
+    sonntag: 'Einmal pro Woche, etwa 10 Minuten. Bei „Fertig“ speichert die App automatisch eine Sicherung.',
+    wait: 'Wünsche über der Grenze hier eintragen statt kaufen. Nach der Wartezeit entscheidest du.',
+    goals: 'Notgroschen, Reisen und Schulden. Schulden werden nach Schneeball sortiert: kleinste zuerst.',
+    wealth: 'Trag einmal im Monat die Stände laut Bank ein. Einzahlungen zählen als Sparrate.',
+    abos: 'Hier siehst du, was diesen Monat noch abgebucht wird (zählt für „Verfügbar“). Kommt die Abbuchung, buchst du sie wie jede Ausgabe.',
+    income: 'Gehalt plus Extras. Extras werden nach Extra-% auf die Pockets verteilt.',
+    settings: 'Netto und Pocket-Anteile in Prozent. Oben rechts Speichern.',
+    chips: 'Chips sind deine Schnellwahl beim Buchen. „Neuer Chip“ legt eine eigene Kategorie an.',
+    mehr: 'Sicherungen liegen im Ordner documents/Kakeibo-Kompass. Per USB auf den PC kopieren.'
+  };
+  function showTip(name) {
+    var ts = tourState(), old = $('tip-' + name);
+    if (old) { old.parentNode.removeChild(old); }
+    if (!TIPS[name] || ts.tips[name] || !ts.seen) { return; }
+    var scr = $('s-' + name), head = scr.querySelector('.head'), d = document.createElement('div');
+    d.className = 'tipbar flex center'; d.id = 'tip-' + name;
+    d.innerHTML = '<span class="grow small"><b>Tipp:</b> ' + TIPS[name] + '</span><button data-tipok="' + name + '">OK</button>';
+    scr.insertBefore(d, head ? head.nextSibling : scr.firstChild);
+    d.querySelector('button').addEventListener('click', function (e) { e.stopPropagation(); tourState().tips[name] = 1; save(); d.parentNode.removeChild(d); }, false);
+  }
 
   // ---- Update 2.0: BB10 chrome (action bar, side menu, action menu, context menu) ----
-  var SVG_MENU = $('abLeftIcon').innerHTML;
-  var SVG_BACK = '<svg width="26" height="24" viewBox="0 0 26 24"><polyline points="16,3 6,12 16,21" fill="none" stroke="#262626" stroke-width="3"/></svg>';
+  var SVG_MENU = '<i class="ic-menu"><b></b><b></b><b></b></i>';
+  var SVG_BACK = '<i class="ic-back"><b></b></i>';
   // pages in the side menu (top level): left button = menu; all others: left button = back
-  var SIDE = [['start', 'Übersicht'], ['pockets', 'Pockets'], ['sonntag', 'Sonntag'], ['list', 'Buchungen'], ['wait', 'Warteliste'], ['goals', 'Ziele'], ['wealth', 'Wohlstand'], ['abos', 'Abos und Verträge'], ['income', 'Einnahmen'], ['settings', 'Einstellungen'], ['chips', 'Schnell-Chips'], ['mehr', 'Sicherung']];
+  var SIDE = [['start', 'Übersicht'], ['pockets', 'Pockets'], ['sonntag', 'Sonntag'], ['list', 'Buchungen'], ['wait', 'Warteliste'], ['goals', 'Ziele'], ['wealth', 'Wohlstand'], ['abos', 'Abos und Verträge'], ['income', 'Einnahmen'], ['settings', 'Einstellungen'], ['chips', 'Schnell-Chips'], ['mehr', 'Sicherung'], ['tour', 'Einführung']];
   var TOP = {}; (function () { for (var i = 0; i < SIDE.length; i++) { TOP[SIDE[i][0]] = true; } })();
   var menuFns = [];
+  var lockY = 0;
+  function lockPage() {
+    if (document.body.className.indexOf(' lock') >= 0) { return; }
+    lockY = window.pageYOffset || 0;
+    document.body.style.top = (-lockY) + 'px';
+    document.body.className += ' lock';
+  }
+  function unlockPage() {
+    if (document.body.className.indexOf(' lock') < 0) { return; }
+    document.body.className = document.body.className.replace(' lock', '');
+    document.body.style.top = '';
+    window.scrollTo(0, lockY);
+  }
   function closeDrawers() {
     var was = $('scrim').className.indexOf(' on') > 0;
+    unlockPage();
     $('side').className = 'drawer l'; $('amenu').className = 'drawer r'; $('lfilter').className = 'drawer r'; $('scrim').className = 'scrim';
     return was;
   }
@@ -1887,7 +2139,7 @@ body.sheet .screen { padding-bottom: 16px; }
       h += '<button class="item' + (SIDE[i][0] === current ? ' cur' : '') + '" data-side="' + SIDE[i][0] + '">' + SIDE[i][1] + (b ? '<span class="badge">' + b + '</span>' : '') + '</button>';
     }
     $('side').innerHTML = h;
-    $('scrim').className = 'scrim on'; $('side').className = 'drawer l on';
+    lockPage(); $('scrim').className = 'scrim on'; $('side').className = 'drawer l on'; $('side').scrollTop = 0;
   }
   // items: [label, function, 'del'?]; Delete-like items are pinned to the bottom (BB10 rule)
   function openMenu(title, items) {
@@ -1896,7 +2148,7 @@ body.sheet .screen { padding-bottom: 16px; }
     items = norm.concat(del); menuFns = [];
     for (i = 0; i < items.length; i++) { menuFns.push(items[i][1]); h += '<button class="item' + (items[i][2] === 'del' ? ' del' : '') + '" data-menu="' + i + '">' + esc(items[i][0]) + '</button>'; }
     $('amenu').innerHTML = h;
-    $('scrim').className = 'scrim on'; $('amenu').className = 'drawer r on';
+    lockPage(); $('scrim').className = 'scrim on'; $('amenu').className = 'drawer r on'; $('amenu').scrollTop = 0;
   }
   function clickId(id) { return function () { $(id).click(); }; }
   function focusId(id) { return function () { $(id).focus(); }; }
@@ -1938,9 +2190,10 @@ body.sheet .screen { padding-bottom: 16px; }
   $('abPlus').addEventListener('click', function () { closeDrawers(); newBooking(); }, false);
   $('abMore').addEventListener('click', function () { if (!closeDrawers()) { if (current === 'list') { openFilter(); } else { pageMenu(); } } }, false);
   $('scrim').addEventListener('click', function () { closeDrawers(); }, false);
+  $('scrim').addEventListener('touchmove', function (e) { e.preventDefault(); }, false);
   $('side').addEventListener('click', function (e) {
     var t = e.target; while (t && t !== this && !t.getAttribute('data-side')) { t = t.parentNode; }
-    if (t && t.getAttribute && t.getAttribute('data-side')) { e.stopPropagation(); closeDrawers(); go(t.getAttribute('data-side')); }
+    if (t && t.getAttribute && t.getAttribute('data-side')) { e.stopPropagation(); closeDrawers(); if (t.getAttribute('data-side') === 'tour') { openTour(current); } else { go(t.getAttribute('data-side')); } }
   }, false);
   $('amenu').addEventListener('click', function (e) {
     var t = e.target; while (t && t !== this && !t.getAttribute('data-menu')) { t = t.parentNode; }
@@ -2018,7 +2271,7 @@ body.sheet .screen { padding-bottom: 16px; }
 
   window.addEventListener('resize', function () { if (current === 'pockets') { renderPockets(); } }, false);
   load();
-  go('start');
+  if (!tourState().seen) { openTour('start'); } else { go('start'); }
 })();
 </script>
 </body>
