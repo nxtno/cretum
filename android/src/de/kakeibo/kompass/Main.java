@@ -46,11 +46,11 @@ public class Main extends Activity {
         web.loadUrl("file:///android_asset/index.html");
     }
 
-    /** Leaving the app (e.g. switching to Term): close the on-screen keyboard and drop the input focus. */
+    /** Leaving the app (e.g. switching to Term): close the on-screen keyboard, drop the input focus and show the PIN lock if one is set. */
     @Override
     protected void onPause() {
         try {
-            web.loadUrl("javascript:(function(){var a=document.activeElement;if(a&&a.blur){a.blur();}})()");
+            web.loadUrl("javascript:(function(){var a=document.activeElement;if(a&&a.blur){a.blur();}if(window.KK_lockNow){window.KK_lockNow();}})()");
             web.clearFocus();
             InputMethodManager im = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
             if (im != null) { im.hideSoftInputFromWindow(web.getWindowToken(), 0); }

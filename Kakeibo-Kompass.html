@@ -2243,6 +2243,7 @@ window.KK_I18N = {"en":{" · gespart ":" · saved ","\">kündbar bis":"\">cancel
     else { $('lockHint').innerHTML = 'Falsche PIN.'; $('lockPin').value = ''; i18nAll(); }
   }
   window.KK_locked = function () { return $('lock').className === 'on'; };
+  window.KK_lockNow = function () { lockShow(); };   // called by the Android shell in onPause (old WebViews send no visibilitychange)
   $('lockGo').addEventListener('click', lockTry, false);
   $('lockPin').addEventListener('keydown', function (e) { if (e.keyCode === 13) { lockTry(); } }, false);
   $('pinSet').addEventListener('click', function () {
@@ -2252,6 +2253,7 @@ window.KK_I18N = {"en":{" · gespart ":" · saved ","\">kündbar bis":"\">cancel
   }, false);
   $('pinOff').addEventListener('click', function () { delete state.cfg.pinH; save(); pinState(); toast('PIN entfernt'); i18nAll(); }, false);
   document.addEventListener('visibilitychange', function () { if (document.hidden) { lockShow(); } }, false);
+  document.addEventListener('webkitvisibilitychange', function () { if (document.webkitHidden) { lockShow(); } }, false);
 
   // ---- Sicherung (export / import). In the Android app the bridge "Android" writes to the shared documents folder ----
   var bkPending = null;
