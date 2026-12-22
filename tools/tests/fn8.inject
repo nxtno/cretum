@@ -1,0 +1,20 @@
+<script>window.KK_TODAY="2026-12-21";try{localStorage.clear()}catch(e){}</script>
+@@BODY@@
+<script>window.onerror=function(m,u,l){document.body.setAttribute("data-err",m+" @"+l)};document.documentElement.className+=" oldbox";setTimeout(function(){try{
+var L=[],$=function(i){return document.getElementById(i)};
+function st(){return JSON.parse(localStorage.getItem('kk_proto_v3'))}
+function on(){return document.querySelector('.screen.on').id}
+L.push('first='+on()+' body='+document.body.className);
+$('tourSkip').click(); L.push('skip->'+on()+' seen='+st().tour.seen+' tip='+(!!$('tip-start')));
+document.querySelector('#tip-start button').click(); L.push('tipok='+(!!$('tip-start'))+' saved='+st().tour.tips.start);
+KK_go('pockets'); KK_go('start'); L.push('tip again='+(!!$('tip-start')));
+L.push('setup='+$('setupCard').style.display+' '+$('setupCard').querySelector('b').textContent);
+document.querySelector('[data-setup="0"]').click(); L.push('->'+on()); $('setNet').value='2100'; $('setSave').click(); L.push('after save '+on()+' '+$('setupCard').querySelector('b').textContent);
+document.querySelector('[data-setup="2"]').click(); L.push('->'+on()+' step='+$('soStepLbl').textContent.slice(0,16)+' body='+document.body.className);
+$('balAmt').value='500'; $('soNext').click(); $('soPrev').click();$('soPrev').click();$('soPrev').click();$('soPrev').click(); KK_go('start');
+document.querySelector('[data-setup="3"]').click(); KK_go('start'); L.push($('setupCard').querySelector('b').textContent);
+document.querySelector('[data-setup="4"]').click(); L.push('->'+on()); $('bAmt').value='5'; document.querySelector('[data-pick=Tanken]').click(); $('bSave').click();
+L.push('done card='+$('setupCard').style.display+' setupDone='+st().tour.setupDone);
+$('abLeft').click(); document.querySelector('[data-side=tour]').click(); L.push('tour again='+on()); for(var i=0;i<5;i++)$('tourNext').click(); L.push('end->'+on());
+document.body.setAttribute('data-log',L.join(' | '));
+}catch(e){document.body.setAttribute("data-err",e.message)}},300)</script><style>.flex,.toast.on{display:-webkit-box!important}.oldbox .wrap,.oldbox .donuts{display:block!important}</style><style>.drawer{transition:none!important;-webkit-transition:none!important}</style>

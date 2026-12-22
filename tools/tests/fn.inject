@@ -1,0 +1,20 @@
+<script>window.KK_TODAY="2026-12-21";try{localStorage.clear()}catch(e){}</script>
+@@BODY@@
+<script>window.onerror=function(m,u,l){document.body.setAttribute("data-err",m+" @"+l)};setTimeout(function(){try{KK_loadSample();
+var L=[],$=function(i){return document.getElementById(i)};
+function st(){return JSON.parse(localStorage.getItem('kk_proto_v3'))}
+var n0=st().bookings.length;
+$('abPlus').click(); L.push('cur='+(document.querySelector('.screen.on').id)+' sheet='+document.body.className+' focus='+(document.activeElement&&document.activeElement.id));
+$('bAmt').value='7.5'; document.querySelector('[data-pick=Tanken]').click(); $('bSave').click();
+L.push('after save '+document.querySelector('.screen.on').id+' n='+(st().bookings.length-n0));
+var id=st().bookings.filter(function(b){return b.amt==7.5})[0].id;
+document.querySelector('[data-edit="'+id+'"]').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true}));
+document.querySelector('#amenu .del').click(); L.push('after del n='+(st().bookings.length-n0)+' scrim='+$('scrim').className);
+KK_go('pockets'); document.querySelector('[data-pocket]').click(); L.push('pd='+document.querySelector('.screen.on').id+' icon='+($('abLeft').getAttribute('aria-label')));
+$('abLeft').click(); L.push('back->'+document.querySelector('.screen.on').id);
+$('abLeft').click(); L.push('side='+$('side').className); document.querySelector('[data-side=wait]').click(); L.push('->'+document.querySelector('.screen.on').id);
+KK_back(); L.push('KK_back->'+document.querySelector('.screen.on').id);
+document.dispatchEvent(new KeyboardEvent('keydown',{keyCode:66,bubbles:true})); L.push('B->'+document.querySelector('.screen.on').id);
+$('bBack').click(); L.push('cancel->'+document.querySelector('.screen.on').id);
+document.body.setAttribute('data-log',L.join(' | '));
+}catch(e){document.body.setAttribute("data-err",e.message)}},300)</script><style>.drawer{transition:none!important;-webkit-transition:none!important}</style>

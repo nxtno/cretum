@@ -213,7 +213,7 @@ body.lock { position: fixed; left: 0; right: 0; overflow: hidden; }
 
   <div class="card" id="startBookCard" style="display:none">
     <label class="lbl" for="amt">Betrag tippen, dann Kategorie antippen</label>
-    <input class="amount" id="amt" type="number" step="0.01" inputmode="decimal" placeholder="0,00" autocomplete="off">
+    <input class="amount" id="amt" type="text" placeholder="0,00" autocomplete="off">
     <div class="cgrid flex wrap" id="quick" style="margin-top:6px"></div>
     <div class="hint small warn" id="hint" aria-live="polite"></div>
     <button class="wide" id="more" style="margin-top:6px">Andere Kategorie, Datum oder Notiz …</button>
@@ -280,7 +280,7 @@ body.lock { position: fixed; left: 0; right: 0; overflow: hidden; }
 <!-- BUCHEN -->
 <div class="screen" id="s-book">
   <div class="flex center sheethead"><button id="bBack">Abbrechen</button><span class="stitle grow" id="bTitle">Buchen</span><button id="bSave" class="sok">Speichern</button></div>
-  <div class="field"><label class="lbl" for="bAmt">Betrag</label><input id="bAmt" class="amount" type="number" step="0.01" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+  <div class="field"><label class="lbl" for="bAmt">Betrag</label><input id="bAmt" class="amount" type="text" placeholder="0,00" autocomplete="off"></div>
   <div class="field"><div class="flex between center"><span class="lbl">Kategorie</span><b id="bCatShow" class="warn">keine</b></div>
     <div class="cgrid flex wrap" id="catGrid"></div>
     <button class="wide sbtn" id="bAllCats" style="margin-top:6px">Alle Kategorien zeigen</button></div>
@@ -318,7 +318,7 @@ body.lock { position: fixed; left: 0; right: 0; overflow: hidden; }
   <div class="card" id="moFacts"></div>
   <div class="card" id="moGoalCard">
     <label class="lbl" for="moGoal">Sparziel für diesen Monat (€)</label>
-    <input id="moGoal" class="amount" type="number" step="0.01" inputmode="decimal" autocomplete="off">
+    <input id="moGoal" class="amount" type="text" autocomplete="off">
     <div class="small muted" id="moGoalInfo" style="margin-top:4px"></div>
   </div>
   <div class="card">
@@ -368,7 +368,7 @@ body.lock { position: fixed; left: 0; right: 0; overflow: hidden; }
 </div>
 <div class="screen" id="s-incedit">
   <div class="flex center head"><button class="back sback" data-go="income" aria-label="Zurück">Abbrechen</button><span class="title grow" id="ieTitle">Einnahme</span><button id="ieSave" class="hsave">Speichern</button></div>
-  <div class="field"><label class="lbl" for="ieAmt">Betrag</label><input id="ieAmt" class="amount" type="number" step="0.01" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+  <div class="field"><label class="lbl" for="ieAmt">Betrag</label><input id="ieAmt" class="amount" type="text" placeholder="0,00" autocomplete="off"></div>
   <div class="field"><span class="lbl">Art</span><div class="cgrid flex wrap" id="ieArt"></div>
     <div class="small muted" style="margin-top:4px">Alles außer Gehalt zählt als Extra und wird nach Extra-% auf die Pockets verteilt.</div></div>
   <div class="field"><label class="lbl" for="ieDate">Datum (TT.MM.JJJJ)</label><input id="ieDate" type="text" autocomplete="off"></div>
@@ -387,7 +387,7 @@ body.lock { position: fixed; left: 0; right: 0; overflow: hidden; }
 <div class="screen" id="s-aboedit">
   <div class="flex center head"><button class="back sback" data-go="abos" aria-label="Zurück">Abbrechen</button><span class="title grow" id="aeTitle">Abo</span><button id="aeSave" class="hsave">Speichern</button></div>
   <div class="field"><label class="lbl" for="aeName">Name</label><input id="aeName" type="text" autocomplete="off"></div>
-  <div class="field"><label class="lbl" for="aeAmt">Betrag pro Abbuchung</label><input id="aeAmt" class="amount" type="number" step="0.01" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+  <div class="field"><label class="lbl" for="aeAmt">Betrag pro Abbuchung</label><input id="aeAmt" class="amount" type="text" placeholder="0,00" autocomplete="off"></div>
   <div class="field"><span class="lbl">Intervall</span><div class="cgrid flex wrap" id="aeInt"></div></div>
   <div class="field"><label class="lbl" for="aeFirst">Eine bisherige Abbuchung (TT.MM.JJJJ)</label><input id="aeFirst" type="text" autocomplete="off"></div>
   <div class="field"><label class="lbl" for="aeCancel">Kündbar bis (optional, TT.MM.JJJJ)</label><input id="aeCancel" type="text" autocomplete="off"></div>
@@ -436,7 +436,7 @@ body.lock { position: fixed; left: 0; right: 0; overflow: hidden; }
 <div class="screen" id="s-settings">
   <div class="flex center head"><button class="back" data-go="mehr" aria-label="Zurück">&lt;</button><span class="title grow">Einstellungen</span><button id="setSave" class="hsave">Speichern</button></div>
   <div class="card">
-    <div class="field"><label class="lbl" for="setNet">Netto-Gehalt pro Monat, Plan (€)</label><input id="setNet" type="number" step="0.01" inputmode="decimal" autocomplete="off"></div>
+    <div class="field"><label class="lbl" for="setNet">Netto-Gehalt pro Monat, Plan (€)</label><input id="setNet" type="text" autocomplete="off"></div>
     <div class="small muted">Gilt, bis das echte Gehalt des Monats unter Einnahmen steht.</div>
     <div class="flex between lbl" style="margin-top:10px"><span class="grow">Pocket</span><span style="width:78px;text-align:right">Anteil %</span><span style="width:78px;text-align:right">Extra %</span></div>
     <div id="setShares"></div>
@@ -444,12 +444,12 @@ body.lock { position: fixed; left: 0; right: 0; overflow: hidden; }
   </div>
   <div class="card">
     <div class="lbl">Warteliste, Ziele und Wohlstand</div>
-    <div class="flex center" style="margin-top:6px"><span class="grow">Wartetage</span><input class="pctin" id="cfWaitDays" type="number" step="1" inputmode="numeric"></div>
-    <div class="flex center" style="margin-top:6px"><span class="grow">Grenze Warteliste (€)</span><input class="pctin" id="cfWaitLimit" type="number" step="1" inputmode="numeric"></div>
-    <div class="flex center" style="margin-top:6px"><span class="grow">Notgroschen-Ziel (Monate)</span><input class="pctin" id="cfNgMonths" type="number" step="1" inputmode="numeric"></div>
-    <div class="flex center" style="margin-top:6px"><span class="grow">Rendite-Annahme p.a. (%)</span><input class="pctin" id="cfRendite" type="number" step="0.1" inputmode="decimal"></div>
-    <div class="flex center" style="margin-top:6px"><span class="grow">Entnahmerate (%)</span><input class="pctin" id="cfEntnahme" type="number" step="0.1" inputmode="decimal"></div>
-    <div class="flex center" style="margin-top:6px"><span class="grow">Jahresausgaben manuell (€, leer = aus Pockets)</span><input class="pctin" id="cfJahres" type="number" step="1" inputmode="numeric" style="width:96px"></div>
+    <div class="flex center" style="margin-top:6px"><span class="grow">Wartetage</span><input class="pctin" id="cfWaitDays" type="text"></div>
+    <div class="flex center" style="margin-top:6px"><span class="grow">Grenze Warteliste (€)</span><input class="pctin" id="cfWaitLimit" type="text"></div>
+    <div class="flex center" style="margin-top:6px"><span class="grow">Notgroschen-Ziel (Monate)</span><input class="pctin" id="cfNgMonths" type="text"></div>
+    <div class="flex center" style="margin-top:6px"><span class="grow">Rendite-Annahme p.a. (%)</span><input class="pctin" id="cfRendite" type="text"></div>
+    <div class="flex center" style="margin-top:6px"><span class="grow">Entnahmerate (%)</span><input class="pctin" id="cfEntnahme" type="text"></div>
+    <div class="flex center" style="margin-top:6px"><span class="grow">Jahresausgaben manuell (€, leer = aus Pockets)</span><input class="pctin" id="cfJahres" type="text" style="width:96px"></div>
   </div>
   <div class="hint small warn" id="setHint"></div>
 </div>
@@ -1145,7 +1145,7 @@ body.lock { position: fixed; left: 0; right: 0; overflow: hidden; }
       } else {
         var isNum = f.type === 'amount' || f.type === 'num';
         h += '<div class="field"><label class="lbl" for="f-' + f.id + '">' + f.label + '</label><input id="f-' + f.id + '"' + (f.type === 'amount' ? ' class="amount"' : '') +
-          ' type="' + (isNum ? 'number' : 'text') + '"' + (isNum ? ' step="0.01" inputmode="decimal"' : '') + ' autocomplete="off" placeholder="' + (f.ph || '') + '" value="' + esc(v === null || v === undefined || v === '' ? '' : (f.type === 'amount' && !isNaN(+v) ? (+v).toFixed(2) : v)) + '"></div>';
+          ' type="text"' + ' autocomplete="off" placeholder="' + (f.ph || '') + '" value="' + esc(v === null || v === undefined || v === '' ? '' : (f.type === 'amount' && !isNaN(+v) ? (+v).toFixed(2) : v)) + '"></div>';
       }
     }
     $('fBody').innerHTML = h;
@@ -1391,7 +1391,7 @@ body.lock { position: fixed; left: 0; right: 0; overflow: hidden; }
       var b = state.balance, old = !b || !b.amt || b.d < w.from;
       h = '<div class="small muted" style="margin-bottom:8px">Schau in die Bank-App und tippe den Kontostand des Hauptkontos ein.</div><div class="card">' +
         '<div class="small ' + (old ? 'warn' : 'muted') + '">' + (b && b.amt ? 'Zuletzt: <b>' + eur(b.amt) + '</b> am ' + dfull(b.d) + (old ? ' – bitte aktualisieren' : '') : 'Noch nicht eingetragen.') + '</div>' +
-        '<input id="balAmt" class="amount" type="number" step="0.01" inputmode="decimal" placeholder="0,00" autocomplete="off" style="margin-top:6px">' +
+        '<input id="balAmt" class="amount" type="text" placeholder="0,00" autocomplete="off" style="margin-top:6px">' +
         '<div class="small muted" style="margin-top:4px">Wird mit „Weiter“ gespeichert.</div></div>' +
         (c.hasBal ? '<div class="card">' + line('Konto verfügbar', eur(c.verf, 0), c.verf < 0 ? 'bad' : '') + '<div class="small muted">Konto minus offene Abos und Fixkosten minus offene Spar-Pockets.</div></div>' : '');
     } else if (soStep === 4) {
@@ -1409,7 +1409,7 @@ body.lock { position: fixed; left: 0; right: 0; overflow: hidden; }
       var ms = monthStats(ymOf(dkey(c.t))), prevV = lastVorsatz(w.key), cur = state.weeks[w.key] || {};
       h = '<div class="card"><div class="lbl">1. Wie viel Geld habe ich?</div>' + line('Einnahmen ' + MONTHS[c.t.getMonth()], eur(ms.einnahmen, 0)) + (ms.planOnly ? '<div class="small muted">noch Plan-Netto, Gehalt fehlt</div>' : '') + '</div>' +
         '<div class="card"><div class="lbl">2. Wie viel möchte ich sparen?</div>' +
-        '<div class="flex center" style="margin-top:4px"><span class="grow">Sparziel (€)</span><input id="soGoal" class="pctin" style="width:110px" type="number" step="1" inputmode="numeric" value="' + Math.round(ms.goal) + '"></div>' +
+        '<div class="flex center" style="margin-top:4px"><span class="grow">Sparziel (€)</span><input id="soGoal" class="pctin" style="width:110px" type="text" value="' + Math.round(ms.goal) + '"></div>' +
         line('Bisher gespart', eur(ms.gespart, 0), ms.gespart >= ms.goal ? 'ok' : '') + pbar(ms.goal ? ms.gespart / ms.goal : 0) +
         '<div class="small muted" style="margin-top:4px">Notgroschen + Investieren. Vorschlag aus den Pockets: ' + eur(ms.goalDefault, 0) + '</div></div>' +
         '<div class="card"><div class="lbl">3. Wie viel gebe ich aus?</div>' + line('Diesen Monat (Fixkosten + Alltag)', eur(ms.ausgaben, 0)) + line('Diese Woche', eur(ws.all, 0)) + '</div>' +
@@ -1559,15 +1559,15 @@ body.lock { position: fixed; left: 0; right: 0; overflow: hidden; }
     for (i = 0; i < POCKETS.length; i++) {
       var n = POCKETS[i][0];
       h += '<div class="flex center" style="margin-top:6px"><span class="grow">' + n + '</span>' +
-        '<input class="pctin" id="sh-' + i + '" type="number" step="1" inputmode="numeric" value="' + state.shares[n] + '" aria-label="Anteil ' + n + '">' +
-        '<input class="pctin" id="sx-' + i + '" type="number" step="1" inputmode="numeric" value="' + (state.extra[n] || 0) + '" aria-label="Extra ' + n + '"></div>';
+        '<input class="pctin" id="sh-' + i + '" type="text" value="' + state.shares[n] + '" aria-label="Anteil ' + n + '">' +
+        '<input class="pctin" id="sx-' + i + '" type="text" value="' + (state.extra[n] || 0) + '" aria-label="Extra ' + n + '"></div>';
     }
     $('setShares').innerHTML = h; $('setHint').innerHTML = '';
     sumShares();
   }
   function sumShares() {
     var s = 0, x = 0, i;
-    for (i = 0; i < POCKETS.length; i++) { s += parseFloat($('sh-' + i).value) || 0; x += parseFloat($('sx-' + i).value) || 0; }
+    for (i = 0; i < POCKETS.length; i++) { s += (num($('sh-' + i).value) || 0); x += (num($('sx-' + i).value) || 0); }
     $('setSum').innerHTML = Math.round(s * 10) / 10 + ' %'; $('setSum').className = s === 100 ? 'ok' : 'bad';
     $('setSumX').innerHTML = Math.round(x * 10) / 10 + ' %'; $('setSumX').className = x === 100 ? 'ok' : 'bad';
     return [s, x];
@@ -1931,7 +1931,7 @@ body.lock { position: fixed; left: 0; right: 0; overflow: hidden; }
     var cf = { waitDays: num($('cfWaitDays').value), waitLimit: num($('cfWaitLimit').value), ngMonths: num($('cfNgMonths').value), rendite: num($('cfRendite').value), entnahme: num($('cfEntnahme').value) };
     for (var ck in cf) { if (cf.hasOwnProperty(ck) && cf[ck] !== null && cf[ck] >= 0) { state.cfg[ck] = cf[ck]; } }
     state.cfg.jahresManual = Math.max(0, num($('cfJahres').value) || 0);
-    for (var i = 0; i < POCKETS.length; i++) { state.shares[POCKETS[i][0]] = parseFloat($('sh-' + i).value) || 0; state.extra[POCKETS[i][0]] = parseFloat($('sx-' + i).value) || 0; }
+    for (var i = 0; i < POCKETS.length; i++) { state.shares[POCKETS[i][0]] = (num($('sh-' + i).value) || 0); state.extra[POCKETS[i][0]] = (num($('sx-' + i).value) || 0); }
     tourState().plan = 1; save(); toast('Einstellungen gespeichert'); go('start');
   }, false);
 
@@ -2210,6 +2210,30 @@ body.lock { position: fixed; left: 0; right: 0; overflow: hidden; }
   }, false);
   document.addEventListener('touchmove', function (e) { var tc = e.touches[0]; if (lpTimer && (Math.abs(tc.clientX - lpX) > 10 || Math.abs(tc.clientY - lpY) > 10)) { clearTimeout(lpTimer); lpTimer = null; } }, false);
   document.addEventListener('touchend', function (e) { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } if (lpFired) { e.preventDefault(); } }, false);
+  // fast tap: in the side menu, the action menu and the action bar a short tap fires at once on touchend.
+  // Android 4.3 sometimes dropped the delayed click after the drawer animation ("menu reagiert nicht").
+  var ftX = 0, ftY = 0, ftT = 0, ftOk = false, ftSynth = false, ftFired = 0;
+  // the old WebView still sends its own (late) click after our fast tap -> it would toggle the menu shut again.
+  // Swallow every real click for 700 ms after a fast tap (capture phase = before all other handlers).
+  document.addEventListener('click', function (e) { if (!ftSynth && new Date().getTime() - ftFired < 700) { e.stopPropagation(); e.preventDefault(); } }, true);
+  function fastTarget(t) { while (t && t !== document) { if (t.id === 'side' || t.id === 'amenu' || t.id === 'actionbar' || (t.className && String(t.className).indexOf('actionbar') >= 0)) { return true; } t = t.parentNode; } return false; }
+  document.addEventListener('touchstart', function (e) { var tc = e.touches[0]; ftX = tc.clientX; ftY = tc.clientY; ftT = new Date().getTime(); ftOk = fastTarget(e.target); }, false);
+  document.addEventListener('touchend', function (e) {
+    if (!ftOk || lpFired) { return; }
+    var tc = e.changedTouches[0];
+    if (Math.abs(tc.clientX - ftX) > 10 || Math.abs(tc.clientY - ftY) > 10 || new Date().getTime() - ftT > 600) { return; }
+    var t = e.target; while (t && t.nodeType !== 1) { t = t.parentNode; }
+    if (!t) { return; }
+    e.preventDefault(); ftOk = false; ftFired = new Date().getTime(); ftSynth = true;
+    try { if (t.click) { t.click(); } else { var ev = document.createEvent('MouseEvents'); ev.initMouseEvent('click', true, true, window, 1, 0, 0, tc.clientX, tc.clientY, false, false, false, false, 0, null); t.dispatchEvent(ev); } } finally { ftSynth = false; }
+  }, false);
+  // old Android WebView sometimes skips drawing after a change: ask the app shell to redraw after every tap
+  function kkRedraw() { try { if (window.Android && window.Android.redraw) { window.Android.redraw(); } } catch (e) { } }
+  document.addEventListener('click', function () { setTimeout(kkRedraw, 0); }, false);
+  document.addEventListener('keyup', function () { setTimeout(kkRedraw, 0); }, false);
+  window.addEventListener('load', function () { setTimeout(kkRedraw, 0); }, false);
+  // app goes to the background: drop the input focus so the keyboard does not stay open
+  document.addEventListener('visibilitychange', function () { if (document.hidden && document.activeElement && document.activeElement.blur) { document.activeElement.blur(); } }, false);
   document.addEventListener('contextmenu', function (e) { var r = editRow(e.target); if (r) { e.preventDefault(); rowMenu(r); } }, false);
 
   // keyboard shortcuts (physical keys, only outside input fields)

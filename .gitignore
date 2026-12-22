@@ -1,0 +1,8 @@
+# signing key: never publish
+.signing/
+# personal backups / data
+kakeibo-sicherung-*.json
+kakeibo-auto-*.json
+*.xlsx
+*.idsig
+*.apk
