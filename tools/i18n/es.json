@@ -1,5 +1,11 @@
 {
+ " Ausgaben": " Gastos",
+ " Extras": " Extras",
+ " Gehalt": " Sueldo",
+ " Gespart": " Ahorrado",
+ " Kündigungsfrist": " plazo de cancelación",
  " erledigt": " hechas",
+ " mehr als eingenommen": " más de lo ingresado",
  " unter dem Tagesbudget": " por debajo del presupuesto diario",
  " von ": " de ",
  " · gespart ": " · ahorrado ",
@@ -27,6 +33,8 @@
  "+ Neuer Chip": "+ Nuevo chip",
  "+ Neuer Wunsch": "+ Nuevo deseo",
  "+ Neues Abo": "+ Nueva suscripción",
+ "+15 Tage": "+15 días",
+ "+30 Tage": "+30 días",
  ". Die Kategorie bestimmt, aus welchem Pocket das Geld kommt.": ". La categoría decide de qué Pocket sale el dinero.",
  ". Stand aus Wohlstand, Anlage Notgroschen.": ". Valor de Patrimonio, activo Fondo de emergencia.",
  ".head": ".head",
@@ -405,6 +413,7 @@
  "Notiz": "Nota",
  "Notwendig": "Necesario",
  "November": "Noviembre",
+ "Nächste 30 Tage": "Próximos 30 días",
  "Nächstes Ziel:": "Próxima meta:",
  "OFFEN": "ABIERTO",
  "OK": "OK",
@@ -430,6 +439,7 @@
  "Preis (€)": "Precio (€)",
  "Preis fehlt.": "Falta el precio.",
  "Pro Monat": "Al mes",
+ "Pro Monat, nach Größe": "Por mes, por tamaño",
  "ROT": "ROJO",
  "Rate": "cuota",
  "Rate pro Monat (€, optional)": "Cuota al mes (€, opcional)",
@@ -445,6 +455,7 @@
  "Rendite-Annahme p.a. (%)": "Rentab. anual esperada (%)",
  "Reparatur": "Reparación",
  "Rest": "Restante",
+ "Rest ": "Resto ",
  "Restaurant": "Restaurante",
  "Restschuld (€)": "Deuda pendiente (€)",
  "Restschuld fehlt.": "Falta la deuda pendiente.",
@@ -714,5 +725,6 @@
  "– unter Sonntag eintragen, dann rechnet die App „Verfügbar“.": "– introdúcelo en Domingo y la app calcula «Disponible».",
  "„Kündbar bis“ ist ungültig (TT.MM.JJJJ) – oder leer lassen.": "«Cancelable hasta» no es válida (DD.MM.AAAA) – o déjalo vacío.",
  "„Nichts ausgegeben“ entfernen": "Quitar «Nada gastado»",
- "… deine Zahlen …": "… tus cifras …"
+ "… deine Zahlen …": "… tus cifras …",
+ "● Zahlung ": "● pago "
 }

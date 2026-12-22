@@ -1,5 +1,11 @@
 {
+ " Ausgaben": " Spending",
+ " Extras": " Extras",
+ " Gehalt": " Salary",
+ " Gespart": " Saved",
+ " Kündigungsfrist": " cancel deadline",
  " erledigt": " done",
+ " mehr als eingenommen": " more than earned",
  " unter dem Tagesbudget": " under the daily budget",
  " von ": " of ",
  " · gespart ": " · saved ",
@@ -27,6 +33,8 @@
  "+ Neuer Chip": "+ New chip",
  "+ Neuer Wunsch": "+ New wish",
  "+ Neues Abo": "+ New subscription",
+ "+15 Tage": "+15 days",
+ "+30 Tage": "+30 days",
  ". Die Kategorie bestimmt, aus welchem Pocket das Geld kommt.": ". The category decides which Pocket the money comes from.",
  ". Stand aus Wohlstand, Anlage Notgroschen.": ". Value from Wealth, asset Emergency fund.",
  ".head": ".head",
@@ -405,6 +413,7 @@
  "Notiz": "Note",
  "Notwendig": "Needs",
  "November": "November",
+ "Nächste 30 Tage": "Next 30 days",
  "Nächstes Ziel:": "Next goal:",
  "OFFEN": "OPEN",
  "OK": "OK",
@@ -430,6 +439,7 @@
  "Preis (€)": "Price (€)",
  "Preis fehlt.": "Price missing.",
  "Pro Monat": "Per month",
+ "Pro Monat, nach Größe": "Per month, by size",
  "ROT": "RED",
  "Rate": "instalment",
  "Rate pro Monat (€, optional)": "Payment per month (€, optional)",
@@ -445,6 +455,7 @@
  "Rendite-Annahme p.a. (%)": "Expected return p.a. (%)",
  "Reparatur": "Repair",
  "Rest": "Left",
+ "Rest ": "Rest ",
  "Restaurant": "Restaurant",
  "Restschuld (€)": "Remaining debt (€)",
  "Restschuld fehlt.": "Remaining debt missing.",
@@ -714,5 +725,6 @@
  "– unter Sonntag eintragen, dann rechnet die App „Verfügbar“.": "– enter it under Sunday, then the app calculates ”Available”.",
  "„Kündbar bis“ ist ungültig (TT.MM.JJJJ) – oder leer lassen.": "”Cancel by” is invalid (DD.MM.YYYY) – or leave it empty.",
  "„Nichts ausgegeben“ entfernen": "Remove ”Nothing spent”",
- "… deine Zahlen …": "… your numbers …"
+ "… deine Zahlen …": "… your numbers …",
+ "● Zahlung ": "● payment "
 }

@@ -1,5 +1,11 @@
 {
+ " Ausgaben": " Dépenses",
+ " Extras": " Extras",
+ " Gehalt": " Salaire",
+ " Gespart": " Épargné",
+ " Kündigungsfrist": " délai de résiliation",
  " erledigt": " faites",
+ " mehr als eingenommen": " de plus que gagné",
  " unter dem Tagesbudget": " sous le budget du jour",
  " von ": " sur ",
  " · gespart ": " · épargné ",
@@ -27,6 +33,8 @@
  "+ Neuer Chip": "+ Nouveau chip",
  "+ Neuer Wunsch": "+ Nouvelle envie",
  "+ Neues Abo": "+ Nouvel abonnement",
+ "+15 Tage": "+15 jours",
+ "+30 Tage": "+30 jours",
  ". Die Kategorie bestimmt, aus welchem Pocket das Geld kommt.": ". La catégorie détermine de quel Pocket vient l’argent.",
  ". Stand aus Wohlstand, Anlage Notgroschen.": ". Valeur de Patrimoine, placement Fonds d’urgence.",
  ".head": ".head",
@@ -405,6 +413,7 @@
  "Notiz": "Note",
  "Notwendig": "Besoins",
  "November": "Novembre",
+ "Nächste 30 Tage": "30 prochains jours",
  "Nächstes Ziel:": "Prochain objectif:",
  "OFFEN": "OUVERT",
  "OK": "OK",
@@ -430,6 +439,7 @@
  "Preis (€)": "Prix (€)",
  "Preis fehlt.": "Prix manquant.",
  "Pro Monat": "Par mois",
+ "Pro Monat, nach Größe": "Par mois, par taille",
  "ROT": "ROUGE",
  "Rate": "mensualité",
  "Rate pro Monat (€, optional)": "Mensualité (€, facultatif)",
@@ -445,6 +455,7 @@
  "Rendite-Annahme p.a. (%)": "Rendement annuel prévu (%)",
  "Reparatur": "Réparation",
  "Rest": "Reste",
+ "Rest ": "Reste ",
  "Restaurant": "Restaurant",
  "Restschuld (€)": "Reste dû (€)",
  "Restschuld fehlt.": "Reste dû manquant.",
@@ -714,5 +725,6 @@
  "– unter Sonntag eintragen, dann rechnet die App „Verfügbar“.": "– saisis-le sous Dimanche, l’app calcule alors « Disponible ».",
  "„Kündbar bis“ ist ungültig (TT.MM.JJJJ) – oder leer lassen.": "« Résiliable jusqu’au » est invalide (JJ.MM.AAAA) – ou laisse vide.",
  "„Nichts ausgegeben“ entfernen": "Retirer « Rien dépensé »",
- "… deine Zahlen …": "… tes chiffres …"
+ "… deine Zahlen …": "… tes chiffres …",
+ "● Zahlung ": "● paiement "
 }
