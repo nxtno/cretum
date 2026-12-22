@@ -710,7 +710,7 @@ window.KK_I18N = {"en":{" · gespart ":" · saved ","\">kündbar bis":"\">cancel
   function i18nPrep(l) {
     if (I18N_RE[l]) { return; }
     var d = (window.KK_I18N || {})[l] || {}, t = {}, keys = [], k, kt;
-    for (k in d) { if (d.hasOwnProperty(k)) { kt = k.replace(/^\s+|\s+$/g, ''); if (kt.length > 1 && /[A-Za-zÄÖÜäöüß]/.test(kt)) { t[kt] = d[k].replace(/^\s+|\s+$/g, ''); keys.push(kt); } } }
+    for (k in d) { if (d.hasOwnProperty(k)) { kt = k.replace(/^\s+|\s+$/g, ''); if (!kt) { continue; } t[kt] = d[k].replace(/^\s+|\s+$/g, ''); if (kt.length > 1 && /[A-Za-zÄÖÜäöüß]/.test(kt)) { keys.push(kt); } } }
     keys.sort(function (a, b) { return b.length - a.length; });
     for (var i = 0; i < keys.length; i++) { keys[i] = keys[i].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
     I18N_T[l] = t;
