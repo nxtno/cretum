@@ -816,7 +816,7 @@ window.KK_I18N = {"en":{" Ausgaben":" Spending"," Gehalt":" Salary"," Gespart":"
   var INTERVALS = [[1, 'monatlich'], [3, 'vierteljährlich'], [6, 'halbjährlich'], [12, 'jährlich']];
 
   var state, undoSnap = null, toastTimer = null, weekOffset = 0;
-  var soStep = 0, monthView = 0, dayBack = 'start', incBack = 'mehr';
+  var soStep = 0, monthView = 0, dayBack = 'start', incBack = 'mehr', waitBack = '';
   var edit = { id: null, cat: '', back: 'start' }, dayView = null, incEditId = null, incArt = 'Gehalt', aboEditId = null, aboInt = 1;
 
   function $(id) { return document.getElementById(id); }
@@ -2253,6 +2253,8 @@ window.KK_I18N = {"en":{" Ausgaben":" Spending"," Gehalt":" Salary"," Gespart":"
   // ---- navigation ----
   var current = 'start';
   var SHEETS = { book: 1, incedit: 1, aboedit: 1, form: 1, tour: 1 };
+  // a menu page opened from the Sunday wizard (Warteliste) gets Back instead of Menü
+  function isTop(n) { return TOP[n] && !(n === 'wait' && waitBack); }
   var SCREENS = ['tour', 'start', 'day', 'list', 'pockets', 'pdetail', 'book', 'sonntag', 'mehr', 'income', 'incedit', 'abos', 'aboedit', 'settings', 'chips', 'cats', 'month', 'wait', 'goals', 'wealth', 'year', 'form'];
   function go(name) {
     var i;
@@ -2260,10 +2262,12 @@ window.KK_I18N = {"en":{" Ausgaben":" Spending"," Gehalt":" Salary"," Gespart":"
     if (name === 'income' && (current === 'mehr' || current === 'sonntag')) { incBack = current; $('incBackBtn').setAttribute('data-go', incBack); }
     for (i = 0; i < SCREENS.length; i++) { $('s-' + SCREENS[i]).className = 'screen' + (SCREENS[i] === name ? ' on' : ''); }
     closeDrawers();
-    $('abLeftIcon').innerHTML = TOP[name] ? SVG_MENU : SVG_BACK; $('abLeftLbl').innerHTML = TOP[name] ? 'Menü' : 'Zurück';
+    if (name === 'wait' && current !== 'form') { waitBack = current === 'sonntag' && soStep ? 'sonntag' : ''; }
+    $('abLeftIcon').innerHTML = isTop(name) ? SVG_MENU : SVG_BACK; $('abLeftLbl').innerHTML = isTop(name) ? 'Menü' : 'Zurück';
     $('abPlus').style.display = name === 'start' ? '' : 'none';   // + only on Übersicht (owner 22.12.)
-    $('abLeft').setAttribute('aria-label', TOP[name] ? 'Menü' : 'Zurück');
-    if (name !== 'sonntag') { soStep = 0; }
+    $('abLeft').setAttribute('aria-label', isTop(name) ? 'Menü' : 'Zurück');
+    // the Sunday wizard keeps its step while you open a day, a booking or the income list from it, so Back returns to the same step
+    if (name !== 'sonntag' && !(soStep && (name === 'day' || name === 'book' || name === 'income' || name === 'incedit' || name === 'wait' || name === 'form'))) { soStep = 0; }
     current = name;
     document.body.className = name === 'pockets' ? 'noscroll' : (SHEETS[name] ? 'sheet' : '');
     render();
@@ -2296,7 +2300,7 @@ window.KK_I18N = {"en":{" Ausgaben":" Spending"," Gehalt":" Salary"," Gespart":"
   window.KK_loadSample = function () { state = sample(); state.cleared = 1; migrateLoaded(); save(); go('start'); };   // test harness only
   window.KK_state = function (s) { if (s) { state = s; migrateLoaded(); save(); } return state; };   // test harness only
   function goBack() {
-    var back = { form: form ? form.back : 'start', book: edit.back, day: dayBack, month: 'sonntag', pdetail: 'pockets', income: incBack === 'sonntag' ? 'sonntag' : 'start', incedit: 'income', aboedit: 'abos' };
+    var back = { form: form ? form.back : 'start', book: edit.back, day: dayBack, month: 'sonntag', pdetail: 'pockets', income: incBack === 'sonntag' ? 'sonntag' : 'start', incedit: 'income', aboedit: 'abos', wait: waitBack };
     if (closeDrawers()) { return; }
     if (current === 'sonntag' && soStep) { soStep--; renderSonntag(); return; }
     if (back[current]) { go(back[current]); } else if (current !== 'start') { go('start'); }
@@ -2893,7 +2897,7 @@ window.KK_I18N = {"en":{" Ausgaben":" Spending"," Gehalt":" Salary"," Gespart":"
   }
   $('chipNew').addEventListener('click', function () { openChipForm(null); }, false);
   $('catNew').addEventListener('click', function () { openChipForm(null, 'cats'); }, false);
-  $('abLeft').addEventListener('click', function () { if (TOP[current]) { if (!closeDrawers()) { openSide(); } } else { goBack(); } }, false);
+  $('abLeft').addEventListener('click', function () { if (isTop(current)) { if (!closeDrawers()) { openSide(); } } else { goBack(); } }, false);
   $('abPlus').addEventListener('click', function () { closeDrawers(); newBooking(); }, false);
   // APK: the green circle is drawn natively by the Android shell at full screen resolution (a CSS circle in the
   // fixed bar is rasterised blurry by the Android 4.3 WebView). The page only reports where the circle sits.

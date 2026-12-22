@@ -93,3 +93,4 @@ Contrast at least 4.5:1.
 - 3.2: BB10 Cascades look from the owner's screenshot, colorway unchanged (owner: "unser colorway bleibt", circle stays green): white pages, cards are flat full-width sections, a card's first .lbl is a bold section header with a line; title and action bar #F0F0EA; labels under ☰ (Menü/Zurück) and + (Buchen); + is a 44 px green circle. In the APK the circle is drawn natively (Main.PlusView) at full resolution; the page reports its position via Android.plus(x, y, size, show) and hides its CSS circle (html.nplus).
 - 4.0: charts per page, see CLAUDE.md 7c. Status colours only for Ampel/over target; amounts one green ramp.
 - 4.2: vertical timelines use absolute positions (no flex) so dots line up on the old WebView.
+- 4.3: the Sunday wizard keeps its step while day, booking, income, Warteliste or wish form are opened from it; Back returns to the same step (test fn10 walks the whole routine).
