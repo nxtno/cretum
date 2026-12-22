@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#F0F0EA">
 <script>
 // Old WebKit (Android 4.3 WebView in the BB10 Android runtime) only knows the 2009 box model (-webkit-box):
@@ -2451,6 +2455,8 @@ window.KK_I18N = {"en":{"\">kündbar bis":"\">cancel by","% Zins":"% interest","
   }, false);
 
   window.addEventListener('resize', function () { if (current === 'pockets') { renderPockets(); i18nAll(); } }, false);
+  // web app: offline cache (only over http/https, not in the Android shell)
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { try { navigator.serviceWorker.register('sw.js'); } catch (e) { } }
   load();
   // first start: language from the device (de/en/es/fr, else English)
   if (!state.cfg.lang && !tourState().seen) { var nl = String(navigator.language || 'en').substr(0, 2).toLowerCase(); state.cfg.lang = /^(de|en|es|fr)$/.test(nl) ? nl : 'en'; save(); }
