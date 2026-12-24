@@ -1,0 +1,19 @@
+import bb.cascades 1.3
+import "logic.js" as Logic
+
+// Heading with clear space above it, starts at the same left edge as the rows below.
+Container {
+    property alias title: label.text
+
+    horizontalAlignment: HorizontalAlignment.Fill
+    topPadding: ui.du(5)
+    bottomPadding: ui.du(1)
+
+    Label {
+        id: label
+        textStyle.fontSize: FontSize.Large
+        multiline: true
+        textStyle.color: Color.create(Logic.COLORS.ok)
+        textStyle.fontWeight: FontWeight.W500
+    }
+}

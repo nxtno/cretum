@@ -18,7 +18,7 @@ Page {
         backupLabel.text = s.backup;
         startButton.text = s.done ? "Noch einmal durchgehen" : "Routine starten";
         for (var i = 0; i < 12; i++) {
-            strip.at(i).background = Color.create(s.strip[i] ? "#5E9A12" : "#E2E2DA");
+            strip.at(i).background = Color.create(s.strip[i] ? Logic.COLORS.green : Logic.COLORS.track);
         }
         toClose = s.toClose;
         closeButton.text = s.toCloseText;
@@ -40,10 +40,10 @@ Page {
                 topPadding: ui.du(2)
                 bottomPadding: ui.du(2)
 
-                Label { id: weekLabel; textStyle.color: Color.create("#6B6B6B"); bottomMargin: 0 }
+                Label { id: weekLabel; textStyle.fontSize: FontSize.Large; textStyle.color: Color.create(Logic.COLORS.muted); bottomMargin: 0 }
                 Label { id: statusLabel; topMargin: 0; bottomMargin: 0; textStyle.base: SystemDefaults.TextStyles.BigText }
-                Label { id: detailLabel; topMargin: 0; textStyle.color: Color.create("#6B6B6B") }
-                Label { id: serieLabel; textStyle.fontWeight: FontWeight.Bold }
+                Label { id: detailLabel; textStyle.fontSize: FontSize.Large; topMargin: 0; textStyle.color: Color.create(Logic.COLORS.muted) }
+                Label { id: serieLabel; topMargin: ui.du(3); textStyle.fontSize: FontSize.Large; textStyle.fontWeight: FontWeight.W500 }
                 Container {
                     id: strip
                     horizontalAlignment: HorizontalAlignment.Fill
@@ -63,40 +63,40 @@ Page {
                 }
                 Label {
                     text: "Letzte 12 Wochen, grün = erledigt"
-                    textStyle.base: SystemDefaults.TextStyles.SmallText
-                    textStyle.color: Color.create("#6B6B6B")
+                    textStyle.fontSize: FontSize.Medium
+                    textStyle.color: Color.create(Logic.COLORS.muted)
                 }
-                Label { id: vorsatzLabel; visible: text != ""; multiline: true }
-                Button {
+                Label { id: vorsatzLabel; textStyle.fontSize: FontSize.Large; visible: text != ""; multiline: true }
+                FlatButton {
                     id: startButton
-                    horizontalAlignment: HorizontalAlignment.Fill
-                    color: Color.create("#5E9A12")
+                    topMargin: ui.du(3)
+                    primary: true
                     onClicked: page.startRoutine()
                 }
                 Label {
                     id: backupLabel
+                    topMargin: ui.du(2)
                     multiline: true
-                    textStyle.base: SystemDefaults.TextStyles.SmallText
-                    textStyle.color: Color.create("#6B6B6B")
+                    textStyle.fontSize: FontSize.Medium
+                    textStyle.color: Color.create(Logic.COLORS.muted)
                 }
             }
-            Header { title: "Monatsabschluss" }
+            SectionTitle { title: "Monatsabschluss"; leftPadding: ui.du(3); rightPadding: ui.du(3) }
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
                 leftPadding: ui.du(3)
                 rightPadding: ui.du(3)
-                topPadding: ui.du(1)
-                Button {
+                FlatButton {
                     id: closeButton
                     visible: page.toClose !== 0
-                    horizontalAlignment: HorizontalAlignment.Fill
                     onClicked: page.openMonth(page.toClose)
                 }
                 Label {
                     id: noMonths
+                    textStyle.fontSize: FontSize.Large
                     multiline: true
                     text: "Noch kein Monat abgeschlossen."
-                    textStyle.color: Color.create("#6B6B6B")
+                    textStyle.color: Color.create(Logic.COLORS.muted)
                 }
                 RowList {
                     id: months

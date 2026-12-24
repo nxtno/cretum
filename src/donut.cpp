@@ -16,7 +16,7 @@ void Donut::paint(QObject *imageView, int size, double ratio, const QString &col
     if (!view || size < 16) {
         return;
     }
-    const double width = size * 0.07;
+    const double width = size * 0.055;
     const QRectF ring(width, width, size - 2 * width, size - 2 * width);
 
     QImage image(size, size, QImage::Format_ARGB32_Premultiplied);
@@ -24,7 +24,7 @@ void Donut::paint(QObject *imageView, int size, double ratio, const QString &col
     {
         QPainter painter(&image);
         painter.setRenderHint(QPainter::Antialiasing);
-        painter.setPen(QPen(QColor("#E2E2DA"), width));
+        painter.setPen(QPen(QColor("#E6E6E0"), width));
         painter.drawEllipse(ring);
         const double filled = qBound(0.0, ratio, 1.0);
         if (filled > 0) {
@@ -35,7 +35,7 @@ void Donut::paint(QObject *imageView, int size, double ratio, const QString &col
         if (mark > 0 && mark < 1) {
             painter.translate(size / 2.0, size / 2.0);
             painter.rotate(360 * mark);
-            painter.setPen(QPen(QColor("#262626"), size * 0.02));
+            painter.setPen(QPen(QColor("#646464"), size * 0.02));
             painter.drawLine(QPointF(0, -size / 2.0), QPointF(0, -size / 2.0 + 2 * width));
         }
     }

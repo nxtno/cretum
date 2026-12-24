@@ -21,6 +21,7 @@ TabbedPane {
         sundayPage.refresh();
         bookingsPage.refresh();
         backupPage.refresh();
+        cover.refresh();
     }
 
     // Saves the state after every change. Returns false if the phone did not accept the file.
@@ -67,6 +68,7 @@ TabbedPane {
 
     onCreationCompleted: {
         start();
+        Application.setCover(cover);
         Application.awake.connect(refresh);
         Application.fullscreen.connect(refresh);
     }
@@ -168,6 +170,7 @@ TabbedPane {
                 onChanged: root.change(monthSheet)
             }
         },
+        Cover { id: cover },
         SystemToast { id: toast }
     ]
 }

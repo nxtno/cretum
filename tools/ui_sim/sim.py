@@ -10,7 +10,7 @@ base = '''property var ui: ({du: function(x){return x*12}})
  property int horizontalAlignment; property int verticalAlignment; property var layoutProperties; property var layout
  property list<QtObject> gestureHandlers; property list<QtObject> attachedObjects; property list<QtObject> actions; property var shortcuts
  property real preferredWidth; property real preferredHeight; property real minHeight; property var background
- property bool visible: true; property bool enabled: true; property real opacity: 1; property var textStyle_color; property var parentC: null
+ signal touch(var event); property bool visible: true; property bool enabled: true; property real opacity: 1; property var textStyle_color; property var parentC: null
  property XTs textStyle: XTs {}
  property XIn input: XIn {}
  function requestFocus() {}'''
@@ -33,7 +33,7 @@ T = {
  'ArrayDataModel': 'property var d: []; function clear() { d = [] } function append(x) { d.push(x) } function data(i) { return d[i[0]] } function size() { return d.length }',
  'ListItemComponent': 'default property Component content', 'StandardListItem': 'property string title; property string description; property string status',
  'SystemDialog': 'property string title; property string body; property int shown: 0; property SystemXB confirmButton: SystemXB {} property SystemXB cancelButton: SystemXB {} property SystemXB customButton: SystemXB {} signal finished(int value); function show() { shown++ }',
- 'SystemToast': 'property string body; function show() { console.log("TOAST " + body) }',
+ 'SceneCover': 'property var content', 'SystemToast': 'property string body; function show() { console.log("TOAST " + body) }',
  'FilePicker': 'property string title; property int type; property int mode; property var filter; property var directories; signal fileSelected(var selectedFiles); function open() {}',
 }
 mod = {'bb/cascades': [], 'bb/system': [], 'bb/cascades/pickers': []}
@@ -47,7 +47,7 @@ for e in 'FontSize FontWeight HorizontalAlignment VerticalAlignment LayoutOrient
     b = re.search(r'name: "bb::(?:cascades|system|cascades::pickers)::%s"(.*?)\n    }' % e, q, re.S).group(1)
     put(e, 'enum T { ' + ', '.join(sorted(set(re.findall(r'"(\w+)": -?\d+', b)))) + ' }')
 put('Color', 'function create(s) { if (!/^#[0-9A-F]{6}$/i.test(s)) throw "color " + s; return s }', True)
-put('Application', 'signal awake(); signal fullscreen()', True)
+put('Application', 'property var cover; function setCover(c) { if (!c) throw "null"; cover = c } signal awake(); signal fullscreen()', True)
 for m, l in mod.items(): open(f'{OUT}/{m}/qmldir', 'w').write('module ' + m.replace('/', '.') + '\n' + '\n'.join(l) + '\n')
 for f in os.listdir(APP):
     if f.endswith(('.qml', '.js')):

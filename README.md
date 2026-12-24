@@ -1,13 +1,15 @@
 # Kakeibo nativ (BlackBerry 10)
 
 Native Version der Kakeibo-App: Oberfläche in QML (Cascades), Dateizugriff in C++, Rechenlogik unverändert aus `Kakeibo-Kompass.html`.
-Stand 0.3.0: Übersicht, Pockets, Sonntags-Routine mit Einnahmen und Monatsabschluss, Buchen, Buchungen, Sicherung.
+Stand 0.4.0: Übersicht, Pockets, Sonntags-Routine mit Einnahmen und Monatsabschluss, Buchen, Buchungen, Sicherung.
 
 - `assets/main.qml`: Menü und Speichern; je Seite eine Datei (`StartPage`, `BookPage`, `BookingsPage`, `BackupPage`)
 - `assets/logic.js`: erzeugt aus der HTML-App und `tools/native.js` (`tools/make_logic.py`), nicht von Hand ändern
 - `tools/test_logic.js`: vergleicht die Rechenlogik mit der HTML-App (erfundene Zahlen)
 - `tools/ui_sim/sim.py`: klickt die QML-Seiten mit Platzhaltern für Cascades durch (braucht PySide6 und den Ordner `usr/lib/qt4/imports/bb` aus dem SDK als Argument)
 - `src/storage.*`: Lesen und Schreiben im App-Ordner und in `documents/Kakeibo-Kompass`
+- `assets/Cover.qml`: Kachel, wenn die App minimiert ist (Active Frame)
+- Farben stehen nur in `COLORS` in `tools/native.js` (Grün aus dem BB10-Kalender)
 - `src/donut.*`: zeichnet die Pocket-Ringe
 
 ## Bauen (nur Docker nötig)

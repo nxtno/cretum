@@ -45,16 +45,17 @@ Page {
                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                 Label {
                     id: monthLabel
+                    textStyle.fontSize: FontSize.Large
                     horizontalAlignment: HorizontalAlignment.Center
                     bottomMargin: 0
-                    textStyle.fontWeight: FontWeight.Bold
+                    textStyle.fontWeight: FontWeight.W500
                 }
                 Label {
                     id: sumLabel
                     horizontalAlignment: HorizontalAlignment.Center
                     topMargin: 0
-                    textStyle.base: SystemDefaults.TextStyles.SmallText
-                    textStyle.color: Color.create("#6B6B6B")
+                    textStyle.fontSize: FontSize.Medium
+                    textStyle.color: Color.create(Logic.COLORS.muted)
                 }
             }
             Button {

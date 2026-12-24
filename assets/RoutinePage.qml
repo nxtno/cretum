@@ -42,10 +42,9 @@ Page {
         var d;
         if (step == 1) {
             d = Logic.stepReceipts();
-            days.fill(d.rows);
+            days.fill(d.rows, d.empty);
             daysText.text = d.text;
             daysText.textStyle.color = Color.create(d.color);
-            noneButton.visible = d.empty > 0;
         } else if (step == 2) {
             d = Logic.stepIncome();
             incomeHead.fill(d.head);
@@ -129,27 +128,25 @@ Page {
 
             Label {
                 text: Logic.STEPS[page.step - 1]
-                textStyle.base: SystemDefaults.TextStyles.TitleText
-                textStyle.fontWeight: FontWeight.Bold
+                textStyle.fontSize: FontSize.XXLarge
+                textStyle.fontWeight: FontWeight.W300
             }
             Label {
                 id: hint
+                textStyle.fontSize: FontSize.Large
                 visible: text != ""
                 multiline: true
-                textStyle.color: Color.create("#C33B32")
+                textStyle.color: Color.create(Logic.COLORS.bad)
             }
 
             Container {
                 visible: page.step == 1
                 horizontalAlignment: HorizontalAlignment.Fill
-                Label { id: daysText; multiline: true }
-                RowList { id: days; onTapped: page.openDay(key) }
-                Button {
-                    id: noneButton
-                    topMargin: ui.du(2)
-                    text: "Leere Tage: nichts ausgegeben"
-                    horizontalAlignment: HorizontalAlignment.Fill
-                    onClicked: {
+                Label { id: daysText; textStyle.fontSize: FontSize.Large; multiline: true }
+                WeekGrid {
+                    id: days
+                    onTapped: page.openDay(key)
+                    onFillEmpty: {
                         Logic.fillNoSpend();
                         page.changed();
                     }
@@ -160,15 +157,15 @@ Page {
                 visible: page.step == 2
                 horizontalAlignment: HorizontalAlignment.Fill
                 Label {
+                    textStyle.fontSize: FontSize.Large
                     multiline: true
                     text: "Ist das Gehalt da? Gab es Extras wie Bonus, Erstattung oder Verkauf?"
-                    textStyle.color: Color.create("#6B6B6B")
+                    textStyle.color: Color.create(Logic.COLORS.muted)
                 }
                 RowList { id: incomeHead }
-                Label { id: incomeText; visible: text != ""; multiline: true; textStyle.color: Color.create("#6B6B6B") }
-                Button {
+                Label { id: incomeText; textStyle.fontSize: FontSize.Large; visible: text != ""; multiline: true; textStyle.color: Color.create(Logic.COLORS.muted) }
+                FlatButton {
                     text: "Einnahme eintragen"
-                    horizontalAlignment: HorizontalAlignment.Fill
                     onClicked: page.editIncome(0)
                 }
                 RowList { id: incomes; onTapped: page.editIncome(key) }
@@ -178,11 +175,12 @@ Page {
                 visible: page.step == 3
                 horizontalAlignment: HorizontalAlignment.Fill
                 Label {
+                    textStyle.fontSize: FontSize.Large
                     multiline: true
                     text: "Schau in die Bank-App und tippe den Kontostand des Hauptkontos ein."
-                    textStyle.color: Color.create("#6B6B6B")
+                    textStyle.color: Color.create(Logic.COLORS.muted)
                 }
-                Label { id: balanceLast; multiline: true }
+                Label { id: balanceLast; textStyle.fontSize: FontSize.Large; multiline: true }
                 TextField {
                     id: balance
                     hintText: "Kontostand, z. B. 512,30"
@@ -192,8 +190,8 @@ Page {
                 }
                 Label {
                     text: "Wird mit „Weiter“ gespeichert."
-                    textStyle.base: SystemDefaults.TextStyles.SmallText
-                    textStyle.color: Color.create("#6B6B6B")
+                    textStyle.fontSize: FontSize.Medium
+                    textStyle.color: Color.create(Logic.COLORS.muted)
                 }
                 RowList { id: available }
             }
@@ -202,31 +200,33 @@ Page {
                 visible: page.step == 4
                 horizontalAlignment: HorizontalAlignment.Fill
                 RowList { id: weekSums }
-                Header { title: "Status"; topMargin: ui.du(2) }
+                SectionTitle { title: "Status" }
                 RowList { id: weekStatus }
-                Header { title: "Wofür ging das Geld diese Woche?"; topMargin: ui.du(2) }
+                SectionTitle { title: "Wofür ging das Geld diese Woche?" }
                 RowList { id: weekPillars }
             }
 
             Container {
                 visible: page.step == 5
                 horizontalAlignment: HorizontalAlignment.Fill
-                Header { title: "1. Wie viel Geld habe ich?" }
+                SectionTitle { title: "1. Wie viel Geld habe ich?" }
                 RowList { id: have }
-                Header { title: "2. Wie viel möchte ich sparen?"; topMargin: ui.du(2) }
+                SectionTitle { title: "2. Wie viel möchte ich sparen?" }
                 TextField {
                     id: goal
+                    textStyle.fontSize: FontSize.Large
                     hintText: "Sparziel im Monat"
                     input.submitKey: SubmitKey.Done
                     onTextChanging: page.goalText = text
                 }
                 RowList { id: saved }
-                Header { title: "3. Wie viel gebe ich aus?"; topMargin: ui.du(2) }
+                SectionTitle { title: "3. Wie viel gebe ich aus?" }
                 RowList { id: spent }
-                Header { title: "4. Wie kann ich mich verbessern?"; topMargin: ui.du(2) }
+                SectionTitle { title: "4. Wie kann ich mich verbessern?" }
                 RowList { id: better }
                 TextField {
                     id: vorsatz
+                    textStyle.fontSize: FontSize.Large
                     topMargin: ui.du(1)
                     hintText: "Vorsatz für die nächste Woche"
                     input.submitKey: SubmitKey.Done

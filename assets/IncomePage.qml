@@ -74,9 +74,10 @@ Page {
             }
             Label {
                 id: hint
+                textStyle.fontSize: FontSize.Large
                 visible: text != ""
                 multiline: true
-                textStyle.color: Color.create("#C33B32")
+                textStyle.color: Color.create(Logic.COLORS.bad)
             }
             TileGrid {
                 id: grid
@@ -91,17 +92,17 @@ Page {
             }
             TextField {
                 id: note
+                textStyle.fontSize: FontSize.Large
                 topMargin: ui.du(2)
                 hintText: "Notiz (optional)"
                 input.submitKey: SubmitKey.Done
                 onTextChanging: page.noteText = text
             }
-            Button {
+            FlatButton {
                 visible: page.incomeId !== 0
                 topMargin: ui.du(3)
                 text: "Löschen"
-                color: Color.create("#C33B32")
-                horizontalAlignment: HorizontalAlignment.Fill
+                danger: true
                 onClicked: page.finish(Logic.deleteIncome(page.incomeId))
             }
         }

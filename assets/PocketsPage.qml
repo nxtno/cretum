@@ -36,8 +36,9 @@ NavigationPane {
 
                 Label {
                     id: ampelLabel
+                    textStyle.fontSize: FontSize.Large
                     horizontalAlignment: HorizontalAlignment.Right
-                    textStyle.fontWeight: FontWeight.Bold
+                    textStyle.fontWeight: FontWeight.W500
                 }
                 Container {
                     id: firstRow
@@ -58,8 +59,8 @@ NavigationPane {
                 Label {
                     id: hintLabel
                     multiline: true
-                    textStyle.base: SystemDefaults.TextStyles.SmallText
-                    textStyle.color: Color.create("#6B6B6B")
+                    textStyle.fontSize: FontSize.Medium
+                    textStyle.color: Color.create(Logic.COLORS.muted)
                 }
                 RowList { id: facts }
             }

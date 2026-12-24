@@ -21,6 +21,7 @@ Container {
     }
     Label {
         id: dayText
+        textStyle.fontSize: FontSize.Large
         verticalAlignment: VerticalAlignment.Center
         textStyle.textAlign: TextAlign.Center
         layoutProperties: StackLayoutProperties { spaceQuota: 1 }

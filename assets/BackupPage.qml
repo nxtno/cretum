@@ -46,18 +46,19 @@ Page {
             topPadding: ui.du(3)
 
             Label {
+                textStyle.fontSize: FontSize.Large
                 multiline: true
                 text: "Öffne die bisherige Kakeibo-App, speichere dort eine Sicherung und lade sie hier."
             }
-            Button {
+            FlatButton {
                 text: "Sicherung laden"
-                horizontalAlignment: HorizontalAlignment.Fill
+                topMargin: ui.du(3)
                 onClicked: picker.open()
             }
-            Button {
+            FlatButton {
                 id: saveButton
+                topMargin: ui.du(2)
                 text: "Jetzt sichern"
-                horizontalAlignment: HorizontalAlignment.Fill
                 onClicked: {
                     var name = "kakeibo-nativ-" + Logic.fileDate() + ".json";
                     var ok = storage.save("shared", name, Logic.stateJson());
@@ -66,8 +67,9 @@ Page {
             }
             Label {
                 id: result
+                textStyle.fontSize: FontSize.Large
                 multiline: true
-                textStyle.fontWeight: FontWeight.Bold
+                textStyle.fontWeight: FontWeight.W500
             }
         }
     }

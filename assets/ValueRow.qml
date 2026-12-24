@@ -1,4 +1,5 @@
 import bb.cascades 1.3
+import "logic.js" as Logic
 
 // One line: title (and small detail) on the left, value on the right, optional bar below.
 Container {
@@ -7,33 +8,35 @@ Container {
     property alias title: titleLabel.text
     property alias value: valueLabel.text
     property string detail
-    property string valueColor: "#262626"
+    property string valueColor: Logic.COLORS[""]
     property real ratio: -1
     signal tapped()
 
     horizontalAlignment: HorizontalAlignment.Fill
-    topPadding: ui.du(1.5)
+    topPadding: ui.du(2)
 
     Container {
         horizontalAlignment: HorizontalAlignment.Fill
-        bottomPadding: ui.du(1.5)
+        bottomPadding: ui.du(2)
         layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
         Container {
+            verticalAlignment: VerticalAlignment.Center
             layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-            Label { id: titleLabel; bottomMargin: 0 }
+            Label { id: titleLabel; textStyle.fontSize: FontSize.XLarge; bottomMargin: 0 }
             Label {
                 visible: row.detail != ""
                 text: row.detail
                 topMargin: 0
                 multiline: true
-                textStyle.base: SystemDefaults.TextStyles.SmallText
-                textStyle.color: Color.create("#6B6B6B")
+                textStyle.fontSize: FontSize.Medium
+                textStyle.color: Color.create(Logic.COLORS.muted)
             }
         }
         Label {
             id: valueLabel
+            textStyle.fontSize: FontSize.XLarge
             verticalAlignment: VerticalAlignment.Center
-            textStyle.fontWeight: FontWeight.Bold
+            textStyle.fontWeight: FontWeight.W500
             textStyle.color: Color.create(row.valueColor)
         }
     }
@@ -44,7 +47,7 @@ Container {
         value: Math.max(0, Math.min(1, row.ratio))
         horizontalAlignment: HorizontalAlignment.Fill
     }
-    Divider { topMargin: 0; bottomMargin: 0 }
+    Divider { visible: row.ratio < 0; topMargin: 0; bottomMargin: 0 }
 
     gestureHandlers: TapHandler {
         onTapped: {

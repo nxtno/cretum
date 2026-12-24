@@ -1,4 +1,5 @@
 import bb.cascades 1.3
+import "logic.js" as Logic
 
 Page {
     id: page
@@ -37,25 +38,27 @@ Page {
                     }
                     Label {
                         id: info
+                        textStyle.fontSize: FontSize.Large
                         topMargin: 0
                         multiline: true
-                        textStyle.color: Color.create("#6B6B6B")
+                        textStyle.color: Color.create(Logic.COLORS.muted)
                     }
                 }
             }
-            Header { title: "Diesen Monat" }
+            SectionTitle { title: "Diesen Monat"; leftPadding: ui.du(3); rightPadding: ui.du(3) }
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
                 leftPadding: ui.du(3)
                 rightPadding: ui.du(3)
                 Label {
                     id: empty
+                    textStyle.fontSize: FontSize.Large
                     text: "Noch nichts in diesem Pocket."
-                    textStyle.color: Color.create("#6B6B6B")
+                    textStyle.color: Color.create(Logic.COLORS.muted)
                 }
                 RowList { id: cats }
             }
-            Header { title: "Letzte 6 Monate" }
+            SectionTitle { title: "Letzte 6 Monate"; leftPadding: ui.du(3); rightPadding: ui.du(3) }
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
                 leftPadding: ui.du(3)

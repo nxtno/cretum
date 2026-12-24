@@ -66,4 +66,11 @@ L.reopenMonth(202701); assert.strictEqual(L.saveBooking(0, '5', 'Kino', '', 2027
 assert.strictEqual(L.backupInfo('x'), -1); assert.strictEqual(L.backupInfo('{}'), -1); assert.strictEqual(L.backupInfo(L.stateJson()), 4);
 assert.strictEqual(L.loadState('kaputt'), false); assert.strictEqual(L.state.bookings.length, 0); assert.ok(!L.overview().hasPlan);
 assert.ok(L.loadState(''));
+// text stays readable on white and on tiles (WCAG contrast 4.5)
+function lum(c) { return [1, 3, 5].reduce(function (sum, p, i) { var v = parseInt(c.substr(p, 2), 16) / 255; return sum + [0.2126, 0.7152, 0.0722][i] * (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); }, 0); }
+function contrast(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+var C = L.COLORS;
+[['ok', 'tile'], ['warn', 'tile'], ['bad', 'tile'], ['muted', 'tile'], ['', 'tile'], ['onSelected', 'selected'], ['', 'selected']].forEach(function (p) {
+  assert.ok(contrast(C[p[0]], C[p[1]]) >= 4.5, p.join(' on ') + ' ' + contrast(C[p[0]], C[p[1]])); });
+assert.ok(contrast('#FFFFFF', C.button) >= 4.5); assert.ok(contrast('#FFFFFF', C.ok) >= 4.5);
 console.log('logic.js: alle Tests OK');

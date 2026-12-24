@@ -1,6 +1,7 @@
 import bb.cascades 1.3
+import "logic.js" as Logic
 
-// One day of the week: name, date and what was spent. A tap books on that day.
+// One day of the week, like in the BlackBerry calendar: name, date and what was spent. A tap books on that day.
 Container {
     id: tile
     property int dayKey: 0
@@ -9,35 +10,37 @@ Container {
     property alias amount: amountLabel.text
     property bool today: false
     property bool future: false
+    property string textColor: today ? "#FFFFFF" : (future ? "#9A9A96" : Logic.COLORS[""])
     signal tapped(int key)
 
     layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-    leftMargin: ui.du(0.5)
-    rightMargin: ui.du(0.5)
-    topPadding: ui.du(1)
-    bottomPadding: ui.du(1)
-    opacity: future ? 0.4 : 1
-    background: Color.create(today ? "#DCEBC6" : "#F2F2F0")
+    topPadding: ui.du(1.5)
+    bottomPadding: ui.du(1.5)
+    background: Color.create(today ? Logic.COLORS.green : Logic.COLORS.tile)
 
     Label {
         id: nameLabel
         horizontalAlignment: HorizontalAlignment.Center
         bottomMargin: 0
-        textStyle.base: SystemDefaults.TextStyles.SmallText
-        textStyle.color: Color.create("#6B6B6B")
+        textStyle.fontSize: FontSize.Medium
+        textStyle.fontWeight: FontWeight.W500
+        textStyle.color: Color.create(tile.textColor)
     }
     Label {
         id: dayLabel
         horizontalAlignment: HorizontalAlignment.Center
         topMargin: 0
         bottomMargin: 0
-        textStyle.fontWeight: FontWeight.Bold
+        textStyle.fontSize: FontSize.XLarge
+        textStyle.fontWeight: FontWeight.W300
+        textStyle.color: Color.create(tile.textColor)
     }
     Label {
         id: amountLabel
         horizontalAlignment: HorizontalAlignment.Center
         topMargin: 0
-        textStyle.base: SystemDefaults.TextStyles.SmallText
+        textStyle.fontSize: FontSize.Medium
+        textStyle.color: Color.create(tile.textColor)
     }
 
     gestureHandlers: TapHandler {

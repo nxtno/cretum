@@ -106,22 +106,24 @@ Page {
             }
             Label {
                 id: hint
+                textStyle.fontSize: FontSize.Large
                 visible: text != ""
                 multiline: true
-                textStyle.color: Color.create("#C33B32")
+                textStyle.color: Color.create(Logic.COLORS.bad)
             }
             Label {
                 id: after
-                textStyle.base: SystemDefaults.TextStyles.SmallText
-                textStyle.color: Color.create("#6B6B6B")
+                textStyle.fontSize: FontSize.Medium
+                textStyle.color: Color.create(Logic.COLORS.muted)
             }
             TileGrid {
                 id: grid
+                topMargin: ui.du(2)
                 onPicked: page.pick(value)
             }
-            Button {
+            FlatButton {
+                topMargin: ui.du(2)
                 text: page.all ? "Weniger zeigen" : "Alle Kategorien"
-                horizontalAlignment: HorizontalAlignment.Fill
                 onClicked: {
                     page.all = !page.all;
                     page.buildTiles();
@@ -133,17 +135,17 @@ Page {
             }
             TextField {
                 id: note
+                textStyle.fontSize: FontSize.Large
                 topMargin: ui.du(2)
                 hintText: "Notiz (optional)"
                 input.submitKey: SubmitKey.Done
                 onTextChanging: page.noteText = text
             }
-            Button {
+            FlatButton {
                 visible: page.bookingId !== 0
                 topMargin: ui.du(3)
                 text: "Löschen"
-                color: Color.create("#C33B32")
-                horizontalAlignment: HorizontalAlignment.Fill
+                danger: true
                 onClicked: page.removeBooking()
             }
         }

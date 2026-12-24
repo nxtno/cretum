@@ -56,21 +56,23 @@ Page {
             bottomPadding: ui.du(3)
 
             RowList { id: facts }
-            Header { title: "Wofür ging das Geld?"; topMargin: ui.du(2) }
+            SectionTitle { title: "Wofür ging das Geld?" }
             RowList { id: pillars }
             Container {
                 visible: !page.closed
                 horizontalAlignment: HorizontalAlignment.Fill
                 topMargin: ui.du(2)
-                Label { text: "Sparziel" }
+                Label { textStyle.fontSize: FontSize.Large; text: "Sparziel" }
                 TextField {
                     id: goal
+                    textStyle.fontSize: FontSize.Large
                     input.submitKey: SubmitKey.Done
                     onTextChanging: page.goalText = text
                 }
-                Label { text: "Rückblick" }
+                Label { textStyle.fontSize: FontSize.Large; text: "Rückblick" }
                 TextField {
                     id: review
+                    textStyle.fontSize: FontSize.Large
                     hintText: "Was lief gut, was änderst du?"
                     input.submitKey: SubmitKey.Done
                     onTextChanging: page.reviewText = text
@@ -78,12 +80,13 @@ Page {
                 Label {
                     multiline: true
                     text: "Nach dem Abschluss sind die Buchungen des Monats gesperrt. Du kannst ihn wieder öffnen."
-                    textStyle.base: SystemDefaults.TextStyles.SmallText
-                    textStyle.color: Color.create("#6B6B6B")
+                    textStyle.fontSize: FontSize.Medium
+                    textStyle.color: Color.create(Logic.COLORS.muted)
                 }
             }
             Label {
                 id: reviewShown
+                textStyle.fontSize: FontSize.Large
                 visible: page.closed && text != ""
                 multiline: true
             }

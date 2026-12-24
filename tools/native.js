@@ -23,7 +23,12 @@ function dayLabel(k) {
   return (k === t ? 'Heute, ' : (k === y ? 'Gestern, ' : '')) + dshort(k) + (ymOf(k) === ymOf(t) ? '' : kdate(k).getFullYear());
 }
 function row(b) { return { id: b.id, title: b.cat, detail: b.note || '', amount: eur(b.amt), day: dshort(b.d) }; }
-var COLORS = { ok: '#5E9A12', warn: '#B07A00', bad: '#C33B32', muted: '#6B6B6B', '': '#262626' };
+// The only place with colours. green is measured from the BlackBerry calendar; the text colours are darker
+// and quieter relatives of it, readable on white and on tiles (checked in test_logic.js).
+var COLORS = { ok: '#587426', warn: '#7D6228', bad: '#98504A', muted: '#646464', '': '#262626',
+  green: '#779933', button: '#637F2C', tile: '#F1F1ED', selected: '#DFE7CE', onSelected: '#3C4F1B', track: '#E6E6E0',
+  ringWarn: '#B8995A', ringBad: '#BD7A73' };
+function ringColor(cls) { return cls === 'bad' ? COLORS.ringBad : (cls === 'warn' ? COLORS.ringWarn : COLORS.green); }
 // one line for RowList.qml; key makes it tappable, ratio adds a bar
 function item(title, value, cls, more) {
   var r = { key: 0, title: title, detail: '', value: value, color: COLORS[cls || ''], ratio: -1 }, k;
@@ -104,7 +109,7 @@ function hint(c) {
 // ---- Pockets ----
 function pocketItem(n, c) {
   var r = c.soll[n] ? c.ist[n] / c.soll[n] : 0, s = c.st[n];
-  return { name: n, ratio: r, percent: Math.round(r * 100) + ' %', color: COLORS[stClass(s)], status: stLabel(s),
+  return { name: n, ratio: r, percent: Math.round(r * 100) + ' %', color: COLORS[stClass(s)], ring: ringColor(stClass(s)), status: stLabel(s),
     mark: n === 'Alltag' ? c.day / c.daysInMonth : 0, amounts: eur(c.ist[n], 0) + ' / ' + eur(c.soll[n], 0) };
 }
 function pockets() {
