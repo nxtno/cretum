@@ -29,6 +29,11 @@ bookingsPage.moveMonth(-1); bookingsPage.moveMonth(1);
 startPage.dates.choose(); startPage.dates.dates.finish(Logic.kdate(Logic.shiftDay(y, -7))); ok(startPage.weeksBack == 1, "go to week"); startPage.dates.dates.finish(new Date(2099, 0, 1)); ok(startPage.weeksBack == 0, "no future");
 bookingsPage.dates.dates.finish(new Date(2026, 1, 3)); ok(bookingsPage.month == 202602, "go to month"); bookingsPage.dates.dates.finish(new Date());
 openBooking(0, 0); bookPage.dates.choose(); bookPage.dates.dates.finish(Logic.kdate(Logic.shiftDay(y, -3))); ok(bookPage.day == Logic.shiftDay(y, -3), "go to day"); bookPage.cancelled();
+// the page below takes the focus again after every sheet, otherwise keyboard swipes stop working
+var fa = startPage.content.content, had = fa.asked; activeTab = at(0);
+Application.sceneChanged(root); ok(fa.asked == had + 1, "focus at start"); openBooking(0, 0); bookSheet.close(); ok(fa.asked == had + 2, "focus after booking");
+startPage.dates.choose(); startPage.dates.dates.cancelled(); ok(fa.asked == had + 3, "focus after date"); startPage.dates.choose(); startPage.dates.dates.finish(new Date()); ok(fa.asked == had + 4, "focus after picking");
+var pa = pocketsPage.content.content.content, hp = pa.asked; pocketsPage.focusContent(); ok(pa.asked == hp, "no focus behind a Pocket");
 // swipes: one step for each finger movement, none while scrolling
 activeTab = at(0); focusContent(); var area = startPage.content.content;
 function swipe(a, dx, dy) { a.follow(TouchType.Down, 700, 700); a.follow(TouchType.Move, 700 + dx / 2, 700 + dy / 2); a.follow(TouchType.Move, 700 + dx, 700 + dy); a.follow(TouchType.Up, 700 + 2 * dx, 700 + dy); }

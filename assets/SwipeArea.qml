@@ -30,6 +30,7 @@ Container {
     }
 
     horizontalAlignment: HorizontalAlignment.Fill
+    minHeight: ui.du(95)    // short pages take swipes on their empty part as well
     focusPolicy: FocusPolicy.KeyAndTouch
     focusAutoShow: FocusAutoShow.None
 

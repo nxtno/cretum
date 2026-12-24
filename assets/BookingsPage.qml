@@ -51,6 +51,7 @@ Page {
             bottomPadding: ui.du(1)
             DateStepper {
                 id: stepper
+                onClosed: page.focusContent()
                 onMoved: page.moveMonth(step)
                 onPicked: {
                     page.month = Logic.ymOf(day);

@@ -13,14 +13,14 @@ base = '''property var ui: ({du: function(x){return x*12}})
  signal touch(var event); property bool visible: true; property bool enabled: true; property real opacity: 1; property var textStyle_color; property var parentC: null
  property XTs textStyle: XTs {}
  property XIn input: XIn {}
- function requestFocus() {}'''
+ property int asked: 0; function requestFocus() { asked++ }'''
 kids = '''default property list<QtObject> kids; property var arr: []
  function add(c) { if (!c) throw "null"; arr.push(c) } function removeAll() { arr = [] }
  function count() { return kids.length + arr.length } function at(i) { return i < kids.length ? kids[i] : arr[i - kids.length] }'''
 T = {
  'Container': kids, 'ScrollView': 'default property var content; function scrollToPoint(x,y,a) { if (a===undefined) throw "enum" }',
  'Page': 'default property var content; property var titleBar', 'Tab': 'default property var content; property string title; property var imageSource',
- 'NavigationPane': 'default property var content; property var pushed: null; signal popTransitionEnded(var page); function push(p) { if (!p) throw "null"; pushed = p }',
+ 'NavigationPane': 'default property var content; property var pushed: null; property var top: content; signal popTransitionEnded(var page); function push(p) { if (!p) throw "null"; pushed = p; top = p }',
  'TabbedPane': 'default property list<QtObject> tabs; property bool showTabsOnActionBar; property var activeTab: tabs[0]; signal activePaneTransitionEnded(var p); function count() { return tabs.length } function at(i) { return tabs[i] } function indexOf(t) { for (var i = 0; i < tabs.length; i++) if (tabs[i] === t) return i; return -1 }',
  'FreeFormTitleBarKindProperties': 'default property var content', 'TouchKeyboardHandler': '', 'DateTimePicker': 'property string title; property int mode; property bool expanded; property var value; property var maximum',
  'TitleBar': 'property int kind; property var kindProperties; property string title; property var dismissAction; property var acceptAction', 'ActionItem': 'property string title; property var imageSource; signal triggered()',
@@ -28,7 +28,7 @@ T = {
  'TextField': 'property string text; property string hintText; signal textChanging(string text)', 'Header': 'property string title',
  'Divider': '', 'ProgressIndicator': 'property real fromValue; property real toValue; property real value', 'ImageView': 'property int scalingMethod; property var imageSource',
  'StackLayout': 'property int orientation', 'StackLayoutProperties': 'property real spaceQuota', 'DockLayout': '', 'TapHandler': 'signal tapped(var event)', 'Shortcut': 'property string key',
- 'Sheet': 'property var content; property bool peekEnabled; property bool isOpen: false; signal opened(); function open() { isOpen = true; opened() } function close() { isOpen = false }',
+ 'Sheet': 'property var content; property bool peekEnabled; property bool isOpen: false; signal opened(); signal closed(); function open() { isOpen = true; opened() } function close() { isOpen = false; closed() }',
  'ComponentDefinition': 'default property Component content; function createObject() { var o = content.createObject(null); if (!o) throw content.errorString(); return o }',
  'ListView': 'property var dataModel; property list<QtObject> listItemComponents; property int scrollRole; signal triggered(var indexPath)',
  'ArrayDataModel': 'property var d: []; function clear() { d = [] } function append(x) { d.push(x) } function data(i) { return d[i[0]] } function size() { return d.length }',
@@ -48,7 +48,7 @@ for e in 'FontSize FontWeight HorizontalAlignment VerticalAlignment LayoutOrient
     b = re.search(r'name: "bb::(?:cascades|system|cascades::pickers)::%s"(.*?)\n    }' % e, q, re.S).group(1)
     put(e, 'enum T { ' + ', '.join(sorted(set(re.findall(r'"(\w+)": -?\d+', b)))) + ' }')
 put('Color', 'function create(s, g, b, a) { if (a !== undefined) return "#80000000"; if (!/^#[0-9A-F]{6}$/i.test(s)) throw "color " + s; return s }', True)
-put('Application', 'property var cover; function setCover(c) { if (!c) throw "null"; cover = c } signal awake(); signal fullscreen()', True)
+put('Application', 'property var cover; function setCover(c) { if (!c) throw "null"; cover = c } signal awake(); signal fullscreen(); signal sceneChanged(var scene)', True)
 for m, l in mod.items(): open(f'{OUT}/{m}/qmldir', 'w').write('module ' + m.replace('/', '.') + '\n' + '\n'.join(l) + '\n')
 for f in os.listdir(APP):
     if f.endswith(('.qml', '.js')):

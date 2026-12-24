@@ -39,7 +39,7 @@ TabbedPane {
         }
     }
 
-    // Keyboard swipes need a focused page.
+    // Keyboard swipes need a focused page. The focus is gone after every sheet.
     function focusContent() {
         if (activeTab && activeTab.content) {
             activeTab.content.focusContent();
@@ -87,7 +87,7 @@ TabbedPane {
         Application.awake.connect(refresh);
         Application.fullscreen.connect(refresh);
         Application.fullscreen.connect(focusContent);
-        focusContent();
+        Application.sceneChanged.connect(focusContent);   // before that a page cannot take the focus
     }
 
     onActivePaneTransitionEnded: focusContent()
@@ -164,6 +164,7 @@ TabbedPane {
         Sheet {
             id: bookSheet
             peekEnabled: false
+            onClosed: root.focusContent()
             content: BookPage {
                 id: bookPage
                 onCancelled: bookSheet.close()
@@ -174,6 +175,7 @@ TabbedPane {
         Sheet {
             id: routineSheet
             peekEnabled: false
+            onClosed: root.focusContent()
             content: RoutinePage {
                 id: routinePage
                 onCancelled: routineSheet.close()
@@ -199,6 +201,7 @@ TabbedPane {
         Sheet {
             id: monthSheet
             peekEnabled: false
+            onClosed: root.focusContent()
             content: MonthPage {
                 id: monthPage
                 onCancelled: monthSheet.close()

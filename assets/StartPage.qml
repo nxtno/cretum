@@ -172,6 +172,7 @@ Page {
                 bottomPadding: ui.du(1)
                 DateStepper {
                     id: stepper
+                    onClosed: page.focusContent()
                     onMoved: page.moveWeek(-step)
                     onPicked: {
                         page.weeksBack = Logic.weeksBackTo(day);

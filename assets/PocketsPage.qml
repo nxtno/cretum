@@ -9,7 +9,9 @@ NavigationPane {
     signal swiped(int step)
 
     function focusContent() {
-        area.takeFocus();
+        if (!top || top == overview) {   // not while the page of one Pocket is open
+            area.takeFocus();
+        }
     }
 
     function refresh() {
@@ -26,9 +28,13 @@ NavigationPane {
         push(page);
     }
 
-    onPopTransitionEnded: page.destroy()
+    onPopTransitionEnded: {
+        page.destroy();
+        focusContent();
+    }
 
     Page {
+        id: overview
         titleBar: TitleBar { title: "Pockets" }
 
         ScrollView {

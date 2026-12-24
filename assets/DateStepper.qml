@@ -9,6 +9,7 @@ Container {
     property alias dates: datePage
     signal moved(int step)       // -1 = earlier, 1 = later
     signal picked(int day)
+    signal closed()              // the date page is gone, the page below can take the focus again
 
     function show(title, info, nextAllowed, day) {
         titleLabel.text = title;
@@ -65,6 +66,7 @@ Container {
         Sheet {
             id: dateSheet
             peekEnabled: false
+            onClosed: stepper.closed()
             content: DatePage {
                 id: datePage
                 onCancelled: dateSheet.close()
