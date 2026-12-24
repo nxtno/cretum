@@ -1,5 +1,7 @@
 // One language on all pages: python3 tools/ui_sim/sim.py <SDK plugins> fr
 // Chooses it in the language panel, fills every page and looks for German text that was left over.
+// A page is only filled while it is open, so this opens all of them and goes back.
+function visit() { var was = activeTab; for (var n = 0; n < count(); n++) { activeTab = at(n); } activeTab = was; }
 function ok(c, m) { if (!c) throw new Error("check: " + m); }
 var lang = "LANG_TO_TEST", y = Logic.todayKey(), left = {}, seen = 0, own = ["Kakeibo", "<", ">"];
 var panel = settingsPage.languagePanel;
@@ -33,7 +35,7 @@ bookPage.amountText = "12,50"; bookPage.pick("Tanken"); bookPage.save();
 openBooking(0, 0); bookPage.amountText = "30"; bookPage.pick("Kino"); bookPage.save(); ok(Logic.state.bookings.length == 2, "booked");
 Logic.saveWish(0, "Alpha", "129", Logic.shiftDay(y, -9), 0); Logic.saveWish(0, "Beta", "80", Logic.shiftDay(y, -2), 0);
 Logic.saveTrip(0, "Gamma", "1200", "400", 20290901); Logic.saveDebt(0, "Delta", "900", "4,5", "60"); Logic.saveDebt(0, "Epsilon", "120", "", "40");
-Logic.saveDeposit(0, "70", "ETF Welt", y, ""); refresh();
+Logic.saveDeposit(0, "70", "ETF Welt", y, ""); refresh(); visit();
 look(startPage, "start"); look(pocketsPage, "pockets"); look(sundayPage, "sunday"); look(bookingsPage, "bookings"); look(waitPage, "wait");
 segments(goalsPage, 3, "goals"); segments(wealthPage, 4, "wealth"); segments(yearPage, 3, "year"); look(abosPage, "abos"); look(backupPage, "backup"); pocketsPage.editCategories(); for (var g = 0; g < 3; g++) { categoriesPage.picker.group = g; look(categoriesPage, "categories"); } categoriesSheet.close(); categoryForm.start(""); look(categoryForm, "category"); netPage.start(); netPage.plan = 1; look(netPage, "net"); look(settingsPage, "settings"); for (var tp = 0; tp < 5; tp++) { tourPage.show(tp); look(tourPage, "tour" + tp); }
 pocketsPage.openPocket("Alltag"); look(pocketsPage.pushed, "pocket");

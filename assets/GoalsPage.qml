@@ -4,6 +4,7 @@ import "logic.js" as Logic
 // Emergency fund, trips and debts, one segment each.
 Page {
     id: page
+    property bool stale: true   // see refresh() in main.qml
     property alias segment: segments.selectedIndex
     signal swiped(int step)
     signal editFund()

@@ -3,6 +3,7 @@ import "logic.js" as Logic
 
 Page {
     id: page
+    property bool stale: true   // see refresh() in main.qml
     property int month: 0
     property variant filter: null    // made by makeFilter() in logic.js
     property alias dates: stepper

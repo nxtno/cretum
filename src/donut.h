@@ -3,8 +3,9 @@
 
 #include <QtCore/QObject>
 #include <QtCore/QString>
+#include <QtCore/QVariant>
 
-// Draws the Pocket rings, because Cascades has no drawing canvas for QML.
+// Draws the Pocket rings and the line chart, because Cascades has no drawing canvas for QML.
 class Donut : public QObject
 {
     Q_OBJECT
@@ -16,6 +17,11 @@ public:
     // mark 0..1 a small line on the ring (0 = none).
     Q_INVOKABLE void paint(QObject *imageView, int size, double ratio, const QString &color, double mark,
                            const QString &track, const QString &markColor) const;
+
+    // Paints lines and dots into a Cascades ImageView. Each entry is a list:
+    // x1, y1, x2, y2 (0..1, from the top left), colour, width in pixels, dashed.
+    // A line without length becomes a dot.
+    Q_INVOKABLE void paintLines(QObject *imageView, int width, int height, const QVariantList &lines) const;
 };
 
 #endif

@@ -183,4 +183,12 @@ L.setLang('ar'); assert.ok(!/[\u200e\u200f]/.test(L.csvText())); assert.ok(/,123
 // introduction: only without data
 L.loadState(''); assert.ok(L.tourDue()); L.tourSeen(); assert.ok(!L.tourDue()); L.loadState(L.stateJson()); assert.ok(!L.tourDue()); L.loadState(''); L.state.income = 1; assert.ok(!L.tourDue()); L.state.income = 0; L.saveBooking(0, '1', 'Kino', '', L.todayKey()); assert.ok(!L.tourDue());
 for (var tp = 0; tp < L.TOUR_PAGES; tp++) { var tq = L.tour(tp); assert.ok(tq.title && tq.dots.split(' ').length === 5 && tq.dots.split(' ')[tp] === '●'); tq.steps.forEach(function (x) { assert.ok(x[0] && x[1] && x[2]); }); }
+// line chart: starts full, ends at what is left, changes colour at the plan
+L.setLang('de'); assert.ok(L.loadState(JSON.stringify(S)));
+var bc = L.calc(), bl = L.burnLines(), dot = bl[bl.length - 1];
+assert.ok(bl.every(function (x) { return x.length === 7 && x.slice(0, 4).every(function (v) { return v > -1e-9 && v < 1 + 1e-9; }); }));
+assert.ok(Math.abs(dot[0] - 13 / 31) < 1e-9 && Math.abs(dot[1] - (bc.soll.Alltag - bc.aRest) / bc.soll.Alltag) < 1e-9 && dot[0] === dot[2]);
+assert.strictEqual(dot[4], bc.aRest >= bc.soll.Alltag * (1 - 13 / 31) ? L.COLORS.green : L.COLORS.ringBad);
+L.saveBooking(0, '5000', 'Kino', '', 20270113); dot = L.burnLines().pop(); assert.ok(dot[1] === 1 && dot[4] === L.COLORS.ringBad);
+L.state.income = 0; L.state.incomes = []; assert.strictEqual(L.burnLines().length, 0);
 console.log('logic.js: alle Tests OK');

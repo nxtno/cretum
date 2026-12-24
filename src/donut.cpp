@@ -10,6 +10,14 @@
 using bb::cascades::Image;
 using bb::cascades::ImageView;
 
+static void show(ImageView *view, const QImage &image)
+{
+    // Qt keeps the pixels as BGRA, Cascades expects RGBA
+    const QImage rgba = image.rgbSwapped();
+    view->setImage(Image(bb::ImageData::fromPixels(rgba.bits(), bb::PixelFormat::RGBA_Premultiplied,
+                                                   image.width(), image.height(), rgba.bytesPerLine())));
+}
+
 void Donut::paint(QObject *imageView, int size, double ratio, const QString &color, double mark,
                   const QString &track, const QString &markColor) const
 {
@@ -40,8 +48,42 @@ void Donut::paint(QObject *imageView, int size, double ratio, const QString &col
             painter.drawLine(QPointF(0, -size / 2.0), QPointF(0, -size / 2.0 + 2 * width));
         }
     }
-    // Qt keeps the pixels as BGRA, Cascades expects RGBA
-    const QImage rgba = image.rgbSwapped();
-    view->setImage(Image(bb::ImageData::fromPixels(rgba.bits(), bb::PixelFormat::RGBA_Premultiplied,
-                                                   size, size, rgba.bytesPerLine())));
+    show(view, image);
+}
+
+void Donut::paintLines(QObject *imageView, int width, int height, const QVariantList &lines) const
+{
+    ImageView *view = qobject_cast<ImageView *>(imageView);
+    if (!view || width < 32 || height < 32) {
+        return;
+    }
+    const double border = 10;    // room for the dot at the edges
+    const QSizeF inner(width - 2 * border, height - 2 * border);
+
+    QImage image(width, height, QImage::Format_ARGB32_Premultiplied);
+    image.fill(0);
+    {
+        QPainter painter(&image);
+        painter.setRenderHint(QPainter::Antialiasing);
+        foreach (const QVariant &entry, lines) {
+            const QVariantList line = entry.toList();
+            if (line.size() < 7) {
+                continue;
+            }
+            const QPointF from(border + line[0].toDouble() * inner.width(), border + line[1].toDouble() * inner.height());
+            const QPointF to(border + line[2].toDouble() * inner.width(), border + line[3].toDouble() * inner.height());
+            QPen pen(QColor(line[4].toString()), line[5].toDouble(), Qt::SolidLine, Qt::RoundCap);
+            if (line[6].toBool()) {
+                pen.setCapStyle(Qt::FlatCap);
+                pen.setStyle(Qt::DashLine);
+            }
+            painter.setPen(pen);
+            if (from == to) {
+                painter.drawPoint(from);
+            } else {
+                painter.drawLine(from, to);
+            }
+        }
+    }
+    show(view, image);
 }

@@ -3,6 +3,7 @@ import "logic.js" as Logic
 
 Page {
     id: page
+    property bool stale: true   // see refresh() in main.qml
     property bool ready: false   // the control also reports changes while it is being built
     property alias handIndex: hand.selectedIndex
     property alias designIndex: design.selectedIndex

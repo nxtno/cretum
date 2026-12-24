@@ -3,6 +3,7 @@ import "logic.js" as Logic
 
 Page {
     id: page
+    property bool stale: true   // see refresh() in main.qml
     property int weeksBack: 0
     property int chosenDay: 0
     signal book(int day)
@@ -12,6 +13,7 @@ Page {
     signal menu()
     property alias dates: stepper
     property alias swipes: area
+    property alias burnChart: chart
     property alias vorsatzText: head.vorsatz
     property alias monthProgress: head.progress
     property alias dayHeading: dayTitle.title
@@ -32,6 +34,7 @@ Page {
         accountRow.value = o.account;
         head.progress = o.progress;
         dayCount.text = o.dayCount;
+        chart.show(Logic.burnLines());
         planHint.visible = !o.hasPlan;
         head.vorsatz = o.vorsatz;
         showWeek();
@@ -127,24 +130,35 @@ Page {
                                 textStyle.fontWeight: FontWeight.W500
                             }
                         }
-                        TextLabel {
-                            textStyle.fontSize: FontSize.Medium
+                        Container {
+                            horizontalAlignment: HorizontalAlignment.Fill
                             topMargin: ui.du(3)
-                            text: Logic.text("Heute frei", device.lang)
-                            bottomMargin: 0
-                        }
-                        TextLabel {
-                            id: freeLabel
-                            topMargin: 0
-                            textStyle.fontSize: FontSize.PercentageValue
-                            textStyle.fontSizeValue: 230
-                            textStyle.fontWeight: FontWeight.W300
-                        }
-                        TextLabel {
-                            id: dayCount
-                        bottomMargin: ui.du(2)
-                            textStyle.fontSize: FontSize.Small
-                            textStyle.color: Color.create(Logic.color("muted", device.dark))
+                            layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
+                            Container {
+                                layoutProperties: StackLayoutProperties { spaceQuota: 2 }
+                                TextLabel {
+                                    textStyle.fontSize: FontSize.Medium
+                                    text: Logic.text("Heute frei", device.lang)
+                                    bottomMargin: 0
+                                }
+                                TextLabel {
+                                    id: freeLabel
+                                    topMargin: 0
+                                    textStyle.fontSize: FontSize.PercentageValue
+                                    textStyle.fontSizeValue: 230
+                                    textStyle.fontWeight: FontWeight.W300
+                                }
+                                TextLabel {
+                                    id: dayCount
+                                    bottomMargin: ui.du(2)
+                                    textStyle.fontSize: FontSize.Small
+                                    textStyle.color: Color.create(Logic.color("muted", device.dark))
+                                }
+                            }
+                            LineChart {
+                                id: chart
+                                layoutProperties: StackLayoutProperties { spaceQuota: 3 }
+                            }
                         }
                         ValueRow { id: weekRow; title: Logic.text("Diese Woche noch", device.lang) }
                         ValueRow { id: restRow; title: Logic.text("Alltag-Rest im Monat", device.lang) }

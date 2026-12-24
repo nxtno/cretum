@@ -947,7 +947,8 @@ var TEXTS = {
 "Trage es einmal ein, unter ☰ Pockets.": ["Enter it once, under ☰ Pockets.", "Escríbelo una vez, en ☰ Pockets.", "Saisis-le une fois, sous ☰ Pockets.", "Inseriscilo una volta, in ☰ Pocket.", "Wpisz je raz, w ☰ Pockety.", "Введите его один раз, в ☰ Pockets.", "Yaandike mara moja, kwenye ☰ Pockets.", "在 ☰ Pockets 中填写一次即可。", "ใส่ครั้งเดียวที่ ☰ Pockets", "أدخله مرة واحدة في ☰ Pockets."],
 "Unten in der Leiste: neue anlegen, umbenennen oder ausblenden.": ["In the bar at the bottom: add, rename or hide them.", "En la barra de abajo: crear, renombrar u ocultar.", "Dans la barre du bas : créer, renommer ou masquer.", "Nella barra in basso: crea, rinomina o nascondi.", "Na dolnym pasku: dodaj, zmień nazwę lub ukryj.", "На панели внизу: добавить, переименовать или скрыть.", "Kwenye upau wa chini: ongeza, badilisha jina au ficha.", "在底部栏中：新建、改名或隐藏。", "ในแถบด้านล่าง: เพิ่ม เปลี่ยนชื่อ หรือซ่อน", "في الشريط السفلي: أضف أو أعد التسمية أو أخفِ."],
 "Willkommen bei Kakeibo": ["Welcome to Kakeibo", "Bienvenido a Kakeibo", "Bienvenue dans Kakeibo", "Benvenuto in Kakeibo", "Witaj w Kakeibo", "Добро пожаловать в Kakeibo", "Karibu Kakeibo", "欢迎使用 Kakeibo", "ยินดีต้อนรับสู่ Kakeibo", "مرحبًا بك في كاكيبو"],
-"Woche prüfen und vier Fragen beantworten, etwa 10 Minuten.": ["Check the week and answer four questions, about 10 minutes.", "Revisar la semana y responder cuatro preguntas, unos 10 minutos.", "Vérifier la semaine et répondre à quatre questions, environ 10 minutes.", "Controlla la settimana e rispondi a quattro domande, circa 10 minuti.", "Sprawdź tydzień i odpowiedz na cztery pytania, około 10 minut.", "Проверить неделю и ответить на четыре вопроса, около 10 минут.", "Kagua wiki na ujibu maswali manne, kama dakika 10.", "检查本周并回答四个问题，大约 10 分钟。", "ตรวจดูสัปดาห์และตอบสี่คำถาม ประมาณ 10 นาที", "راجع الأسبوع وأجب عن أربعة أسئلة، نحو 10 دقائق."]
+"Woche prüfen und vier Fragen beantworten, etwa 10 Minuten.": ["Check the week and answer four questions, about 10 minutes.", "Revisar la semana y responder cuatro preguntas, unos 10 minutos.", "Vérifier la semaine et répondre à quatre questions, environ 10 minutes.", "Controlla la settimana e rispondi a quattro domande, circa 10 minuti.", "Sprawdź tydzień i odpowiedz na cztery pytania, około 10 minut.", "Проверить неделю и ответить на четыре вопроса, около 10 минут.", "Kagua wiki na ujibu maswali manne, kama dakika 10.", "检查本周并回答四个问题，大约 10 分钟。", "ตรวจดูสัปดาห์และตอบสี่คำถาม ประมาณ 10 นาที", "راجع الأسبوع وأجب عن أربعة أسئلة، نحو 10 دقائق."],
+"Alltag: Rest und Plan (gestrichelt)": ["Everyday: left and plan (dashed)", "Día a día: queda y plan (a trazos)", "Quotidien : reste et plan (pointillés)", "Quotidiano: resta e piano (tratteggio)", "Na co dzień: zostało i plan (kreski)", "Повседневное: остаток и план (пунктир)", "Kila siku: salio na mpango (vistari)", "日常：剩余和计划（虚线）", "ประจำวัน: คงเหลือและแผน (เส้นประ)", "اليوميات: المتبقي والخطة (متقطع)"]
 };
 
 // ---- languages: the German text is the key, TEXTS comes from tools/i18n/texts.txt ----
@@ -1911,4 +1912,59 @@ function tour(n) {
 // only on a new phone, not for someone who already has data
 function tourDue() { return !(state.tour && state.tour.seen) && !state.bookings.length && !(state.income > 0) && !hasPin(); }
 function tourSeen() { if (!state.tour) { state.tour = {}; } state.tour.seen = 1; }
+
+// The Everyday money of the month as lines for donut.paintLines(): what is left after each day,
+// green while at or above the even plan (dashed), red below it. Empty without a plan.
+function burnLines() {
+  var c = calc(), n = c.daysInMonth, soll = c.soll.Alltag || 0, cum = 0, pts = [[0, soll]], low = 0, out = [], d, a, b, da, db, f, m;
+  if (!(soll > 0)) { return out; }
+  for (d = 1; d <= c.day; d++) {
+    cum += c.perDay[dkey(new Date(c.t.getFullYear(), c.t.getMonth(), d))] || 0;
+    pts.push([d, soll - cum]); low = Math.min(low, soll - cum);
+  }
+  function add(p, q, color, width, dashed) {
+    function x(v) { return LANG === 'ar' ? 1 - v / n : v / n; }
+    function y(v) { return (soll - v) / (soll - low); }
+    out.push([x(p[0]), y(p[1]), x(q[0]), y(q[1]), color, width, !!dashed]);
+  }
+  function over(p) { return p[1] - soll * (1 - p[0] / n); }   // above the plan = positive
+  function shade(v) { return v >= -0.005 ? COLORS.green : COLORS.ringBad; }
+  add([0, 0], [n, 0], COLORS.track, 3);
+  add([c.day, soll], [c.day, low], COLORS.track, 3);
+  add([0, soll], [n, 0], COLORS.muted, 3, true);
+  for (d = 1; d < pts.length; d++) {
+    a = pts[d - 1]; b = pts[d]; da = over(a); db = over(b);
+    if (shade(da) === shade(db)) { add(a, b, shade(db), 7); continue; }
+    f = da / (da - db); m = [a[0] + f, a[1] + f * (b[1] - a[1])];   // the colour changes where the plan is crossed
+    add(a, m, shade(da), 7); add(m, b, shade(db), 7);
+  }
+  add(b, b, shade(over(b)), 19);
+  return out;
+}
+
+// ---- speed: the phone is slow and the bookings grow every year ----
+// Position of a category in CATS by its name. The place is checked at every use, so renaming
+// or adding categories needs no reset.
+var catInfoPlain = catInfo, catPlace = {};
+catInfo = function (name) {
+  var i = catPlace['c' + name], c;
+  if (i !== undefined && CATS[i] && CATS[i][0] === name) { return CATS[i]; }
+  c = catInfoPlain(name);
+  if (c) { catPlace['c' + name] = CATS.indexOf(c); }
+  return c;
+};
+// Between hold() and release() nothing changes the state, so calc() and wealth() run only once.
+var held = null, calcPlain = calc, wealthAll = wealth;
+calc = function () {
+  if (!held) { return calcPlain(); }
+  if (!held.calc) { held.calc = calcPlain(); }
+  return held.calc;
+};
+wealth = function () {
+  if (!held) { return wealthAll(); }
+  if (!held.wealth) { held.wealth = wealthAll(); }
+  return held.wealth;
+};
+function hold() { held = {}; }
+function release() { held = null; }
 

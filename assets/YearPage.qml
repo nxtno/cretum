@@ -4,6 +4,7 @@ import "logic.js" as Logic
 // One year in three segments: months, Pockets, largest categories. Each one fits without scrolling.
 Page {
     id: page
+    property bool stale: true   // see refresh() in main.qml
     property int year: 0
     property int shownYear: 0    // year of the month chosen in the chart
     property alias segment: segments.selectedIndex

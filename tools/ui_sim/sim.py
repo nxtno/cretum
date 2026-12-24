@@ -68,13 +68,17 @@ def log(t, c, m):
     if 'Parameter' not in m: print(m)
 qInstallMessageHandler(log)
 class Storage(QObject):
-    f = {}
+    f = {}; full = False
     @Slot(str, str, result=str)
     def load(self, a, n): return self.f.get(a + n, '')
     @Slot(str, result=str)
     def loadFile(self, p): return self.f.get(p, '')
     @Slot(str, str, str, result=bool)
-    def save(self, a, n, t): self.f[a + n] = t; return True
+    def save(self, a, n, t):
+        if self.full: return False
+        self.f[a + n] = t; return True
+    @Slot(bool)
+    def fill(self, on): Storage.full = on   # the phone has no space left
     @Slot(str, str, result='QVariantList')
     def list(self, a, p): return sorted(k[len(a):] for k in self.f if k.startswith(a + p.split('*')[0]))
     @Slot(str, str, result=bool)
@@ -100,6 +104,9 @@ class Donut(QObject):
     n = 0
     @Slot(QObject, int, float, str, float, str, str)
     def paint(self, v, s, r, c, m, t, k): Donut.n += 1; assert v is not None and t and k
+    @Slot(QObject, int, int, 'QVariantList')
+    def paintLines(self, v, w, h, lines):
+        assert v is not None and lines and all(len(x) == 7 and x[4].startswith('#') for x in lines); Donut.lines = lines
 app = QCoreApplication([]); e = QQmlEngine(); e.addImportPath(OUT); st, dn = Storage(), Donut()
 for i in range(10): st.f['sharedkakeibo-nativ-auto-2026-01-%02d.json' % (i + 1)] = 'x'
 st.f['sharedkakeibo-auto-2026-01-01.json'] = 'old app'

@@ -1,5 +1,7 @@
 var i;
 function ok(c, m) { if (!c) throw new Error("check: " + m); }
+// A page is only filled while it is open, so this opens all of them and goes back.
+function visit() { var was = activeTab; for (var n = 0; n < count(); n++) { activeTab = at(n); } activeTab = was; }
 // first, because deleted tiles stay alive until the end of this script and would still follow the colours
 Application.sceneChanged(root); ok(tourSheet.isOpen && tourPage.number == 0, "introduction on a new phone"); tourPage.turn(-1); ok(tourPage.number == 0, "first page"); tourPage.languagePanel.show(); tourPage.languagePanel.pick("en"); tourPage.languagePanel.close(); ok(device.lang == "en" && tourPage.heading == "Welcome to Kakeibo", "language " + tourPage.heading); setLanguage("de"); tourPage.start();
 tourPage.editNet(); ok(netSheet.isOpen, "net from the introduction"); netSheet.close(); for (i = 1; i < 5; i++) { tourPage.turn(1); ok(tourPage.number == i && tourPage.heading != "", "page " + i); } tourPage.turn(1); ok(!tourSheet.isOpen && Logic.state.tour.seen == 1, "introduction done");
@@ -24,14 +26,15 @@ routinePage.editIncome(Logic.state.incomes[0].id); ok(incomePage.incomeId > 0, "
 routinePage.next(); routinePage.balanceText = "x"; routinePage.next(); ok(routinePage.step == 3, "bad balance stays"); routinePage.balanceText = "500"; routinePage.next(); ok(routinePage.step == 4 && Logic.state.balance.amt == 500, "4");
 routinePage.next(); ok(routinePage.goalText == "320", "goal " + routinePage.goalText);
 routinePage.goalText = "300"; routinePage.show(4); routinePage.next(); ok(routinePage.goalText == "300", "goal kept");
-routinePage.vorsatzText = "Test"; routinePage.next(); ok(!routineSheet.isOpen, "done"); ok(Logic.sunday().done, "done2"); ok(startPage.vorsatzText == "Test", "resolution in the header");
-sundayPage.openMonth(Logic.thisMonth()); ok(monthSheet.isOpen && !monthPage.closed, "month");
+routinePage.vorsatzText = "Test"; routinePage.next(); ok(!routineSheet.isOpen, "done"); ok(Logic.sunday().done, "done2"); visit(); ok(startPage.vorsatzText == "Test", "resolution in the header");
+visit(); sundayPage.openMonth(Logic.thisMonth()); ok(monthSheet.isOpen && !monthPage.closed, "month");
 Logic.closeMonth(monthPage.month, monthPage.goalText, "gut"); monthPage.changed(); ok(!monthSheet.isOpen, "closed");
 sundayPage.openMonth(Logic.thisMonth()); ok(monthPage.closed, "is closed"); monthPage.cancelled();
 storage.save("", "/b.json", Logic.stateJson()); backupPage.ask("/b.json"); backupPage.apply(); ok(backupPage.message == "Sicherung geladen.", backupPage.message);
 startPage.moveWeek(1); startPage.moveWeek(1); ok(startPage.weeksBack == 2, "week"); startPage.moveWeek(-1); startPage.moveWeek(-1); startPage.moveWeek(-1); ok(startPage.weeksBack == 0, "this week");
 bookingsPage.moveMonth(-1); bookingsPage.moveMonth(1);
 function goTo(page, day) { page.dates.choose(); page.dates.panel.pick(day); ok(!page.dates.panel.isOpen, "panel closed"); }
+visit();
 // dates: every page uses the same control
 goTo(startPage, Logic.shiftDay(y, -7)); ok(startPage.weeksBack == 1 && startPage.chosenDay == Logic.shiftDay(y, -7), "go to week"); ok(startPage.dayHeading == Logic.dayLabel(Logic.shiftDay(y, -7)), "bookings of that day"); startPage.moveWeek(-1); ok(startPage.dayHeading == "Heute", "today again"); ok(startPage.chosenDay == 0, "mark gone"); goTo(startPage, Logic.shiftDay(y, -7)); goTo(startPage, y); ok(startPage.weeksBack == 0, "back to this week");
 goTo(bookingsPage, 20260203); ok(bookingsPage.month == 202602, "go to month"); goTo(bookingsPage, y); ok(bookingsPage.month == Logic.thisMonth() && bookingsPage.shownRow == 0, "go to day in list");
@@ -119,3 +122,9 @@ ok(Application.cover === cover, "cover"); cover.refresh();
 var g = pocketsPage.grid, all = Logic.pockets().list, n, list;
 [1, 2, 3, 6, 7, 9, 12, 13, 16, 6].forEach(function (n) { list = []; for (i = 0; i < n; i++) { list.push(all[i % 6]); } g.fill(list); ok(g.shown == n && g.count() * g.columns >= n, "grid " + n); });
 return "OK";
+// speed: a change only fills the page in view, the others when they are opened
+activeTab = at(0); visit(); store(); ok(!startPage.stale && yearPage.stale && goalsPage.stale, "others wait"); activeTab = at(5); ok(!goalsPage.stale && yearPage.stale, "filled when opened"); activeTab = at(0); ok(Logic.calc() !== Logic.calc(), "nothing held");
+// no space left: the change is taken back, a second try does not book twice
+var before = Logic.state.bookings.length; storage.fill(true); openBooking(0, 0); bookPage.amountText = "3"; bookPage.pick("Kino"); bookPage.save(); ok(bookSheet.isOpen && Logic.state.bookings.length == before, "taken back");
+storage.fill(false); bookPage.save(); ok(!bookSheet.isOpen && Logic.state.bookings.length == before + 1, "booked once"); Logic.deleteBooking(Logic.state.bookings[before].id); store();
+ok(startPage.burnChart.filled, "line chart"); Logic.state.income = 0; Logic.state.incomes = []; store(); ok(!startPage.burnChart.filled && !startPage.burnChart.visible, "no chart without a plan");

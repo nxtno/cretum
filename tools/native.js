@@ -960,3 +960,58 @@ function tour(n) {
 // only on a new phone, not for someone who already has data
 function tourDue() { return !(state.tour && state.tour.seen) && !state.bookings.length && !(state.income > 0) && !hasPin(); }
 function tourSeen() { if (!state.tour) { state.tour = {}; } state.tour.seen = 1; }
+
+// The Everyday money of the month as lines for donut.paintLines(): what is left after each day,
+// green while at or above the even plan (dashed), red below it. Empty without a plan.
+function burnLines() {
+  var c = calc(), n = c.daysInMonth, soll = c.soll.Alltag || 0, cum = 0, pts = [[0, soll]], low = 0, out = [], d, a, b, da, db, f, m;
+  if (!(soll > 0)) { return out; }
+  for (d = 1; d <= c.day; d++) {
+    cum += c.perDay[dkey(new Date(c.t.getFullYear(), c.t.getMonth(), d))] || 0;
+    pts.push([d, soll - cum]); low = Math.min(low, soll - cum);
+  }
+  function add(p, q, color, width, dashed) {
+    function x(v) { return LANG === 'ar' ? 1 - v / n : v / n; }
+    function y(v) { return (soll - v) / (soll - low); }
+    out.push([x(p[0]), y(p[1]), x(q[0]), y(q[1]), color, width, !!dashed]);
+  }
+  function over(p) { return p[1] - soll * (1 - p[0] / n); }   // above the plan = positive
+  function shade(v) { return v >= -0.005 ? COLORS.green : COLORS.ringBad; }
+  add([0, 0], [n, 0], COLORS.track, 3);
+  add([c.day, soll], [c.day, low], COLORS.track, 3);
+  add([0, soll], [n, 0], COLORS.muted, 3, true);
+  for (d = 1; d < pts.length; d++) {
+    a = pts[d - 1]; b = pts[d]; da = over(a); db = over(b);
+    if (shade(da) === shade(db)) { add(a, b, shade(db), 7); continue; }
+    f = da / (da - db); m = [a[0] + f, a[1] + f * (b[1] - a[1])];   // the colour changes where the plan is crossed
+    add(a, m, shade(da), 7); add(m, b, shade(db), 7);
+  }
+  add(b, b, shade(over(b)), 19);
+  return out;
+}
+
+// ---- speed: the phone is slow and the bookings grow every year ----
+// Position of a category in CATS by its name. The place is checked at every use, so renaming
+// or adding categories needs no reset.
+var catInfoPlain = catInfo, catPlace = {};
+catInfo = function (name) {
+  var i = catPlace['c' + name], c;
+  if (i !== undefined && CATS[i] && CATS[i][0] === name) { return CATS[i]; }
+  c = catInfoPlain(name);
+  if (c) { catPlace['c' + name] = CATS.indexOf(c); }
+  return c;
+};
+// Between hold() and release() nothing changes the state, so calc() and wealth() run only once.
+var held = null, calcPlain = calc, wealthAll = wealth;
+calc = function () {
+  if (!held) { return calcPlain(); }
+  if (!held.calc) { held.calc = calcPlain(); }
+  return held.calc;
+};
+wealth = function () {
+  if (!held) { return wealthAll(); }
+  if (!held.wealth) { held.wealth = wealthAll(); }
+  return held.wealth;
+};
+function hold() { held = {}; }
+function release() { held = null; }

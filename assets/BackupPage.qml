@@ -5,6 +5,7 @@ import "logic.js" as Logic
 
 Page {
     id: page
+    property bool stale: true   // see refresh() in main.qml
     property string pending
     property alias message: result.text
     signal imported()

@@ -4,6 +4,7 @@ import "logic.js" as Logic
 // All subscriptions, the next debit first.
 Page {
     id: page
+    property bool stale: true   // see refresh() in main.qml
     signal swiped(int step)
     signal edit(int aboId)    // 0 = new
 

@@ -4,6 +4,7 @@ import "logic.js" as Logic
 // Wishes that have to wait a few days before they may be bought. What can be decided is at the top.
 Page {
     id: page
+    property bool stale: true   // see refresh() in main.qml
     signal swiped(int step)
     signal edit(int wishId)    // 0 = new
     signal rules()

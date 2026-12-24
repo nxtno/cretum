@@ -4,6 +4,7 @@ import "logic.js" as Logic
 // One page without scrolling: the Pockets on the side of the thumb, the month beside them.
 NavigationPane {
     id: nav
+    property bool stale: true   // see refresh() in main.qml
     property alias grid: pocketGrid
 
     property variant detail: null   // the open page of one Pocket

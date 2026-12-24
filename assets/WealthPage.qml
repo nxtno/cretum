@@ -5,6 +5,7 @@ import "logic.js" as Logic
 // Net worth, assets and the way to financial freedom, one segment each. They fit without scrolling.
 Page {
     id: page
+    property bool stale: true   // see refresh() in main.qml
     property alias segment: segments.selectedIndex
     property int month: 0        // of the deposits
     property string milesText

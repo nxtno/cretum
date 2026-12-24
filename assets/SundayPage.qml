@@ -3,6 +3,7 @@ import "logic.js" as Logic
 
 Page {
     id: page
+    property bool stale: true   // see refresh() in main.qml
     property int toClose: 0
     signal startRoutine()
     signal openMonth(int month)

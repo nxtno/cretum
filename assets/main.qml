@@ -12,6 +12,7 @@ TabbedPane {
     property bool asking: false    // the lock is open
     property bool minimized: false
     property int buying: 0         // wish whose booking is open
+    property string savedText      // the state as it was last saved
     property double leftAt: 0      // when the app was left, 0 = it is in use
 
     // Reads the saved data. A damaged file is kept under another name, never overwritten.
@@ -22,6 +23,7 @@ TabbedPane {
         if (!Logic.loadState(text)) {
             storage.save("private", "kakeibo-defekt.json", text);
         }
+        savedText = Logic.stateJson();
         locked = Logic.hasPin();
         entered = !locked;
         refresh();
@@ -80,27 +82,36 @@ TabbedPane {
         }
     }
 
+    // Only the page in view is filled at once. The others follow when they are opened.
     function refresh() {
-        cover.refresh();   // after the first PIN the tile shows the numbers even while locked
-        if (locked) {
-            return;
+        for (var i = 0; i < count(); i++) {
+            at(i).content.stale = true;
         }
-        startPage.refresh();
-        pocketsPage.refresh();
-        sundayPage.refresh();
-        bookingsPage.refresh();
-        waitPage.refresh();
-        goalsPage.refresh();
-        wealthPage.refresh();
-        yearPage.refresh();
-        abosPage.refresh();
-        backupPage.refresh();
-        settingsPage.refresh();
+        Logic.hold();
+        try {
+            cover.refresh();   // after the first PIN the tile shows the numbers even while locked
+            showTab();
+        } finally {
+            Logic.release();
+        }
     }
 
-    // Saves the state after every change. Returns false if the phone did not accept the file.
+    function showTab() {
+        if (Logic.state && !locked && activeTab && activeTab.content.stale) {
+            activeTab.content.stale = false;
+            activeTab.content.refresh();
+        }
+    }
+
+    // Saves the state after every change. If the phone does not accept the file, the change is
+    // taken back, so that a second try does not book twice.
     function store() {
-        var ok = storage.save("private", "kakeibo.json", Logic.stateJson());
+        var text = Logic.stateJson(), ok = storage.save("private", "kakeibo.json", text);
+        if (ok) {
+            savedText = text;
+        } else if (savedText != "") {
+            Logic.loadState(savedText);
+        }
         refresh();
         return ok;
     }
@@ -150,9 +161,12 @@ TabbedPane {
     function finishRoutine() {
         var name = "kakeibo-nativ-auto-" + Logic.fileDate() + ".json", files, i;
         Logic.finishRoutine(routinePage.goalText, routinePage.vorsatzText, name);
-        if (!store()) {
+        if (!store()) {   // the routine stays open for a second try
             toast.body = Logic.text("Speichern ging nicht.", device.lang);
-        } else if (!storage.save("shared", name, Logic.stateJson())) {
+            toast.show();
+            return;
+        }
+        if (!storage.save("shared", name, Logic.stateJson())) {
             toast.body = Logic.text("Routine erledigt, aber die Sicherung ging nicht.", device.lang);
         } else {
             files = storage.list("shared", "kakeibo-nativ-auto-*.json");
@@ -166,13 +180,15 @@ TabbedPane {
     }
 
     function change(sheet) {
-        if (!store()) {
+        var ok = store();
+        if (!ok) {
             toast.body = Logic.text("Speichern ging nicht.", device.lang);
             toast.show();
         } else if (sheet) {
             sheet.close();
         }
         routinePage.refresh();   // the routine may be open below the other sheets
+        return ok;
     }
 
     onCreationCompleted: {
@@ -188,6 +204,7 @@ TabbedPane {
         Application.asleep.connect(sleep);
     }
 
+    onActiveTabChanged: showTab()
     onActivePaneTransitionEnded: focusContent()
 
     Tab {
@@ -383,10 +400,11 @@ TabbedPane {
                 onChanged: {
                     if (root.buying) {
                         Logic.wishBought(root.buying);
+                    }
+                    if (root.change(bookSheet) && root.buying) {
                         root.buying = 0;
                         wishSheet.close();
                     }
-                    root.change(bookSheet);
                 }
             }
             onOpened: bookPage.focusAmount()
@@ -633,7 +651,7 @@ TabbedPane {
                 root.entered = true;
                 root.locked = false;
                 root.asking = false;
-                root.activeTab.content.refresh();   // the other pages follow after the fade, so it stays smooth
+                root.showTab();   // the other pages follow after the fade, so it stays smooth
             }
             onClosed: {
                 root.refresh();
