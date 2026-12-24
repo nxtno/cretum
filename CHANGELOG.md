@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1
+
+Corrected numbers on the overview. The formulas are in [docs/FORMELN.md](docs/FORMELN.md) (German).
+
+- **Account available:** income, expenses and savings booked after the last account balance are now counted on. Before, a bill that was just paid looked like money that was free again.
+- **This week:** no longer falls below what is free today when the account is too low. The account row turns red instead.
+- **Comparison of weeks and months:** every week and month is measured against its own plan. A bonus of this month no longer changes earlier ones.
+
 ## 1.0.0
 
 The first public release of **Kakeibo** (before: Kakeibo Nativ). The package id is still `de.kakeibo.nativ`, so an older version is updated and its data is meant to stay. New since 0.20.0:

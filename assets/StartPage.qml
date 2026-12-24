@@ -51,6 +51,7 @@ Page {
         weekRow.value = o.weekFree;
         restRow.value = o.monthRest;
         accountRow.value = o.account;
+        accountRow.valueColor = Logic.color(o.accountBad ? "bad" : "", device.dark);
         accountRow.visible = !o.past || o.hasBalance;
         stepper.show(o.week.title, o.week.info, o.past, o.day);
         for (i = 0; i < 7; i++) {

@@ -1224,7 +1224,7 @@ function overview() {
   return { month: ymName(thisMonth()), ampel: c.ampel, hasPlan: c.basis > 0, dayFree: eur(c.dayFree), dayBad: c.dayFree < 0,
     weekFree: eur(c.weekFree, 0), monthRest: eur(c.aRest, 0), progress: c.monthDone,
     dayCount: T('Tag {0} von {1}', c.day, c.daysInMonth) + ' · ' + N(c.daysInMonth - c.day, 'noch {0} Tag', 'noch {0} Tage'),
-    hasBalance: c.hasBal, account: c.hasBal ? eur(c.verf, 0) : T('Kontostand fehlt'), monthName: MONTHS[c.t.getMonth()], vorsatz: currentVorsatz(), hint: hint(c) };
+    hasBalance: c.hasBal, account: c.hasBal ? eur(c.verf, 0) : T('Kontostand fehlt'), accountBad: c.hasBal && c.verf < 0, monthName: MONTHS[c.t.getMonth()], vorsatz: currentVorsatz(), hint: hint(c) };
 }
 
 // ---- time travel: the overview as it was at the end of a past day ----
@@ -1327,7 +1327,7 @@ function closedText(k) { return monthClosed(ymOf(k)) ? T('{0} ist abgeschlossen.
 function afterText(id, amtText, cat, k) {
   var amt = amountOf(amtText), old = id ? findBooking(id) : null, books = state.bookings, v;
   state.bookings = books.filter(function (b) { return b !== old; });
-  if (amt) { state.bookings.push({ d: k, cat: cat, amt: amt }); }
+  if (amt) { state.bookings.push({ id: old ? old.id : state.nextId, d: k, cat: cat, amt: amt }); }
   try { v = calc().dayFree; } finally { state.bookings = books; }
   return eur(v);
 }
@@ -1440,12 +1440,12 @@ function pocketDetail(n) {
   m = 0; for (i = 0; i < list.length; i++) { m += Math.max(0, list[i][1]); }
   for (i = 0; i < list.length; i++) { v = list[i][1] > 0 ? list[i][1] / m : 0; cats.push(item(T(list[i][0]) + (v ? ' · ' + pct(v) : ''), eur(list[i][1]), '', { ratio: v })); }
   if (n === 'Investieren' && invMonth(ym)) { cats.push(item(T('Einzahlungen (Wohlstand)'), eur(invMonth(ym)))); }
-  for (i = 0; i < 6; i++) { m = addMonths(ym, -i); v = pocketSum(n, m); months.push([m, v]); mx = Math.max(mx, v); }
+  for (i = 0; i < 6; i++) { m = addMonths(ym, -i); v = pocketSum(n, m); k = monthStats(m).soll[n]; months.push([m, v, k]); mx = Math.max(mx, v, k); }
   p.months = [];
   mx = mx || 1; k = POCKETS.some(function (x) { return x[0] === n && (x[1] === 'Sparen' || x[1] === 'Ruecklage'); });
   for (i = 5; i >= 0; i--) {   // for savings a lot is good
-    m = months[i][0]; v = months[i][1];
-    p.months.push(column(monthLetter(m), v, c.soll[n], mx, !k && v > c.soll[n] + 0.004 ? COLORS.ringBad : COLORS.green, ymName(m) + ': ' + T('{0} von {1}', eur(v, 0), eur(c.soll[n], 0))));
+    m = months[i][0]; v = months[i][1]; b = months[i][2];   // each month against its own plan
+    p.months.push(column(monthLetter(m), v, b, mx, !k && v > b + 0.004 ? COLORS.ringBad : COLORS.green, ymName(m) + ': ' + T('{0} von {1}', eur(v, 0), eur(b, 0))));
   }
   p.cats = cats;
   p.info = T('von {0}', eur(c.soll[n])) + ' · ' + T('{0} % vom Netto', state.shares[n] || 0) + (c.extras ? ' + ' + T('{0} % der Extras', state.extra[n] || 0) : '');
@@ -1456,13 +1456,23 @@ function pocketDetail(n) {
 // ---- Sunday routine ----
 function sunday() {
   var w = routineWeek(), done = weekDone(w.key), n = serie(), wk = state.weeks[w.key], v = currentVorsatz(), mc = monthToClose();
-  var strip = [], months = [], k, i, d, e, c, budget, mx, sn;
-  c = calc(); budget = (c.soll.Alltag || 0) * 7 / c.daysInMonth; mx = Math.max(1, budget);
+  var strip = [], months = [], k, i, d, e, budget, mx, sn;
+  budget = {}; mx = 1;
+  // every day has the everyday money of its own month, so a bonus of this month does not change the weeks before
+  function planOf(from) {
+    var sum = 0, j, x, m;
+    for (j = 0; j < 7; j++) {
+      x = new Date(from.getFullYear(), from.getMonth(), from.getDate() + j); m = ymOf(dkey(x));
+      if (budget[m] === undefined) { budget[m] = (monthStats(m).soll.Alltag || 0) / new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate(); }
+      sum += budget[m];
+    }
+    return sum;
+  }
   for (i = 7; i >= 0; i--) {
     d = new Date(w.mon.getFullYear(), w.mon.getMonth(), w.mon.getDate() - 7 * i); e = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 6);
-    strip.push({ w: { mon: d, sun: e }, v: weekStats({ from: dkey(d), to: dkey(e) }).alltag, done: weekDone(dkey(d)) }); mx = Math.max(mx, strip[strip.length - 1].v);
+    strip.push({ w: { mon: d, sun: e }, v: weekStats({ from: dkey(d), to: dkey(e) }).alltag, plan: planOf(d), done: weekDone(dkey(d)) }); mx = Math.max(mx, strip[strip.length - 1].v, strip[strip.length - 1].plan);
   }
-  strip = strip.map(function (x) { return column((x.done ? '✓ ' : '') + weekNumber(x.w.mon), x.v, budget, mx, x.v > budget + 0.004 ? COLORS.ringBad : COLORS.green, T('Woche {0}', weekLabel(x.w)) + ': ' + T('{0} von {1}', eur(x.v, 0), eur(budget, 0))); });
+  strip = strip.map(function (x) { return column((x.done ? '✓ ' : '') + weekNumber(x.w.mon), x.v, x.plan, mx, x.v > x.plan + 0.004 ? COLORS.ringBad : COLORS.green, T('Woche {0}', weekLabel(x.w)) + ': ' + T('{0} von {1}', eur(x.v, 0), eur(x.plan, 0))); });
   for (k in state.months) { if (state.months.hasOwnProperty(k) && state.months[k].closed) { months.push(+k); } }
   months.sort(function (a, b) { return b - a; });
   for (i = 0; i < months.length; i++) {
@@ -1509,7 +1519,7 @@ function saveBalance(text) {
   // the old ones are kept for the overview of past days
   if (!state.balanceHist) { state.balanceHist = {}; }
   if (state.balance && state.balance.amt) { state.balanceHist[state.balance.d] = state.balance.amt; }
-  state.balance = { d: todayKey(), amt: v }; state.balanceHist[todayKey()] = v;
+  state.balance = { d: todayKey(), amt: v, id: state.nextId }; state.balanceHist[todayKey()] = v;
   return '';
 }
 function pillarRows(p) {
@@ -2010,9 +2020,21 @@ function saveFund(months, nets, amount) {
 // Money taken out of a Pocket or an asset is a negative booking or deposit. The plan of the month is about what was put
 // in: taking 300 out must not look like 300 that still have to be saved from the everyday money.
 // put = what was put in, only there if something was taken out.
+// The balance is a photo of the account on one day. Everything booked after it is counted on, or a bill that was just paid
+// would look like money that is free again.
 var calcOld = calc;
+function sinceBalance() {
+  var b = state.balance, end = thisMonth() * 100 + 31, sum = 0;
+  function later(x) { return x.d <= end && (x.d > b.d || (x.d === b.d && b.id > 0 && x.id >= b.id)); }   // b.id = the next id when it was typed
+  if (!b || !b.amt) { return 0; }
+  state.incomes.forEach(function (x) { if (later(x)) { sum += x.amt; } });
+  // money taken out of a Pocket or an asset was not in the free part of the account
+  state.bookings.forEach(function (x) { if (later(x) && (x.amt > 0 || groupOf(x.cat) !== 2)) { sum -= x.amt; } });
+  state.deposits.forEach(function (x) { if (later(x) && x.amt > 0 && !/^altb/i.test(x.note || '')) { sum -= x.amt; } });
+  return Math.round(sum * 100) / 100;
+}
 calc = function () {
-  var ym = thisMonth(), books = state.bookings, deps = state.deposits, out = {}, any = false, c, n, base;
+  var ym = thisMonth(), books = state.bookings, deps = state.deposits, bal = state.balance, since = sinceBalance(), out = {}, any = false, c, n, base;
   function plus(b, pocket) {
     if (b.amt >= 0 || ymOf(b.d) !== ym || !pocket) { return true; }
     out[pocket] = (out[pocket] || 0) + b.amt; any = true;
@@ -2020,7 +2042,10 @@ calc = function () {
   }
   state.bookings = books.filter(function (b) { return plus(b, b.amt < 0 && groupOf(b.cat) === 2 ? catInfo(b.cat)[1] : ''); });
   state.deposits = deps.filter(function (d) { return plus(d, d.amt < 0 && isInvest(d) ? 'Investieren' : ''); });
-  try { c = calcOld(); } finally { state.bookings = books; state.deposits = deps; }
+  if (since) { state.balance = { d: bal.d, amt: bal.amt + since || 1e-6 }; }   // 0 would mean: not typed yet
+  try { c = calcOld(); } finally { state.bookings = books; state.deposits = deps; state.balance = bal; }
+  // an account that is too low is shown in its own row; the week follows the same rule as the day
+  c.weekFree = c.dayBudget * Math.min(7 - c.wd, c.daysInMonth - c.day + 1) - (c.perDay[dkey(c.t)] || 0);
   if (any) {
     c.put = c.ist; c.ist = {}; base = c.incomeTotal > 0 ? c.incomeTotal : c.basis;
     for (n in c.put) { if (c.put.hasOwnProperty(n)) { c.ist[n] = c.put[n] + (out[n] || 0); } }

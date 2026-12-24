@@ -18,7 +18,12 @@ var L = {}; vm.createContext(L); vm.runInContext(fs.readFileSync(process.argv[3]
 var assert = require('assert');
 L.window.KK_TODAY = '2027-01-13';
 function same(label) {   // every value of calc() must match the HTML app for the same state
-  var a = JSON.parse(JSON.stringify(ctx.window.go(JSON.parse(L.stateJson())))), b = JSON.parse(JSON.stringify(L.calc()));
+  // two rules are new here: the balance follows later bookings, and the week does not fall below the day
+  var st = JSON.parse(L.stateJson()), a, b = JSON.parse(JSON.stringify(L.calc()));
+  if (st.balance) { st.balance.amt += L.sinceBalance(); }
+  a = JSON.parse(JSON.stringify(ctx.window.go(st)));
+  if (a.dayBudget > 0) { assert.ok(Math.abs(a.weekFree - b.weekFree) < 1e-9, label); }
+  a.weekFree = b.weekFree;
   assert.deepStrictEqual(b, a, label);
 }
 S.nextId = 10; S.chips = ['Lebensmittel', 'Kino']; S.customCats = []; S.noSpend = { 20270112: 1 };
@@ -86,7 +91,7 @@ assert.strictEqual(L.calc().st.Boot, 'OFFEN'); assert.ok(L.calc().soll.Boot > 0 
 var nb = L.state.bookings.length; assert.strictEqual(L.saveBooking(0, '500', 'Boot', '', 20270113), ''); assert.strictEqual(L.calc().st.Boot, 'ERLEDIGT'); assert.strictEqual(L.calc().ist.Alltag, before.ist.Alltag); assert.ok(/1 Buchung/.test(L.deletePocket('Boot')));
 assert.strictEqual(L.savePocket('Boot', 'Auto', '3', '5'), ''); assert.ok(L.ownPocket('Auto') && !L.ownPocket('Boot')); assert.strictEqual(L.state.bookings[nb].cat, 'Auto sparen'); assert.strictEqual(L.calc().ist.Auto, 500); assert.strictEqual(L.state.shares.Boot, undefined); assert.strictEqual(sum(L.state.shares), S1);
 L.loadState(L.stateJson()); assert.strictEqual(L.POCKETS.length, 7); assert.strictEqual(L.calc().ist.Auto, 500);
-var HA = ctx.window.go(JSON.parse(L.stateJson())), HC = L.calc(); ['dayFree', 'verf', 'sparquote', 'aRest', 'ampel'].forEach(function (k) { assert.strictEqual(HA[k], HC[k], 'HTML app with an own Pocket: ' + k); }); L.deleteBooking(L.state.bookings[nb].id); assert.strictEqual(L.deletePocket('Auto'), ''); assert.strictEqual(JSON.stringify([L.state.shares, L.state.extra, L.state.customCats]), S0); same('Pocket deleted');
+var HS = JSON.parse(L.stateJson()); if (HS.balance) { HS.balance.amt += L.sinceBalance(); } var HA = ctx.window.go(HS), HC = L.calc(); ['dayFree', 'verf', 'sparquote', 'aRest', 'ampel'].forEach(function (k) { assert.strictEqual(HA[k], HC[k], 'HTML app with an own Pocket: ' + k); }); L.deleteBooking(L.state.bookings[nb].id); assert.strictEqual(L.deletePocket('Auto'), ''); assert.strictEqual(JSON.stringify([L.state.shares, L.state.extra, L.state.customCats]), S0); same('Pocket deleted');
 assert.ok(L.deletePocket('Reisen')); assert.strictEqual(L.savePocket('Reisen', 'x', '8', '0'), ''); assert.strictEqual(L.state.shares.Reisen, 8); assert.strictEqual(sum(L.state.shares), S1); L.state.shares = JSON.parse(S0)[0]; L.state.extra = JSON.parse(S0)[1];
 // the sum is always 100 %
 assert.strictEqual(S1, 100); var SL = L.transfer('Reisen', '10', '0', 'Alltag')[0]; assert.strictEqual([SL.from, SL.fromAfter, SL.to, SL.toAfter, SL.way, SL.error].join(), '22 %,19 %,7 %,10 %,1,'); SL = L.transfer('Reisen', '30', '0', 'Alltag'); assert.ok(/Alltag hat nur 22 %/.test(SL[0].error)); assert.strictEqual(SL[1].error, ''); assert.ok(L.transfer('Reisen', '7', '99', 'Alltag')[1].error); assert.ok(L.transfer('Reisen', 'x', '', 'Alltag')[0].error); assert.ok(L.savePocket('Reisen', '', '30', '0')); assert.strictEqual(L.savePocket('Reisen', '', '29', '0'), ''); assert.strictEqual(L.state.shares.Alltag, 0);

@@ -18,7 +18,7 @@ An Arabic page, mirrored from right to left: [Pockets in Arabic](docs/screenshot
 
 These pictures are previews drawn on a PC from the real pages, with made-up numbers. They are not photos of a phone: fonts and system controls look a little different there, and the action bar at the bottom of some pages is left out.
 
-> **Please note:** version 1.0.0 has not been tested on a phone yet. An early version (about 0.9) ran on a BlackBerry Passport; everything after that was only checked with a simulator on a PC. Reports from real devices are very welcome.
+> **Please note:** version 1.0.1 has not been tested on a phone yet. An early version (about 0.9) ran on a BlackBerry Passport; everything after that was only checked with a simulator on a PC. Reports from real devices are very welcome.
 
 ## What it does
 
@@ -49,7 +49,7 @@ The PIN only keeps curious eyes away. The data and the backups are **not encrypt
 
 On a rooted phone:
 
-1. Download `kakeibo-1.0.0.bar` and compare it with `SHA256SUMS`: `sha256sum -c SHA256SUMS --ignore-missing`
+1. Download `kakeibo-1.0.1.bar` and compare it with `SHA256SUMS`: `sha256sum -c SHA256SUMS --ignore-missing`
 2. Copy it to the phone, into `/accounts/1000/shared/downloads/` (over USB, Wi-Fi sharing or SSH).
 3. Open a root shell on the phone, for example over SSH, and install the file with the install script for unsigned `.bar` files that belongs to your root setup. Such a script is not part of this project.
 
@@ -89,6 +89,7 @@ python3 tools/make_logic.py        # writes assets/logic.js
 
 ```sh
 node tools/test_logic.js           # calculation, with made-up data
+node tools/test_overview.js        # overview and weeks against docs/FORMELN.md
 node tools/test_languages.js       # every text in every language
 ```
 
@@ -128,7 +129,7 @@ This puts the `.bar`, the source as a zip and `SHA256SUMS` into `release/`.
 
 ## Limits and known issues
 
-- 1.0.0 still has to be tested on the device, see above. The release notes have a [checklist](docs/RELEASE_NOTES_1.0.0.md).
+- 1.0.1 still has to be tested on the device, see above. The release notes have a [checklist](docs/RELEASE_NOTES_1.0.1.md).
 - Laid out for the square 1440 x 1440 screen only.
 - **The translations are machine-made** and have not been checked by native speakers. Corrections are very welcome: change the text in `tools/i18n/<language>.json` or open an issue. Whether the phone has fitting letters for Chinese, Thai and Arabic is not confirmed.
 - One currency at a time, no conversion, no connection to a bank.
