@@ -22,13 +22,17 @@ Page {
         detailLabel.text = s.detail;
         serieLabel.text = s.serie;
         vorsatzLabel.text = s.vorsatz;
-        backupLabel.text = s.backup;
+        showBackup();
         startButton.text = s.done ? Logic.text("Noch einmal durchgehen", device.lang) : Logic.text("Routine starten", device.lang);
         weeks.fill(s.weeks, 7);
         toClose = s.toClose;
         closeButton.text = s.toCloseText;
         months.fill(s.months);
         noMonths.visible = s.months.length == 0;
+    }
+
+    function showBackup() {
+        backupLabel.text = Logic.lastBackup(storage.list("sdcard", "*.json"), storage.list("shared", "*.json"), true).line;
     }
 
     titleBar: TitleBar { title: Logic.text("Sonntag", device.lang) }

@@ -108,7 +108,7 @@ Page {
                             textStyle.fontSize: FontSize.Medium
                             visible: false
                             multiline: true
-                            text: Logic.text("Noch kein Plan: Lade deine Sicherung unter ☰ Sicherung oder trage unter ☰ Pockets dein Netto ein.", device.lang)
+                            text: Logic.text("Noch kein Plan: Lade deine Sicherung unter ☰ Einstellungen oder trage unter ☰ Pockets dein Netto ein.", device.lang)
                             textStyle.color: Color.create(Logic.color("warn", device.dark))
                         }
                         RowList {

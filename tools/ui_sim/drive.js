@@ -157,4 +157,21 @@ bp.follow(M, 1300, 700); ok(bp.offset == 0, "a finger that was there before does
 hr.tapped(); ok(bookSheet.isOpen, "a tap still edits"); bookPage.cancelled(); activeTab = at(3); var bl = areaOf(bookingsPage).at(1); bl.held(hb); ok(bp.showing, "from the list"); bp.change(); ok(!bp.showing && bookSheet.isOpen && bookPage.bookingId == hb, "change"); bookPage.cancelled(); ok(Application.focused === bl, "focus on the list");
 Logic.closeMonth(Logic.thisMonth(), "", ""); bl.held(hb); bp.remove(); ok(bp.showing && /abgeschlossen/.test(bp.message) && Logic.findBooking(hb), "closed month " + bp.message); Application.thumbnail(); ok(!bp.showing, "hidden with the app"); Application.fullscreen(); Logic.reopenMonth(Logic.thisMonth());
 storage.fill(true); bl.held(hb); ok(bp.message == "", "message gone"); bp.remove(); ok(Logic.findBooking(hb), "not saved, not deleted"); storage.fill(false); bl.held(hb); bp.remove(); ok(!bp.showing && !Logic.findBooking(hb) && Logic.stateJson() == savedText, "deleted and saved");
+// backups: a page behind the settings, automatic ones on the SD card
+function names(area) { return storage.list(area, "*.json"); }
+for (i = 0; i < count(); i++) { ok(at(i).title != "Sicherung", "no backup in the menu"); }
+var auto = Logic.autoName(), n0; function newDay() { storage.remove("sdcard", auto); storage.remove("shared", auto); backedUpDay = 0; }
+storage.insertCard(true, false); newDay(); for (i = 1; i < 10; i++) { storage.save("sdcard", "kakeibo-nativ-auto-2026-02-0" + i + ".json", "x"); } ["kakeibo-nativ-2026-01-01.json", "kakeibo-nativ-auto-2026-01-01 (1).json", "kakeibo-auto-2026-01-01.json"].forEach(function (n) { storage.save("sdcard", n, "x"); });
+storage.fill(true); store(); ok(names("sdcard").indexOf(auto) < 0 && backedUpDay == 0, "no backup of a change that was not saved"); storage.fill(false);
+openBooking(0, 0); bookPage.amountText = "4"; bookPage.pick("Kino"); bookPage.save(); n0 = names("sdcard"); ok(!bookSheet.isOpen && storage.load("sdcard", auto) == savedText && names("shared").indexOf(auto) < 0, "backup on the card");
+ok(n0.length == 8 + 3 && n0.indexOf("kakeibo-nativ-auto-2026-02-02.json") < 0 && n0.indexOf("kakeibo-nativ-auto-2026-02-03.json") >= 0, "the newest 8 and all others stay: " + n0.join());
+storage.save("sdcard", auto, "first"); store(); backedUpDay = 0; store(); ok(storage.load("sdcard", auto) == "first", "once a day, also after a restart");
+activeTab = at(count() - 1); settingsPage.openBackup(); ok(backupSheet.isOpen && backupPage.files.length == 4 && backupPage.files[0].area == "sdcard" && backupPage.files[0].name == auto, "newest from the card first");
+storage.save("sdcard", auto, Logic.stateJson()); n0 = Logic.state.bookings.length; backupPage.message = ""; backupPage.load(0); Logic.state.bookings.pop(); backupPage.apply(); ok(Logic.state.bookings.length == n0 && backupPage.message == "Sicherung geladen.", "loaded from the card");
+backupPage.saveByHand(); ok(names("shared").indexOf("kakeibo-nativ-" + Logic.fileDate() + ".json") >= 0, "by hand"); Application.focused = null; backupPage.closed(); ok(!backupSheet.isOpen && activeTab === at(count() - 1) && Application.focused === areaOf(settingsPage), "back to the settings");
+storage.insertCard(false, false); newDay(); store(); ok(storage.load("shared", auto) == savedText && names("shared").length > 0, "no card: on the phone"); backupPage.start(); ok(backupPage.files[0].area == "shared", "only the phone");
+storage.insertCard(true, true); newDay(); store(); ok(storage.load("shared", auto) == savedText && !storage.load("sdcard", auto), "full card: on the phone");
+ok(names("shared").filter(function (n) { return /^kakeibo-nativ-auto-/.test(n); }).length == 8 && names("shared").indexOf("kakeibo-auto-2026-01-01.json") >= 0, "the file of the old app stays");
+storage.insertCard(true, false); newDay(); store(); storage.save("sdcard", auto, "morning"); sundayPage.startRoutine(); routinePage.show(5); routinePage.finished(); ok(!routineSheet.isOpen && storage.load("sdcard", auto) == savedText && !finishing, "the routine saves again");
+Logic.loadState(""); newDay(); store(); ok(names("sdcard").indexOf(auto) < 0, "no backup without data"); storage.insertCard(false, false);
 return "OK";

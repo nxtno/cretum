@@ -1,5 +1,5 @@
 """Runs the app's QML with simple stand-ins for the Cascades types: finds runtime errors in functions and signals (no look)."""
-import os, re, shutil, sys, json
+import fnmatch, os, re, shutil, sys, json
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.environ['QT_QPA_PLATFORM'] = 'offscreen'
 APP = os.path.join(HERE, '..', '..', 'assets'); OUT = os.environ.get('KAKEIBO_SIM_OUT', '/tmp/kakeibo-ui-sim') + ''.join('-' + a for a in sys.argv[2:3])   # languages may run at the same time
@@ -39,7 +39,7 @@ T = {
  'ListItemComponent': 'default property Component content', 'StandardListItem': 'property string title; property string description; property string status',
  'SystemDialog': 'property string title; property string body; property int shown: 0; property SystemXB confirmButton: SystemXB {} property SystemXB cancelButton: SystemXB {} property SystemXB customButton: SystemXB {} signal finished(int value); function show() { shown++ }',
  'SceneCover': 'property var content', 'ToggleButton': 'property bool checked: false',
- 'SegmentedControl': 'default property list<QtObject> options; property int selectedIndex: 0; function count() { return options.length }', 'Option': 'property string text', 'SystemToast': 'property string body; function show() { console.log("TOAST " + body) }',
+ 'SegmentedControl': 'default property list<QtObject> options; property int selectedIndex: 0; function count() { return options.length } function at(i) { return options[i] }', 'Option': 'property string text', 'SystemToast': 'property string body; function show() { console.log("TOAST " + body) }',
  'FilePicker': 'property string title; property int type; property int mode; property var filter; property var directories; signal fileSelected(var selectedFiles); function open() {}',
 }
 mod = {'bb/cascades': [], 'bb/system': [], 'bb/cascades/pickers': []}
@@ -68,19 +68,27 @@ def log(t, c, m):
     if 'Parameter' not in m: print(m)
 qInstallMessageHandler(log)
 class Storage(QObject):
-    f = {}; full = False
+    f = {}; full = False; card = False; cardFull = False; saved = Signal(str, str, bool)
     @Slot(str, str, result=str)
     def load(self, a, n): return self.f.get(a + n, '')
     @Slot(str, result=str)
-    def loadFile(self, p): return self.f.get(p, '')
+    def loadFile(self, p): return self.f.get(p, '') or self.f.get(p.replace('/', '', 1), '')
     @Slot(str, str, str, result=bool)
     def save(self, a, n, t):
-        if self.full: return False
+        if self.full or (a == 'sdcard' and (self.cardFull or not self.card)): return False
         self.f[a + n] = t; return True
+    @Slot(str, str, str)
+    def saveLater(self, a, n, t): self.saved.emit(a, n, self.save(a, n, t))
+    @Slot(str, result=bool)
+    def ready(self, a): return a != 'sdcard' or self.card
+    @Slot(str, result=str)
+    def folder(self, a): return a
+    @Slot(bool, bool)
+    def insertCard(self, on, full): Storage.card = on; Storage.cardFull = full
     @Slot(bool)
     def fill(self, on): Storage.full = on   # the phone has no space left
     @Slot(str, str, result='QVariantList')
-    def list(self, a, p): return sorted(k[len(a):] for k in self.f if k.startswith(a + p.split('*')[0]))
+    def list(self, a, p): return sorted(k[len(a):] for k in self.f if k.startswith(a) and fnmatch.fnmatch(k[len(a):], p)) if self.ready(a) else []
     @Slot(str, str, result=bool)
     def remove(self, a, n): return self.f.pop(a + n, None) is not None
 class Device(QObject):

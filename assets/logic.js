@@ -1086,6 +1086,37 @@ function backupInfo(text) {
   try { s = JSON.parse(text); } catch (e) { s = null; }
   return s && s.bookings && s.shares ? s.bookings.length : -1;
 }
+// ---- backups ----
+// Automatic ones have exactly this name. The own prefix keeps those of the Android app in the same folder untouched.
+var AUTO = /^kakeibo-nativ-auto-\d{4}-\d\d-\d\d\.json$/, AUTO_KEEP = 8;
+function autoName() { return 'kakeibo-nativ-auto-' + fileDate() + '.json'; }
+// names of a folder: only the automatic ones, the oldest first
+function autoFiles(names) {
+  var out = [], i;
+  for (i = 0; i < names.length; i++) { if (AUTO.test(names[i])) { out.push(names[i]); } }
+  return out.sort();
+}
+function oldBackups(names) { return autoFiles(names).slice(0, -AUTO_KEEP); }
+// Once a day, and never without data: a new phone must not push out the backups of the old one.
+function backupDue(card, phone) {
+  var all = autoFiles(card).concat(autoFiles(phone));
+  return (state.bookings.length > 0 || state.incomes.length > 0 || state.income > 0) && all.indexOf(autoName()) < 0;
+}
+function backupDay(name) { var m = /(\d{4})-(\d\d)-(\d\d)/.exec(name); return m ? +(m[1] + m[2] + m[3]) : 0; }
+function areaName(area) { return area === 'sdcard' ? T('SD-Karte') : T('Gerät'); }
+// the newest backups of both places, those of one day from the card first
+function backupFiles(card, phone) {
+  var out = [], add = function (names, area) { for (var i = 0; i < names.length; i++) { out.push({ area: area, name: names[i], day: backupDay(names[i]) }); } };
+  add(card, 'sdcard'); add(phone, 'shared');
+  return out.sort(function (a, b) { return b.day - a.day || (a.area === b.area ? (a.name < b.name ? -1 : 1) : (a.area === 'sdcard' ? -1 : 1)); });
+}
+function backupRows(files) { return files.map(function (f, i) { return item(f.day ? dayLabel(f.day) : f.name, areaName(f.area), '', { key: i + 1, detail: f.day ? f.name : '' }); }); }
+// where and when the last automatic backup was written
+function lastBackup(card, phone, ready) {
+  var f = backupFiles(autoFiles(card), autoFiles(phone))[0];
+  return { value: f ? dayLabel(f.day) : T('noch keine'), line: f ? T('Letzte Sicherung: {0}', dayLabel(f.day)) + ', ' + areaName(f.area) : T('Bei „Fertig“ wird automatisch gesichert.'),
+    detail: !ready ? T('Keine SD-Karte gefunden, gesichert wird auf dem Gerät.') : (f && f.area === 'shared' ? T('Auf dem Gerät') : T('SD-Karte, Ordner backup')) };
+}
 function fileDate() { var t = today0(); return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); }
 function todayKey() { return dkey(today0()); }
 function thisMonth() { return ymOf(todayKey()); }
@@ -1309,7 +1340,7 @@ function pocketDetail(n) {
 // ---- Sunday routine ----
 function sunday() {
   var w = routineWeek(), done = weekDone(w.key), n = serie(), wk = state.weeks[w.key], v = currentVorsatz(), mc = monthToClose();
-  var strip = [], months = [], k, i, d, e, c, budget, mx, sn, b = state.lastBackup;
+  var strip = [], months = [], k, i, d, e, c, budget, mx, sn;
   c = calc(); budget = (c.soll.Alltag || 0) * 7 / c.daysInMonth; mx = Math.max(1, budget);
   for (i = 7; i >= 0; i--) {
     d = new Date(w.mon.getFullYear(), w.mon.getMonth(), w.mon.getDate() - 7 * i); e = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 6);
@@ -1324,7 +1355,7 @@ function sunday() {
   }
   return { week: T('Woche {0}', weekLabel(w)), done: done, status: done ? T('Erledigt') : T('Offen'), color: COLORS[done ? 'ok' : 'warn'],
     detail: done ? T('am {0}', dfull(wk.at)) : T('5 Schritte, etwa 10 Minuten'), serie: N(n, '{0} Woche in Folge', '{0} Wochen in Folge'),
-    vorsatz: v ? T('Vorsatz: {0}', v) : '', weeks: strip, backup: b ? T('Letzte Sicherung: {0}', dfull(b.d)) : T('Bei „Fertig“ wird automatisch gesichert.'),
+    vorsatz: v ? T('Vorsatz: {0}', v) : '', weeks: strip,
     toClose: mc, toCloseText: mc ? T('{0} abschließen', ymName(mc)) : '', months: months };
 }
 var STEPS = ['Belege der Woche', 'Einnahmen', 'Kontostand', 'Woche im Blick', 'Die 4 Kakeibo-Fragen'];
@@ -1385,12 +1416,12 @@ function stepQuestions() {
     vorsatz: (state.weeks[w.key] || {}).vorsatz || '' };
 }
 function trim(s) { return String(s || '').replace(/^\s+|\s+$/g, ''); }
-function finishRoutine(goal, vorsatz, backupName) {
+function finishRoutine(goal, vorsatz) {
   var w = routineWeek(), ym = thisMonth(), g = parseAmount(goal);
   if (!state.months[ym]) { state.months[ym] = {}; }
   if (g) { state.months[ym].goal = g; }
   state.weeks[w.key] = { done: 1, at: todayKey(), vorsatz: trim(vorsatz) };
-  state.lastBackup = { d: todayKey(), name: backupName, auto: 1 };
+  state.lastBackup = { d: todayKey(), name: autoName(), auto: 1 };   // the HTML app shows it
 }
 
 // ---- income ----
@@ -2226,7 +2257,7 @@ function tour(n) {
       ['image:menu', T('Alle Seiten'), T('Du kannst auch von Seite zu Seite wischen, auf dem Display und auf der Tastatur.')],
       ['image:language', T('Einstellungen'), T('PIN, Linkshänder, dunkles Design und Sprache. Dort findest du auch diese Einführung wieder.')],
       ['7', T('Sonntag'), T('Am Ende der Routine speichert die App von selbst eine Sicherung.')],
-      ['↓', T('Sicherung'), T('Hier lädst du auch die Daten aus der bisherigen Kakeibo-App.')]]]; }], p = pages[n](), dots = '', i;
+      ['↓', T('Sicherung'), T('Jeden Tag von selbst, am besten auf eine SD-Karte. Laden kannst du sie unter ☰ Einstellungen, auch die aus der bisherigen Kakeibo-App.')]]]; }], p = pages[n](), dots = '', i;
   for (i = 0; i < TOUR_PAGES; i++) { dots += i === n ? '● ' : '○ '; }
   return { title: p[0], steps: p[1], dots: dots.replace(/ $/, '') };
 }
