@@ -35,7 +35,7 @@ function N(n, one, many, shown) {
 function loadState(text) {
   var s = null, ok = true;
   if (text) { try { s = JSON.parse(text); } catch (e) { s = null; } ok = !!(s && s.bookings && s.shares); }
-  state = ok && s ? s : emptyState(null);
+  state = ok && s ? fillGaps(s) : emptyState(null);
   syncPockets();
   migrateLoaded();
   fillAlltag(state.shares);
@@ -43,6 +43,15 @@ function loadState(text) {
   followStands();
   CUR = state.cfg.cur || '€';
   return ok;
+}
+// A file from somewhere else may lack whole parts. Loading must not stop halfway because of that.
+function fillGaps(s) {
+  var full = emptyState(null), k, max = 0;
+  for (k in s) { if (s.hasOwnProperty(k) && Array.isArray(s[k])) { s[k].forEach(function (x) { if (x && x.id > max) { max = x.id; } }); } }
+  if (!(s.nextId > max)) { s.nextId = max + 1; }
+  for (k in full) { if (k !== 'cleared' && full.hasOwnProperty(k) && (s[k] === undefined || (s[k] === null && k !== 'balance'))) { s[k] = full[k]; } }
+  for (k in full.shares) { if (full.shares.hasOwnProperty(k)) { s.shares[k] = s.shares[k] || 0; s.extra[k] = s.extra[k] || 0; } }
+  return s;
 }
 function stateJson() { rememberNet(); return JSON.stringify(state); }
 // net worth of every month, for the history on the wealth page
@@ -85,7 +94,7 @@ function backupRows(files) { return files.map(function (f, i) { return item(f.da
 // where and when the last automatic backup was written
 function lastBackup(card, phone, ready) {
   var f = backupFiles(autoFiles(card), autoFiles(phone))[0];
-  return { value: f ? dayLabel(f.day) : T('noch keine'), line: f ? T('Letzte Sicherung: {0}', dayLabel(f.day)) + ', ' + areaName(f.area) : T('Bei „Fertig“ wird automatisch gesichert.'),
+  return { value: f ? dayLabel(f.day) : T('noch keine'), line: f ? T('Letzte Sicherung: {0}', dayLabel(f.day)) + ', ' + areaName(f.area) : T('Letzte Sicherung: {0}', T('noch keine')),
     detail: !ready ? T('Keine SD-Karte gefunden, gesichert wird auf dem Gerät.') : (f && f.area === 'shared' ? T('Auf dem Gerät') : T('SD-Karte, Ordner backup')) };
 }
 function fileDate() { var t = today0(); return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); }
