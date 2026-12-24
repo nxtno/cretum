@@ -1,7 +1,7 @@
 # Kakeibo nativ (BlackBerry 10)
 
 Native Version der Kakeibo-App: Oberfläche in QML (Cascades), Dateizugriff in C++, Rechenlogik unverändert aus `Kakeibo-Kompass.html`.
-Stand 0.19.1: Übersicht, Pockets, Sonntags-Routine mit Einnahmen und Monatsabschluss, Buchen, Buchungen, Sicherung, Warteliste, Ziele, Wohlstand, Jahresrückblick, Suche und Filter, Abos, eigene Pockets und Kategorien (CategoriesPage, CategoryForm), Netto, Währung und Pocket-Vorlagen (NetPage), Einführung (TourPage, TourStep), Liniendiagramm (LineChart, burnLines), CSV-Export, Einführung (TourPage), Einstellungen (Links-/Rechtshänder, PIN). „Gehe zu Datum“ ist eine schwarze Leiste von rechts (DatePanel.qml), auch per Ziehen vom rechten Rand.
+Stand 0.20.0: Übersicht, Pockets, Sonntags-Routine mit Einnahmen und Monatsabschluss, Buchen, Buchungen, Sicherung, Warteliste, Ziele, Wohlstand, Jahresrückblick, Suche und Filter, Abos, eigene Pockets und Kategorien (CategoriesPage, CategoryForm), Netto, Währung und Pocket-Vorlagen (NetPage), Einführung (TourPage, TourStep), Liniendiagramm (LineChart, burnLines), CSV-Export, Einführung (TourPage), Einstellungen (Links-/Rechtshänder, PIN). „Gehe zu Datum“ ist eine schwarze Leiste von rechts (DatePanel.qml), auch per Ziehen vom rechten Rand. Diagramme: Linien zeichnet `donut.paintLines()` (LineChart.qml, Daten aus `plot()` in native.js), Säulen ColumnChart.qml, Anteile ShareBar.qml, Gewinn und Verlust GainList.qml. „Dein Weg“ (WayPage.qml) zeigt sieben Schritte und einen Plan aus `way()`.
 
 - `assets/main.qml`: Menü und Speichern; je Seite eine Datei (`StartPage`, `BookPage`, `BookingsPage`, `BackupPage`)
 - `assets/logic.js`: erzeugt aus der HTML-App und `tools/native.js` (`tools/make_logic.py`), nicht von Hand ändern

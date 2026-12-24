@@ -24,9 +24,7 @@ Page {
         vorsatzLabel.text = s.vorsatz;
         backupLabel.text = s.backup;
         startButton.text = s.done ? Logic.text("Noch einmal durchgehen", device.lang) : Logic.text("Routine starten", device.lang);
-        for (var i = 0; i < 12; i++) {
-            strip.at(i).background = Color.create(s.strip[i] ? Logic.color("green", device.dark) : Logic.color("track", device.dark));
-        }
+        weeks.fill(s.weeks, 7);
         toClose = s.toClose;
         closeButton.text = s.toCloseText;
         months.fill(s.months);
@@ -52,25 +50,12 @@ Page {
                 TextLabel { id: statusLabel; topMargin: 0; bottomMargin: 0; textStyle.base: SystemDefaults.TextStyles.BigText }
                 TextLabel { id: detailLabel; textStyle.fontSize: FontSize.Medium; topMargin: 0; textStyle.color: Color.create(Logic.color("muted", device.dark)) }
                 TextLabel { id: serieLabel; topMargin: ui.du(3); textStyle.fontSize: FontSize.Medium; textStyle.fontWeight: FontWeight.W500 }
-                Container {
-                    id: strip
-                    horizontalAlignment: HorizontalAlignment.Fill
-                    layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
-                    WeekDot {}
-                    WeekDot {}
-                    WeekDot {}
-                    WeekDot {}
-                    WeekDot {}
-                    WeekDot {}
-                    WeekDot {}
-                    WeekDot {}
-                    WeekDot {}
-                    WeekDot {}
-                    WeekDot {}
-                    WeekDot {}
+                ColumnChart {
+                    id: weeks
+                    space: 13
                 }
                 TextLabel {
-                    text: Logic.text("Letzte 12 Wochen, grün = erledigt", device.lang)
+                    text: Logic.text("Strich = Wochenbudget, ✓ = Routine erledigt", device.lang)
                     textStyle.fontSize: FontSize.Small
                     textStyle.color: Color.create(Logic.color("muted", device.dark))
                 }

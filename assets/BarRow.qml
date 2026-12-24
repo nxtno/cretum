@@ -4,6 +4,10 @@ import "logic.js" as Logic
 // Name, bar and amount in one line, so that many of them fit on a page.
 Container {
     id: row
+    property int index: 0
+    property bool wideName: false
+    property bool chosen: false
+    signal tapped(int index)
 
     function show(r, units) {
         minHeight = ui.du(units);
@@ -19,11 +23,13 @@ Container {
     }
 
     horizontalAlignment: HorizontalAlignment.Fill
+    background: Color.create(chosen ? Logic.color("selected", device.dark) : Logic.color("page", device.dark))
     layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
+    gestureHandlers: TapHandler { onTapped: row.tapped(row.index) }
 
     Container {
         verticalAlignment: VerticalAlignment.Center
-        preferredWidth: ui.du(32)
+        preferredWidth: ui.du(row.wideName ? 48 : 32)
         TextLabel { id: nameLabel; textStyle.fontSize: FontSize.Medium }
     }
     Container {

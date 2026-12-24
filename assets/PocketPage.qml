@@ -15,7 +15,7 @@ Page {
         info.text = p.info;
         cats.fill(p.cats);
         empty.visible = p.cats.length == 0;
-        months.fill(p.months);
+        months.fill(p.months, 5);
     }
 
     titleBar: TitleBar { id: bar }
@@ -64,7 +64,12 @@ Page {
                     }
                 }
                 SectionTitle { title: Logic.text("Letzte 6 Monate", device.lang); topPadding: ui.du(2) }
-                RowList { id: months }
+                ColumnChart { id: months; space: 26 }
+                TextLabel {
+                    text: Logic.text("Strich = Soll im Monat", device.lang)
+                    textStyle.fontSize: FontSize.Small
+                    textStyle.color: Color.create(Logic.color("muted", device.dark))
+                }
             }
             Container {
                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }

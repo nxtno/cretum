@@ -46,6 +46,7 @@ Container {
         rightPadding: device.rtl ? ui.du(2) : 0
         TextLabel {
             id: titleLabel
+            visible: text != ""
             bottomMargin: 0
             textStyle.fontSize: FontSize.Large
             textStyle.fontWeight: FontWeight.W500

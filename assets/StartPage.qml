@@ -34,7 +34,7 @@ Page {
         accountRow.value = o.account;
         head.progress = o.progress;
         dayCount.text = o.dayCount;
-        chart.show(Logic.burnLines());
+        chart.show(Logic.burnLines(), []);
         planHint.visible = !o.hasPlan;
         head.vorsatz = o.vorsatz;
         showWeek();
@@ -157,6 +157,8 @@ Page {
                             }
                             LineChart {
                                 id: chart
+                                pixels: 800
+                                caption: Logic.text("Alltag: Rest und Plan (gestrichelt)", device.lang)
                                 layoutProperties: StackLayoutProperties { spaceQuota: 3 }
                             }
                         }

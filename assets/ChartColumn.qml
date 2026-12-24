@@ -1,7 +1,7 @@
 import bb.cascades 1.3
 import "logic.js" as Logic
 
-// One month in ColumnChart.qml: a bar in two parts, a line for comparison and the letter of the month.
+// One column in ColumnChart.qml: a bar in two parts, a line for comparison and a short text below.
 Container {
     id: column
     property int index: 0

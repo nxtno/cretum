@@ -21,6 +21,9 @@ Page {
         name.text = nameText;
         stand.text = a.stand;
         message = "";
+        var h = Logic.assetHistory(i);
+        history.show(h.lines, h.scale, true);
+        historyText.text = h.text;
     }
 
     function save() {
@@ -89,6 +92,17 @@ Page {
                 text: Logic.text("Trage den Stand etwa einmal im Monat aus deiner Bank-App ein. Bleibt das Feld leer, zählt der eingezahlte Betrag.", device.lang)
                 textStyle.fontSize: FontSize.Small
                 textStyle.color: Color.create(Logic.color("muted", device.dark))
+            }
+            LineChart {
+                id: history
+                topMargin: ui.du(3)
+                space: 30
+                caption: Logic.text("Grün: Wert. Gestrichelt: eingezahlt.", device.lang)
+            }
+            TextLabel {
+                id: historyText
+                multiline: true
+                textStyle.fontSize: FontSize.Medium
             }
         }
     }

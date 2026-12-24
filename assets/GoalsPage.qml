@@ -17,9 +17,17 @@ Page {
 
     function refresh() {
         var g = Logic.goals();
+        reach.text = g.reach;
+        cells.fill(g.cells);
+        cells.visible = g.cells.length > 0;
         fund.fill(g.fund);
         trips.fill(g.trips);
+        tripSum.fill(g.tripSum);
         debts.fill(g.debts);
+        stairs.visible = g.stairs.length > 0;
+        if (stairs.visible) {
+            stairs.fill(g.stairs, 0);
+        }
         noTrips.visible = g.trips.length == 0;
         noDebts.visible = g.debts.length == 0;
         rule.text = g.rule;
@@ -67,6 +75,16 @@ Page {
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
                 topPadding: ui.du(1)
+                TextLabel {
+                    id: reach
+                    textStyle.fontSize: FontSize.Large
+                    bottomMargin: ui.du(1.5)
+                }
+                ShareBar {
+                    id: cells
+                    gap: 0.5
+                    bottomMargin: ui.du(2)
+                }
                 RowList {
                     id: fund
                     onTapped: page.editFund()
@@ -86,9 +104,12 @@ Page {
                     textStyle.fontSize: FontSize.Medium
                     textStyle.color: Color.create(Logic.color("muted", device.dark))
                 }
-                RowList {
+                TripList {
                     id: trips
                     onTapped: page.editTrip(key)
+                }
+                RowList {
+                    id: tripSum
                 }
             }
         }
@@ -104,6 +125,10 @@ Page {
                     text: Logic.text("Keine Schulden.", device.lang)
                     textStyle.fontSize: FontSize.Medium
                     textStyle.color: Color.create(Logic.color("muted", device.dark))
+                }
+                ColumnChart {
+                    id: stairs
+                    space: 22
                 }
                 RowList {
                     id: debts

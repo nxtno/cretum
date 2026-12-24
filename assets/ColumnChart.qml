@@ -1,20 +1,27 @@
 import bb.cascades 1.3
 import "logic.js" as Logic
 
-// Twelve months side by side. A tap on a month shows its numbers above the columns.
+// Columns side by side, mostly months. A tap on one shows its numbers above the columns.
 Container {
     id: chart
     property variant texts: []
     property int chosen: -1
     property alias caption: captionLabel.text
+    property real space: 28      // height of a full column in design units
+    property alias captionVisible: captionLabel.visible
+    signal picked(int index)
 
-    // columns from yearPage() in logic.js; they are made once and only change after that
+    // columns made by column() in logic.js; they are only made again if their number changes
     function fill(columns, index) {
         var list = [], i, c;
+        if (row.count() != columns.length) {
+            row.removeAll();
+        }
         for (i = 0; i < columns.length; i++) {
             if (i >= row.count()) {
                 c = columnDefinition.createObject();
                 c.index = i;
+                c.space = space;
                 row.add(c);
             }
             row.at(i).show(columns[i]);
@@ -29,7 +36,7 @@ Container {
         for (var i = 0; i < row.count(); i++) {
             row.at(i).selected = i == index;
         }
-        captionLabel.text = texts[index];
+        captionLabel.text = texts[index] || "";
     }
 
     horizontalAlignment: HorizontalAlignment.Fill
@@ -48,7 +55,12 @@ Container {
     attachedObjects: [
         ComponentDefinition {
             id: columnDefinition
-            ChartColumn { onTapped: chart.choose(index) }
+            ChartColumn {
+                onTapped: {
+                    chart.choose(index);
+                    chart.picked(index);
+                }
+            }
         }
     ]
 }

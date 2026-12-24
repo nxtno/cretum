@@ -6,6 +6,7 @@ Page {
     id: page
     property int tripId: 0
     property int until: 0        // 0 = no date
+    property int since: 0        // first day of saving
     property string nameText
     property string costText
     property string savedText
@@ -18,6 +19,7 @@ Page {
         var t = Logic.tripForm(id);
         tripId = t.id;
         until = t.until;
+        since = t.since;
         nameText = t.name;
         costText = t.cost;
         savedText = t.saved;
@@ -37,6 +39,8 @@ Page {
     function update() {
         untilStepper.show(until ? Logic.dfull(until) : Logic.text("Kein Datum", device.lang), Logic.text("Gespart bis", device.lang), true, until ? until : Logic.todayKey());
         noDate.visible = until > 0;
+        sinceStepper.visible = until > 0;
+        sinceStepper.show(Logic.dfull(since), Logic.text("Gespart seit", device.lang), since < Logic.todayKey(), since);
         info.text = Logic.tripInfo(costText, savedText, until);
     }
 
@@ -45,8 +49,13 @@ Page {
         update();
     }
 
+    function setSince(day) {
+        since = Math.min(day, Logic.todayKey());
+        update();
+    }
+
     function save() {
-        finish(Logic.saveTrip(tripId, nameText, costText, savedText, until));
+        finish(Logic.saveTrip(tripId, nameText, costText, savedText, until, since));
     }
 
     function finish(error) {
@@ -139,6 +148,11 @@ Page {
                 future: true
                 onMoved: page.setUntil(Logic.moveDay(current, step))
                 onPicked: page.setUntil(day)
+            }
+            DateStepper {
+                id: sinceStepper
+                onMoved: page.setSince(Logic.moveDay(current, step))
+                onPicked: page.setSince(day)
             }
             FlatButton {
                 id: noDate

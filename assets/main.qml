@@ -325,6 +325,10 @@ TabbedPane {
                 planPage.start();
                 planSheet.open();
             }
+            onOpenWay: {
+                wayPage.start();
+                waySheet.open();
+            }
         }
     }
     Tab {
@@ -497,6 +501,14 @@ TabbedPane {
                 id: planPage
                 onCancelled: planSheet.close()
                 onChanged: root.change(planSheet)
+            }
+        },
+        Sheet {
+            id: waySheet
+            onClosed: root.focusContent()
+            content: WayPage {
+                id: wayPage
+                onClosed: waySheet.close()
             }
         },
         Sheet {

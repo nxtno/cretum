@@ -13,6 +13,7 @@ Page {
     signal editAsset(int index)
     signal editDeposit(int depositId)    // 0 = new
     signal editPlan()
+    signal openWay()
 
     function focusContent() {
         area.takeFocus();
@@ -24,16 +25,32 @@ Page {
             month = now;
         }
         d = Logic.wealthDeposits(month);
+        var a = Logic.wealthAssets(), y = Logic.depositYear(month), w = Logic.freedom();
+        balance.fill(f.balance);
         facts.fill(f.facts);
-        history.fill(f.history);
-        historyTitle.visible = f.history.length > 0;
-        assets.fill(Logic.wealthAssets());
+        history.show(f.lines, f.scale, true);
+        shares.fill(a.shares);
+        noShares.visible = a.shares.length == 0;
+        assets.fill(a.rows);
         rate.fill(d.rate);
         stepper.show(d.title, d.info, month < now, month < now ? month * 100 + 1 : Logic.todayKey());
         deposits.fill(d.rows);
-        free.fill(p.free);
-        scenes.fill(p.scenes);
+        months.fill(y, month % 100 - 1);
+        freedom.show(w.lines, w.scale, false);
+        here.fill(p.here);
+        for (var i = 0; i < 4; i++) {
+            legend(i).visible = i < w.legend.length;
+            if (i < w.legend.length) {
+                legend(i).text = w.legend[i].text;
+                legend(i).color = w.legend[i].color;
+            }
+        }
+        basis.text = p.basis;
         milesText = p.miles;
+    }
+
+    function legend(i) {
+        return i < 2 ? legendTop.at(i) : legendBottom.at(i - 2);
     }
 
     function showMonth(ym) {
@@ -89,16 +106,18 @@ Page {
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
                 topPadding: ui.du(1)
+                BarList {
+                    id: balance
+                    space: 14
+                }
                 RowList {
                     id: facts
                 }
-                SectionTitle {
-                    id: historyTitle
-                    title: Logic.text("Nettovermögen im Verlauf", device.lang)
-                }
-                BarList {
+                LineChart {
                     id: history
-                    space: 36
+                    topMargin: ui.du(3)
+                    space: 28
+                    caption: Logic.text("Nettovermögen im Verlauf", device.lang)
                 }
             }
         }
@@ -109,7 +128,20 @@ Page {
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
                 topPadding: ui.du(1)
-                RowList {
+                TextLabel {
+                    id: noShares
+                    multiline: true
+                    text: Logic.text("Noch keine Anlagen. Tippe eine an oder trage eine Einzahlung ein.", device.lang)
+                    textStyle.fontSize: FontSize.Medium
+                    textStyle.color: Color.create(Logic.color("muted", device.dark))
+                }
+                ShareBar { id: shares }
+                TextLabel {
+                    text: Logic.text("Oben: Verteilung. Unten: Verlust links, Gewinn rechts.", device.lang)
+                    textStyle.fontSize: FontSize.Small
+                    textStyle.color: Color.create(Logic.color("muted", device.dark))
+                }
+                GainList {
                     id: assets
                     onTapped: page.editAsset(key - 1)
                 }
@@ -131,6 +163,17 @@ Page {
                     onMoved: page.showMonth(Logic.addMonths(page.month, step))
                     onPicked: page.showMonth(Logic.ymOf(day))
                 }
+                ColumnChart {
+                    id: months
+                    space: 17
+                    captionVisible: false
+                    onPicked: page.showMonth(Math.min(Math.floor(page.month / 100) * 100 + index + 1, Logic.thisMonth()))
+                }
+                TextLabel {
+                    text: Logic.text("Strich = dein Ziel im Monat", device.lang)
+                    textStyle.fontSize: FontSize.Small
+                    textStyle.color: Color.create(Logic.color("muted", device.dark))
+                }
                 RowList {
                     id: deposits
                     onTapped: page.editDeposit(key)
@@ -144,22 +187,42 @@ Page {
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
                 topPadding: ui.du(1)
+                LineChart {
+                    id: freedom
+                    space: 38
+                    caption: Logic.text("So wächst dein Vermögen bis zur Freiheitszahl. Tippe auf den Punkt.", device.lang)
+                    onTapped: page.openWay()
+                }
+                Container {
+                    id: legendTop
+                    horizontalAlignment: device.rtl ? HorizontalAlignment.Right : HorizontalAlignment.Left
+                    topMargin: ui.du(1)
+                    layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
+                    LegendItem {}
+                    LegendItem {}
+                }
+                Container {
+                    id: legendBottom
+                    horizontalAlignment: device.rtl ? HorizontalAlignment.Right : HorizontalAlignment.Left
+                    layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
+                    LegendItem {}
+                    LegendItem {}
+                }
                 RowList {
-                    id: free
+                    id: here
                     onTapped: {
                         if (key == 2) {
                             page.showMiles();
                         } else {
-                            page.editPlan();
+                            page.openWay();
                         }
                     }
                 }
-                SectionTitle {
-                    title: Logic.text("Was wäre, wenn", device.lang)
-                }
-                BarList {
-                    id: scenes
-                    space: 21
+                TextLabel {
+                    id: basis
+                    multiline: true
+                    textStyle.fontSize: FontSize.Small
+                    textStyle.color: Color.create(Logic.color("muted", device.dark))
                 }
             }
         }

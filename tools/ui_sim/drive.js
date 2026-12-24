@@ -121,6 +121,12 @@ ok(!device.leftHanded && settingsPage.handIndex == 1, "right"); settingsPage.han
 ok(Application.cover === cover, "cover"); cover.refresh();
 var g = pocketsPage.grid, all = Logic.pockets().list, n, list;
 [1, 2, 3, 6, 7, 9, 12, 13, 16, 6].forEach(function (n) { list = []; for (i = 0; i < n; i++) { list.push(all[i % 6]); } g.fill(list); ok(g.shown == n && g.count() * g.columns >= n, "grid " + n); });
+// charts: a tap on the point opens the way, a tap on a step shows its plan
+var was = activeTab; activeTab = at(0); Logic.state.income = 1000; Logic.saveTrip(0, "Weg", "500", "50", Logic.shiftDay(y, 90), Logic.shiftDay(y, -90)); Logic.saveDebt(0, "Kredit", "600", "15", "30"); refresh(); visit();
+wealthPage.segment = 3; wealthPage.openWay(); ok(waySheet.isOpen && wayPage.step == Logic.wayStep() && wayPage.heading.indexOf("Hier drückt der Schuh") == 0, "way " + wayPage.heading);
+wayPage.show(2); ok(wayPage.step == 2 && wayPage.why.indexOf("Kredit") == 0, "plan of a step " + wayPage.why); wayPage.closed(); ok(!waySheet.isOpen, "way closed");
+wealthPage.showMonth(Logic.addMonths(Logic.thisMonth(), -1)); ok(wealthPage.month == Logic.addMonths(Logic.thisMonth(), -1), "month of the columns"); wealthPage.showMonth(Logic.thisMonth());
+goalsPage.editTrip(Logic.state.trips[Logic.state.trips.length - 1].id); ok(tripPage.since == Logic.shiftDay(y, -90), "saving since"); tripPage.setSince(Logic.shiftDay(y, 5)); ok(tripPage.since == y, "not in the future"); tripPage.cancelled(); activeTab = was;
 return "OK";
 // speed: a change only fills the page in view, the others when they are opened
 activeTab = at(0); visit(); store(); ok(!startPage.stale && yearPage.stale && goalsPage.stale, "others wait"); activeTab = at(5); ok(!goalsPage.stale && yearPage.stale, "filled when opened"); activeTab = at(0); ok(Logic.calc() !== Logic.calc(), "nothing held");

@@ -41,7 +41,7 @@ segments(goalsPage, 3, "goals"); segments(wealthPage, 4, "wealth"); segments(yea
 pocketsPage.openPocket("Alltag"); look(pocketsPage.pushed, "pocket");
 wishPage.start(Logic.state.wishes[0].id); look(wishPage, "wish"); waitRules.start(); look(waitRules, "rules");
 tripPage.start(Logic.state.trips[0].id); look(tripPage, "trip"); debtPage.start(Logic.state.debts[0].id); look(debtPage, "debt"); fundPage.start(); look(fundPage, "fund");
-assetPage.start(2); look(assetPage, "asset"); depositPage.start(0); look(depositPage, "deposit"); planPage.start(); look(planPage, "plan");
+Logic.state.assets[2].hist = { 202611: 60 }; Logic.saveAsset(2, "ETF Welt", "84"); assetPage.start(2); look(assetPage, "asset"); for (var ws = 0; ws < 7; ws++) { wayPage.show(ws); look(wayPage, "way" + ws); } depositPage.start(0); look(depositPage, "deposit"); planPage.start(); look(planPage, "plan");
 sundayPage.startRoutine(); for (var i = 0; i < 5; i++) { look(routinePage, "step" + (i + 1)); if (i < 4) { routinePage.next(); } }
 cover.refresh(); look(cover, "cover");
 left = Object.keys(left);
