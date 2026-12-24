@@ -1,1 +1,15 @@
+# build output and finished packages
 build/
+release/
+*.bar
+# QML type descriptions taken out of the BlackBerry SDK, see README.md; not ours to share
+sdk-imports/
+# caches and leftovers of editors
+__pycache__/
+*.pyc
+*.tmp
+*~
+.DS_Store
+# backups and exports of the app hold private data
+kakeibo-*.json
+kakeibo-export-*.csv
