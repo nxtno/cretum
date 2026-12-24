@@ -1100,10 +1100,12 @@ function row(b) { return { id: b.id, title: T(b.cat), detail: b.note || '', amou
 // and quieter relatives of it, readable on white and on tiles (checked in test_logic.js).
 var BRIGHT = { ok: '#4F6A20', warn: '#775C23', bad: '#944C46', muted: '#606060', '': '#262626', off: '#9A9A96', page: '#FAFAFA',
   green: '#779933', saved: '#C3D49A', bar: '#E5E5E1', line: '#C9C9C3', panel: '#000000', panelBox: '#262626', onPanel: '#B0B0B0', onPanelOff: '#6A6A6A', onPanelGreen: '#A8CC5A',
-  button: '#779933', pressed: '#4F6A20', tile: '#F1F1ED', selected: '#DFE7CE', onSelected: '#3C4F1B', track: '#E6E6E0', ringWarn: '#B8995A', ringBad: '#BD7A73' };
+  button: '#779933', pressed: '#4F6A20', tile: '#F1F1ED', selected: '#DFE7CE', onSelected: '#3C4F1B', track: '#E6E6E0', ringWarn: '#B8995A', ringBad: '#BD7A73',
+  noteOpen: '#F6ECB8', noteOpenTop: '#E8D88C', noteSaved: '#DDE8C4', noteSavedTop: '#C3D49A', noteBought: '#F2D8D3', noteBoughtTop: '#DFB4AD' };
 var DARK = { ok: '#A8CC5A', warn: '#D6B566', bad: '#E59A93', muted: '#A6A6A2', '': '#F2F2EE', off: '#6E6E6A', page: '#121212',
   green: '#779933', saved: '#C3D49A', bar: '#262626', line: '#454542', panel: '#000000', panelBox: '#262626', onPanel: '#B0B0B0', onPanelOff: '#6A6A6A', onPanelGreen: '#A8CC5A',
-  button: '#779933', pressed: '#5C7829', tile: '#242424', selected: '#3C4A22', onSelected: '#DFE7CE', track: '#3A3A38', ringWarn: '#B8995A', ringBad: '#BD7A73' };
+  button: '#779933', pressed: '#5C7829', tile: '#242424', selected: '#3C4A22', onSelected: '#DFE7CE', track: '#3A3A38', ringWarn: '#B8995A', ringBad: '#BD7A73',
+  noteOpen: '#4A4222', noteOpenTop: '#6E6232', noteSaved: '#36431F', noteSavedTop: '#526632', noteBought: '#4E322E', noteBoughtTop: '#744A44' };
 var COLORS = BRIGHT;
 // for everything that is calculated here, the pages have to be refreshed afterwards
 function setDark(on) { COLORS = on ? DARK : BRIGHT; }
@@ -1600,18 +1602,25 @@ function lockDue(choice, left, now) {
 var WISH_STATES = ['wartet', 'kaufen', 'gekauft', 'gestrichen'];
 function findWish(id) { for (var i = 0; i < state.wishes.length; i++) { if (state.wishes[i].id === id) { return state.wishes[i]; } } return null; }
 function daysText(n) { return N(n, '{0} Tag', '{0} Tage'); }
+// the next round sum above n: 50, 100, 250, 500, 1000, 2500, ...
+function nextMark(n) {
+  var steps = [50, 100, 250], i = 0;
+  while (steps[i % 3] * Math.pow(10, Math.floor(i / 3)) <= n) { i++; }
+  return steps[i % 3] * Math.pow(10, Math.floor(i / 3));
+}
+// one sticky note for NoteGrid.qml
+function note(w, t) {
+  var inf = wishInfo(w, t), days = Math.round((inf.ab - t) / DAY);
+  return { key: w.id, title: w.name, price: eur(w.price, 0), decide: inf.decide, paper: w.status === 'gestrichen' ? 'noteSaved' : (w.status === 'gekauft' ? 'noteBought' : 'noteOpen'),
+    status: inf.decide ? T('Jetzt entscheiden') : (inf.wait ? N(days, 'noch {0} Tag', 'noch {0} Tage') : T(inf.text)) };
+}
 function wishes() {
-  var t = today0(), wc = wishCounts(), list = [], rows = [], i, w, inf;
-  // to decide, waiting, done; the newest first in each group
-  function rank(x) { return x.inf.decide ? 0 : (x.w.status === 'gekauft' || x.w.status === 'gestrichen' ? 2 : 1); }
-  for (i = 0; i < state.wishes.length; i++) { list.push({ w: state.wishes[i], inf: wishInfo(state.wishes[i], t) }); }
-  list.sort(function (a, b) { return rank(a) - rank(b) || b.w.d - a.w.d; });
-  for (i = 0; i < list.length; i++) {
-    w = list[i].w; inf = list[i].inf;
-    rows.push(item(w.name, eur(w.price, 0), inf.decide ? 'warn' : (rank(list[i]) === 2 ? 'muted' : ''), { key: w.id,
-      detail: inf.decide ? T('Jetzt entscheiden') : (inf.wait ? T('noch {0}, bis {1}', daysText(Math.round((inf.ab - t) / DAY)), dshort(dkey(inf.ab))) : T(inf.text)) }));
-  }
-  return { rows: rows, facts: [item(T('Zu entscheiden'), String(wc.decide), wc.decide ? 'warn' : ''), item(T('Wartet noch'), String(wc.wait)), item(T('Gespart durch Verzicht'), eur(wc.saved, 0), 'ok')],
+  var t = today0(), saved = wishCounts().saved, mark = nextMark(saved), open = [], done = [], i, n;
+  var list = state.wishes.slice().sort(function (a, b) { return b.d - a.d || b.id - a.id; });
+  for (i = 0; i < list.length; i++) { n = note(list[i], t); (n.paper === 'noteOpen' ? open : done).push(n); }
+  open = open.filter(function (x) { return x.decide; }).concat(open.filter(function (x) { return !x.decide; }));
+  return { open: open, done: done, saved: [item(T('Gespart durch Verzicht'), eur(saved, 0), 'ok', { ratio: saved / mark })], mark: eur(mark, 0),
+    toMark: T('Jeder gestrichene Wunsch füllt den Balken. Noch {0} bis zur nächsten Marke.', eur(mark - saved, 0)),
     rule: T('Ab {0} wartet ein Wunsch {1}.', eur(state.cfg.waitLimit, 0), daysText(state.cfg.waitDays)) };
 }
 function wishForm(id) {

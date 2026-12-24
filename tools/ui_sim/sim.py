@@ -13,6 +13,7 @@ base = '''property var ui: ({du: function(x){return x*12}})
  property real preferredWidth; property real preferredHeight; property real minHeight; property var background
  signal touch(var event); property real translationX; property int touchPropagationMode; property bool visible: true; property bool enabled: true; property real opacity: 1; property var textStyle_color; property var parentC: null
  property XTs textStyle: XTs {}
+ property XAs autoSize: XAs {}
  property XIn input: XIn {}
  property int asked: 0; function requestFocus() { asked++ }'''
 kids = '''default property list<QtObject> kids; property var arr: []
@@ -47,7 +48,7 @@ def put(name, text, single=False):
     m = 'bb/system' if name.startswith('System') else ('bb/cascades/pickers' if name.startswith('File') else 'bb/cascades')
     os.makedirs(f'{OUT}/{m}', exist_ok=True); open(f'{OUT}/{m}/{name}.qml', 'w').write(('pragma Singleton\n' if single else '') + 'import QtQml\nQtObject {\n' + text + '\n}\n')
     mod[m].append(('singleton ' if single else '') + f'{name} 1.0 {name}.qml')
-for n, b in {'XTs': 'property var color; property var fontWeight; property var fontSize; property var fontSizeValue; property var textAlign', 'XIn': 'property var submitKey; signal submitted()', 'SystemXB': 'property string label'}.items(): put(n, b)
+for n, b in {'XTs': 'property var color; property var fontWeight; property var fontSize; property var fontSizeValue; property var textAlign', 'XAs': 'property int maxLineCount', 'XIn': 'property var submitKey; signal submitted()', 'SystemXB': 'property string label'}.items(): put(n, b)
 for n, b in T.items(): put(n, b if n[:4] in ('Syst', 'File') else base + '\n' + b)
 for e in 'FontSize FontWeight TextFieldInputMode VisualStyle HorizontalAlignment VerticalAlignment LayoutOrientation SubmitKey TextAlign ScalingMethod ScrollAnimation ScrollRole SystemUiResult FileType FilePickerMode TouchType FocusPolicy FocusAutoShow TitleBarKind SidebarState ChromeVisibility TouchPropagationMode'.split():
     b = re.search(r'name: "bb::(?:cascades|system|cascades::pickers)::%s"(.*?)\n    }' % e, q, re.S).group(1)

@@ -1,10 +1,12 @@
 import bb.cascades 1.3
 import "logic.js" as Logic
 
-// Wishes that have to wait a few days before they may be bought. What can be decided is at the top.
+// Wishes that have to wait a few days before they may be bought, as sticky notes. What can be decided is at the top.
 Page {
     id: page
     property bool stale: true   // see refresh() in main.qml
+    property alias segment: segments.selectedIndex
+    property alias grid: notes
     signal swiped(int step)
     signal edit(int wishId)    // 0 = new
     signal rules()
@@ -15,10 +17,18 @@ Page {
 
     function refresh() {
         var w = Logic.wishes();
-        facts.fill(w.facts);
-        rows.fill(w.rows);
-        rule.text = w.rule;
-        empty.visible = w.rows.length == 0;
+        saved.fill(w.saved);
+        toMark.text = w.toMark;
+        mark.text = w.mark;
+        showNotes();
+    }
+
+    function showNotes() {
+        var w = Logic.wishes(), done = segments.selectedIndex == 1, list = done ? w.done : w.open;
+        notes.fill(list);
+        rule.text = done ? Logic.text("Grün = gestrichen und gespart, rot = gekauft.", device.lang) : w.rule;
+        empty.visible = list.length == 0;
+        empty.text = done ? Logic.text("Hier hängen die Wünsche, über die du entschieden hast.", device.lang) : Logic.text("Keine Wünsche. Gut so.", device.lang);
     }
 
     titleBar: TitleBar { title: Logic.text("Warteliste", device.lang) }
@@ -44,25 +54,49 @@ Page {
             onSwiped: page.swiped(step)
             leftPadding: ui.du(3)
             rightPadding: ui.du(3)
+            topPadding: ui.du(2)
             bottomPadding: ui.du(3)
 
-            RowList { id: facts }
+            SegmentedControl {
+                id: segments
+                horizontalAlignment: HorizontalAlignment.Fill
+                Option { text: Logic.text("Offen", device.lang) }
+                Option { text: Logic.text("Erledigt", device.lang) }
+                onSelectedIndexChanged: page.showNotes()
+            }
+            RowList { id: saved }
+            Container {    // below the bar: how far it is, and the sum at its right end
+                horizontalAlignment: HorizontalAlignment.Fill
+                topMargin: 0
+                layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
+                TextLabel {
+                    id: toMark
+                    layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                    textStyle.fontSize: FontSize.Small
+                    textStyle.color: Color.create(Logic.color("muted", device.dark))
+                }
+                TextLabel {
+                    id: mark
+                    textStyle.fontSize: FontSize.Small
+                    textStyle.color: Color.create(Logic.color("muted", device.dark))
+                }
+            }
             TextLabel {
                 id: rule
+                topMargin: ui.du(2.5)
                 multiline: true
                 textStyle.fontSize: FontSize.Small
                 textStyle.color: Color.create(Logic.color("muted", device.dark))
             }
-            SectionTitle { title: Logic.text("Wünsche", device.lang) }
             TextLabel {
                 id: empty
+                topMargin: ui.du(2)
                 multiline: true
-                text: Logic.text("Keine Wünsche. Gut so.", device.lang)
                 textStyle.fontSize: FontSize.Medium
                 textStyle.color: Color.create(Logic.color("muted", device.dark))
             }
-            RowList {
-                id: rows
+            NoteGrid {
+                id: notes
                 onTapped: page.edit(key)
             }
         }

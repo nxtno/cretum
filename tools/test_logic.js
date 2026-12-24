@@ -95,11 +95,11 @@ L.loadState(KS); L.state.shares = JSON.parse(S0)[0]; L.state.extra = JSON.parse(
 var WS = L.state.wishes, WC = [L.state.cfg.waitDays, L.state.cfg.waitLimit]; L.state.wishes = [];
 assert.ok(L.saveWish(0, '', '80', 20270113, 0)); assert.ok(L.saveWish(0, 'Lampe', 'x', 20270113, 0)); assert.strictEqual(L.state.wishes.length, 0);
 L.saveWish(0, 'Neu', '80', 20270109, 0); L.saveWish(0, 'Alt', '120,50', 20270108, 0); L.saveWish(0, 'Weg', '60', 20270113, 3);
-var WL = L.wishes(); assert.strictEqual(WL.rows.map(function (r) { return r.title; }).join(), 'Alt,Neu,Weg'); assert.strictEqual(WL.rows[0].detail, 'Jetzt entscheiden'); assert.strictEqual(WL.rows[1].detail, 'noch 1 Tag, bis Do 14.01.');
-assert.strictEqual(WL.facts[0].value + WL.facts[1].value, '11'); assert.strictEqual(WL.facts[2].value, L.eur(60, 0));
+var WL = L.wishes(); assert.strictEqual(WL.open.map(function (r) { return r.title; }).join(), 'Alt,Neu'); assert.strictEqual(WL.open[0].status, 'Jetzt entscheiden'); assert.ok(WL.open[0].decide && !WL.open[1].decide); assert.strictEqual(WL.open[1].status, 'noch 1 Tag'); assert.strictEqual(WL.done[0].title + WL.done[0].paper, 'WegnoteSaved');
+assert.strictEqual(WL.saved[0].value + WL.saved[0].ratio + WL.mark, L.eur(60, 0) + 0.6 + L.eur(100, 0)); [[0, 50], [49.99, 50], [50, 100], [100, 250], [250, 500], [500, 1000], [2500, 5000], [99999, 100000]].forEach(function (x) { assert.strictEqual(L.nextMark(x[0]), x[1]); });
 var wa = L.state.wishes[1].id, wf = L.wishForm(wa); assert.ok(wf.canBuy && wf.question); assert.strictEqual(wf.price, '120,50'); assert.ok(!L.wishForm(L.state.wishes[0].id).canBuy); assert.strictEqual(L.wishForm(L.state.wishes[2].id).question, ''); assert.strictEqual(L.wishForm(0).question, '');
 assert.ok(/Unter deiner/.test(L.wishInfoText(20270113, '20'))); assert.strictEqual(L.wishInfoText(20270113, '80'), 'Entscheiden ab Mo 18.01.');
-L.saveWish(wa, 'Alt', '120', 20270108, 1); assert.ok(L.wishForm(wa).canBuy); L.wishBought(wa); assert.strictEqual(L.state.wishes[1].status, 'gekauft'); assert.strictEqual(L.wishCounts().decide, 0);
+L.saveWish(wa, 'Alt', '120', 20270108, 1); assert.ok(L.wishForm(wa).canBuy); L.wishBought(wa); assert.strictEqual(L.wishes().done[1].paper, 'noteBought'); assert.strictEqual(L.wishes().open.length, 1); assert.strictEqual(L.state.wishes[1].status, 'gekauft'); assert.strictEqual(L.wishCounts().decide, 0);
 assert.ok(L.saveWaitRules('x', '5')); assert.ok(L.saveWaitRules('3', '')); assert.strictEqual(L.saveWaitRules('3', '99,5'), ''); assert.strictEqual(L.state.cfg.waitLimit, 99.5); assert.strictEqual(L.wishCounts().decide, 1);
 L.deleteWish(wa); assert.strictEqual(L.state.wishes.length, 2); L.state.wishes = WS; L.state.cfg.waitDays = WC[0]; L.state.cfg.waitLimit = WC[1];
 // goals; net 1000, one month costs 77 %, today is 13.01.2027
@@ -155,7 +155,7 @@ assert.deepStrictEqual(Object.keys(L.DARK), Object.keys(L.BRIGHT));
 [L.BRIGHT, L.DARK].forEach(function (C) {
   ['ok', 'warn', 'bad', 'muted', '', 'button'].forEach(function (n) { if (n !== 'button') { ['tile', 'page', 'bar'].forEach(function (on) { if (on === 'bar' && n !== 'muted' && n !== '') { return; }
     assert.ok(contrast(C[n], C[on]) >= 4.5, n + ' on ' + on + ' ' + contrast(C[n], C[on])); }); } });
-  [['onSelected', 'selected'], ['', 'selected'], ['onPanel', 'panel'], ['onPanelGreen', 'panel']].forEach(function (p) { assert.ok(contrast(C[p[0]], C[p[1]]) >= 4.5, p.join(' on ') + ' ' + contrast(C[p[0]], C[p[1]])); });
+  [['onSelected', 'selected'], ['', 'selected'], ['', 'noteOpen'], ['', 'noteSaved'], ['', 'noteBought'], ['page', 'warn'], ['onPanel', 'panel'], ['onPanelGreen', 'panel']].forEach(function (p) { assert.ok(contrast(C[p[0]], C[p[1]]) >= 4.5, p.join(' on ') + ' ' + contrast(C[p[0]], C[p[1]])); });
   assert.ok(contrast(C.onPanelOff, C.panel) >= 3 && contrast('#FFFFFF', C.button) >= 3 && contrast('#FFFFFF', C.pressed) >= 4.5 && contrast(C.button, C.page) >= 3);
 });
 L.setDark(true); assert.strictEqual(L.COLORS, L.DARK); L.setDark(false); assert.strictEqual(L.COLORS, L.BRIGHT); assert.strictEqual(L.color('bad', true), L.DARK.bad);
