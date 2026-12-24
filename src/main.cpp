@@ -5,6 +5,7 @@
 #include <bb/cascades/QmlDocument>
 #include <QtDeclarative/QDeclarativeError>
 
+#include "donut.h"
 #include "storage.h"
 
 using namespace bb::cascades;
@@ -23,9 +24,11 @@ Q_DECL_EXPORT int main(int argc, char **argv)
 {
     Application app(argc, argv);
     Storage storage;
+    Donut donut;
 
     QmlDocument *document = QmlDocument::create("asset:///main.qml").parent(&app);
     document->documentContext()->setContextProperty("storage", &storage);
+    document->documentContext()->setContextProperty("donut", &donut);
 
     AbstractPane *root = document->hasErrors() ? 0 : document->createRootObject<AbstractPane>();
     if (!root) {

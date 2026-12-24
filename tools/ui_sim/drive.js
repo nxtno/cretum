@@ -1,0 +1,26 @@
+function ok(c, m) { if (!c) throw new Error("check: " + m); }
+var y = Logic.todayKey();
+Logic.state.income = 1000; store();
+openBooking(0, 0); ok(bookSheet.isOpen, "book open");
+bookPage.save(); ok(bookPage.message.indexOf("Betrag") == 0, "msg " + bookPage.message);
+bookPage.amountText = "12,50"; bookPage.pick("Tanken"); bookPage.all = true; bookPage.buildTiles(); bookPage.moveDay(-1); bookPage.moveDay(1); bookPage.save();
+ok(!bookSheet.isOpen && Logic.state.bookings.length == 1, "saved");
+startPage.edit(Logic.state.bookings[0].id); ok(bookPage.amountText == "12,50", "edit"); bookPage.cancelled(); ok(!bookSheet.isOpen, "cancel");
+pocketsPage.openPocket("Alltag"); ok(pocketsPage.pushed, "pocket"); pocketsPage.openPocket("Investieren");
+startPage.openSunday(); ok(activeTab === sundayTab, "tab");
+sundayPage.startRoutine(); ok(routineSheet.isOpen && routinePage.step == 1, "routine");
+var d = Logic.stepReceipts().rows[0].key; routinePage.openDay(d);
+routinePage.bookDay(d); ok(bookPage.day == d, "day"); bookPage.amountText = "5"; bookPage.pick("Kino"); bookPage.save(); ok(routineSheet.isOpen, "still open");
+routinePage.next(); ok(routinePage.step == 2, "2"); routinePage.editIncome(0); incomePage.amountText = "2000";
+incomePage.finish(Logic.saveIncome(0, "2000", incomePage.kind, "", incomePage.day)); ok(!incomeSheet.isOpen, "income");
+routinePage.editIncome(Logic.state.incomes[0].id); ok(incomePage.incomeId > 0, "income edit"); incomePage.cancelled();
+routinePage.next(); routinePage.balanceText = "x"; routinePage.next(); ok(routinePage.step == 3, "bad balance stays"); routinePage.balanceText = "500"; routinePage.next(); ok(routinePage.step == 4 && Logic.state.balance.amt == 500, "4");
+routinePage.next(); ok(routinePage.goalText == "320", "goal " + routinePage.goalText);
+routinePage.goalText = "300"; routinePage.show(4); routinePage.next(); ok(routinePage.goalText == "300", "goal kept");
+routinePage.vorsatzText = "Test"; routinePage.next(); ok(!routineSheet.isOpen, "done"); ok(Logic.sunday().done, "done2");
+sundayPage.openMonth(Logic.thisMonth()); ok(monthSheet.isOpen && !monthPage.closed, "month");
+Logic.closeMonth(monthPage.month, monthPage.goalText, "gut"); monthPage.changed(); ok(!monthSheet.isOpen, "closed");
+sundayPage.openMonth(Logic.thisMonth()); ok(monthPage.closed, "is closed"); monthPage.cancelled();
+storage.save("", "/b.json", Logic.stateJson()); backupPage.ask("/b.json"); backupPage.apply(); ok(backupPage.message == "Sicherung geladen.", backupPage.message);
+bookingsPage.moveMonth(-1); bookingsPage.moveMonth(1);
+return "OK";

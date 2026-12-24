@@ -54,3 +54,13 @@ QString Storage::loadFile(const QString &path) const
     }
     return QString::fromUtf8(file.readAll());
 }
+
+QStringList Storage::list(const QString &area, const QString &pattern) const
+{
+    return QDir(folder(area)).entryList(QStringList(pattern), QDir::Files, QDir::Name);
+}
+
+bool Storage::remove(const QString &area, const QString &name)
+{
+    return validName(name) && QFile::remove(folder(area) + "/" + name);
+}

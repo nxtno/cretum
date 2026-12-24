@@ -5,6 +5,7 @@ Page {
     id: page
     signal book(int day)
     signal edit(int bookingId)
+    signal openSunday()
 
     function refresh() {
         var o = Logic.overview(), i, item;
@@ -28,15 +29,8 @@ Page {
             item.today = o.days[i].today;
             item.future = o.days[i].future;
         }
-        todayList.removeAll();
-        for (i = 0; i < o.today.length; i++) {
-            item = rowDefinition.createObject();
-            item.bookingId = o.today[i].id;
-            item.title = o.today[i].title;
-            item.detail = o.today[i].detail;
-            item.value = o.today[i].amount;
-            todayList.add(item);
-        }
+        hintList.fill(o.hint);
+        todayList.fill(o.today);
         nothingToday.visible = o.today.length == 0;
     }
 
@@ -69,6 +63,10 @@ Page {
                     multiline: true
                     text: "Noch keine Daten: Lade deine Sicherung unter ☰ Sicherung."
                     textStyle.color: Color.create("#B07A00")
+                }
+                RowList {
+                    id: hintList
+                    onTapped: page.openSunday()
                 }
                 Container {
                     horizontalAlignment: HorizontalAlignment.Fill
@@ -138,20 +136,11 @@ Page {
                     text: "Heute noch nichts gebucht."
                     textStyle.color: Color.create("#6B6B6B")
                 }
-                Container {
+                RowList {
                     id: todayList
-                    horizontalAlignment: HorizontalAlignment.Fill
+                    onTapped: page.edit(key)
                 }
             }
         }
     }
-
-    attachedObjects: [
-        ComponentDefinition {
-            id: rowDefinition
-            ValueRow {
-                onTapped: page.edit(bookingId)
-            }
-        }
-    ]
 }

@@ -41,6 +41,28 @@ assert.strictEqual(L.catNames(false, 'Sport').join(), 'Lebensmittel,Kino,Sport')
 assert.strictEqual(L.catNames(true, '').length, L.CATS.length);
 assert.strictEqual(L.shiftDay(20270113, 1), 20270113); assert.strictEqual(L.shiftDay(20270101, -1), 20261231);
 assert.strictEqual(L.overview().days.map(function (d) { return d.day; }).join(), '11,12,13,14,15,16,17');
+// Pockets
+var P = L.pockets(); assert.strictEqual(P.list.length, 6); assert.strictEqual(P.list[0].percent, '80 %');
+var D = L.pocketDetail('Alltag'); assert.strictEqual(D.cats.length, 2); assert.strictEqual(D.months.length, 6);
+assert.strictEqual(L.pocketDetail('Investieren').cats.length, 1); assert.strictEqual(D.spent, L.eur(L.calc().ist.Alltag));
+L.POCKETS.forEach(function (p) { assert.ok(Math.abs(L.pocketSum(p[0], 202701) - L.calc().ist[p[0]]) < 1e-9, p[0]); });
+// Sunday routine: Wednesday 13.01.2027 -> week 04.01. to 10.01.
+assert.strictEqual(L.sunday().week, 'Woche 04.01. – 10.01.'); assert.strictEqual(L.overview().hint[0].key, 1);
+assert.strictEqual(L.stepReceipts().empty, 6); L.toggleNoSpend(20270105); assert.strictEqual(L.stepReceipts().empty, 5);
+L.fillNoSpend(); assert.strictEqual(L.stepReceipts().empty, 0); assert.strictEqual(L.state.noSpend[20270104], undefined);
+assert.ok(L.saveBalance('abc')); assert.strictEqual(L.saveBalance('650,50'), ''); assert.strictEqual(L.state.balance.amt, 650.5); same('balance');
+assert.strictEqual(L.saveIncome(0, '80', 'Verkauf', '', 20270112), ''); same('income'); assert.strictEqual(L.stepIncome().rows.length, 3);
+var inc = L.state.incomes[2].id; assert.strictEqual(L.saveIncome(inc, '90', 'Bonus', 'x', 20270112), ''); assert.strictEqual(L.findIncome(inc).amt, 90);
+L.deleteIncome(inc); assert.strictEqual(L.state.incomes.length, 2); same('income deleted');
+assert.strictEqual(L.stepWeek().pillars.length, 4); assert.strictEqual(L.stepQuestions().goal, '240');
+L.finishRoutine('250', ' weniger Lieferdienst ', 'x.json');
+assert.deepStrictEqual(JSON.parse(JSON.stringify(L.state.weeks[20270104])), { done: 1, at: 20270113, vorsatz: 'weniger Lieferdienst' });
+assert.strictEqual(L.sunday().done, true); assert.strictEqual(L.state.months[202701].goal, 250); assert.strictEqual(L.serie(), 1);
+assert.strictEqual(L.overview().hint[0].title, 'Vorsatz der Woche');
+// month close
+L.closeMonth(202701, '100', 'gut'); assert.ok(L.monthView(202701).closed); assert.strictEqual(L.state.months[202701].snap.ok, true);
+assert.ok(/wieder öffnen/.test(L.saveBooking(0, '5', 'Kino', '', 20270113)));
+L.reopenMonth(202701); assert.strictEqual(L.saveBooking(0, '5', 'Kino', '', 20270113), ''); L.deleteBooking(L.state.bookings[4].id); same('end');
 assert.strictEqual(L.backupInfo('x'), -1); assert.strictEqual(L.backupInfo('{}'), -1); assert.strictEqual(L.backupInfo(L.stateJson()), 4);
 assert.strictEqual(L.loadState('kaputt'), false); assert.strictEqual(L.state.bookings.length, 0); assert.ok(!L.overview().hasPlan);
 assert.ok(L.loadState(''));

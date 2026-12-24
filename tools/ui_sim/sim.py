@@ -1,0 +1,91 @@
+"""Runs the app's QML with simple stand-ins for the Cascades types: finds runtime errors in functions and signals (no look)."""
+import os, re, shutil, sys, json
+HERE = os.path.dirname(os.path.abspath(__file__))
+os.environ['QT_QPA_PLATFORM'] = 'offscreen'
+APP = os.path.join(HERE, '..', '..', 'assets'); OUT = '/tmp/kakeibo-ui-sim'; SDK = sys.argv[1]; shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT + '/app')
+q = open(SDK + '/cascades/plugins.qmltypes').read() + open(SDK + '/system.1/plugins.qmltypes').read() + open(SDK + '/cascades/pickers.1/plugins.qmltypes').read()
+base = '''property var ui: ({du: function(x){return x*12}})
+ property real leftMargin; property real rightMargin; property real topMargin; property real bottomMargin
+ property real leftPadding; property real rightPadding; property real topPadding; property real bottomPadding
+ property int horizontalAlignment; property int verticalAlignment; property var layoutProperties; property var layout
+ property list<QtObject> gestureHandlers; property list<QtObject> attachedObjects; property list<QtObject> actions; property var shortcuts
+ property real preferredWidth; property real preferredHeight; property real minHeight; property var background
+ property bool visible: true; property bool enabled: true; property real opacity: 1; property var textStyle_color; property var parentC: null
+ property XTs textStyle: XTs {}
+ property XIn input: XIn {}
+ function requestFocus() {}'''
+kids = '''default property list<QtObject> kids; property var arr: []
+ function add(c) { if (!c) throw "null"; arr.push(c) } function removeAll() { arr = [] }
+ function count() { return kids.length + arr.length } function at(i) { return i < kids.length ? kids[i] : arr[i - kids.length] }'''
+T = {
+ 'Container': kids, 'ScrollView': 'default property var content; function scrollToPoint(x,y,a) { if (a===undefined) throw "enum" }',
+ 'Page': 'default property var content; property var titleBar', 'Tab': 'default property var content; property string title; property var imageSource',
+ 'NavigationPane': 'default property var content; property var pushed: null; signal popTransitionEnded(var page); function push(p) { if (!p) throw "null"; pushed = p }',
+ 'TabbedPane': 'default property list<QtObject> tabs; property bool showTabsOnActionBar; property var activeTab',
+ 'TitleBar': 'property string title; property var dismissAction; property var acceptAction', 'ActionItem': 'property string title; property var imageSource; signal triggered()',
+ 'Label': 'property string text; property bool multiline', 'Button': 'property string text; property var color; signal clicked()',
+ 'TextField': 'property string text; property string hintText; signal textChanging(string text)', 'Header': 'property string title',
+ 'Divider': '', 'ProgressIndicator': 'property real fromValue; property real toValue; property real value', 'ImageView': 'property int scalingMethod',
+ 'StackLayout': 'property int orientation', 'StackLayoutProperties': 'property real spaceQuota', 'DockLayout': '', 'TapHandler': 'signal tapped(var event)', 'Shortcut': 'property string key',
+ 'Sheet': 'property var content; property bool peekEnabled; property bool isOpen: false; signal opened(); function open() { isOpen = true; opened() } function close() { isOpen = false }',
+ 'ComponentDefinition': 'default property Component content; function createObject() { var o = content.createObject(null); if (!o) throw content.errorString(); return o }',
+ 'ListView': 'property var dataModel; property list<QtObject> listItemComponents; property int scrollRole; signal triggered(var indexPath)',
+ 'ArrayDataModel': 'property var d: []; function clear() { d = [] } function append(x) { d.push(x) } function data(i) { return d[i[0]] } function size() { return d.length }',
+ 'ListItemComponent': 'default property Component content', 'StandardListItem': 'property string title; property string description; property string status',
+ 'SystemDialog': 'property string title; property string body; property int shown: 0; property SystemXB confirmButton: SystemXB {} property SystemXB cancelButton: SystemXB {} property SystemXB customButton: SystemXB {} signal finished(int value); function show() { shown++ }',
+ 'SystemToast': 'property string body; function show() { console.log("TOAST " + body) }',
+ 'FilePicker': 'property string title; property int type; property int mode; property var filter; property var directories; signal fileSelected(var selectedFiles); function open() {}',
+}
+mod = {'bb/cascades': [], 'bb/system': [], 'bb/cascades/pickers': []}
+def put(name, text, single=False):
+    m = 'bb/system' if name.startswith('System') else ('bb/cascades/pickers' if name.startswith('File') else 'bb/cascades')
+    os.makedirs(f'{OUT}/{m}', exist_ok=True); open(f'{OUT}/{m}/{name}.qml', 'w').write(('pragma Singleton\n' if single else '') + 'import QtQml\nQtObject {\n' + text + '\n}\n')
+    mod[m].append(('singleton ' if single else '') + f'{name} 1.0 {name}.qml')
+for n, b in {'XTs': 'property var color; property var fontWeight; property var fontSize; property var fontSizeValue; property var textAlign', 'XIn': 'property var submitKey', 'SystemXB': 'property string label'}.items(): put(n, b)
+for n, b in T.items(): put(n, b if n[:4] in ('Syst', 'File') else base + '\n' + b)
+for e in 'FontSize FontWeight HorizontalAlignment VerticalAlignment LayoutOrientation SubmitKey TextAlign ScalingMethod ScrollAnimation ScrollRole SystemUiResult FileType FilePickerMode'.split():
+    b = re.search(r'name: "bb::(?:cascades|system|cascades::pickers)::%s"(.*?)\n    }' % e, q, re.S).group(1)
+    put(e, 'enum T { ' + ', '.join(sorted(set(re.findall(r'"(\w+)": -?\d+', b)))) + ' }')
+put('Color', 'function create(s) { if (!/^#[0-9A-F]{6}$/i.test(s)) throw "color " + s; return s }', True)
+put('Application', 'signal awake(); signal fullscreen()', True)
+for m, l in mod.items(): open(f'{OUT}/{m}/qmldir', 'w').write('module ' + m.replace('/', '.') + '\n' + '\n'.join(l) + '\n')
+for f in os.listdir(APP):
+    if f.endswith(('.qml', '.js')):
+        s = open(f'{APP}/{f}').read(); s = re.sub(r'(import bb[\w.]*) [\d.]+', r'\1', s)
+        s = re.sub(r'\n[^\n]*(ActionBar\.placement|textStyle\.base)[^\n]*', lambda m: '\n' + ('    Label {}'*0), s) if '; textStyle.base' not in s else re.sub(r';? ?(ActionBar\.placement: [\w.]+|textStyle\.base: SystemDefaults\.TextStyles\.\w+)', '', s)
+        s = s.replace('onCreationCompleted', 'Component.onCompleted').replace('import bb.cascades\n', 'import bb.cascades\nimport QtQml\n', 1); s = re.sub(r'\n( *Container \{\n)', r'\n\1', s); open(f'{OUT}/app/{f}', 'w').write(s)
+from PySide6.QtCore import QObject, Slot, QUrl, QCoreApplication, qInstallMessageHandler
+from PySide6.QtQml import QQmlEngine, QQmlComponent
+bad = []
+def log(t, c, m): 
+    if 'is not a function' in m or 'Error' in m or 'Cannot' in m or 'Unable' in m or 'non-existent' in m or 'loop' in m: bad.append(m)
+    if 'Parameter' not in m: print(m)
+qInstallMessageHandler(log)
+class Storage(QObject):
+    f = {}
+    @Slot(str, str, result=str)
+    def load(self, a, n): return self.f.get(a + n, '')
+    @Slot(str, result=str)
+    def loadFile(self, p): return self.f.get(p, '')
+    @Slot(str, str, str, result=bool)
+    def save(self, a, n, t): self.f[a + n] = t; return True
+    @Slot(str, str, result='QVariantList')
+    def list(self, a, p): return sorted(k[len(a):] for k in self.f if k.startswith(a + p.split('*')[0]))
+    @Slot(str, str, result=bool)
+    def remove(self, a, n): return self.f.pop(a + n, None) is not None
+class Donut(QObject):
+    n = 0
+    @Slot(QObject, int, float, str, float)
+    def paint(self, v, s, r, c, m): Donut.n += 1; assert v is not None
+app = QCoreApplication([]); e = QQmlEngine(); e.addImportPath(OUT); st, dn = Storage(), Donut()
+for i in range(10): st.f['sharedkakeibo-nativ-auto-2026-01-%02d.json' % (i + 1)] = 'x'
+st.f['sharedkakeibo-auto-2026-01-01.json'] = 'old app'
+e.rootContext().setContextProperty('storage', st); e.rootContext().setContextProperty('donut', dn)
+c = QQmlComponent(e, QUrl.fromLocalFile(OUT + '/app/main.qml')); r = c.create()
+if not r: print(c.errorString()); sys.exit(1)
+drv = open(HERE + '/drive.js').read()
+ctx = QQmlEngine.contextForObject(r)
+from PySide6.QtQml import QQmlExpression
+x = QQmlExpression(ctx, r, '(function(){' + drv + '})()'); v = x.evaluate()
+if x.hasError(): print('FEHLER', x.error().toString()); sys.exit(1)
+print('driver:', v, '| donuts', Donut.n, '| files', sorted(st.f)); print('Probleme:', bad)

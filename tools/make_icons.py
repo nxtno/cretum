@@ -12,4 +12,6 @@ def home(d): d.polygon([(162, 50), (280, 160), (44, 160)], fill=W); d.rectangle(
 def lst(d):
     for y in (80, 148, 216): d.rectangle((56, y, 84, y + 28), fill=W); d.rectangle((108, y, 268, y + 28), fill=W)
 def backup(d): d.rectangle((146, 50, 178, 160), fill=W); d.polygon([(100, 140), (224, 140), (162, 210)], fill=W); d.rectangle((60, 232, 264, 262), fill=W)
-icon('ic_add.png', add); icon('ic_home.png', home); icon('ic_list.png', lst); icon('ic_backup.png', backup)
+def pockets(d): d.ellipse((50, 50, 274, 274), outline=W, width=40); d.rectangle((150, 130, 174, 194), fill=W)
+def sunday(d): d.rectangle((56, 70, 268, 268), outline=W, width=24); d.rectangle((56, 70, 268, 124), fill=W); d.line([(112, 192), (148, 228), (216, 156)], fill=W, width=24)
+icon('ic_pockets.png', pockets); icon('ic_sunday.png', sunday); icon('ic_add.png', add); icon('ic_home.png', home); icon('ic_list.png', lst); icon('ic_backup.png', backup)

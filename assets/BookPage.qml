@@ -37,29 +37,11 @@ Page {
     }
 
     function buildTiles() {
-        var names = Logic.catNames(all, category), line, tile, i, j;
-        grid.removeAll();
-        for (i = 0; i < names.length; i += 3) {
-            line = lineDefinition.createObject();
-            for (j = i; j < i + 3; j++) {
-                tile = tileDefinition.createObject();
-                tile.name = j < names.length ? names[j] : "";
-                tile.selected = tile.name != "" && tile.name == category;
-                line.add(tile);
-            }
-            grid.add(line);
-        }
+        grid.fill(Logic.catNames(all, category), category);
     }
 
     function pick(name) {
-        var i, j, line;
         category = name;
-        for (i = 0; i < grid.count(); i++) {
-            line = grid.at(i);
-            for (j = 0; j < line.count(); j++) {
-                line.at(j).selected = line.at(j).name == name;
-            }
-        }
         message = "";
         update();
     }
@@ -70,8 +52,7 @@ Page {
     }
 
     function update() {
-        dayText.text = Logic.dayLabel(day);
-        nextDay.enabled = day < Logic.todayKey();
+        picker.show(Logic.dayLabel(day), day < Logic.todayKey());
         after.text = "Danach heute frei: " + Logic.afterText(bookingId, amountText, category, day);
     }
 
@@ -134,9 +115,9 @@ Page {
                 textStyle.base: SystemDefaults.TextStyles.SmallText
                 textStyle.color: Color.create("#6B6B6B")
             }
-            Container {
+            TileGrid {
                 id: grid
-                horizontalAlignment: HorizontalAlignment.Fill
+                onPicked: page.pick(value)
             }
             Button {
                 text: page.all ? "Weniger zeigen" : "Alle Kategorien"
@@ -146,27 +127,9 @@ Page {
                     page.buildTiles();
                 }
             }
-            Container {
-                horizontalAlignment: HorizontalAlignment.Fill
-                topMargin: ui.du(2)
-                layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                Button {
-                    text: "<"
-                    preferredWidth: ui.du(12)
-                    onClicked: page.moveDay(-1)
-                }
-                Label {
-                    id: dayText
-                    verticalAlignment: VerticalAlignment.Center
-                    textStyle.textAlign: TextAlign.Center
-                    layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                }
-                Button {
-                    id: nextDay
-                    text: ">"
-                    preferredWidth: ui.du(12)
-                    onClicked: page.moveDay(1)
-                }
+            DayPicker {
+                id: picker
+                onMoved: page.moveDay(days)
             }
             TextField {
                 id: note
@@ -185,19 +148,4 @@ Page {
             }
         }
     }
-
-    attachedObjects: [
-        ComponentDefinition {
-            id: lineDefinition
-            Container {
-                horizontalAlignment: HorizontalAlignment.Fill
-                topMargin: ui.du(1)
-                layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-            }
-        },
-        ComponentDefinition {
-            id: tileDefinition
-            CategoryTile { onPicked: page.pick(value) }
-        }
-    ]
 }

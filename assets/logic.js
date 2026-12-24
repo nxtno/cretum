@@ -6,6 +6,7 @@ var state = null;
   var MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
   var WD = ['Mo','Di','Mi','Do','Fr','Sa','So'];
   var WDL = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+  var INCOME_ARTS = ['Gehalt', '13. Gehalt', 'Urlaubsgeld', 'Bonus', 'Steuererstattung', 'Geschenk', 'Nebenjob', 'Verkauf', 'Sonstiges'];
   var NUMFMT = { de: ['.', ','], en: [',', '.'], es: ['.', ','], fr: ['\u00a0', ','] };
 var LANG = 'de', CUR = '€';
   var CATS = [
@@ -189,6 +190,94 @@ var BUILTIN_N = CATS.length;
       sparquote: quoteBase ? (ist.Notgroschen + ist.Investieren) / quoteBase : 0,
       prognose: hasBal ? verf - Math.max(0, aRest) : 0 };
   }
+  function pct(n) { return Math.round(n * 100) + (LANG === 'en' ? '%' : ' %'); }
+  function dfull(k) { var d = kdate(k); return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear(); }
+  function stClass(s) { return s === 'ROT' ? 'bad' : (s === 'GELB' || s === 'OFFEN' ? 'warn' : 'ok'); }
+  function stLabel(s) { return s === 'ERLEDIGT' ? 'fertig' : (s === 'OFFEN' ? 'offen' : s); }
+  function ampelClass(a) { return a === 'ROT' ? 'bad' : (a === 'GELB' ? 'warn' : 'ok'); }
+  function routineWeek(t) {
+    t = t || today0();
+    var sun = new Date(t.getFullYear(), t.getMonth(), t.getDate() - t.getDay());
+    var mon = new Date(sun.getFullYear(), sun.getMonth(), sun.getDate() - 6);
+    return { mon: mon, sun: sun, key: dkey(mon), from: dkey(mon), to: dkey(sun) };
+  }
+  function weekLabel(w) { return pad(w.mon.getDate()) + '.' + pad(w.mon.getMonth() + 1) + '. – ' + pad(w.sun.getDate()) + '.' + pad(w.sun.getMonth() + 1) + '.'; }
+  function weekDone(k) { return !!(state.weeks[k] && state.weeks[k].done); }
+  function serie() {
+    var w = routineWeek(), mon = w.mon, n = 0;
+    if (!weekDone(dkey(mon))) { mon = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() - 7); }
+    while (weekDone(dkey(mon))) { n++; mon = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() - 7); }
+    return n;
+  }
+  function lastVorsatz(beforeKey) {
+    var best = 0, k;
+    for (k in state.weeks) { if (state.weeks.hasOwnProperty(k) && +k < beforeKey && state.weeks[k].vorsatz && +k > best) { best = +k; } }
+    return best ? state.weeks[best].vorsatz : '';
+  }
+  function monthStats(ym) {
+    var from = ym * 100 + 1, to = ym * 100 + 31, salary = 0, extras = 0, i, pn;
+    for (i = 0; i < state.incomes.length; i++) {
+      var inc = state.incomes[i];
+      if (inc.d < from || inc.d > to) { continue; }
+      if (inc.art === 'Gehalt') { salary += inc.amt; } else { extras += inc.amt; }
+    }
+    var basis = salary > 0 ? salary : state.income, soll = {}, ist = {}, pil = { Notwendig: 0, Wunsch: 0, Kultur: 0, Unerwartet: 0 };
+    for (i = 0; i < POCKETS.length; i++) {
+      pn = POCKETS[i][0];
+      soll[pn] = Math.round(basis * (state.shares[pn] || 0) / 100 + extras * ((state.extra && state.extra[pn]) || 0) / 100);
+      ist[pn] = 0;
+    }
+    for (i = 0; i < state.bookings.length; i++) {
+      var b = state.bookings[i];
+      if (b.d < from || b.d > to) { continue; }
+      var ci = catInfo(b.cat), p = ci ? ci[1] : 'Alltag';
+      ist[p] += b.amt;
+      if (ci && pil.hasOwnProperty(ci[2])) { pil[ci[2]] += b.amt; }
+    }
+    ist.Investieren += invMonth(ym);
+    var mo = state.months[ym] || {}, goalDefault = soll.Notgroschen + soll.Investieren;
+    var spent = pil.Notwendig + pil.Wunsch + pil.Kultur + pil.Unerwartet;
+    return { ym: ym, salary: salary, extras: extras, basis: basis, einnahmen: salary + extras > 0 ? salary + extras : basis, planOnly: salary + extras === 0,
+      soll: soll, ist: ist, pillars: pil, gespart: ist.Notgroschen + ist.Investieren, goal: mo.goal > 0 ? mo.goal : goalDefault, goalDefault: goalDefault,
+      ausgaben: ist.Fixkosten + ist.Alltag, wunschPct: spent > 0 ? pil.Wunsch / spent : 0 };
+  }
+  function weekStats(w) {
+    var pil = { Notwendig: 0, Wunsch: 0, Kultur: 0, Unerwartet: 0 }, alltag = 0, all = 0, days = {}, i;
+    for (i = 0; i < state.bookings.length; i++) {
+      var b = state.bookings[i];
+      if (b.d < w.from || b.d > w.to) { continue; }
+      var ci = catInfo(b.cat), p = ci ? ci[1] : 'Alltag';
+      days[b.d] = (days[b.d] || 0) + b.amt;
+      if (ci && pil.hasOwnProperty(ci[2])) { pil[ci[2]] += b.amt; }
+      if (p === 'Alltag') { alltag += b.amt; }
+      if (!ci || ci[2] !== 'Sparen') { all += b.amt; }
+    }
+    var spent = pil.Notwendig + pil.Wunsch + pil.Kultur + pil.Unerwartet;
+    return { pillars: pil, alltag: alltag, all: all, days: days, wunschPct: spent > 0 ? pil.Wunsch / spent : 0, spent: spent };
+  }
+  function monthToClose() {
+    var t = today0(), cur = ymOf(dkey(t)), prev = ymOf(dkey(new Date(t.getFullYear(), t.getMonth() - 1, 1))), i, has = false;
+    for (i = 0; i < state.bookings.length; i++) { if (ymOf(state.bookings[i].d) === prev) { has = true; break; } }
+    if (has && !monthClosed(prev)) { return prev; }
+    if (new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1).getDate() === 1 && !monthClosed(cur)) { return cur; }
+    return 0;
+  }
+  function wishInfo(w, t) {
+    var ab = new Date(kdate(w.d).getTime() + state.cfg.waitDays * DAY);
+    ab = new Date(ab.getFullYear(), ab.getMonth(), ab.getDate());
+    if (w.status && w.status !== 'wartet') { return { ab: ab, text: w.status, decide: false, wait: false }; }
+    if (t >= ab) { return { ab: ab, text: 'Entscheiden!', decide: true, wait: false }; }
+    return { ab: ab, text: 'noch ' + Math.round((ab - t) / DAY) + ' Tage', decide: false, wait: true };
+  }
+  function wishCounts() {
+    var t = today0(), r = { decide: 0, wait: 0, saved: 0 }, i;
+    for (i = 0; i < state.wishes.length; i++) {
+      var w = state.wishes[i], inf = wishInfo(w, t);
+      if (inf.decide) { r.decide++; } if (inf.wait) { r.wait++; }
+      if (w.status === 'gestrichen') { r.saved += w.price; }
+    }
+    return r;
+  }
 
 // ---- native part (tools/native.js), works on the same state as the HTML app ----
 function loadState(text) {
@@ -214,6 +303,13 @@ function dayLabel(k) {
   return (k === t ? 'Heute, ' : (k === y ? 'Gestern, ' : '')) + dshort(k) + (ymOf(k) === ymOf(t) ? '' : kdate(k).getFullYear());
 }
 function row(b) { return { id: b.id, title: b.cat, detail: b.note || '', amount: eur(b.amt), day: dshort(b.d) }; }
+var COLORS = { ok: '#5E9A12', warn: '#B07A00', bad: '#C33B32', muted: '#6B6B6B', '': '#262626' };
+// one line for RowList.qml; key makes it tappable, ratio adds a bar
+function item(title, value, cls, more) {
+  var r = { key: 0, title: title, detail: '', value: value, color: COLORS[cls || ''], ratio: -1 }, k;
+  for (k in (more || {})) { if (more.hasOwnProperty(k)) { r[k] = more[k]; } }
+  return r;
+}
 
 function overview() {
   var c = calc(), days = [], today = [], s = sorted(), i, d, k;
@@ -222,11 +318,11 @@ function overview() {
     days.push({ key: k, name: WD[i], day: '' + d.getDate(), future: d > c.t, today: k === dkey(c.t),
       amount: c.perDay[k] ? '' + Math.round(c.perDay[k]) : (state.noSpend[k] ? '0' : (d > c.t ? '' : '–')) });
   }
-  for (i = 0; i < s.length; i++) { if (s[i].d === dkey(c.t)) { today.push(row(s[i])); } }
+  for (i = 0; i < s.length; i++) { if (s[i].d === dkey(c.t)) { today.push(item(s[i].cat, eur(s[i].amt), '', { key: s[i].id, detail: s[i].note || '' })); } }
   return { month: ymName(thisMonth()), ampel: c.ampel, hasPlan: c.basis > 0, dayFree: eur(c.dayFree), dayBad: c.dayFree < 0,
     weekFree: eur(c.weekFree, 0), monthRest: eur(c.aRest, 0), progress: c.monthDone,
     dayCount: 'Tag ' + c.day + ' von ' + c.daysInMonth + ' · noch ' + (c.daysInMonth - c.day) + ' Tage',
-    account: c.hasBal ? eur(c.verf, 0) : 'Kontostand fehlt', days: days, today: today };
+    account: c.hasBal ? eur(c.verf, 0) : 'Kontostand fehlt', days: days, today: today, hint: hint(c) };
 }
 
 function catNames(all, selected) {
@@ -241,7 +337,7 @@ function catNames(all, selected) {
 }
 function findBooking(id) { for (var i = 0; i < state.bookings.length; i++) { if (state.bookings[i].id === id) { return state.bookings[i]; } } return null; }
 function amountText(n) { return n.toFixed(2).replace('.', ','); }
-function closedText(k) { return monthClosed(ymOf(k)) ? ymName(ymOf(k)) + ' ist abgeschlossen.' : ''; }
+function closedText(k) { return monthClosed(ymOf(k)) ? ymName(ymOf(k)) + ' ist abgeschlossen. Unter Sonntag wieder öffnen.' : ''; }
 // what is left today after this booking; same rule as updateAfter() in the HTML app
 function afterText(id, amtText, cat, k) {
   var c = calc(), amt = parseAmount(amtText), ci = catInfo(cat), v = c.dayFree, old = id ? findBooking(id) : null, oc = old ? catInfo(old.cat) : null;
@@ -273,4 +369,163 @@ function monthBookings(ym) {
   for (var i = 0; i < s.length; i++) { if (ymOf(s[i].d) === ym) { out.push(row(s[i])); sum += s[i].amt; } }
   return { title: ymName(ym), rows: out, sum: eur(sum) };
 }
+
+// most important open task for the overview, same order as in the HTML app; go = 1 opens the Sunday page
+function hint(c) {
+  var w = routineWeek(), n = wishCounts().decide, mc = monthToClose();
+  if (!c.basis) { return []; }
+  if (!weekDone(w.key)) { return [item('Sonntags-Routine offen', '>', 'warn', { key: 1, detail: 'Woche ' + weekLabel(w) })]; }
+  if (n) { return [item('Warteliste: ' + n + ' zu entscheiden', '', 'warn')]; }
+  if (mc) { return [item('Monatsabschluss offen', '>', 'warn', { key: 1, detail: ymName(mc) })]; }
+  if (state.weeks[w.key].vorsatz) { return [item('Vorsatz der Woche', '', '', { detail: state.weeks[w.key].vorsatz })]; }
+  return [];
+}
+
+// ---- Pockets ----
+function pocketItem(n, c) {
+  var r = c.soll[n] ? c.ist[n] / c.soll[n] : 0, s = c.st[n];
+  return { name: n, ratio: r, percent: Math.round(r * 100) + ' %', color: COLORS[stClass(s)], status: stLabel(s),
+    mark: n === 'Alltag' ? c.day / c.daysInMonth : 0, amounts: eur(c.ist[n], 0) + ' / ' + eur(c.soll[n], 0) };
+}
+function pockets() {
+  var c = calc(), list = [], i;
+  for (i = 0; i < POCKETS.length; i++) { list.push(pocketItem(POCKETS[i][0], c)); }
+  return { ampel: c.ampel, ampelColor: COLORS[ampelClass(c.ampel)], list: list,
+    hint: 'Strich am Alltag-Ring = heute (Tag ' + c.day + ' von ' + c.daysInMonth + ')',
+    facts: [item('Sparquote', pct(c.sparquote)), item('Abos noch offen', eur(c.abosOpen, 0)), item('Konto verfügbar', c.hasBal ? eur(c.verf, 0) : '–')] };
+}
+function pocketSum(n, ym) {
+  var s = 0, i, ci;
+  for (i = 0; i < state.bookings.length; i++) { ci = catInfo(state.bookings[i].cat); if ((ci ? ci[1] : 'Alltag') === n && ymOf(state.bookings[i].d) === ym) { s += state.bookings[i].amt; } }
+  return n === 'Investieren' ? s + invMonth(ym) : s;
+}
+function pocketDetail(n) {
+  var c = calc(), p = pocketItem(n, c), ym = thisMonth(), per = {}, list = [], cats = [], months = [], mx = c.soll[n], i, k, v, m;
+  for (i = 0; i < state.bookings.length; i++) {
+    var b = state.bookings[i], ci = catInfo(b.cat);
+    if ((ci ? ci[1] : 'Alltag') === n && ymOf(b.d) === ym) { per[b.cat] = (per[b.cat] || 0) + b.amt; }
+  }
+  for (k in per) { if (per.hasOwnProperty(k)) { list.push([k, per[k]]); } }
+  list.sort(function (a, b) { return b[1] - a[1]; });
+  for (i = 0; i < list.length; i++) { v = c.ist[n] ? list[i][1] / c.ist[n] : 0; cats.push(item(list[i][0], eur(list[i][1]), '', { detail: pct(v), ratio: v })); }
+  if (n === 'Investieren' && invMonth(ym)) { cats.push(item('Einzahlungen (Wohlstand)', eur(invMonth(ym)))); }
+  for (i = 0; i < 6; i++) { m = addMonths(ym, -i); v = pocketSum(n, m); months.push([m, v]); mx = Math.max(mx, v); }
+  p.months = [];
+  for (i = 0; i < 6; i++) { p.months.push(item(ymName(months[i][0]), eur(months[i][1], 0), '', { ratio: mx ? months[i][1] / mx : 0 })); }
+  p.cats = cats;
+  p.info = 'von ' + eur(c.soll[n]) + ' · ' + (state.shares[n] || 0) + ' % vom Netto' + (c.extras ? ' + ' + (state.extra[n] || 0) + ' % der Extras' : '');
+  p.spent = eur(c.ist[n]);
+  return p;
+}
+
+// ---- Sunday routine ----
+function sunday() {
+  var w = routineWeek(), done = weekDone(w.key), n = serie(), wk = state.weeks[w.key], v = done ? wk.vorsatz : lastVorsatz(w.key), mc = monthToClose();
+  var strip = [], months = [], k, i, d, sn, b = state.lastBackup;
+  for (i = 11; i >= 0; i--) { d = new Date(w.mon.getFullYear(), w.mon.getMonth(), w.mon.getDate() - 7 * i); strip.push(weekDone(dkey(d))); }
+  for (k in state.months) { if (state.months.hasOwnProperty(k) && state.months[k].closed) { months.push(+k); } }
+  months.sort(function (a, b) { return b - a; });
+  for (i = 0; i < months.length; i++) {
+    sn = state.months[months[i]].snap || {};
+    months[i] = item(ymName(months[i]), sn.ok ? 'OK' : '–', sn.ok ? 'ok' : 'warn', { key: months[i], detail: 'gespart ' + eur(sn.gespart || 0, 0) + ' / ' + eur(state.months[months[i]].goal || 0, 0) });
+  }
+  return { week: 'Woche ' + weekLabel(w), done: done, status: done ? 'Erledigt' : 'Offen', color: COLORS[done ? 'ok' : 'warn'],
+    detail: done ? 'am ' + dfull(wk.at) : '5 Schritte, etwa 10 Minuten', serie: n === 1 ? '1 Woche in Folge' : n + ' Wochen in Folge',
+    vorsatz: v ? 'Vorsatz: ' + v : '', strip: strip, backup: b ? 'Letzte Sicherung: ' + dfull(b.d) : 'Bei „Fertig“ wird automatisch gesichert.',
+    toClose: mc, toCloseText: mc ? ymName(mc) + ' abschließen' : '', months: months };
+}
+var STEPS = ['Belege der Woche', 'Einnahmen', 'Kontostand', 'Woche im Blick', 'Die 4 Kakeibo-Fragen'];
+function stepReceipts() {
+  var w = routineWeek(), ws = weekStats(w), rows = [], empty = 0, i, d, k;
+  for (i = 0; i < 7; i++) {
+    d = new Date(w.mon.getFullYear(), w.mon.getMonth(), w.mon.getDate() + i); k = dkey(d);
+    if (ws.days[k]) { rows.push(item(dshort(k), eur(ws.days[k]), '', { key: k })); }
+    else if (state.noSpend[k]) { rows.push(item(dshort(k), 'nichts ausgegeben', 'ok', { key: k })); }
+    else { rows.push(item(dshort(k), 'leer', 'warn', { key: k })); empty++; }
+  }
+  return { rows: rows, empty: empty, text: 'Woche ' + weekLabel(w) + ': ' + (empty ? empty + (empty === 1 ? ' Tag ist' : ' Tage sind') + ' noch leer. Tippe zum Nachtragen.' : 'alle 7 Tage erfasst.'), color: COLORS[empty ? 'warn' : 'ok'] };
+}
+// marks every empty day of the routine week as "nothing spent"
+function fillNoSpend() {
+  var r = stepReceipts().rows, i, ws = weekStats(routineWeek());
+  for (i = 0; i < r.length; i++) { if (!ws.days[r[i].key]) { state.noSpend[r[i].key] = 1; } }
+}
+function toggleNoSpend(k) { if (state.noSpend[k]) { delete state.noSpend[k]; } else { state.noSpend[k] = 1; } }
+function dayHasBookings(k) { for (var i = 0; i < state.bookings.length; i++) { if (state.bookings[i].d === k) { return true; } } return false; }
+function stepIncome() {
+  var c = calc(), rows = [], s = state.incomes.slice().sort(function (a, b) { return b.d - a.d || b.id - a.id; }), i;
+  for (i = 0; i < s.length; i++) { if (ymOf(s[i].d) === thisMonth()) { rows.push(item(s[i].art, eur(s[i].amt), '', { key: s[i].id, detail: dshort(s[i].d) + (s[i].note ? '  ' + s[i].note : '') })); } }
+  return { head: [item('Gehalt ' + MONTHS[c.t.getMonth()], c.salary ? eur(c.salary) : 'fehlt', c.salary ? 'ok' : 'warn'), item('Extras', eur(c.extras))], rows: rows,
+    text: c.salary ? '' : 'Ohne Gehalt rechnet die App mit dem Plan-Netto.' };
+}
+function stepBalance() {
+  var b = state.balance, c = calc(), old = !b || !b.amt || b.d < routineWeek().from;
+  return { text: b && b.amt ? 'Zuletzt: ' + eur(b.amt) + ' am ' + dfull(b.d) + (old ? '. Bitte aktualisieren.' : '') : 'Noch nicht eingetragen.', color: COLORS[old ? 'warn' : 'muted'],
+    rows: c.hasBal ? [item('Konto verfügbar', eur(c.verf, 0), c.verf < 0 ? 'bad' : '', { detail: 'Konto minus offene Abos, Fixkosten und Spar-Pockets' })] : [] };
+}
+function saveBalance(text) {
+  var v = parseAmount(text);
+  if (!v) { return 'Bitte den Kontostand eintippen, z. B. 512,30.'; }
+  state.balance = { d: todayKey(), amt: v };
+  return '';
+}
+function pillarRows(p) {
+  var n = ['Notwendig', 'Wunsch', 'Kultur', 'Unerwartet'], sum = 0, out = [], i, r;
+  for (i = 0; i < 4; i++) { sum += p[n[i]] || 0; }
+  for (i = 0; i < 4; i++) { r = sum ? (p[n[i]] || 0) / sum : 0; out.push(item(n[i], eur(p[n[i]] || 0, 0) + ' · ' + pct(r), '', { ratio: r })); }
+  return out;
+}
+function stepWeek() {
+  var c = calc(), ws = weekStats(routineWeek()), st = [item('Gesamtstatus', c.ampel, ampelClass(c.ampel))], w = wishCounts().decide, i, n, sums;
+  for (i = 0; i < POCKETS.length; i++) { n = POCKETS[i][0]; if (c.st[n]) { st.push(item(n, stLabel(c.st[n]), stClass(c.st[n]))); } }
+  sums = [item('Alltag diese Woche', eur(ws.alltag)), item('Ausgaben gesamt', eur(ws.all), '', { detail: 'ohne Sparen' }), item('Wochenbudget ab jetzt', eur(c.weekV2, 0)), item('Abos in den nächsten 7 Tagen', eur(c.abosWeek, 0))];
+  if (w) { sums.push(item('Warteliste', w + ' zu entscheiden', 'warn')); }
+  if (c.cancelSoon) { sums.push(item('Kündigungsfristen in 30 Tagen', '' + c.cancelSoon, 'warn')); }
+  return { sums: sums, status: st, pillars: pillarRows(ws.pillars) };
+}
+function stepQuestions() {
+  var w = routineWeek(), ms = monthStats(thisMonth()), ws = weekStats(w), v = lastVorsatz(w.key);
+  return { have: [item('Einnahmen ' + ymName(ms.ym), eur(ms.einnahmen, 0), '', { detail: ms.planOnly ? 'noch Plan-Netto, Gehalt fehlt' : '' })],
+    goal: '' + Math.round(ms.goal), saved: [item('Bisher gespart', eur(ms.gespart, 0), ms.gespart >= ms.goal ? 'ok' : '', { ratio: ms.goal ? ms.gespart / ms.goal : 0, detail: 'Vorschlag aus den Pockets: ' + eur(ms.goalDefault, 0) })],
+    spent: [item('Diesen Monat', eur(ms.ausgaben, 0), '', { detail: 'Fixkosten + Alltag' }), item('In der Woche', eur(ws.all, 0))],
+    better: [item('Wunsch-Anteil der Woche', pct(ws.wunschPct), ws.wunschPct > 0.3 ? 'warn' : '')].concat(v ? [item('Letzter Vorsatz', '', '', { detail: v })] : []),
+    vorsatz: (state.weeks[w.key] || {}).vorsatz || '' };
+}
+function trim(s) { return String(s || '').replace(/^\s+|\s+$/g, ''); }
+function finishRoutine(goal, vorsatz, backupName) {
+  var w = routineWeek(), ym = thisMonth(), g = parseAmount(goal);
+  if (!state.months[ym]) { state.months[ym] = {}; }
+  if (g) { state.months[ym].goal = g; }
+  state.weeks[w.key] = { done: 1, at: todayKey(), vorsatz: trim(vorsatz) };
+  state.lastBackup = { d: todayKey(), name: backupName, auto: 1 };
+}
+
+// ---- income ----
+function findIncome(id) { for (var i = 0; i < state.incomes.length; i++) { if (state.incomes[i].id === id) { return state.incomes[i]; } } return null; }
+function saveIncome(id, amtText, art, note, k) {
+  var amt = parseAmount(amtText), old = id ? findIncome(id) : null;
+  if (!amt) { return 'Betrag fehlt, z. B. 12,50.'; }
+  if (INCOME_ARTS.indexOf(art) < 0) { return 'Tippe eine Art an.'; }
+  if (old) { old.amt = amt; old.art = art; old.d = k; old.note = note; }
+  else { state.incomes.push({ id: nextId(), d: k, art: art, amt: amt, note: note || '' }); }
+  return '';
+}
+function deleteIncome(id) { var b = findIncome(id); if (b) { state.incomes.splice(state.incomes.indexOf(b), 1); } return ''; }
+
+// ---- month close ----
+function monthView(ym) {
+  var mo = state.months[ym] || {}, closed = !!mo.closed, ms = monthStats(ym), v = closed && mo.snap ? mo.snap : ms, goal = closed ? mo.goal || 0 : ms.goal;
+  var rest = v.einnahmen - v.ausgaben - v.gespart;
+  return { title: ymName(ym), closed: closed, goal: '' + Math.round(goal), review: mo.rueck || '',
+    facts: [item('Einnahmen', eur(v.einnahmen, 0)), item('Ausgaben', eur(v.ausgaben, 0), '', { detail: 'Fixkosten + Alltag' }),
+      item('Gespart', eur(v.gespart, 0) + ' / ' + eur(goal, 0), v.gespart >= goal ? 'ok' : 'warn', { ratio: goal ? v.gespart / goal : 0 }),
+      rest >= 0 ? item('Rest', eur(rest, 0)) : item('Mehr ausgegeben als eingenommen', eur(-rest, 0), 'bad')],
+    pillars: pillarRows(v.pillars) };
+}
+function closeMonth(ym, goalText, review) {
+  var ms = monthStats(ym), g = parseAmount(goalText) || ms.goal;
+  state.months[ym] = { closed: 1, at: todayKey(), goal: g, rueck: trim(review),
+    snap: { einnahmen: ms.einnahmen, gespart: ms.gespart, ausgaben: ms.ausgaben, pillars: ms.pillars, ok: ms.gespart >= g - 0.004 } };
+}
+function reopenMonth(ym) { state.months[ym].closed = 0; }
 
