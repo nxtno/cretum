@@ -24,6 +24,7 @@ static AbstractPane *errorPage(QmlDocument *document)
 Q_DECL_EXPORT int main(int argc, char **argv)
 {
     Application app(argc, argv);
+    // Fixed: QSettings stores the settings of the phone under these two names. The name people see is in bar-descriptor.xml.
     app.setOrganizationName("Kakeibo");
     app.setApplicationName("Kakeibo Nativ");
     Device device;
