@@ -1,0 +1,45 @@
+# Changelog
+
+## 1.0.0
+
+The first public release, now called **nxtno-kakeibo**. The package id is still `de.kakeibo.nativ`, so an older version is updated and its data is meant to stay. New since 0.20.0:
+
+### Overview
+- **Time travel:** choose a past day in the calendar and the whole page shows how things were at the end of that day. A green bar leads back to today.
+- **Overview 2:** how many days your emergency fund would last, the change since last month and the next step.
+- The month stands in the title bar, the resolution of the week in a row beside the traffic light.
+
+### Joy score
+- On Sunday the routine asks about your largest everyday spendings: was it worth it?
+- The year in review has a new part "Joy": a score from 0 to 100, and the category where saving hurts least.
+
+### Entries and Pockets
+- A long press on an entry opens a black panel to change or delete it.
+- Moving a share works like a bank transfer: you choose which Pocket the share comes from or goes to. The sum stays 100 %.
+- The preview "Free today afterwards" is exact for every day and every Pocket.
+
+### Wealth
+- Negative amounts take money out of an asset. For the emergency fund and other Pockets this is booked in the Pocket as well.
+- A value you typed in follows later deposits and withdrawals. Assets without a value show a hint.
+
+### Wish list and subscriptions
+- Wishes are sticky notes. A bar fills with the money you saved by not buying.
+- Subscriptions show the month as a line, with rings for the debits still to come.
+
+### Backup
+- The backup page moved into the settings.
+- Automatic backup with the first change of a day and after the Sunday routine: to the folder `backup` on the SD card, without a card to `documents/Kakeibo-Kompass` on the phone. The newest eight are kept.
+
+### Handling
+- Swiping goes through all parts and pages in a circle, on the screen and on the keyboard.
+
+### Project
+- MIT license, README, pictures, and a build that works from a fresh copy of the source.
+
+## Earlier versions (not public)
+
+- **0.17 to 0.20:** eleven languages with Arabic from right to left, own categories, currency, templates for the Pockets, CSV export, introduction, charts on all pages, "Your way" in seven steps.
+- **0.13 to 0.16:** wealth, year in review, search and filters, dark design.
+- **0.9 to 0.12:** subscriptions, PIN, own Pockets, wish list, goals with emergency fund, trips and debts.
+- **0.5 to 0.8:** Pockets on one page, week strip, black date panel, swiping, left-handed layout.
+- **0.1 to 0.4:** first native version: overview, entries, backup, Pockets, Sunday routine.
