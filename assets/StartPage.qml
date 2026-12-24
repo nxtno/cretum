@@ -123,6 +123,9 @@ Page {
         SwipeArea {
             id: area
             onSwiped: page.swiped(step)
+            edge: true
+            onPulled: stepper.pull(x)
+            onReleased: stepper.release(cancelled)
             bottomPadding: ui.du(3)
 
             Container {

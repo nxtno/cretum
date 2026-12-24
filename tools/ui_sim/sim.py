@@ -10,7 +10,7 @@ base = '''property var ui: ({du: function(x){return x*12}})
  property int horizontalAlignment; property int verticalAlignment; property var layoutProperties; property var layout
  property list<QtObject> gestureHandlers; property list<QtObject> eventHandlers; property int focusPolicy; property int focusAutoShow; property list<QtObject> attachedObjects; property list<QtObject> actions; property var shortcuts
  property real preferredWidth; property real preferredHeight; property real minHeight; property var background
- signal touch(var event); property bool visible: true; property bool enabled: true; property real opacity: 1; property var textStyle_color; property var parentC: null
+ signal touch(var event); property real translationX; property bool visible: true; property bool enabled: true; property real opacity: 1; property var textStyle_color; property var parentC: null
  property XTs textStyle: XTs {}
  property XIn input: XIn {}
  property int asked: 0; function requestFocus() { asked++ }'''
@@ -22,14 +22,16 @@ T = {
  'Page': 'default property var content; property var titleBar', 'Tab': 'default property var content; property string title; property var imageSource',
  'NavigationPane': 'default property var content; property var pushed: null; property var top: content; signal popTransitionEnded(var page); function push(p) { if (!p) throw "null"; pushed = p; top = p }',
  'TabbedPane': 'default property list<QtObject> tabs; property bool showTabsOnActionBar; property var activeTab: tabs[0]; signal activePaneTransitionEnded(var p); function count() { return tabs.length } function at(i) { return tabs[i] } function indexOf(t) { for (var i = 0; i < tabs.length; i++) if (tabs[i] === t) return i; return -1 }',
- 'FreeFormTitleBarKindProperties': 'default property var content', 'TouchKeyboardHandler': '', 'DateTimePicker': 'property string title; property int mode; property bool expanded; property var value; property var maximum',
+ 'FreeFormTitleBarKindProperties': 'default property var content', 'TouchKeyboardHandler': '',
  'TitleBar': 'property int kind; property var kindProperties; property string title; property var dismissAction; property var acceptAction', 'ActionItem': 'property string title; property var imageSource; signal triggered()',
  'Label': 'property string text; property bool multiline', 'Button': 'property string text; property var color; signal clicked()',
  'TextField': 'property string text; property string hintText; signal textChanging(string text)', 'Header': 'property string title',
  'Divider': '', 'ProgressIndicator': 'property real fromValue; property real toValue; property real value', 'ImageView': 'property int scalingMethod; property var imageSource',
  'StackLayout': 'property int orientation', 'StackLayoutProperties': 'property real spaceQuota', 'DockLayout': '', 'TapHandler': 'signal tapped(var event)', 'Shortcut': 'property string key',
+ 'Dialog': 'default property var content; property bool isOpen: false; signal opened(); signal closed(); function open() { if (!isOpen) { isOpen = true; opened() } } function close() { if (isOpen) { isOpen = false; closed() } }',
+ 'ImplicitAnimationController': 'property string propertyName', 'TranslateTransition': 'property var target; property real toX; property int duration; signal ended(); function stop() {} function play() { target.translationX = toX; ended() }',
  'Sheet': 'property var content; property bool peekEnabled; property bool isOpen: false; signal opened(); signal closed(); function open() { isOpen = true; opened() } function close() { isOpen = false; closed() }',
- 'ComponentDefinition': 'default property Component content; function createObject() { var o = content.createObject(null); if (!o) throw content.errorString(); return o }',
+ 'ComponentDefinition': 'default property Component content; function createObject(p) { var o = content.createObject(p || null); if (!o) throw content.errorString(); return o }',
  'ListView': 'property var dataModel; property list<QtObject> listItemComponents; property int scrollRole; property int shownRow: -1; function scrollToItem(p, a) { if (a === undefined) throw "enum"; shownRow = p[0] } signal triggered(var indexPath)',
  'ArrayDataModel': 'property var d: []; function clear() { d = [] } function append(x) { d.push(x) } function data(i) { return d[i[0]] } function size() { return d.length }',
  'ListItemComponent': 'default property Component content', 'StandardListItem': 'property string title; property string description; property string status',
@@ -44,7 +46,7 @@ def put(name, text, single=False):
     mod[m].append(('singleton ' if single else '') + f'{name} 1.0 {name}.qml')
 for n, b in {'XTs': 'property var color; property var fontWeight; property var fontSize; property var fontSizeValue; property var textAlign', 'XIn': 'property var submitKey', 'SystemXB': 'property string label'}.items(): put(n, b)
 for n, b in T.items(): put(n, b if n[:4] in ('Syst', 'File') else base + '\n' + b)
-for e in 'FontSize FontWeight HorizontalAlignment VerticalAlignment LayoutOrientation SubmitKey TextAlign ScalingMethod ScrollAnimation ScrollRole SystemUiResult FileType FilePickerMode TouchType FocusPolicy FocusAutoShow TitleBarKind DateTimePickerMode'.split():
+for e in 'FontSize FontWeight HorizontalAlignment VerticalAlignment LayoutOrientation SubmitKey TextAlign ScalingMethod ScrollAnimation ScrollRole SystemUiResult FileType FilePickerMode TouchType FocusPolicy FocusAutoShow TitleBarKind'.split():
     b = re.search(r'name: "bb::(?:cascades|system|cascades::pickers)::%s"(.*?)\n    }' % e, q, re.S).group(1)
     put(e, 'enum T { ' + ', '.join(sorted(set(re.findall(r'"(\w+)": -?\d+', b)))) + ' }')
 put('Color', 'function create(s, g, b, a) { if (a !== undefined) return "#80000000"; if (!/^#[0-9A-F]{6}$/i.test(s)) throw "color " + s; return s }', True)

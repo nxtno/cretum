@@ -306,7 +306,7 @@ function row(b) { return { id: b.id, title: b.cat, detail: b.note || '', amount:
 // The only place with colours. green is measured from the BlackBerry calendar; the text colours are darker
 // and quieter relatives of it, readable on white and on tiles (checked in test_logic.js).
 var COLORS = { ok: '#4F6A20', warn: '#775C23', bad: '#944C46', muted: '#606060', '': '#262626',
-  green: '#779933', button: '#779933', tile: '#F1F1ED', selected: '#DFE7CE', onSelected: '#3C4F1B', track: '#E6E6E0',
+  green: '#779933', panel: '#1C1C1C', onPanel: '#B0B0B0', onPanelOff: '#6A6A6A', onPanelGreen: '#A8CC5A', button: '#779933', tile: '#F1F1ED', selected: '#DFE7CE', onSelected: '#3C4F1B', track: '#E6E6E0',
   ringWarn: '#B8995A', ringBad: '#BD7A73' };
 function tile(units) { return units * 0.9; }   // one size for all tiles
 function ringColor(cls) { return cls === 'bad' ? COLORS.ringBad : (cls === 'warn' ? COLORS.ringWarn : COLORS.green); }
@@ -317,6 +317,15 @@ function item(title, value, cls, more) {
   return r;
 }
 
+// month for DatePanel.qml: 6 weeks from Monday, key 0 = place outside the month
+function monthGrid(ym) {
+  var y = Math.floor(ym / 100), m = ym % 100 - 1, lead = (new Date(y, m, 1).getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate(), t = todayKey(), out = [], i, d, k;
+  for (i = 0; i < 42; i++) {
+    d = i - lead + 1; k = d > 0 && d <= n ? ym * 100 + d : 0;
+    out.push({ key: k, text: k ? String(d) : '', open: k > 0 && k <= t, today: k === t });
+  }
+  return { title: ymName(ym), later: ym < ymOf(t), days: out };
+}
 function dayRows(k) {
   var out = [], s = sorted(), i;
   for (i = 0; i < s.length; i++) { if (s[i].d === k) { out.push(item(s[i].cat, eur(s[i].amt), '', { key: s[i].id, detail: s[i].note || '' })); } }

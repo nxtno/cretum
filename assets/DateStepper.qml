@@ -2,15 +2,15 @@ import bb.cascades 1.3
 import "logic.js" as Logic
 
 // The one control for dates in the whole app (day, week or month): the green text opens the
-// calendar wheel, the arrows go one step back or forward and sit on the side of the thumb.
+// black date panel, the arrows go one step back or forward and sit on the side of the thumb.
 // For left-handed people the whole row is mirrored: arrows at the left edge, date at the right edge.
 Container {
     id: stepper
-    property int current: 0      // day key shown first in the date page
-    property alias dates: datePage
+    property int current: 0      // day key shown first in the date panel
+    property variant panel: null // made when it is needed for the first time, so the app starts fast
     signal moved(int step)       // -1 = earlier, 1 = later
     signal picked(int day)
-    signal closed()              // the date page is gone, the page below can take the focus again
+    signal closed()              // the date panel is gone, the page below can take the focus again
 
     function show(title, info, nextAllowed, day) {
         titleLabel.text = title;
@@ -20,8 +20,26 @@ Container {
     }
 
     function choose() {
-        datePage.start(current);
-        dateSheet.open();
+        makePanel();
+        panel.show(current);
+    }
+
+    function makePanel() {
+        if (!panel) {
+            panel = panelDefinition.createObject(stepper);
+        }
+    }
+
+    // The finger comes from the right edge of the page, see SwipeArea.qml.
+    function pull(x) {
+        makePanel();
+        panel.pull(x, current);
+    }
+
+    function release(cancelled) {
+        if (panel) {
+            panel.release(cancelled);
+        }
     }
 
     horizontalAlignment: HorizontalAlignment.Fill
@@ -71,17 +89,11 @@ Container {
     }
 
     attachedObjects: [
-        Sheet {
-            id: dateSheet
-            peekEnabled: false
-            onClosed: stepper.closed()
-            content: DatePage {
-                id: datePage
-                onCancelled: dateSheet.close()
-                onPicked: {
-                    dateSheet.close();
-                    stepper.picked(day);
-                }
+        ComponentDefinition {
+            id: panelDefinition
+            DatePanel {
+                onPicked: stepper.picked(day)
+                onClosed: stepper.closed()
             }
         }
     ]

@@ -53,6 +53,9 @@ Page {
 
     SwipeArea {
         onSwiped: page.swiped(step)
+        edge: true
+        onPulled: stepper.pull(x)
+        onReleased: stepper.release(cancelled)
         Container {
             horizontalAlignment: HorizontalAlignment.Fill
             leftPadding: ui.du(3)

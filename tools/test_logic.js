@@ -67,6 +67,10 @@ assert.strictEqual(L.sunday().done, true); assert.strictEqual(L.state.months[202
 assert.strictEqual(L.overview().vorsatz, 'weniger Lieferdienst');
 L.window.KK_TODAY = '2027-01-17'; assert.strictEqual(L.overview().hint[0].title, 'Sonntags-Routine offen'); assert.strictEqual(L.overview().vorsatz, 'weniger Lieferdienst'); L.window.KK_TODAY = '2027-01-13';
 var W = L.state.wishes; L.state.wishes = [{ name: 'Lampe', price: 80, d: 20261201, status: '' }]; assert.ok(/^Warteliste/.test(L.overview().hint[0].title)); assert.strictEqual(L.overview().vorsatz, 'weniger Lieferdienst'); L.state.wishes = W;
+// date panel: January 2027 starts on a Friday, today is the 13th
+var G = L.monthGrid(202701); assert.strictEqual(G.days.length, 42); assert.strictEqual(G.days[3].key, 0); assert.strictEqual(G.days[4].key, 20270101); assert.ok(G.days[16].today && G.days[16].open && !G.days[17].open);
+assert.strictEqual(G.days[34].key, 20270131); assert.strictEqual(G.days[35].key, 0); assert.strictEqual(G.later, false); assert.strictEqual(L.monthGrid(202612).later, true);
+G = L.monthGrid(202608); assert.strictEqual(G.days[5].text, '1'); assert.strictEqual(G.days[35].text, '31'); assert.strictEqual(L.monthGrid(202802).days[29].text, '29');
 // month close
 L.closeMonth(202701, '100', 'gut'); assert.ok(L.monthView(202701).closed); assert.strictEqual(L.state.months[202701].snap.ok, true);
 assert.ok(/wieder öffnen/.test(L.saveBooking(0, '5', 'Kino', '', 20270113)));
@@ -80,5 +84,6 @@ function contrast(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0
 var C = L.COLORS;
 [['ok', 'tile'], ['warn', 'tile'], ['bad', 'tile'], ['muted', 'tile'], ['', 'tile'], ['onSelected', 'selected'], ['', 'selected']].forEach(function (p) {
   assert.ok(contrast(C[p[0]], C[p[1]]) >= 4.5, p.join(' on ') + ' ' + contrast(C[p[0]], C[p[1]])); });
+assert.ok(contrast(C.onPanel, C.panel) >= 4.5 && contrast(C.onPanelGreen, C.panel) >= 4.5 && contrast(C.onPanelOff, C.panel) >= 3);
 assert.ok(contrast('#FFFFFF', C.button) >= 3);  // only bold text assert.ok(contrast('#FFFFFF', C.ok) >= 4.5);
 console.log('logic.js: alle Tests OK');
