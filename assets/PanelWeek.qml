@@ -6,7 +6,7 @@ Container {
     signal tapped(int key)
 
     horizontalAlignment: HorizontalAlignment.Fill
-    layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+    layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
     PanelDay { onTapped: week.tapped(key) }
     PanelDay { onTapped: week.tapped(key) }
     PanelDay { onTapped: week.tapped(key) }

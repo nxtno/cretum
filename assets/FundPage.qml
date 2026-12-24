@@ -28,13 +28,13 @@ Page {
     }
 
     titleBar: TitleBar {
-        title: "Notgroschen"
+        title: Logic.text("Notgroschen", device.lang)
         dismissAction: ActionItem {
-            title: "Abbrechen"
+            title: Logic.text("Abbrechen", device.lang)
             onTriggered: page.cancelled()
         }
         acceptAction: ActionItem {
-            title: "Speichern"
+            title: Logic.text("Speichern", device.lang)
             onTriggered: page.save()
         }
     }
@@ -47,25 +47,26 @@ Page {
             topPadding: ui.du(2)
             bottomPadding: ui.du(3)
 
-            Label {
+            TextLabel {
                 id: hint
                 textStyle.fontSize: FontSize.Large
                 visible: text != ""
                 multiline: true
                 textStyle.color: Color.create(Logic.color("bad", device.dark))
             }
-            SectionTitle { title: "Ziel in Monatsausgaben" }
+            SectionTitle { title: Logic.text("Ziel in Monatsausgaben", device.lang) }
             TextField {
+                textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
                 id: count
-                hintText: "z. B. 3"
+                hintText: Logic.text("z. B. 3", device.lang)
                 inputMode: TextFieldInputMode.NumbersAndPunctuation
                 textStyle.fontSize: FontSize.Large
                 input.submitKey: SubmitKey.Done
                 onTextChanging: page.monthsText = text
             }
-            Label {
+            TextLabel {
                 multiline: true
-                text: "Eine Monatsausgabe ist dein Netto mal die Anteile von Fixkosten, Jahreskosten und Alltag. Der Stand kommt aus deinen Buchungen auf das Pocket Notgroschen. Hast du unter Wohlstand einen festen Stand eingetragen, gilt dieser."
+                text: Logic.text("Eine Monatsausgabe ist dein Netto mal die Anteile von Fixkosten, Jahreskosten und Alltag. Der Stand kommt aus deinen Buchungen auf das Pocket Notgroschen. Hast du unter Wohlstand einen festen Stand eingetragen, gilt dieser.", device.lang)
                 textStyle.fontSize: FontSize.Small
                 textStyle.color: Color.create(Logic.color("muted", device.dark))
             }

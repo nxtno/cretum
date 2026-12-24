@@ -35,7 +35,7 @@ Page {
         refresh();
     }
 
-    titleBar: TitleBar { title: "Jahresrückblick" }
+    titleBar: TitleBar { title: Logic.text("Jahresrückblick", device.lang) }
 
     SwipeArea {
         id: area
@@ -53,9 +53,9 @@ Page {
         SegmentedControl {
             id: segments
             horizontalAlignment: HorizontalAlignment.Fill
-            Option { text: "Monate" }
-            Option { text: "Pockets" }
-            Option { text: "Kategorien" }
+            Option { text: Logic.text("Monate", device.lang) }
+            Option { text: Logic.text("Pockets", device.lang) }
+            Option { text: Logic.text("Kategorien", device.lang) }
         }
         Container {
             visible: segments.selectedIndex == 0
@@ -64,11 +64,11 @@ Page {
             ColumnChart { id: months }
             Container {
                 topMargin: ui.du(1)
-                layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                LegendItem { text: "ausgegeben"; color: Logic.color("green", device.dark) }
-                LegendItem { text: "gespart"; color: Logic.color("saved", device.dark) }
-                LegendItem { text: "eingenommen"; color: Logic.color("", device.dark); line: true }
-                LegendItem { id: tooMuch; text: "zu viel ausgegeben"; color: Logic.color("ringBad", device.dark) }
+                layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
+                LegendItem { text: Logic.text("ausgegeben", device.lang); color: Logic.color("green", device.dark) }
+                LegendItem { text: Logic.text("gespart", device.lang); color: Logic.color("saved", device.dark) }
+                LegendItem { text: Logic.text("eingenommen", device.lang); color: Logic.color("", device.dark); line: true }
+                LegendItem { id: tooMuch; text: Logic.text("zu viel ausgegeben", device.lang); color: Logic.color("ringBad", device.dark) }
             }
             RowList { id: facts }
         }
@@ -83,9 +83,9 @@ Page {
             topMargin: ui.du(2)
             horizontalAlignment: HorizontalAlignment.Fill
             BarList { id: categories }
-            Label {
+            TextLabel {
                 id: noCategories
-                text: "Keine Ausgaben in diesem Jahr."
+                text: Logic.text("Keine Ausgaben in diesem Jahr.", device.lang)
                 textStyle.fontSize: FontSize.Medium
                 textStyle.color: Color.create(Logic.color("muted", device.dark))
             }

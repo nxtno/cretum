@@ -28,13 +28,13 @@ Page {
     }
 
     titleBar: TitleBar {
-        title: "Regeln der Warteliste"
+        title: Logic.text("Regeln der Warteliste", device.lang)
         dismissAction: ActionItem {
-            title: "Abbrechen"
+            title: Logic.text("Abbrechen", device.lang)
             onTriggered: page.cancelled()
         }
         acceptAction: ActionItem {
-            title: "Speichern"
+            title: Logic.text("Speichern", device.lang)
             onTriggered: page.save()
         }
     }
@@ -44,8 +44,9 @@ Page {
         leftPadding: ui.du(3)
         rightPadding: ui.du(3)
 
-        SectionTitle { title: "Wartezeit in Tagen"; topPadding: ui.du(3) }
+        SectionTitle { title: Logic.text("Wartezeit in Tagen", device.lang); topPadding: ui.du(3) }
         TextField {
+            textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
             id: days
             inputMode: TextFieldInputMode.NumbersAndPunctuation
             textStyle.fontSize: FontSize.Large
@@ -55,15 +56,16 @@ Page {
             }
             onTextChanging: page.daysText = text
         }
-        SectionTitle { title: "Gilt ab diesem Preis" }
+        SectionTitle { title: Logic.text("Gilt ab diesem Preis", device.lang) }
         TextField {
+            textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
             id: limit
             inputMode: TextFieldInputMode.NumbersAndPunctuation
             textStyle.fontSize: FontSize.Large
             input.submitKey: SubmitKey.Done
             onTextChanging: page.limitText = text
         }
-        Label {
+        TextLabel {
             id: hint
             visible: text != ""
             multiline: true

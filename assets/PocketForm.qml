@@ -56,13 +56,13 @@ Page {
     }
 
     titleBar: TitleBar {
-        title: page.pocket == "" ? "Neues Pocket" : page.pocket
+        title: page.pocket == "" ? Logic.text("Neues Pocket", device.lang) : Logic.text(page.pocket, device.lang)
         dismissAction: ActionItem {
-            title: "Abbrechen"
+            title: Logic.text("Abbrechen", device.lang)
             onTriggered: page.cancelled()
         }
         acceptAction: ActionItem {
-            title: "Speichern"
+            title: Logic.text("Speichern", device.lang)
             onTriggered: page.save()
         }
     }
@@ -75,7 +75,7 @@ Page {
             topPadding: ui.du(2)
             bottomPadding: ui.du(3)
 
-            Label {
+            TextLabel {
                 id: hint
                 textStyle.fontSize: FontSize.Large
                 visible: text != ""
@@ -83,9 +83,10 @@ Page {
                 textStyle.color: Color.create(Logic.color("bad", device.dark))
             }
             TextField {
+                textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
                 id: nameField
                 visible: page.own
-                hintText: "Name, z. B. Werkstatt"
+                hintText: Logic.text("Name, z. B. Werkstatt", device.lang)
                 maximumLength: 18
                 textStyle.fontSize: FontSize.Large
                 input {
@@ -94,10 +95,11 @@ Page {
                 }
                 onTextChanging: page.nameText = text
             }
-            SectionTitle { title: "Prozent vom Netto" }
+            SectionTitle { title: Logic.text("Prozent vom Netto", device.lang) }
             TextField {
+                textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
                 id: share
-                hintText: "z. B. 5"
+                hintText: Logic.text("z. B. 5", device.lang)
                 inputMode: TextFieldInputMode.NumbersAndPunctuation
                 textStyle.fontSize: FontSize.Large
                 input {
@@ -109,10 +111,11 @@ Page {
                     page.update();
                 }
             }
-            SectionTitle { title: "Prozent der Extras (Bonus, Verkauf)" }
+            SectionTitle { title: Logic.text("Prozent der Extras (Bonus, Verkauf)", device.lang) }
             TextField {
+                textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
                 id: extra
-                hintText: "z. B. 0"
+                hintText: Logic.text("z. B. 0", device.lang)
                 inputMode: TextFieldInputMode.NumbersAndPunctuation
                 textStyle.fontSize: FontSize.Large
                 input.submitKey: SubmitKey.Done
@@ -121,19 +124,19 @@ Page {
                     page.update();
                 }
             }
-            Label {
+            TextLabel {
                 topMargin: ui.du(3)
                 multiline: true
-                text: "Der Anteil kommt aus dem Pocket Alltag."
+                text: Logic.text("Der Anteil kommt aus dem Pocket Alltag.", device.lang)
                 textStyle.fontSize: FontSize.Medium
                 textStyle.color: Color.create(Logic.color("muted", device.dark))
             }
-            Label {
+            TextLabel {
                 id: netLine
                 multiline: true
                 textStyle.fontSize: FontSize.Medium
             }
-            Label {
+            TextLabel {
                 id: extraLine
                 multiline: true
                 textStyle.fontSize: FontSize.Medium
@@ -141,7 +144,7 @@ Page {
             FlatButton {
                 visible: page.own && page.pocket != ""
                 topMargin: ui.du(3)
-                text: "Pocket löschen"
+                text: Logic.text("Pocket löschen", device.lang)
                 danger: true
                 onClicked: page.finish(Logic.deletePocket(page.pocket), "")
             }

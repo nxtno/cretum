@@ -52,13 +52,13 @@ Page {
     }
 
     titleBar: TitleBar {
-        title: page.debtId ? "Schuld ändern" : "Neue Schuld"
+        title: page.debtId ? Logic.text("Schuld ändern", device.lang) : Logic.text("Neue Schuld", device.lang)
         dismissAction: ActionItem {
-            title: "Abbrechen"
+            title: Logic.text("Abbrechen", device.lang)
             onTriggered: page.cancelled()
         }
         acceptAction: ActionItem {
-            title: "Speichern"
+            title: Logic.text("Speichern", device.lang)
             onTriggered: page.save()
         }
     }
@@ -71,7 +71,7 @@ Page {
             topPadding: ui.du(2)
             bottomPadding: ui.du(3)
 
-            Label {
+            TextLabel {
                 id: hint
                 textStyle.fontSize: FontSize.Large
                 visible: text != ""
@@ -79,8 +79,9 @@ Page {
                 textStyle.color: Color.create(Logic.color("bad", device.dark))
             }
             TextField {
+                textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
                 id: name
-                hintText: "Bei wem, z. B. Bank"
+                hintText: Logic.text("Bei wem, z. B. Bank", device.lang)
                 textStyle.fontSize: FontSize.Large
                 input {
                     submitKey: SubmitKey.Next
@@ -91,10 +92,11 @@ Page {
                     page.update();
                 }
             }
-            SectionTitle { title: "Noch offen" }
+            SectionTitle { title: Logic.text("Noch offen", device.lang) }
             TextField {
+                textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
                 id: rest
-                hintText: "z. B. 500"
+                hintText: Logic.text("z. B. 500", device.lang)
                 inputMode: TextFieldInputMode.NumbersAndPunctuation
                 textStyle.fontSize: FontSize.Large
                 input {
@@ -106,10 +108,11 @@ Page {
                     page.update();
                 }
             }
-            SectionTitle { title: "Rate pro Monat" }
+            SectionTitle { title: Logic.text("Rate pro Monat", device.lang) }
             TextField {
+                textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
                 id: rate
-                hintText: "z. B. 40"
+                hintText: Logic.text("z. B. 40", device.lang)
                 inputMode: TextFieldInputMode.NumbersAndPunctuation
                 textStyle.fontSize: FontSize.Large
                 input {
@@ -121,10 +124,11 @@ Page {
                     page.update();
                 }
             }
-            SectionTitle { title: "Zins pro Jahr in Prozent" }
+            SectionTitle { title: Logic.text("Zins pro Jahr in Prozent", device.lang) }
             TextField {
+                textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
                 id: interest
-                hintText: "leer = ohne Zins"
+                hintText: Logic.text("leer = ohne Zins", device.lang)
                 inputMode: TextFieldInputMode.NumbersAndPunctuation
                 textStyle.fontSize: FontSize.Large
                 input.submitKey: SubmitKey.Done
@@ -133,7 +137,7 @@ Page {
                     page.update();
                 }
             }
-            Label {
+            TextLabel {
                 id: info
                 multiline: true
                 textStyle.fontSize: FontSize.Small
@@ -142,7 +146,7 @@ Page {
             FlatButton {
                 visible: page.debtId !== 0
                 topMargin: ui.du(3)
-                text: "Löschen"
+                text: Logic.text("Löschen", device.lang)
                 danger: true
                 onClicked: page.finish(Logic.deleteDebt(page.debtId))
             }

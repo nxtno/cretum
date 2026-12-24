@@ -22,27 +22,27 @@ Page {
     function ask(path) {
         var text = storage.loadFile(path), count = Logic.backupInfo(text);
         if (count < 0) {
-            message = "Das ist keine Kakeibo-Sicherung.";
+            message = Logic.text("Das ist keine Kakeibo-Sicherung.", device.lang);
             return;
         }
         pending = text;
-        dialog.body = "Gefunden: " + count + " Buchungen. Die Daten in dieser App werden ersetzt.";
+        dialog.body = Logic.T("Gefunden: {0} Buchungen. Die Daten in dieser App werden ersetzt.", count);
         dialog.show();
     }
 
     function apply() {
         // the old data stays available in the app's own folder
         if (!storage.save("private", "vor-import.json", Logic.stateJson())) {
-            message = "Speichern ging nicht. Es wurde nichts geändert.";
+            message = Logic.text("Speichern ging nicht. Es wurde nichts geändert.", device.lang);
             return;
         }
         Logic.importState(pending);
         pending = "";
-        message = "Sicherung geladen.";
+        message = Logic.text("Sicherung geladen.", device.lang);
         imported();
     }
 
-    titleBar: TitleBar { title: "Sicherung" }
+    titleBar: TitleBar { title: Logic.text("Sicherung", device.lang) }
 
     ScrollView {
         SwipeArea {
@@ -52,27 +52,27 @@ Page {
             rightPadding: ui.du(3)
             topPadding: ui.du(3)
 
-            Label {
+            TextLabel {
                 textStyle.fontSize: FontSize.Medium
                 multiline: true
-                text: "Öffne die bisherige Kakeibo-App, speichere dort eine Sicherung und lade sie hier."
+                text: Logic.text("Öffne die bisherige Kakeibo-App, speichere dort eine Sicherung und lade sie hier.", device.lang)
             }
             FlatButton {
-                text: "Sicherung laden"
+                text: Logic.text("Sicherung laden", device.lang)
                 topMargin: ui.du(3)
                 onClicked: picker.open()
             }
             FlatButton {
                 id: saveButton
                 topMargin: ui.du(2)
-                text: "Jetzt sichern"
+                text: Logic.text("Jetzt sichern", device.lang)
                 onClicked: {
                     var name = "kakeibo-nativ-" + Logic.fileDate() + ".json";
                     var ok = storage.save("shared", name, Logic.stateJson());
-                    page.message = ok ? "Gespeichert: documents/Kakeibo-Kompass/" + name : "Speichern ging nicht.";
+                    page.message = ok ? Logic.T("Gespeichert: {0}", "documents/Kakeibo-Kompass/" + name) : Logic.text("Speichern ging nicht.", device.lang);
                 }
             }
-            Label {
+            TextLabel {
                 id: result
                 textStyle.fontSize: FontSize.Medium
                 multiline: true
@@ -84,7 +84,7 @@ Page {
     attachedObjects: [
         FilePicker {
             id: picker
-            title: "Sicherung wählen"
+            title: Logic.text("Sicherung wählen", device.lang)
             type: FileType.Other
             mode: FilePickerMode.Picker
             filter: ["*.json"]
@@ -93,9 +93,9 @@ Page {
         },
         SystemDialog {
             id: dialog
-            title: "Sicherung laden?"
-            confirmButton.label: "Ersetzen"
-            cancelButton.label: "Abbrechen"
+            title: Logic.text("Sicherung laden?", device.lang)
+            confirmButton.label: Logic.text("Ersetzen", device.lang)
+            cancelButton.label: Logic.text("Abbrechen", device.lang)
             onFinished: {
                 if (value == SystemUiResult.ConfirmButtonSelection) {
                     page.apply();

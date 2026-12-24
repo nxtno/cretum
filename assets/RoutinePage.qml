@@ -95,14 +95,14 @@ Page {
         }
         emptyDay = day;
         dayDialog.title = Logic.dayLabel(day);
-        dayDialog.customButton.label = Logic.state.noSpend[day] ? "Markierung löschen" : "Nichts ausgegeben";
+        dayDialog.customButton.label = Logic.state.noSpend[day] ? Logic.text("Markierung löschen", device.lang) : Logic.text("Nichts ausgegeben", device.lang);
         dayDialog.show();
     }
 
     titleBar: TitleBar {
-        title: "Schritt " + page.step + " von 5"
+        title: Logic.text("Schritt {0} von 5", device.lang).replace("{0}", page.step)
         dismissAction: ActionItem {
-            title: page.step == 1 ? "Abbrechen" : "Zurück"
+            title: page.step == 1 ? Logic.text("Abbrechen", device.lang) : Logic.text("Zurück", device.lang)
             onTriggered: {
                 if (page.step == 1) {
                     page.cancelled();
@@ -112,7 +112,7 @@ Page {
             }
         }
         acceptAction: ActionItem {
-            title: page.step == 5 ? "Fertig" : "Weiter"
+            title: page.step == 5 ? Logic.text("Fertig", device.lang) : Logic.text("Weiter", device.lang)
             onTriggered: page.next()
         }
     }
@@ -126,12 +126,12 @@ Page {
             topPadding: ui.du(2)
             bottomPadding: ui.du(4)
 
-            Label {
+            TextLabel {
                 text: Logic.STEPS[page.step - 1]
                 textStyle.fontSize: FontSize.Large
                 textStyle.fontWeight: FontWeight.W500
             }
-            Label {
+            TextLabel {
                 id: hint
                 textStyle.fontSize: FontSize.Medium
                 visible: text != ""
@@ -142,7 +142,7 @@ Page {
             Container {
                 visible: page.step == 1
                 horizontalAlignment: HorizontalAlignment.Fill
-                Label { id: daysText; textStyle.fontSize: FontSize.Medium; multiline: true }
+                TextLabel { id: daysText; textStyle.fontSize: FontSize.Medium; multiline: true }
                 WeekGrid {
                     id: days
                     onTapped: page.openDay(key)
@@ -156,16 +156,16 @@ Page {
             Container {
                 visible: page.step == 2
                 horizontalAlignment: HorizontalAlignment.Fill
-                Label {
+                TextLabel {
                     textStyle.fontSize: FontSize.Medium
                     multiline: true
-                    text: "Ist das Gehalt da? Gab es Extras wie Bonus, Erstattung oder Verkauf?"
+                    text: Logic.text("Ist das Gehalt da? Gab es Extras wie Bonus, Erstattung oder Verkauf?", device.lang)
                     textStyle.color: Color.create(Logic.color("muted", device.dark))
                 }
                 RowList { id: incomeHead }
-                Label { id: incomeText; textStyle.fontSize: FontSize.Medium; visible: text != ""; multiline: true; textStyle.color: Color.create(Logic.color("muted", device.dark)) }
+                TextLabel { id: incomeText; textStyle.fontSize: FontSize.Medium; visible: text != ""; multiline: true; textStyle.color: Color.create(Logic.color("muted", device.dark)) }
                 FlatButton {
-                    text: "Einnahme eintragen"
+                    text: Logic.text("Einnahme eintragen", device.lang)
                     onClicked: page.editIncome(0)
                 }
                 RowList { id: incomes; onTapped: page.editIncome(key) }
@@ -174,22 +174,23 @@ Page {
             Container {
                 visible: page.step == 3
                 horizontalAlignment: HorizontalAlignment.Fill
-                Label {
+                TextLabel {
                     textStyle.fontSize: FontSize.Medium
                     multiline: true
-                    text: "Schau in die Bank-App und tippe den Kontostand des Hauptkontos ein."
+                    text: Logic.text("Schau in die Bank-App und tippe den Kontostand des Hauptkontos ein.", device.lang)
                     textStyle.color: Color.create(Logic.color("muted", device.dark))
                 }
-                Label { id: balanceLast; textStyle.fontSize: FontSize.Medium; multiline: true }
+                TextLabel { id: balanceLast; textStyle.fontSize: FontSize.Medium; multiline: true }
                 TextField {
+                    textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
                     id: balance
-                    hintText: "Kontostand, z. B. 512,30"
+                    hintText: Logic.text("Kontostand, z. B. 512,30", device.lang)
                     textStyle.fontSize: FontSize.XLarge
                     input.submitKey: SubmitKey.Done
                     onTextChanging: page.balanceText = text
                 }
-                Label {
-                    text: "Wird mit „Weiter“ gespeichert."
+                TextLabel {
+                    text: Logic.text("Wird mit „Weiter“ gespeichert.", device.lang)
                     textStyle.fontSize: FontSize.Small
                     textStyle.color: Color.create(Logic.color("muted", device.dark))
                 }
@@ -200,35 +201,37 @@ Page {
                 visible: page.step == 4
                 horizontalAlignment: HorizontalAlignment.Fill
                 RowList { id: weekSums }
-                SectionTitle { title: "Status" }
+                SectionTitle { title: Logic.text("Status", device.lang) }
                 RowList { id: weekStatus }
-                SectionTitle { title: "Wofür ging das Geld diese Woche?" }
+                SectionTitle { title: Logic.text("Wofür ging das Geld diese Woche?", device.lang) }
                 RowList { id: weekPillars }
             }
 
             Container {
                 visible: page.step == 5
                 horizontalAlignment: HorizontalAlignment.Fill
-                SectionTitle { title: "1. Wie viel Geld habe ich?" }
+                SectionTitle { title: Logic.text("1. Wie viel Geld habe ich?", device.lang) }
                 RowList { id: have }
-                SectionTitle { title: "2. Wie viel möchte ich sparen?" }
+                SectionTitle { title: Logic.text("2. Wie viel möchte ich sparen?", device.lang) }
                 TextField {
+                    textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
                     id: goal
                     textStyle.fontSize: FontSize.Medium
-                    hintText: "Sparziel im Monat"
+                    hintText: Logic.text("Sparziel im Monat", device.lang)
                     input.submitKey: SubmitKey.Done
                     onTextChanging: page.goalText = text
                 }
                 RowList { id: saved }
-                SectionTitle { title: "3. Wie viel gebe ich aus?" }
+                SectionTitle { title: Logic.text("3. Wie viel gebe ich aus?", device.lang) }
                 RowList { id: spent }
-                SectionTitle { title: "4. Wie kann ich mich verbessern?" }
+                SectionTitle { title: Logic.text("4. Wie kann ich mich verbessern?", device.lang) }
                 RowList { id: better }
                 TextField {
+                    textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
                     id: vorsatz
                     textStyle.fontSize: FontSize.Medium
                     topMargin: ui.du(1)
-                    hintText: "Vorsatz für die nächste Woche"
+                    hintText: Logic.text("Vorsatz für die nächste Woche", device.lang)
                     input.submitKey: SubmitKey.Done
                     onTextChanging: page.vorsatzText = text
                 }
@@ -239,9 +242,9 @@ Page {
     attachedObjects: [
         SystemDialog {
             id: dayDialog
-            body: "An diesem Tag ist noch nichts gebucht."
-            confirmButton.label: "Buchen"
-            cancelButton.label: "Abbrechen"
+            body: Logic.text("An diesem Tag ist noch nichts gebucht.", device.lang)
+            confirmButton.label: Logic.text("Buchen", device.lang)
+            cancelButton.label: Logic.text("Abbrechen", device.lang)
             onFinished: {
                 if (value == SystemUiResult.ConfirmButtonSelection) {
                     page.bookDay(page.emptyDay);

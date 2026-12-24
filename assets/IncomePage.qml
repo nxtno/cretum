@@ -46,13 +46,13 @@ Page {
     }
 
     titleBar: TitleBar {
-        title: page.incomeId ? "Einnahme ändern" : "Neue Einnahme"
+        title: page.incomeId ? Logic.text("Einnahme ändern", device.lang) : Logic.text("Neue Einnahme", device.lang)
         dismissAction: ActionItem {
-            title: "Abbrechen"
+            title: Logic.text("Abbrechen", device.lang)
             onTriggered: page.cancelled()
         }
         acceptAction: ActionItem {
-            title: "Speichern"
+            title: Logic.text("Speichern", device.lang)
             onTriggered: page.finish(Logic.saveIncome(page.incomeId, page.amountText, page.kind, page.noteText, page.day))
         }
     }
@@ -66,13 +66,15 @@ Page {
             bottomPadding: ui.du(3)
 
             TextField {
+
+                textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
                 id: amount
-                hintText: "Betrag"
+                hintText: Logic.text("Betrag", device.lang)
                 textStyle.fontSize: FontSize.XLarge
                 input.submitKey: SubmitKey.Done
                 onTextChanging: page.amountText = text
             }
-            Label {
+            TextLabel {
                 id: hint
                 textStyle.fontSize: FontSize.Large
                 visible: text != ""
@@ -96,17 +98,18 @@ Page {
                 }
             }
             TextField {
+                textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
                 id: note
                 textStyle.fontSize: FontSize.Large
                 topMargin: ui.du(3)
-                hintText: "Notiz (optional)"
+                hintText: Logic.text("Notiz (optional)", device.lang)
                 input.submitKey: SubmitKey.Done
                 onTextChanging: page.noteText = text
             }
             FlatButton {
                 visible: page.incomeId !== 0
                 topMargin: ui.du(3)
-                text: "Löschen"
+                text: Logic.text("Löschen", device.lang)
                 danger: true
                 onClicked: page.finish(Logic.deleteIncome(page.incomeId))
             }

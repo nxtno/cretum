@@ -18,7 +18,7 @@ Container {
 
     layoutProperties: StackLayoutProperties { spaceQuota: 1 }
 
-    Label {
+    TextLabel {
         id: nameLabel
         horizontalAlignment: HorizontalAlignment.Center
         textStyle.fontSize: FontSize.Small
@@ -33,7 +33,7 @@ Container {
         layout: DockLayout {}
 
         Container {   // thin line between the days
-            horizontalAlignment: HorizontalAlignment.Left
+            horizontalAlignment: device.rtl ? HorizontalAlignment.Right : HorizontalAlignment.Left
             verticalAlignment: VerticalAlignment.Center
             preferredWidth: 2
             preferredHeight: ui.du(6)
@@ -43,7 +43,7 @@ Container {
         Container {
             horizontalAlignment: HorizontalAlignment.Center
             verticalAlignment: VerticalAlignment.Center
-            Label {
+            TextLabel {
                 id: dayLabel
                 horizontalAlignment: HorizontalAlignment.Center
                 bottomMargin: 0
@@ -51,7 +51,7 @@ Container {
                 textStyle.fontWeight: FontWeight.W300
                 textStyle.color: Color.create(tile.textColor)
             }
-            Label {
+            TextLabel {
                 id: amountLabel
                 horizontalAlignment: HorizontalAlignment.Center
                 topMargin: 0

@@ -28,7 +28,7 @@ Page {
         stepper.show(m.title, m.info, next, month < now ? month * 100 + 1 : Logic.todayKey());
         stepper.backAllowed = filter.period != 2;
         activeRow.visible = m.active != "";
-        activeLabel.text = "Filter: " + m.active;
+        activeLabel.text = Logic.T("Filter: {0}", m.active);
         rows.clear();
         for (var i = 0; i < m.rows.length; i++) {
             rows.append(m.rows[i]);
@@ -57,7 +57,7 @@ Page {
         refresh();
     }
 
-    titleBar: TitleBar { title: "Buchungen" }
+    titleBar: TitleBar { title: Logic.text("Buchungen", device.lang) }
 
     actionBarVisibility: ChromeVisibility.Hidden    // see BottomBar.qml
 
@@ -94,7 +94,7 @@ Page {
                         id: activeRow
                         horizontalAlignment: HorizontalAlignment.Fill
                         layout: StackLayout { orientation: device.leftHanded ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
-                        Label {
+                        TextLabel {
                             id: activeLabel
                             verticalAlignment: VerticalAlignment.Center
                             layoutProperties: StackLayoutProperties { spaceQuota: 1 }
@@ -102,7 +102,7 @@ Page {
                             textStyle.color: Color.create(Logic.color("warn", device.dark))
                         }
                         Button {
-                            text: "Entfernen"
+                            text: Logic.text("Entfernen", device.lang)
                             preferredWidth: ui.du(24)
                             onClicked: page.setFilter(Logic.makeFilter("", "", 0, page.filter.period, 0))
                         }

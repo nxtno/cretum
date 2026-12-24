@@ -20,17 +20,17 @@ Page {
         empty.visible = w.rows.length == 0;
     }
 
-    titleBar: TitleBar { title: "Warteliste" }
+    titleBar: TitleBar { title: Logic.text("Warteliste", device.lang) }
 
     actions: [
         ActionItem {
-            title: "Neuer Wunsch"
+            title: Logic.text("Neuer Wunsch", device.lang)
             imageSource: "asset:///images/ic_add.png"
             ActionBar.placement: ActionBarPlacement.OnBar
             onTriggered: page.edit(0)
         },
         ActionItem {
-            title: "Regeln"
+            title: Logic.text("Regeln", device.lang)
             imageSource: "asset:///images/ic_edit.png"
             ActionBar.placement: ActionBarPlacement.OnBar
             onTriggered: page.rules()
@@ -46,17 +46,17 @@ Page {
             bottomPadding: ui.du(3)
 
             RowList { id: facts }
-            Label {
+            TextLabel {
                 id: rule
                 multiline: true
                 textStyle.fontSize: FontSize.Small
                 textStyle.color: Color.create(Logic.color("muted", device.dark))
             }
-            SectionTitle { title: "Wünsche" }
-            Label {
+            SectionTitle { title: Logic.text("Wünsche", device.lang) }
+            TextLabel {
                 id: empty
                 multiline: true
-                text: "Keine Wünsche. Gut so."
+                text: Logic.text("Keine Wünsche. Gut so.", device.lang)
                 textStyle.fontSize: FontSize.Medium
                 textStyle.color: Color.create(Logic.color("muted", device.dark))
             }

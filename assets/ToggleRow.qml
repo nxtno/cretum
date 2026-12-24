@@ -7,9 +7,9 @@ Container {
 
     horizontalAlignment: HorizontalAlignment.Fill
     topMargin: ui.du(2)
-    layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+    layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
 
-    Label {
+    TextLabel {
         id: label
         multiline: true
         verticalAlignment: VerticalAlignment.Center

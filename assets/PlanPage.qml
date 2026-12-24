@@ -35,13 +35,13 @@ Page {
     }
 
     titleBar: TitleBar {
-        title: "Annahmen"
+        title: Logic.text("Annahmen", device.lang)
         dismissAction: ActionItem {
-            title: "Abbrechen"
+            title: Logic.text("Abbrechen", device.lang)
             onTriggered: page.cancelled()
         }
         acceptAction: ActionItem {
-            title: "Speichern"
+            title: Logic.text("Speichern", device.lang)
             onTriggered: page.save()
         }
     }
@@ -54,17 +54,18 @@ Page {
             topPadding: ui.du(2)
             bottomPadding: ui.du(3)
 
-            Label {
+            TextLabel {
                 id: hint
                 textStyle.fontSize: FontSize.Large
                 visible: text != ""
                 multiline: true
                 textStyle.color: Color.create(Logic.color("bad", device.dark))
             }
-            SectionTitle { title: "Rendite pro Jahr in Prozent" }
+            SectionTitle { title: Logic.text("Rendite pro Jahr in Prozent", device.lang) }
             TextField {
+                textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
                 id: profit
-                hintText: "z. B. 5"
+                hintText: Logic.text("z. B. 5", device.lang)
                 inputMode: TextFieldInputMode.NumbersAndPunctuation
                 textStyle.fontSize: FontSize.Large
                 input {
@@ -73,10 +74,11 @@ Page {
                 }
                 onTextChanging: page.profitText = text
             }
-            SectionTitle { title: "Entnahme pro Jahr in Prozent" }
+            SectionTitle { title: Logic.text("Entnahme pro Jahr in Prozent", device.lang) }
             TextField {
+                textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
                 id: payout
-                hintText: "z. B. 4"
+                hintText: Logic.text("z. B. 4", device.lang)
                 inputMode: TextFieldInputMode.NumbersAndPunctuation
                 textStyle.fontSize: FontSize.Large
                 input {
@@ -85,18 +87,19 @@ Page {
                 }
                 onTextChanging: page.payoutText = text
             }
-            SectionTitle { title: "Jahresausgaben" }
+            SectionTitle { title: Logic.text("Jahresausgaben", device.lang) }
             TextField {
+                textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
                 id: year
-                hintText: "leer = aus deinen Pockets"
+                hintText: Logic.text("leer = aus deinen Pockets", device.lang)
                 inputMode: TextFieldInputMode.NumbersAndPunctuation
                 textStyle.fontSize: FontSize.Large
                 input.submitKey: SubmitKey.Done
                 onTextChanging: page.yearText = text
             }
-            Label {
+            TextLabel {
                 multiline: true
-                text: "Freiheitszahl = Jahresausgaben geteilt durch die Entnahme. Alles ist eine grobe Schätzung ohne Steuern und Inflation."
+                text: Logic.text("Freiheitszahl = Jahresausgaben geteilt durch die Entnahme. Alles ist eine grobe Schätzung ohne Steuern und Inflation.", device.lang)
                 textStyle.fontSize: FontSize.Small
                 textStyle.color: Color.create(Logic.color("muted", device.dark))
             }

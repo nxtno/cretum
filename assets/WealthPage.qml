@@ -40,7 +40,7 @@ Page {
         refresh();
     }
 
-    titleBar: TitleBar { title: "Wohlstand" }
+    titleBar: TitleBar { title: Logic.text("Wohlstand", device.lang) }
 
     function showMiles() {
         miles.body = milesText;
@@ -50,7 +50,7 @@ Page {
     actions: [
         // one item that changes with the segment
         ActionItem {
-            title: page.segment == 2 ? "Neue Einzahlung" : (page.segment == 3 ? "Annahmen" : "Meilensteine")
+            title: page.segment == 2 ? Logic.text("Neue Einzahlung", device.lang) : (page.segment == 3 ? Logic.text("Annahmen", device.lang) : Logic.text("Meilensteine", device.lang))
             imageSource: page.segment == 2 ? "asset:///images/ic_add.png" : (page.segment == 3 ? "asset:///images/ic_edit.png" : "asset:///images/ic_goals.png")
             ActionBar.placement: ActionBarPlacement.OnBar
             onTriggered: {
@@ -76,10 +76,10 @@ Page {
         SegmentedControl {
             id: segments
             horizontalAlignment: HorizontalAlignment.Fill
-            Option { text: "Stand" }
-            Option { text: "Anlagen" }
-            Option { text: "Einzahlungen" }
-            Option { text: "Freiheit" }
+            Option { text: Logic.text("Stand", device.lang) }
+            Option { text: Logic.text("Anlagen", device.lang) }
+            Option { text: Logic.text("Einzahlungen", device.lang) }
+            Option { text: Logic.text("Freiheit", device.lang) }
         }
         ScrollView {
             visible: segments.selectedIndex == 0
@@ -93,7 +93,7 @@ Page {
                 }
                 SectionTitle {
                     id: historyTitle
-                    title: "Nettovermögen im Verlauf"
+                    title: Logic.text("Nettovermögen im Verlauf", device.lang)
                 }
                 BarList {
                     id: history
@@ -154,7 +154,7 @@ Page {
                     }
                 }
                 SectionTitle {
-                    title: "Was wäre, wenn"
+                    title: Logic.text("Was wäre, wenn", device.lang)
                 }
                 BarList {
                     id: scenes
@@ -167,9 +167,9 @@ Page {
     attachedObjects: [
         SystemDialog {
             id: miles
-            title: "Meilensteine"
-            confirmButton.label: "Annahmen"
-            cancelButton.label: "Schließen"
+            title: Logic.text("Meilensteine", device.lang)
+            confirmButton.label: Logic.text("Annahmen", device.lang)
+            cancelButton.label: Logic.text("Schließen", device.lang)
             onFinished: {
                 if (value == SystemUiResult.ConfirmButtonSelection) {
                     page.editPlan();

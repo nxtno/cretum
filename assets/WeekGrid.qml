@@ -1,4 +1,5 @@
 import bb.cascades 1.3
+import "logic.js" as Logic
 
 // The seven days of the week in two columns, large enough for a thumb.
 // The eighth place marks all empty days at once.
@@ -18,8 +19,8 @@ Container {
         }
         tile = at(3).at(1);
         tile.active = empty > 0;
-        tile.title = empty > 0 ? "Alle leeren Tage" : "Alles erfasst";
-        tile.value = empty > 0 ? "nichts ausgegeben" : "";
+        tile.title = empty > 0 ? Logic.text("Alle leeren Tage", device.lang) : Logic.text("Alles erfasst", device.lang);
+        tile.value = empty > 0 ? Logic.text("nichts ausgegeben", device.lang) : "";
     }
 
     horizontalAlignment: HorizontalAlignment.Fill
@@ -27,21 +28,21 @@ Container {
 
     Container {
         horizontalAlignment: HorizontalAlignment.Fill
-        layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+        layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
         WeekTile { onTapped: grid.tapped(key) }
         WeekTile { onTapped: grid.tapped(key) }
     }
     Container {
         horizontalAlignment: HorizontalAlignment.Fill
         topMargin: ui.du(1.5)
-        layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+        layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
         WeekTile { onTapped: grid.tapped(key) }
         WeekTile { onTapped: grid.tapped(key) }
     }
     Container {
         horizontalAlignment: HorizontalAlignment.Fill
         topMargin: ui.du(1.5)
-        layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+        layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
         WeekTile { onTapped: grid.tapped(key) }
         WeekTile { onTapped: grid.tapped(key) }
     }

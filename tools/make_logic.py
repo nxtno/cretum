@@ -1,5 +1,5 @@
 """Extract the calculation code of Kakeibo-Kompass.html unchanged into assets/logic.js (QML library)."""
-import os, sys
+import json, os, sys
 src = open(sys.argv[1], encoding='utf-8').read()
 def fn(name):
     i = src.index('  function %s(' % name); d = 0; j = src.index('{', i)
@@ -20,5 +20,10 @@ for f in ['today0', 'dkey', 'kdate', 'pad', 'dshort', 'catInfo', 'parseAmount', 
           'serie', 'lastVorsatz', 'monthStats', 'weekStats', 'monthToClose', 'wishInfo', 'wishCounts', 'pinHash', 'intervalName', 'incomeMonth', 'round1',
           'debtMonths', 'debtRank', 'yearsFree', 'wealth', 'yearData']:
     out.append(fn(f))
+# translations: one file per language, TEXTS = { German: [en, es, ...] } in the order of LANGUAGES in native.js
+here = os.path.dirname(os.path.abspath(__file__))
+langs = ['en', 'es', 'fr', 'it', 'pl', 'ru', 'sw', 'zh', 'th', 'ar']
+words = [json.load(open(os.path.join(here, 'i18n', l + '.json'), encoding='utf-8')) for l in langs]
+out.append('var TEXTS = {\n' + ',\n'.join('%s: %s' % (json.dumps(k, ensure_ascii=False), json.dumps([w.get(k, k) for w in words], ensure_ascii=False)) for k in words[0]) + '\n};')
 out.append(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'native.js'), encoding='utf-8').read())
 open(sys.argv[2], 'w', encoding='utf-8').write('\n'.join(out) + '\n')

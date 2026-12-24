@@ -58,7 +58,7 @@ Page {
 
     function update() {
         stepper.show(Logic.dayLabel(day), "", day < Logic.todayKey(), day);
-        after.text = "Danach heute frei: " + Logic.afterText(bookingId, amountText, category, day);
+        after.text = Logic.T("Danach heute frei: {0}", Logic.afterText(bookingId, amountText, category, day));
     }
 
     function save() {
@@ -80,13 +80,13 @@ Page {
     }
 
     titleBar: TitleBar {
-        title: page.bookingId ? "Buchung ändern" : "Buchen"
+        title: page.bookingId ? Logic.text("Buchung ändern", device.lang) : Logic.text("Buchen", device.lang)
         dismissAction: ActionItem {
-            title: "Abbrechen"
+            title: Logic.text("Abbrechen", device.lang)
             onTriggered: page.cancelled()
         }
         acceptAction: ActionItem {
-            title: "Speichern"
+            title: Logic.text("Speichern", device.lang)
             onTriggered: page.save()
         }
     }
@@ -105,8 +105,9 @@ Page {
                 leftPadding: ui.du(3)
                 rightPadding: ui.du(3)
                 TextField {
+                    textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
                     id: amount
-                    hintText: "Betrag, z. B. 12,50"
+                    hintText: Logic.text("Betrag, z. B. 12,50", device.lang)
                     textStyle.fontSize: FontSize.XLarge
                     input {
                         submitKey: SubmitKey.Done
@@ -117,14 +118,14 @@ Page {
                         page.update();
                     }
                 }
-                Label {
+                TextLabel {
                     id: hint
                     textStyle.fontSize: FontSize.Medium
                     visible: text != ""
                     multiline: true
                     textStyle.color: Color.create(Logic.color("bad", device.dark))
                 }
-                Label {
+                TextLabel {
                     id: after
                     visible: hint.text == ""
                     textStyle.fontSize: FontSize.Medium
@@ -150,17 +151,18 @@ Page {
                     }
                 }
                 TextField {
+                    textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
                     id: note
                     textStyle.fontSize: FontSize.Large
                     topMargin: ui.du(1.5)
-                    hintText: "Notiz (optional)"
+                    hintText: Logic.text("Notiz (optional)", device.lang)
                     input.submitKey: SubmitKey.Done
                     onTextChanging: page.noteText = text
                 }
                 FlatButton {
                     visible: page.bookingId !== 0
                     topMargin: ui.du(1.5)
-                    text: "Löschen"
+                    text: Logic.text("Löschen", device.lang)
                     danger: true
                     onClicked: page.removeBooking()
                 }

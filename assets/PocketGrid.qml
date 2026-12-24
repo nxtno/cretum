@@ -45,7 +45,7 @@ Container {
             id: lineDefinition
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
-                layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
             }
         },
         ComponentDefinition {

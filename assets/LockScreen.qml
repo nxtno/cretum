@@ -69,7 +69,7 @@ Dialog {
             leftPadding: ui.du(25)
             rightPadding: ui.du(25)
 
-            Label {
+            TextLabel {
                 horizontalAlignment: HorizontalAlignment.Center
                 text: "Kakeibo"
                 textStyle.fontSize: FontSize.XLarge
@@ -78,7 +78,7 @@ Dialog {
             TextField {
                 id: pin
                 topMargin: ui.du(4)
-                hintText: "PIN eingeben"
+                hintText: Logic.text("PIN eingeben", device.lang)
                 inputMode: TextFieldInputMode.NumericPassword
                 textStyle.fontSize: FontSize.XLarge
                 input {
@@ -86,7 +86,7 @@ Dialog {
                     onSubmitted: {
                         if (!lockScreen.leaving && !lockScreen.attempt(pin.text)) {
                             pin.text = "";
-                            lockScreen.message = "Falsche PIN.";
+                            lockScreen.message = Logic.text("Falsche PIN.", device.lang);
                             pin.requestFocus();
                         }
                     }
@@ -98,7 +98,7 @@ Dialog {
                     }
                 }
             }
-            Label {
+            TextLabel {
                 id: hint
                 horizontalAlignment: HorizontalAlignment.Center
                 textStyle.fontSize: FontSize.Medium

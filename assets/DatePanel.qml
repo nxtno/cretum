@@ -204,13 +204,13 @@ Dialog {
 
                 Container {
                     horizontalAlignment: HorizontalAlignment.Fill
-                    layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                    layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
                     PanelLabel {
-                        text: "<"
+                        text: device.rtl ? ">" : "<"
                         preferredWidth: ui.du(10)
                         onTapped: dialog.turn(-1)
                     }
-                    Label {
+                    TextLabel {
                         id: monthLabel
                         verticalAlignment: VerticalAlignment.Center
                         layoutProperties: StackLayoutProperties { spaceQuota: 1 }
@@ -221,21 +221,21 @@ Dialog {
                     }
                     PanelLabel {
                         id: later
-                        text: ">"
+                        text: device.rtl ? "<" : ">"
                         preferredWidth: ui.du(10)
                         onTapped: dialog.turn(1)
                     }
                 }
                 Container {
                     horizontalAlignment: HorizontalAlignment.Fill
-                    layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                    PanelName { text: "Mo" }
-                    PanelName { text: "Di" }
-                    PanelName { text: "Mi" }
-                    PanelName { text: "Do" }
-                    PanelName { text: "Fr" }
-                    PanelName { text: "Sa" }
-                    PanelName { text: "So" }
+                    layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
+                    PanelName { text: Logic.text("Mo", device.lang) }
+                    PanelName { text: Logic.text("Di", device.lang) }
+                    PanelName { text: Logic.text("Mi", device.lang) }
+                    PanelName { text: Logic.text("Do", device.lang) }
+                    PanelName { text: Logic.text("Fr", device.lang) }
+                    PanelName { text: Logic.text("Sa", device.lang) }
+                    PanelName { text: Logic.text("So", device.lang) }
                 }
                 Container {
                     id: weeks
@@ -250,7 +250,7 @@ Dialog {
                 PanelLabel {
                     topMargin: ui.du(2)
                     horizontalAlignment: HorizontalAlignment.Fill
-                    text: "Heute"
+                    text: Logic.text("Heute", device.lang)
                     onTapped: dialog.pick(Logic.todayKey())
                 }
             }

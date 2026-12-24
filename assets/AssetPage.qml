@@ -36,13 +36,13 @@ Page {
     }
 
     titleBar: TitleBar {
-        title: page.fixedName ? page.nameText : "Anlage ändern"
+        title: page.fixedName ? Logic.text(page.nameText, device.lang) : Logic.text("Anlage ändern", device.lang)
         dismissAction: ActionItem {
-            title: "Abbrechen"
+            title: Logic.text("Abbrechen", device.lang)
             onTriggered: page.cancelled()
         }
         acceptAction: ActionItem {
-            title: "Speichern"
+            title: Logic.text("Speichern", device.lang)
             onTriggered: page.save()
         }
     }
@@ -55,7 +55,7 @@ Page {
             topPadding: ui.du(2)
             bottomPadding: ui.du(3)
 
-            Label {
+            TextLabel {
                 id: hint
                 textStyle.fontSize: FontSize.Large
                 visible: text != ""
@@ -63,9 +63,10 @@ Page {
                 textStyle.color: Color.create(Logic.color("bad", device.dark))
             }
             TextField {
+                textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
                 id: name
                 visible: !page.fixedName
-                hintText: "Name"
+                hintText: Logic.text("Name", device.lang)
                 textStyle.fontSize: FontSize.Large
                 input {
                     submitKey: SubmitKey.Next
@@ -73,18 +74,19 @@ Page {
                 }
                 onTextChanging: page.nameText = text
             }
-            SectionTitle { title: "Aktueller Stand" }
+            SectionTitle { title: Logic.text("Aktueller Stand", device.lang) }
             TextField {
+                textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
                 id: stand
-                hintText: "leer = eingezahlter Betrag"
+                hintText: Logic.text("leer = eingezahlter Betrag", device.lang)
                 inputMode: TextFieldInputMode.NumbersAndPunctuation
                 textStyle.fontSize: FontSize.Large
                 input.submitKey: SubmitKey.Done
                 onTextChanging: page.standText = text
             }
-            Label {
+            TextLabel {
                 multiline: true
-                text: "Trage den Stand etwa einmal im Monat aus deiner Bank-App ein. Bleibt das Feld leer, zählt der eingezahlte Betrag."
+                text: Logic.text("Trage den Stand etwa einmal im Monat aus deiner Bank-App ein. Bleibt das Feld leer, zählt der eingezahlte Betrag.", device.lang)
                 textStyle.fontSize: FontSize.Small
                 textStyle.color: Color.create(Logic.color("muted", device.dark))
             }

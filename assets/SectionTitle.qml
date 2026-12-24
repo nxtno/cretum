@@ -9,7 +9,7 @@ Container {
     topPadding: ui.du(5)
     bottomPadding: ui.du(1)
 
-    Label {
+    TextLabel {
         id: label
         textStyle.fontSize: FontSize.Medium
         multiline: true

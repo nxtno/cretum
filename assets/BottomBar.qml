@@ -52,7 +52,7 @@ Container {
         Label {
             horizontalAlignment: HorizontalAlignment.Center
             topMargin: ui.du(0.2)
-            text: "Suchen"
+            text: Logic.text("Suchen", device.lang)
             textStyle.fontSize: FontSize.XSmall
             textStyle.color: Color.create(Logic.color("", device.dark))
         }
@@ -83,7 +83,7 @@ Container {
         Label {
             horizontalAlignment: HorizontalAlignment.Center
             topMargin: ui.du(0.5)
-            text: "Buchen"
+            text: Logic.text("Buchen", device.lang)
             textStyle.fontSize: FontSize.XSmall
             textStyle.color: Color.create(Logic.color("", device.dark))
         }

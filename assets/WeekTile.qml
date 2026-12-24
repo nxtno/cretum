@@ -24,12 +24,12 @@ Container {
         verticalAlignment: VerticalAlignment.Center
         leftPadding: ui.du(2.5)
         rightPadding: ui.du(1)
-        Label {
+        TextLabel {
             id: titleLabel
             bottomMargin: 0
             textStyle.fontSize: FontSize.Medium
         }
-        Label {
+        TextLabel {
             id: valueLabel
             textStyle.fontSize: FontSize.Small
             visible: text != ""

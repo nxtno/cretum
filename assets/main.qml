@@ -15,6 +15,7 @@ TabbedPane {
     function start() {
         var text = storage.load("private", "kakeibo.json");
         Logic.setDark(device.dark);
+        Logic.setLang(device.lang);
         if (!Logic.loadState(text)) {
             storage.save("private", "kakeibo-defekt.json", text);
         }
@@ -126,15 +127,15 @@ TabbedPane {
         var name = "kakeibo-nativ-auto-" + Logic.fileDate() + ".json", files, i;
         Logic.finishRoutine(routinePage.goalText, routinePage.vorsatzText, name);
         if (!store()) {
-            toast.body = "Speichern ging nicht.";
+            toast.body = Logic.text("Speichern ging nicht.", device.lang);
         } else if (!storage.save("shared", name, Logic.stateJson())) {
-            toast.body = "Routine erledigt, aber die Sicherung ging nicht.";
+            toast.body = Logic.text("Routine erledigt, aber die Sicherung ging nicht.", device.lang);
         } else {
             files = storage.list("shared", "kakeibo-nativ-auto-*.json");
             for (i = 0; i < files.length - 8; i++) {
                 storage.remove("shared", files[i]);
             }
-            toast.body = "Routine erledigt und gesichert.";
+            toast.body = Logic.text("Routine erledigt und gesichert.", device.lang);
         }
         routineSheet.close();
         toast.show();
@@ -142,7 +143,7 @@ TabbedPane {
 
     function change(sheet) {
         if (!store()) {
-            toast.body = "Speichern ging nicht.";
+            toast.body = Logic.text("Speichern ging nicht.", device.lang);
             toast.show();
         } else if (sheet) {
             sheet.close();
@@ -165,7 +166,7 @@ TabbedPane {
     onActivePaneTransitionEnded: focusContent()
 
     Tab {
-        title: "Übersicht"
+        title: Logic.text("Übersicht", device.lang)
         imageSource: "asset:///images/ic_home.png"
         StartPage {
             id: startPage
@@ -177,7 +178,7 @@ TabbedPane {
         }
     }
     Tab {
-        title: "Pockets"
+        title: Logic.text("Pockets", device.lang)
         imageSource: "asset:///images/ic_pockets.png"
         PocketsPage {
             id: pocketsPage
@@ -190,7 +191,7 @@ TabbedPane {
     }
     Tab {
         id: sundayTab
-        title: "Sonntag"
+        title: Logic.text("Sonntag", device.lang)
         imageSource: "asset:///images/ic_sunday.png"
         SundayPage {
             id: sundayPage
@@ -206,7 +207,7 @@ TabbedPane {
         }
     }
     Tab {
-        title: "Buchungen"
+        title: Logic.text("Buchungen", device.lang)
         imageSource: "asset:///images/ic_list.png"
         BookingsPage {
             id: bookingsPage
@@ -221,7 +222,7 @@ TabbedPane {
     }
     Tab {
         id: waitTab
-        title: "Warteliste"
+        title: Logic.text("Warteliste", device.lang)
         imageSource: "asset:///images/ic_wait.png"
         WaitPage {
             id: waitPage
@@ -237,7 +238,7 @@ TabbedPane {
         }
     }
     Tab {
-        title: "Ziele"
+        title: Logic.text("Ziele", device.lang)
         imageSource: "asset:///images/ic_goals.png"
         GoalsPage {
             id: goalsPage
@@ -257,7 +258,7 @@ TabbedPane {
         }
     }
     Tab {
-        title: "Wohlstand"
+        title: Logic.text("Wohlstand", device.lang)
         imageSource: "asset:///images/ic_wealth.png"
         WealthPage {
             id: wealthPage
@@ -277,7 +278,7 @@ TabbedPane {
         }
     }
     Tab {
-        title: "Jahresrückblick"
+        title: Logic.text("Jahresrückblick", device.lang)
         imageSource: "asset:///images/ic_year.png"
         YearPage {
             id: yearPage
@@ -285,7 +286,7 @@ TabbedPane {
         }
     }
     Tab {
-        title: "Abos"
+        title: Logic.text("Abos", device.lang)
         imageSource: "asset:///images/ic_abos.png"
         AbosPage {
             id: abosPage
@@ -297,25 +298,30 @@ TabbedPane {
         }
     }
     Tab {
-        title: "Sicherung"
+        title: Logic.text("Sicherung", device.lang)
         imageSource: "asset:///images/ic_backup.png"
         BackupPage {
             id: backupPage
             onSwiped: root.moveTab(step)
             onImported: {
                 if (!root.store()) {
-                    backupPage.message = "Speichern ging nicht.";
+                    backupPage.message = Logic.text("Speichern ging nicht.", device.lang);
                 }
             }
         }
     }
 
     Tab {
-        title: "Einstellungen"
+        title: Logic.text("Einstellungen", device.lang)
         imageSource: "asset:///images/ic_settings.png"
         SettingsPage {
             id: settingsPage
             onSwiped: root.moveTab(step)
+            onChooseLang: {
+                device.lang = lang;
+                Logic.setLang(lang);
+                root.refresh();
+            }
             onChooseDesign: {
                 device.dark = dark;
                 Logic.setDark(dark);

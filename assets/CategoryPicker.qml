@@ -32,9 +32,9 @@ SwipeArea {
         id: segments
         horizontalAlignment: HorizontalAlignment.Fill
         onSelectedIndexChanged: picker.fill()
-        Option { text: Logic.GROUPS[0] }
-        Option { text: Logic.GROUPS[1] }
-        Option { text: Logic.GROUPS[2] }
+        Option { text: Logic.text(Logic.GROUPS[0], device.lang) }
+        Option { text: Logic.text(Logic.GROUPS[1], device.lang) }
+        Option { text: Logic.text(Logic.GROUPS[2], device.lang) }
     }
     Container {
         horizontalAlignment: HorizontalAlignment.Fill

@@ -12,10 +12,10 @@ SceneCover {
         free.textStyle.color = Color.create(!o.hasPlan ? Logic.color("muted", device.dark) : o.dayBad ? Logic.color("bad", device.dark) : Logic.color("button", device.dark));
         week.value = o.hasPlan ? o.weekFree : "–";
         rest.value = o.hasPlan ? o.monthRest : "–";
-        rest.title = "Alltag-Rest im " + o.month.split(" ")[0];
+        rest.title = Logic.T("Alltag-Rest im {0}", o.monthName);
         status.visible = o.hasPlan;
         dot.textStyle.color = Color.create(Logic.ringColor(Logic.ampelClass(o.ampel)));
-        ampel.text = o.ampel;
+        ampel.text = Logic.T(o.ampel);
         // an open task in ochre, otherwise the resolution for this week in grey
         open.text = o.hint.length ? o.hint[0].title : o.vorsatz;
         open.textStyle.color = Color.create(o.hint.length ? Logic.color("warn", device.dark) : Logic.color("muted", device.dark));
@@ -38,7 +38,7 @@ SceneCover {
                 topPadding: ui.du(1)
                 bottomPadding: ui.du(1)
 
-                Label {
+                TextLabel {
                     id: free
                     bottomMargin: 0
                     textStyle.fontSize: FontSize.PointValue
@@ -48,9 +48,9 @@ SceneCover {
                 Container {
                     horizontalAlignment: HorizontalAlignment.Fill
                     topMargin: 0
-                    layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                    Label {
-                        text: "Heute frei"
+                    layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
+                    TextLabel {
+                        text: Logic.text("Heute frei", device.lang)
                         verticalAlignment: VerticalAlignment.Center
                         layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                         textStyle.fontSize: FontSize.PointValue
@@ -61,20 +61,22 @@ SceneCover {
                     Container {
                         id: status
                         verticalAlignment: VerticalAlignment.Center
-                        layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                        Label {
+                        layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
+                        TextLabel {
                             id: dot
                             text: "•"
                             verticalAlignment: VerticalAlignment.Center
-                            rightMargin: ui.du(0.5)
+                            rightMargin: device.rtl ? 0 : ui.du(0.5)
+                            leftMargin: device.rtl ? ui.du(0.5) : 0
                             textStyle.fontSize: FontSize.PointValue
                             textStyle.fontSizeValue: 7
                             textStyle.fontWeight: FontWeight.W900
                         }
-                        Label {
+                        TextLabel {
                             id: ampel
                             verticalAlignment: VerticalAlignment.Center
-                            leftMargin: ui.du(0.5)
+                            leftMargin: device.rtl ? 0 : ui.du(0.5)
+                            rightMargin: device.rtl ? ui.du(0.5) : 0
                             textStyle.fontSize: FontSize.PointValue
                             textStyle.fontSizeValue: 4.5
                             textStyle.color: Color.create(Logic.color("muted", device.dark))
@@ -93,7 +95,7 @@ SceneCover {
                 rightPadding: ui.du(2)
                 topPadding: ui.du(1)
 
-                CoverRow { id: week; title: "Diese Woche noch" }
+                CoverRow { id: week; title: Logic.text("Diese Woche noch", device.lang) }
                 CoverRow { id: rest }
             }
         }
@@ -103,7 +105,7 @@ SceneCover {
             leftPadding: ui.du(2)
             rightPadding: ui.du(2)
             bottomPadding: ui.du(1)
-            Label {
+            TextLabel {
                 id: open
                 visible: text != ""
                 textStyle.fontSize: FontSize.PointValue

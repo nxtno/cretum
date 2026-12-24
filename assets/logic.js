@@ -360,7 +360,557 @@ var BUILTIN_N = CATS.length;
     cl.sort(function (a, b) { return b[1] - a[1]; });
     return { mo: mo, pk: pk, cats: cl.slice(0, 6), tot: tot };
   }
+var TEXTS = {
+"Tag einer Abbuchung": ["Day of a payment", "Día de un cargo", "Jour d’un prélèvement", "Giorno di un addebito", "Dzień obciążenia", "День списания", "Siku ya malipo", "某次扣款日", "วันที่หักเงิน", "يوم إحدى الدفعات"],
+"Kein Datum": ["No date", "Sin fecha", "Pas de date", "Nessuna data", "Bez daty", "Без даты", "Hakuna tarehe", "无日期", "ไม่มีวันที่", "بلا تاريخ"],
+"Kündbar bis": ["Cancel by", "Cancelar antes del", "Résiliable jusqu’au", "Disdire entro il", "Wypowiedzieć do", "Отменить до", "Sitisha kabla ya", "取消截止", "ยกเลิกได้ถึง", "الإلغاء حتى"],
+"Abo ändern": ["Edit subscription", "Editar suscripción", "Modifier l’abonnement", "Modifica abbonamento", "Zmień abonament", "Изменить подписку", "Badilisha usajili", "编辑订阅", "แก้ไขบริการรายเดือน", "تعديل الاشتراك"],
+"Neues Abo": ["New subscription", "Nueva suscripción", "Nouvel abonnement", "Nuovo abbonamento", "Nowy abonament", "Новая подписка", "Usajili mpya", "新订阅", "บริการรายเดือนใหม่", "اشتراك جديد"],
+"Abbrechen": ["Cancel", "Cancelar", "Annuler", "Annulla", "Anuluj", "Отмена", "Ghairi", "取消", "ยกเลิก", "إلغاء"],
+"Speichern": ["Save", "Guardar", "Enregistrer", "Salva", "Zapisz", "Сохранить", "Hifadhi", "保存", "บันทึก", "حفظ"],
+"Name": ["Name", "Nombre", "Nom", "Nome", "Nazwa", "Название", "Jina", "名称", "ชื่อ", "الاسم"],
+"Betrag pro Abbuchung": ["Amount per payment", "Importe por cargo", "Montant par prélèvement", "Importo per addebito", "Kwota jednej płatności", "Сумма одного списания", "Kiasi kwa kila malipo", "每次扣款金额", "จำนวนเงินต่อครั้ง", "المبلغ لكل دفعة"],
+"Monat": ["Month", "Mes", "Mois", "Mese", "Miesiąc", "Месяц", "Mwezi", "月", "เดือน", "شهر"],
+"Quartal": ["Quarter", "Trimestre", "Trimestre", "Trimestre", "Kwartał", "Квартал", "Robo mwaka", "季度", "ไตรมาส", "ربع سنة"],
+"Halbjahr": ["Half-year", "Semestre", "Semestre", "Semestre", "Półrocze", "Полгода", "Nusu mwaka", "半年", "ครึ่งปี", "نصف سنة"],
+"Jahr": ["Year", "Año", "Année", "Anno", "Rok", "Год", "Mwaka", "年", "ปี", "سنة"],
+"Kündigungsdatum entfernen": ["Remove cancellation date", "Quitar fecha de cancelación", "Retirer la date de résiliation", "Togli data di disdetta", "Usuń datę wypowiedzenia", "Убрать дату отмены", "Ondoa tarehe ya kusitisha", "删除取消日期", "ลบวันที่ยกเลิก", "إزالة تاريخ الإلغاء"],
+"Löschen": ["Delete", "Eliminar", "Supprimer", "Elimina", "Usuń", "Удалить", "Futa", "删除", "ลบ", "حذف"],
+"Abos": ["Subscriptions", "Suscripciones", "Abonnements", "Abbonamenti", "Abonamenty", "Подписки", "Usajili", "订阅", "บริการรายเดือน", "الاشتراكات"],
+"Nach Fälligkeit": ["By due date", "Por vencimiento", "Par échéance", "Per scadenza", "Według terminu", "По сроку", "Kwa tarehe ya malipo", "按到期日", "ตามวันครบกำหนด", "حسب الاستحقاق"],
+"Noch keine Abos. Mit „Neues Abo“ legst du das erste an.": ["No subscriptions yet. Add the first one with “New subscription”.", "Aún no hay suscripciones. Añade la primera con «Nueva suscripción».", "Pas encore d’abonnement. Ajoute le premier avec « Nouvel abonnement ».", "Ancora nessun abbonamento. Aggiungi il primo con «Nuovo abbonamento».", "Nie ma jeszcze abonamentów. Dodaj pierwszy przez „Nowy abonament”.", "Подписок пока нет. Добавьте первую через «Новая подписка».", "Bado hakuna usajili. Ongeza wa kwanza kwa “Usajili mpya”.", "还没有订阅。用“新订阅”添加第一个。", "ยังไม่มีบริการรายเดือน เพิ่มรายการแรกด้วย “บริการรายเดือนใหม่”", "لا توجد اشتراكات بعد. أضف الأول عبر «اشتراك جديد»."],
+"Anlage ändern": ["Edit investment", "Editar inversión", "Modifier le placement", "Modifica investimento", "Zmień inwestycję", "Изменить вложение", "Badilisha uwekezaji", "编辑投资", "แก้ไขการลงทุน", "تعديل الاستثمار"],
+"Aktueller Stand": ["Current value", "Valor actual", "Valeur actuelle", "Valore attuale", "Obecna wartość", "Текущая стоимость", "Thamani ya sasa", "当前价值", "มูลค่าปัจจุบัน", "القيمة الحالية"],
+"leer = eingezahlter Betrag": ["empty = amount paid in", "vacío = importe aportado", "vide = montant versé", "vuoto = importo versato", "puste = wpłacona kwota", "пусто = внесённая сумма", "tupu = kiasi kilichowekwa", "留空 = 已存入金额", "ว่าง = จำนวนที่ฝาก", "فارغ = المبلغ المودع"],
+"Trage den Stand etwa einmal im Monat aus deiner Bank-App ein. Bleibt das Feld leer, zählt der eingezahlte Betrag.": ["Enter the value from your bank app about once a month. If the field is empty, the amount paid in counts.", "Anota el valor de tu app del banco una vez al mes. Si el campo está vacío, cuenta el importe aportado.", "Note la valeur de ton appli bancaire environ une fois par mois. Si le champ est vide, le montant versé compte.", "Inserisci il valore dalla tua app della banca circa una volta al mese. Se il campo è vuoto, conta l’importo versato.", "Wpisuj wartość z aplikacji banku mniej więcej raz w miesiącu. Gdy pole jest puste, liczy się wpłacona kwota.", "Вносите стоимость из приложения банка примерно раз в месяц. Если поле пустое, считается внесённая сумма.", "Andika thamani kutoka programu ya benki takriban mara moja kwa mwezi. Sehemu ikiwa tupu, kiasi kilichowekwa kinahesabiwa.", "大约每月从银行应用中填写一次价值。留空则按已存入金额计算。", "กรอกมูลค่าจากแอปธนาคารประมาณเดือนละครั้ง ถ้าเว้นว่างไว้จะนับจำนวนที่ฝาก", "أدخل القيمة من تطبيق البنك مرة في الشهر تقريبًا. إذا بقي الحقل فارغًا يُحسب المبلغ المودع."],
+"Das ist keine Kakeibo-Sicherung.": ["This is not a Kakeibo backup.", "Esto no es una copia de Kakeibo.", "Ce n’est pas une sauvegarde Kakeibo.", "Questo non è un backup di Kakeibo.", "To nie jest kopia Kakeibo.", "Это не копия Kakeibo.", "Hii si nakala ya Kakeibo.", "这不是 Kakeibo 备份。", "นี่ไม่ใช่ข้อมูลสำรองของ Kakeibo", "هذه ليست نسخة احتياطية من Kakeibo."],
+"Gefunden: {0} Buchungen. Die Daten in dieser App werden ersetzt.": ["Entries found: {0}. The data in this app will be replaced.", "Movimientos encontrados: {0}. Se reemplazarán los datos de esta app.", "Opérations trouvées : {0}. Les données de cette appli seront remplacées.", "Movimenti trovati: {0}. I dati in questa app saranno sostituiti.", "Znalezione wpisy: {0}. Dane w tej aplikacji zostaną zastąpione.", "Найдено записей: {0}. Данные в этом приложении будут заменены.", "Maingizo yaliyopatikana: {0}. Data ya programu hii itabadilishwa.", "找到记录：{0}。本应用中的数据将被替换。", "พบรายการ: {0} ข้อมูลในแอปนี้จะถูกแทนที่", "القيود الموجودة: {0}. سيتم استبدال بيانات هذا التطبيق."],
+"Speichern ging nicht. Es wurde nichts geändert.": ["Saving failed. Nothing was changed.", "No se pudo guardar. No se cambió nada.", "Échec de l’enregistrement. Rien n’a été modifié.", "Salvataggio non riuscito. Nulla è stato cambiato.", "Nie udało się zapisać. Nic nie zmieniono.", "Не удалось сохранить. Ничего не изменено.", "Kuhifadhi kumeshindwa. Hakuna kilichobadilishwa.", "保存失败。没有任何更改。", "บันทึกไม่สำเร็จ ไม่มีอะไรเปลี่ยนแปลง", "فشل الحفظ. لم يتغير شيء."],
+"Sicherung geladen.": ["Backup loaded.", "Copia cargada.", "Sauvegarde chargée.", "Backup caricato.", "Kopia wczytana.", "Копия загружена.", "Nakala imepakiwa.", "备份已载入。", "โหลดข้อมูลสำรองแล้ว", "تم تحميل النسخة."],
+"Sicherung": ["Backup", "Copia de seguridad", "Sauvegarde", "Backup", "Kopia zapasowa", "Резервная копия", "Nakala rudufu", "备份", "สำรองข้อมูล", "النسخ الاحتياطي"],
+"Öffne die bisherige Kakeibo-App, speichere dort eine Sicherung und lade sie hier.": ["Open the previous Kakeibo app, save a backup there and load it here.", "Abre la app Kakeibo anterior, guarda allí una copia y cárgala aquí.", "Ouvre l’ancienne appli Kakeibo, enregistre une sauvegarde et charge-la ici.", "Apri la vecchia app Kakeibo, salva lì un backup e caricalo qui.", "Otwórz poprzednią aplikację Kakeibo, zapisz tam kopię i wczytaj ją tutaj.", "Откройте прежнее приложение Kakeibo, сохраните там копию и загрузите её здесь.", "Fungua programu ya awali ya Kakeibo, hifadhi nakala huko kisha uipakie hapa.", "打开以前的 Kakeibo 应用，在那里保存备份，然后在此载入。", "เปิดแอป Kakeibo เดิม บันทึกข้อมูลสำรองที่นั่น แล้วโหลดที่นี่", "افتح تطبيق Kakeibo السابق، واحفظ نسخة هناك ثم حمّلها هنا."],
+"Sicherung laden": ["Load backup", "Cargar copia", "Charger une sauvegarde", "Carica backup", "Wczytaj kopię", "Загрузить копию", "Pakia nakala", "载入备份", "โหลดข้อมูลสำรอง", "تحميل نسخة"],
+"Jetzt sichern": ["Back up now", "Guardar copia ahora", "Sauvegarder maintenant", "Salva backup ora", "Zapisz kopię teraz", "Сохранить копию", "Hifadhi nakala sasa", "立即备份", "สำรองตอนนี้", "احفظ نسخة الآن"],
+"Gespeichert: {0}": ["Saved: {0}", "Guardado: {0}", "Enregistré : {0}", "Salvato: {0}", "Zapisano: {0}", "Сохранено: {0}", "Imehifadhiwa: {0}", "已保存：{0}", "บันทึกแล้ว: {0}", "تم الحفظ: {0}"],
+"Speichern ging nicht.": ["Saving failed.", "No se pudo guardar.", "Échec de l’enregistrement.", "Salvataggio non riuscito.", "Nie udało się zapisać.", "Не удалось сохранить.", "Kuhifadhi kumeshindwa.", "保存失败。", "บันทึกไม่สำเร็จ", "فشل الحفظ."],
+"Sicherung wählen": ["Choose backup", "Elegir copia", "Choisir une sauvegarde", "Scegli backup", "Wybierz kopię", "Выбрать копию", "Chagua nakala", "选择备份", "เลือกข้อมูลสำรอง", "اختيار نسخة"],
+"Sicherung laden?": ["Load backup?", "¿Cargar la copia?", "Charger la sauvegarde ?", "Caricare il backup?", "Wczytać kopię?", "Загрузить копию?", "Pakia nakala?", "载入备份？", "โหลดข้อมูลสำรองไหม", "تحميل النسخة؟"],
+"Ersetzen": ["Replace", "Reemplazar", "Remplacer", "Sostituisci", "Zastąp", "Заменить", "Badilisha", "替换", "แทนที่", "استبدال"],
+"Danach heute frei: {0}": ["Free today afterwards: {0}", "Libre hoy después: {0}", "Libre aujourd’hui ensuite : {0}", "Libero oggi dopo: {0}", "Potem wolne dziś: {0}", "После этого свободно сегодня: {0}", "Baadaye huru leo: {0}", "之后今日可用：{0}", "หลังจากนี้วันนี้ใช้ได้: {0}", "المتاح اليوم بعد ذلك: {0}"],
+"Buchung ändern": ["Edit entry", "Editar movimiento", "Modifier l’opération", "Modifica movimento", "Zmień wpis", "Изменить запись", "Badilisha ingizo", "编辑记录", "แก้ไขรายการ", "تعديل القيد"],
+"Buchen": ["Add expense", "Añadir gasto", "Ajouter une dépense", "Aggiungi spesa", "Dodaj wydatek", "Добавить расход", "Ongeza matumizi", "记支出", "เพิ่มรายจ่าย", "إضافة مصروف"],
+"Betrag, z. B. 12,50": ["Amount, e.g. 12.50", "Importe, p. ej. 12,50", "Montant, p. ex. 12,50", "Importo, ad es. 12,50", "Kwota, np. 12,50", "Сумма, напр. 12,50", "Kiasi, mfano 12.50", "金额，如 12.50", "จำนวนเงิน เช่น 12.50", "المبلغ، مثلًا 12.50"],
+"Notiz (optional)": ["Note (optional)", "Nota (opcional)", "Note (facultatif)", "Nota (facoltativa)", "Notatka (opcjonalnie)", "Заметка (необязательно)", "Maelezo (si lazima)", "备注（可选）", "หมายเหตุ (ไม่บังคับ)", "ملاحظة (اختياري)"],
+"Filter: {0}": ["Filter: {0}", "Filtro: {0}", "Filtre : {0}", "Filtro: {0}", "Filtr: {0}", "Фильтр: {0}", "Kichujio: {0}", "筛选：{0}", "ตัวกรอง: {0}", "تصفية: {0}"],
+"Buchungen": ["Entries", "Movimientos", "Opérations", "Movimenti", "Wpisy", "Записи", "Maingizo", "记录", "รายการ", "القيود"],
+"Entfernen": ["Remove", "Quitar", "Retirer", "Rimuovi", "Usuń", "Убрать", "Ondoa", "移除", "เอาออก", "إزالة"],
+"Suchen": ["Search", "Buscar", "Rechercher", "Cerca", "Szukaj", "Поиск", "Tafuta", "搜索", "ค้นหา", "بحث"],
+"Alltag-Rest im {0}": ["Everyday left in {0}", "Resto del día a día en {0}", "Reste du quotidien en {0}", "Resto quotidiano di {0}", "Reszta na co dzień: {0}", "Остаток на жизнь, {0}", "Salio la kila siku, {0}", "{0}日常余额", "เงินใช้ประจำวันเหลือ {0}", "باقي اليوميات في {0}"],
+"Heute frei": ["Free today", "Libre hoy", "Libre aujourd’hui", "Libero oggi", "Wolne dziś", "Свободно сегодня", "Huru leo", "今日可用", "วันนี้ใช้ได้", "المتاح اليوم"],
+"Diese Woche noch": ["Left this week", "Queda esta semana", "Reste cette semaine", "Resta questa settimana", "Zostało w tym tygodniu", "Осталось на неделю", "Imebaki wiki hii", "本周还可用", "สัปดาห์นี้เหลือ", "الباقي هذا الأسبوع"],
+"Mo": ["Mon", "lu", "lu", "lu", "pn", "пн", "J3", "一", "จ.", "اثنين"],
+"Di": ["Tue", "ma", "ma", "ma", "wt", "вт", "J4", "二", "อ.", "ثلاثاء"],
+"Mi": ["Wed", "mi", "me", "me", "śr", "ср", "J5", "三", "พ.", "أربعاء"],
+"Do": ["Thu", "ju", "je", "gi", "cz", "чт", "Alh", "四", "พฤ.", "خميس"],
+"Fr": ["Fri", "vi", "ve", "ve", "pt", "пт", "Iju", "五", "ศ.", "جمعة"],
+"Sa": ["Sat", "sá", "sa", "sa", "so", "сб", "J1", "六", "ส.", "سبت"],
+"So": ["Sun", "do", "di", "do", "nd", "вс", "J2", "日", "อา.", "أحد"],
+"Heute": ["Today", "Hoy", "Aujourd’hui", "Oggi", "Dzisiaj", "Сегодня", "Leo", "今天", "วันนี้", "اليوم"],
+"Schuld ändern": ["Edit debt", "Editar deuda", "Modifier la dette", "Modifica debito", "Zmień dług", "Изменить долг", "Badilisha deni", "编辑债务", "แก้ไขหนี้", "تعديل الدين"],
+"Neue Schuld": ["New debt", "Nueva deuda", "Nouvelle dette", "Nuovo debito", "Nowy dług", "Новый долг", "Deni jipya", "新债务", "หนี้ใหม่", "دين جديد"],
+"Bei wem, z. B. Bank": ["Owed to, e.g. bank", "Con quién, p. ej. banco", "Envers qui, p. ex. banque", "Con chi, ad es. banca", "U kogo, np. bank", "Кому, напр. банк", "Kwa nani, mfano benki", "欠谁，如银行", "เป็นหนี้ใคร เช่น ธนาคาร", "لمن، مثلًا البنك"],
+"Noch offen": ["Still open", "Pendiente", "Reste à payer", "Ancora aperto", "Do spłaty", "Осталось выплатить", "Bado kulipwa", "尚欠", "ยังค้างอยู่", "المتبقي"],
+"z. B. 500": ["e.g. 500", "p. ej. 500", "p. ex. 500", "ad es. 500", "np. 500", "напр. 500", "mfano 500", "如 500", "เช่น 500", "مثلًا 500"],
+"Rate pro Monat": ["Payment per month", "Cuota mensual", "Mensualité", "Rata al mese", "Rata na miesiąc", "Платёж в месяц", "Malipo kwa mwezi", "每月还款", "ผ่อนต่อเดือน", "القسط الشهري"],
+"z. B. 40": ["e.g. 40", "p. ej. 40", "p. ex. 40", "ad es. 40", "np. 40", "напр. 40", "mfano 40", "如 40", "เช่น 40", "مثلًا 40"],
+"Zins pro Jahr in Prozent": ["Interest per year in percent", "Interés anual en porcentaje", "Intérêt annuel en pour cent", "Interesse annuo in percentuale", "Odsetki rocznie w procentach", "Проценты в год", "Riba kwa mwaka kwa asilimia", "年利率（百分比）", "ดอกเบี้ยต่อปี (เปอร์เซ็นต์)", "الفائدة السنوية بالمئة"],
+"leer = ohne Zins": ["empty = no interest", "vacío = sin interés", "vide = sans intérêt", "vuoto = senza interessi", "puste = bez odsetek", "пусто = без процентов", "tupu = bila riba", "留空 = 无利息", "ว่าง = ไม่มีดอกเบี้ย", "فارغ = بلا فائدة"],
+"Datum": ["Date", "Fecha", "Date", "Data", "Data", "Дата", "Tarehe", "日期", "วันที่", "التاريخ"],
+"Einzahlung ändern": ["Edit deposit", "Editar aportación", "Modifier le versement", "Modifica versamento", "Zmień wpłatę", "Изменить взнос", "Badilisha amana", "编辑存入", "แก้ไขเงินฝาก", "تعديل الإيداع"],
+"Neue Einzahlung": ["New deposit", "Nueva aportación", "Nouveau versement", "Nuovo versamento", "Nowa wpłata", "Новый взнос", "Amana mpya", "新存入", "เงินฝากใหม่", "إيداع جديد"],
+"Betrag": ["Amount", "Importe", "Montant", "Importo", "Kwota", "Сумма", "Kiasi", "金额", "จำนวนเงิน", "المبلغ"],
+"Notiz, z. B. Sparplan": ["Note, e.g. savings plan", "Nota, p. ej. plan de ahorro", "Note, p. ex. plan d’épargne", "Nota, ad es. piano di risparmio", "Notatka, np. plan oszczędzania", "Заметка, напр. план накоплений", "Maelezo, mfano mpango wa akiba", "备注，如储蓄计划", "หมายเหตุ เช่น แผนออม", "ملاحظة، مثلًا خطة ادخار"],
+"Beginnt die Notiz mit „Altbestand“, zählt die Einzahlung nicht zur Sparrate.": ["If the note starts with “Altbestand”, the deposit does not count towards the savings rate.", "Si la nota empieza por «Altbestand», la aportación no cuenta para la tasa de ahorro.", "Si la note commence par « Altbestand », le versement ne compte pas dans le taux d’épargne.", "Se la nota inizia con «Altbestand», il versamento non conta per il tasso di risparmio.", "Jeśli notatka zaczyna się od „Altbestand”, wpłata nie liczy się do stopy oszczędzania.", "Если заметка начинается с «Altbestand», взнос не входит в норму сбережений.", "Maelezo yakianza na “Altbestand”, amana haihesabiwi katika kiwango cha akiba.", "备注以“Altbestand”开头时，该存入不计入储蓄率。", "ถ้าหมายเหตุขึ้นต้นด้วย “Altbestand” เงินฝากนี้จะไม่นับในอัตราการออม", "إذا بدأت الملاحظة بكلمة «Altbestand» فلا يُحسب الإيداع في معدل الادخار."],
+"Suche und Filter": ["Search and filter", "Buscar y filtrar", "Recherche et filtre", "Cerca e filtra", "Szukaj i filtruj", "Поиск и фильтр", "Tafuta na chuja", "搜索和筛选", "ค้นหาและกรอง", "بحث وتصفية"],
+"Anzeigen": ["Show", "Mostrar", "Afficher", "Mostra", "Pokaż", "Показать", "Onyesha", "显示", "แสดง", "عرض"],
+"Notiz, Kategorie oder Betrag": ["Note, category or amount", "Nota, categoría o importe", "Note, catégorie ou montant", "Nota, categoria o importo", "Notatka, kategoria lub kwota", "Заметка, категория или сумма", "Maelezo, kundi au kiasi", "备注、类别或金额", "หมายเหตุ หมวดหมู่ หรือจำนวนเงิน", "ملاحظة أو فئة أو مبلغ"],
+"Alles": ["All", "Todo", "Tout", "Tutto", "Wszystko", "Всё", "Yote", "全部", "ทั้งหมด", "الكل"],
+"Pocket": ["Pocket", "Pocket", "Pocket", "Pocket", "Pocket", "Pocket", "Pocket", "Pocket", "Pocket", "Pocket"],
+"Zuerst zeigen": ["Show first", "Mostrar primero", "Afficher d’abord", "Mostra prima", "Pokaż najpierw", "Сначала показать", "Onyesha kwanza", "优先显示", "แสดงก่อน", "العرض أولًا"],
+"Neueste": ["Newest", "Recientes", "Récents", "Recenti", "Najnowsze", "Новые", "Mapya", "最新", "ใหม่สุด", "الأحدث"],
+"Älteste": ["Oldest", "Antiguos", "Anciens", "Vecchi", "Najstarsze", "Старые", "Ya zamani", "最早", "เก่าสุด", "الأقدم"],
+"Höchste": ["Highest", "Mayores", "Élevés", "Più alti", "Najwyższe", "Крупные", "Makubwa", "最高", "สูงสุด", "الأعلى"],
+"Kleinste": ["Lowest", "Menores", "Faibles", "Più bassi", "Najniższe", "Мелкие", "Madogo", "最低", "ต่ำสุด", "الأدنى"],
+"Notgroschen": ["Emergency fund", "Fondo de emergencia", "Fonds d’urgence", "Fondo d’emergenza", "Fundusz awaryjny", "Резерв", "Akiba ya dharura", "应急金", "เงินฉุกเฉิน", "صندوق الطوارئ"],
+"Ziel in Monatsausgaben": ["Goal in monthly expenses", "Meta en gastos mensuales", "Objectif en dépenses mensuelles", "Obiettivo in spese mensili", "Cel w wydatkach miesięcznych", "Цель в месячных расходах", "Lengo kwa matumizi ya mwezi", "目标（月支出数）", "เป้าหมายเป็นจำนวนเดือน", "الهدف بالمصاريف الشهرية"],
+"z. B. 3": ["e.g. 3", "p. ej. 3", "p. ex. 3", "ad es. 3", "np. 3", "напр. 3", "mfano 3", "如 3", "เช่น 3", "مثلًا 3"],
+"Eine Monatsausgabe ist dein Netto mal die Anteile von Fixkosten, Jahreskosten und Alltag. Der Stand kommt aus deinen Buchungen auf das Pocket Notgroschen. Hast du unter Wohlstand einen festen Stand eingetragen, gilt dieser.": ["One monthly expense is your net income times the shares of Fixed costs, Annual costs and Everyday. The balance comes from your entries in the pocket Emergency fund. If you entered a fixed value under Wealth, that one counts.", "Un gasto mensual es tu neto por las partes de Gastos fijos, Gastos anuales y Día a día. El saldo sale de tus movimientos en el pocket Fondo de emergencia. Si anotaste un valor fijo en Patrimonio, cuenta ese.", "Une dépense mensuelle est ton net multiplié par les parts de Charges fixes, Frais annuels et Quotidien. Le solde vient de tes opérations dans le pocket Fonds d’urgence. Si tu as noté une valeur fixe sous Patrimoine, elle compte.", "Una spesa mensile è il tuo netto per le quote di Costi fissi, Costi annuali e Quotidiano. Il saldo viene dai movimenti nel pocket Fondo d’emergenza. Se hai inserito un valore fisso in Patrimonio, conta quello.", "Jeden wydatek miesięczny to twoje netto razy udziały: Koszty stałe, Koszty roczne i Na co dzień. Stan pochodzi z wpisów w pockecie Fundusz awaryjny. Jeśli w Majątku wpisano stałą wartość, liczy się ona.", "Месячный расход — это ваш чистый доход, умноженный на доли «Постоянные», «Годовые» и «Повседневное». Остаток берётся из записей в Pocket «Резерв». Если в «Капитале» указано своё значение, считается оно.", "Matumizi ya mwezi mmoja ni mapato yako halisi mara sehemu za Gharama za kudumu, Gharama za mwaka na Kila siku. Salio linatoka kwenye maingizo ya pocket Akiba ya dharura. Ukiandika thamani maalum kwenye Utajiri, hiyo ndiyo inahesabiwa.", "一个月支出 = 净收入 × 固定支出、年度支出和日常的份额。余额来自 Pocket“应急金”的记录。如果在“财富”中填写了固定价值，则以它为准。", "รายจ่ายหนึ่งเดือนคือรายได้สุทธิคูณส่วนของค่าใช้จ่ายคงที่ ค่าใช้จ่ายรายปี และประจำวัน ยอดมาจากรายการใน Pocket เงินฉุกเฉิน ถ้ากรอกมูลค่าไว้ในความมั่งคั่ง จะใช้ค่านั้น", "المصروف الشهري هو صافي دخلك مضروبًا في حصص التكاليف الثابتة والتكاليف السنوية واليوميات. الرصيد من قيودك في Pocket صندوق الطوارئ. إذا أدخلت قيمة ثابتة في الثروة فهي التي تُحسب."],
+"Ziele": ["Goals", "Metas", "Objectifs", "Obiettivi", "Cele", "Цели", "Malengo", "目标", "เป้าหมาย", "الأهداف"],
+"Ziel ändern": ["Edit goal", "Editar meta", "Modifier l’objectif", "Modifica obiettivo", "Zmień cel", "Изменить цель", "Badilisha lengo", "编辑目标", "แก้ไขเป้าหมาย", "تعديل الهدف"],
+"Neue Reise": ["New trip", "Nuevo viaje", "Nouveau voyage", "Nuovo viaggio", "Nowa podróż", "Новая поездка", "Safari mpya", "新旅行", "ทริปใหม่", "رحلة جديدة"],
+"Reisen": ["Travel", "Viajes", "Voyages", "Viaggi", "Podróże", "Поездки", "Safari", "旅行", "ท่องเที่ยว", "السفر"],
+"Schulden": ["Debts", "Deudas", "Dettes", "Debiti", "Długi", "Долги", "Madeni", "债务", "หนี้สิน", "الديون"],
+"Noch keine Reise.": ["No trip yet.", "Aún no hay viajes.", "Pas encore de voyage.", "Ancora nessun viaggio.", "Nie ma jeszcze podróży.", "Поездок пока нет.", "Bado hakuna safari.", "还没有旅行。", "ยังไม่มีทริป", "لا توجد رحلات بعد."],
+"Keine Schulden.": ["No debts.", "Sin deudas.", "Aucune dette.", "Nessun debito.", "Brak długów.", "Долгов нет.", "Hakuna madeni.", "没有债务。", "ไม่มีหนี้", "لا ديون."],
+"Übersicht": ["Overview", "Resumen", "Aperçu", "Panoramica", "Przegląd", "Обзор", "Muhtasari", "概览", "ภาพรวม", "نظرة عامة"],
+"Vorsatz: {0}": ["Resolution: {0}", "Propósito: {0}", "Résolution : {0}", "Proposito: {0}", "Postanowienie: {0}", "Намерение: {0}", "Azimio: {0}", "决心：{0}", "ความตั้งใจ: {0}", "العزم: {0}"],
+"Einnahme ändern": ["Edit income", "Editar ingreso", "Modifier le revenu", "Modifica entrata", "Zmień przychód", "Изменить доход", "Badilisha mapato", "编辑收入", "แก้ไขรายได้", "تعديل الدخل"],
+"Neue Einnahme": ["New income", "Nuevo ingreso", "Nouveau revenu", "Nuova entrata", "Nowy przychód", "Новый доход", "Mapato mapya", "新收入", "รายได้ใหม่", "دخل جديد"],
+"PIN eingeben": ["Enter PIN", "Introducir PIN", "Saisir le PIN", "Inserisci PIN", "Podaj PIN", "Введите PIN", "Weka PIN", "输入 PIN", "ใส่ PIN", "أدخل رمز PIN"],
+"Falsche PIN.": ["Wrong PIN.", "PIN incorrecto.", "PIN incorrect.", "PIN errato.", "Błędny PIN.", "Неверный PIN.", "PIN si sahihi.", "PIN 错误。", "PIN ไม่ถูกต้อง", "رمز PIN خاطئ."],
+"Zurück": ["Back", "Atrás", "Retour", "Indietro", "Wstecz", "Назад", "Nyuma", "返回", "กลับ", "رجوع"],
+"Wieder öffnen": ["Reopen", "Reabrir", "Rouvrir", "Riapri", "Otwórz ponownie", "Открыть снова", "Fungua tena", "重新打开", "เปิดอีกครั้ง", "إعادة الفتح"],
+"Abschließen": ["Close month", "Cerrar mes", "Clôturer", "Chiudi mese", "Zamknij miesiąc", "Закрыть месяц", "Funga mwezi", "结账", "ปิดเดือน", "إغلاق الشهر"],
+"Wofür ging das Geld?": ["Where did the money go?", "¿En qué se fue el dinero?", "Où est passé l’argent ?", "Dove sono finiti i soldi?", "Na co poszły pieniądze?", "На что ушли деньги?", "Pesa zilikwenda wapi?", "钱花到哪里了？", "เงินหมดไปกับอะไร", "أين ذهب المال؟"],
+"Sparziel": ["Savings goal", "Meta de ahorro", "Objectif d’épargne", "Obiettivo di risparmio", "Cel oszczędzania", "Цель сбережений", "Lengo la akiba", "储蓄目标", "เป้าหมายการออม", "هدف الادخار"],
+"Rückblick": ["Review", "Balance", "Bilan", "Bilancio", "Podsumowanie", "Итог", "Tathmini", "回顾", "ทบทวน", "مراجعة"],
+"Was lief gut, was änderst du?": ["What went well, what will you change?", "¿Qué fue bien, qué cambiarás?", "Qu’est-ce qui a marché, que vas-tu changer ?", "Cosa è andato bene, cosa cambierai?", "Co poszło dobrze, co zmienisz?", "Что получилось, что измените?", "Nini kilienda vizuri, utabadilisha nini?", "哪些做得好，要改变什么？", "อะไรไปได้ดี และจะเปลี่ยนอะไร", "ما الذي نجح وما الذي ستغيره؟"],
+"Nach dem Abschluss sind die Buchungen des Monats gesperrt. Du kannst ihn wieder öffnen.": ["After closing, the entries of the month are locked. You can reopen it.", "Tras el cierre, los movimientos del mes quedan bloqueados. Puedes reabrirlo.", "Après la clôture, les opérations du mois sont bloquées. Tu peux le rouvrir.", "Dopo la chiusura i movimenti del mese sono bloccati. Puoi riaprirlo.", "Po zamknięciu wpisy miesiąca są zablokowane. Możesz go otworzyć ponownie.", "После закрытия записи месяца заблокированы. Его можно открыть снова.", "Baada ya kufunga, maingizo ya mwezi hufungwa. Unaweza kuufungua tena.", "结账后，该月记录会被锁定。你可以重新打开。", "หลังปิดเดือน รายการของเดือนนั้นจะถูกล็อก คุณเปิดอีกครั้งได้", "بعد الإغلاق تُقفل قيود الشهر. يمكنك إعادة فتحه."],
+"PIN festlegen": ["Set PIN", "Fijar PIN", "Définir un PIN", "Imposta PIN", "Ustaw PIN", "Задать PIN", "Weka PIN", "设置 PIN", "ตั้ง PIN", "تعيين رمز PIN"],
+"Neue PIN, 4 bis 8 Ziffern": ["New PIN, 4 to 8 digits", "PIN nuevo, de 4 a 8 cifras", "Nouveau PIN, 4 à 8 chiffres", "Nuovo PIN, da 4 a 8 cifre", "Nowy PIN, 4 do 8 cyfr", "Новый PIN, от 4 до 8 цифр", "PIN mpya, tarakimu 4 hadi 8", "新 PIN，4 至 8 位数字", "PIN ใหม่ 4 ถึง 8 หลัก", "رمز جديد من 4 إلى 8 أرقام"],
+"PIN wiederholen": ["Repeat PIN", "Repetir PIN", "Répéter le PIN", "Ripeti PIN", "Powtórz PIN", "Повторите PIN", "Rudia PIN", "重复 PIN", "ใส่ PIN อีกครั้ง", "كرر رمز PIN"],
+"Merke dir die PIN gut, die App kann sie nicht zurücksetzen. Sie schützt vor neugierigen Blicken, die Daten selbst werden nicht verschlüsselt.": ["Remember the PIN well, the app cannot reset it. It protects against curious eyes, the data itself is not encrypted.", "Recuerda bien el PIN, la app no puede restablecerlo. Protege de miradas curiosas, los datos no se cifran.", "Retiens bien le PIN, l’appli ne peut pas le réinitialiser. Il protège des regards curieux, les données ne sont pas chiffrées.", "Ricorda bene il PIN, l’app non può reimpostarlo. Protegge da sguardi curiosi, i dati non sono cifrati.", "Zapamiętaj dobrze PIN, aplikacja nie może go zresetować. Chroni przed ciekawskimi, same dane nie są szyfrowane.", "Запомните PIN, приложение не может его сбросить. Он защищает от любопытных глаз, сами данные не шифруются.", "Kumbuka PIN vizuri, programu haiwezi kuiweka upya. Inakinga dhidi ya wadadisi, data yenyewe haijasimbwa.", "请记好 PIN，应用无法重置它。它可防止他人偷看，但数据本身没有加密。", "จำ PIN ให้ดี แอปรีเซ็ตให้ไม่ได้ PIN ช่วยกันคนแอบดู แต่ข้อมูลไม่ได้เข้ารหัส", "احفظ الرمز جيدًا، فالتطبيق لا يستطيع إعادة تعيينه. إنه يحمي من الفضوليين، أما البيانات نفسها فغير مشفرة."],
+"Annahmen": ["Assumptions", "Supuestos", "Hypothèses", "Ipotesi", "Założenia", "Допущения", "Makadirio", "假设", "สมมติฐาน", "الافتراضات"],
+"Rendite pro Jahr in Prozent": ["Return per year in percent", "Rentabilidad anual en porcentaje", "Rendement annuel en pour cent", "Rendimento annuo in percentuale", "Zysk roczny w procentach", "Доходность в год, проценты", "Faida kwa mwaka kwa asilimia", "年收益率（百分比）", "ผลตอบแทนต่อปี (เปอร์เซ็นต์)", "العائد السنوي بالمئة"],
+"z. B. 5": ["e.g. 5", "p. ej. 5", "p. ex. 5", "ad es. 5", "np. 5", "напр. 5", "mfano 5", "如 5", "เช่น 5", "مثلًا 5"],
+"Entnahme pro Jahr in Prozent": ["Withdrawal per year in percent", "Retirada anual en porcentaje", "Retrait annuel en pour cent", "Prelievo annuo in percentuale", "Wypłata roczna w procentach", "Изъятие в год, проценты", "Utoaji kwa mwaka kwa asilimia", "年提取率（百分比）", "ถอนใช้ต่อปี (เปอร์เซ็นต์)", "السحب السنوي بالمئة"],
+"z. B. 4": ["e.g. 4", "p. ej. 4", "p. ex. 4", "ad es. 4", "np. 4", "напр. 4", "mfano 4", "如 4", "เช่น 4", "مثلًا 4"],
+"Jahresausgaben": ["Annual expenses", "Gastos del año", "Dépenses de l’année", "Spese annue", "Wydatki roczne", "Расходы за год", "Matumizi ya mwaka", "年支出", "รายจ่ายต่อปี", "المصاريف السنوية"],
+"leer = aus deinen Pockets": ["empty = from your pockets", "vacío = según tus pockets", "vide = selon tes pockets", "vuoto = dai tuoi pocket", "puste = z twoich pocketów", "пусто = из ваших Pockets", "tupu = kutoka pockets zako", "留空 = 按你的 Pockets", "ว่าง = ตาม Pockets ของคุณ", "فارغ = من Pockets الخاصة بك"],
+"Freiheitszahl = Jahresausgaben geteilt durch die Entnahme. Alles ist eine grobe Schätzung ohne Steuern und Inflation.": ["Freedom number = annual expenses divided by the withdrawal. This is all a rough estimate without taxes and inflation.", "Número de libertad = gastos del año divididos entre la retirada. Todo es una estimación aproximada sin impuestos ni inflación.", "Chiffre de liberté = dépenses de l’année divisées par le retrait. C’est une estimation grossière, sans impôts ni inflation.", "Numero della libertà = spese annue divise per il prelievo. È tutto una stima approssimativa, senza tasse e inflazione.", "Liczba wolności = wydatki roczne podzielone przez wypłatę. To tylko przybliżenie, bez podatków i inflacji.", "Число свободы = расходы за год, делённые на изъятие. Это грубая оценка без налогов и инфляции.", "Namba ya uhuru = matumizi ya mwaka kugawa kwa utoaji. Yote ni makadirio bila kodi na mfumuko wa bei.", "自由数字 = 年支出除以提取率。这只是粗略估算，不含税和通胀。", "ตัวเลขอิสรภาพ = รายจ่ายต่อปีหารด้วยอัตราถอนใช้ ทั้งหมดเป็นการประมาณคร่าว ๆ ไม่รวมภาษีและเงินเฟ้อ", "رقم الحرية = المصاريف السنوية مقسومة على السحب. كل ذلك تقدير تقريبي بلا ضرائب وتضخم."],
+"Neues Pocket": ["New pocket", "Nuevo pocket", "Nouveau pocket", "Nuovo pocket", "Nowy pocket", "Новый Pocket", "Pocket mpya", "新 Pocket", "Pocket ใหม่", "Pocket جديد"],
+"Name, z. B. Werkstatt": ["Name, e.g. garage", "Nombre, p. ej. taller", "Nom, p. ex. garage", "Nome, ad es. officina", "Nazwa, np. warsztat", "Название, напр. ремонт", "Jina, mfano gereji", "名称，如修车", "ชื่อ เช่น ซ่อมรถ", "الاسم، مثلًا الورشة"],
+"Prozent vom Netto": ["Percent of net income", "Porcentaje del neto", "Pour cent du net", "Percentuale del netto", "Procent netto", "Процент чистого дохода", "Asilimia ya mapato halisi", "占净收入百分比", "เปอร์เซ็นต์ของรายได้สุทธิ", "نسبة من صافي الدخل"],
+"Prozent der Extras (Bonus, Verkauf)": ["Percent of extras (bonus, sale)", "Porcentaje de los extras (bonus, venta)", "Pour cent des extras (prime, vente)", "Percentuale degli extra (bonus, vendita)", "Procent dodatków (premia, sprzedaż)", "Процент доплат (премия, продажа)", "Asilimia ya ziada (bonasi, mauzo)", "占额外收入百分比（奖金、出售）", "เปอร์เซ็นต์ของรายได้พิเศษ (โบนัส ขายของ)", "نسبة من الإضافات (مكافأة، بيع)"],
+"z. B. 0": ["e.g. 0", "p. ej. 0", "p. ex. 0", "ad es. 0", "np. 0", "напр. 0", "mfano 0", "如 0", "เช่น 0", "مثلًا 0"],
+"Der Anteil kommt aus dem Pocket Alltag.": ["The share comes from the pocket Everyday.", "La parte sale del pocket Día a día.", "La part vient du pocket Quotidien.", "La quota viene dal pocket Quotidiano.", "Udział pochodzi z pocketu Na co dzień.", "Доля берётся из Pocket «Повседневное».", "Sehemu inatoka kwenye pocket Kila siku.", "份额来自 Pocket“日常”。", "ส่วนนี้มาจาก Pocket ประจำวัน", "الحصة تأتي من Pocket اليوميات."],
+"Pocket löschen": ["Delete pocket", "Eliminar pocket", "Supprimer le pocket", "Elimina pocket", "Usuń pocket", "Удалить Pocket", "Futa pocket", "删除 Pocket", "ลบ Pocket", "حذف Pocket"],
+"Anteil ändern": ["Change share", "Cambiar parte", "Modifier la part", "Modifica quota", "Zmień udział", "Изменить долю", "Badilisha sehemu", "更改份额", "เปลี่ยนส่วนแบ่ง", "تغيير الحصة"],
+"Letzte 6 Monate": ["Last 6 months", "Últimos 6 meses", "6 derniers mois", "Ultimi 6 mesi", "Ostatnie 6 miesięcy", "Последние 6 месяцев", "Miezi 6 iliyopita", "最近 6 个月", "6 เดือนล่าสุด", "آخر 6 أشهر"],
+"Diesen Monat": ["This month", "Este mes", "Ce mois-ci", "Questo mese", "W tym miesiącu", "В этом месяце", "Mwezi huu", "本月", "เดือนนี้", "هذا الشهر"],
+"Noch nichts in diesem Pocket.": ["Nothing in this pocket yet.", "Aún no hay nada en este pocket.", "Encore rien dans ce pocket.", "Ancora nulla in questo pocket.", "W tym pockecie nic jeszcze nie ma.", "В этом Pocket пока пусто.", "Bado hakuna kitu kwenye pocket hii.", "此 Pocket 还没有内容。", "ยังไม่มีอะไรใน Pocket นี้", "لا شيء في هذا الـ Pocket بعد."],
+"Pockets": ["Pockets", "Pockets", "Pockets", "Pocket", "Pockety", "Pockets", "Pockets", "Pockets", "Pockets", "Pockets"],
+"Markierung löschen": ["Remove mark", "Quitar marca", "Retirer la marque", "Togli segno", "Usuń oznaczenie", "Убрать отметку", "Ondoa alama", "删除标记", "ลบเครื่องหมาย", "إزالة العلامة"],
+"Nichts ausgegeben": ["Nothing spent", "Sin gastos", "Rien dépensé", "Nessuna spesa", "Nic nie wydano", "Ничего не потрачено", "Hakuna matumizi", "没有支出", "ไม่ได้ใช้เงิน", "لم يُنفق شيء"],
+"Schritt {0} von 5": ["Step {0} of 5", "Paso {0} de 5", "Étape {0} sur 5", "Passo {0} di 5", "Krok {0} z 5", "Шаг {0} из 5", "Hatua {0} kati ya 5", "第 {0} 步，共 5 步", "ขั้นที่ {0} จาก 5", "الخطوة {0} من 5"],
+"Fertig": ["Done", "Listo", "Terminé", "Fatto", "Gotowe", "Готово", "Tayari", "完成", "เสร็จ", "تم"],
+"Weiter": ["Next", "Siguiente", "Suivant", "Avanti", "Dalej", "Далее", "Endelea", "继续", "ถัดไป", "التالي"],
+"Ist das Gehalt da? Gab es Extras wie Bonus, Erstattung oder Verkauf?": ["Has your salary arrived? Any extras such as a bonus, refund or sale?", "¿Llegó la nómina? ¿Hubo extras como bonus, reembolso o venta?", "Le salaire est-il arrivé ? Des extras comme une prime, un remboursement ou une vente ?", "È arrivato lo stipendio? Extra come bonus, rimborso o vendita?", "Czy pensja już jest? Były dodatki, np. premia, zwrot lub sprzedaż?", "Зарплата пришла? Были доплаты: премия, возврат или продажа?", "Mshahara umefika? Kuna ziada kama bonasi, marejesho au mauzo?", "工资到了吗？有奖金、退款或出售等额外收入吗？", "เงินเดือนเข้าแล้วไหม มีรายได้พิเศษ เช่น โบนัส เงินคืน หรือขายของไหม", "هل وصل الراتب؟ هل من إضافات كمكافأة أو استرداد أو بيع؟"],
+"Einnahme eintragen": ["Add income", "Añadir ingreso", "Ajouter un revenu", "Aggiungi entrata", "Dodaj przychód", "Добавить доход", "Ongeza mapato", "添加收入", "เพิ่มรายได้", "إضافة دخل"],
+"Schau in die Bank-App und tippe den Kontostand des Hauptkontos ein.": ["Look in the bank app and enter the balance of your main account.", "Mira en la app del banco y escribe el saldo de la cuenta principal.", "Regarde dans l’appli Bank et saisis le solde du compte principal.", "Guarda nell’app de la banque e scrivi il saldo del conto principale.", "Zajrzyj do aplikacji Bank i wpisz stan głównego konta.", "Посмотрите в приложении Bank и введите остаток на основном счёте.", "Angalia programu ya Bank na uandike salio la akaunti kuu.", "查看 Bank 应用，填写主账户余额。", "ดูในแอป Bank แล้วกรอกยอดเงินของบัญชีหลัก", "افتح تطبيق Bank وأدخل رصيد الحساب الرئيسي."],
+"Kontostand, z. B. 512,30": ["Balance, e.g. 512.30", "Saldo, p. ej. 512,30", "Solde, p. ex. 512,30", "Saldo, ad es. 512,30", "Stan konta, np. 512,30", "Остаток, напр. 512,30", "Salio, mfano 512.30", "余额，如 512.30", "ยอดเงิน เช่น 512.30", "الرصيد، مثلًا 512.30"],
+"Wird mit „Weiter“ gespeichert.": ["Saved with “Next”.", "Se guarda con «Siguiente».", "Enregistré avec « Suivant ».", "Si salva con «Avanti».", "Zapisuje się przez „Dalej”.", "Сохранится по кнопке «Далее».", "Huhifadhiwa kwa “Endelea”.", "点“继续”时保存。", "บันทึกเมื่อกด “ถัดไป”", "يُحفظ عند الضغط على «التالي»."],
+"Status": ["Status", "Estado", "État", "Stato", "Status", "Статус", "Hali", "状态", "สถานะ", "الحالة"],
+"Wofür ging das Geld diese Woche?": ["Where did the money go this week?", "¿En qué se fue el dinero esta semana?", "Où est passé l’argent cette semaine ?", "Dove sono finiti i soldi questa settimana?", "Na co poszły pieniądze w tym tygodniu?", "На что ушли деньги за неделю?", "Pesa zilikwenda wapi wiki hii?", "这周钱花到哪里了？", "สัปดาห์นี้เงินหมดไปกับอะไร", "أين ذهب المال هذا الأسبوع؟"],
+"1. Wie viel Geld habe ich?": ["1. How much money do I have?", "1. ¿Cuánto dinero tengo?", "1. Combien d’argent ai-je ?", "1. Quanti soldi ho?", "1. Ile mam pieniędzy?", "1. Сколько у меня денег?", "1. Nina pesa kiasi gani?", "1. 我有多少钱？", "1. ฉันมีเงินเท่าไร", "1. كم لدي من المال؟"],
+"2. Wie viel möchte ich sparen?": ["2. How much do I want to save?", "2. ¿Cuánto quiero ahorrar?", "2. Combien veux-je épargner ?", "2. Quanto voglio risparmiare?", "2. Ile chcę zaoszczędzić?", "2. Сколько я хочу сберечь?", "2. Nataka kuweka akiba kiasi gani?", "2. 我想存多少？", "2. ฉันอยากออมเท่าไร", "2. كم أريد أن أدخر؟"],
+"Sparziel im Monat": ["Monthly savings goal", "Meta de ahorro del mes", "Objectif d’épargne du mois", "Obiettivo di risparmio del mese", "Cel oszczędzania na miesiąc", "Цель сбережений на месяц", "Lengo la akiba la mwezi", "本月储蓄目标", "เป้าหมายการออมของเดือน", "هدف الادخار للشهر"],
+"3. Wie viel gebe ich aus?": ["3. How much am I spending?", "3. ¿Cuánto gasto?", "3. Combien est-ce que je dépense ?", "3. Quanto spendo?", "3. Ile wydaję?", "3. Сколько я трачу?", "3. Natumia kiasi gani?", "3. 我花多少？", "3. ฉันใช้เงินเท่าไร", "3. كم أنفق؟"],
+"4. Wie kann ich mich verbessern?": ["4. How can I improve?", "4. ¿Cómo puedo mejorar?", "4. Comment m’améliorer ?", "4. Come posso migliorare?", "4. Co mogę poprawić?", "4. Что я могу улучшить?", "4. Ninawezaje kuboresha?", "4. 我怎样改进？", "4. ฉันจะทำให้ดีขึ้นอย่างไร", "4. كيف أتحسن؟"],
+"Vorsatz für die nächste Woche": ["Resolution for next week", "Propósito para la próxima semana", "Résolution pour la semaine prochaine", "Proposito per la prossima settimana", "Postanowienie na następny tydzień", "Намерение на следующую неделю", "Azimio la wiki ijayo", "下周的决心", "ความตั้งใจสำหรับสัปดาห์หน้า", "العزم للأسبوع القادم"],
+"An diesem Tag ist noch nichts gebucht.": ["Nothing entered on this day yet.", "Este día aún no tiene movimientos.", "Rien n’est noté pour ce jour.", "In questo giorno non c’è ancora nulla.", "W tym dniu nic jeszcze nie wpisano.", "За этот день записей пока нет.", "Siku hii bado haina maingizo.", "这一天还没有记录。", "วันนี้ยังไม่มีรายการ", "لا توجد قيود في هذا اليوم بعد."],
+"PIN ändern": ["Change PIN", "Cambiar PIN", "Modifier le PIN", "Cambia PIN", "Zmień PIN", "Изменить PIN", "Badilisha PIN", "更改 PIN", "เปลี่ยน PIN", "تغيير رمز PIN"],
+"Einstellungen": ["Settings", "Ajustes", "Réglages", "Impostazioni", "Ustawienia", "Настройки", "Mipangilio", "设置", "ตั้งค่า", "الإعدادات"],
+"Displaysperre": ["Screen lock", "Bloqueo de pantalla", "Verrouillage", "Blocco schermo", "Blokada ekranu", "Блокировка экрана", "Kufunga skrini", "屏幕锁", "ล็อกหน้าจอ", "قفل الشاشة"],
+"Mit einer PIN sind deine Zahlen gesperrt, sobald du die App verlässt.": ["With a PIN your numbers are locked as soon as you leave the app.", "Con un PIN tus cifras se bloquean en cuanto sales de la app.", "Avec un PIN, tes chiffres sont verrouillés dès que tu quittes l’appli.", "Con un PIN le tue cifre si bloccano appena lasci l’app.", "Z kodem PIN twoje liczby są zablokowane, gdy tylko opuścisz aplikację.", "С PIN ваши цифры закрыты, как только вы выходите из приложения.", "Ukiwa na PIN, namba zako hufungwa mara tu unapotoka kwenye programu.", "设置 PIN 后，离开应用时你的数字就会被锁定。", "เมื่อมี PIN ตัวเลขของคุณจะถูกล็อกทันทีที่ออกจากแอป", "مع رمز PIN تُقفل أرقامك فور مغادرة التطبيق."],
+"Sofort": ["At once", "Ya", "Direct", "Subito", "Od razu", "Сразу", "Mara moja", "立即", "ทันที", "فورًا"],
+"1 Min.": ["1 min", "1 min", "1 min", "1 min", "1 min", "1 мин", "Dak. 1", "1 分钟", "1 นาที", "دقيقة"],
+"5 Min.": ["5 min", "5 min", "5 min", "5 min", "5 min", "5 мин", "Dak. 5", "5 分钟", "5 นาที", "5 دقائق"],
+"Nur Start": ["Start only", "Al abrir", "Au début", "All’avvio", "Na starcie", "На старте", "Mwanzoni", "仅启动时", "ตอนเปิด", "عند البدء"],
+"Auch sperren, wenn das Display ausgeht": ["Also lock when the display turns off", "Bloquear también al apagarse la pantalla", "Verrouiller aussi quand l’écran s’éteint", "Blocca anche quando lo schermo si spegne", "Blokuj też, gdy ekran się wyłączy", "Блокировать и при выключении экрана", "Funga pia skrini inapozimika", "屏幕关闭时也锁定", "ล็อกเมื่อหน้าจอดับด้วย", "القفل أيضًا عند انطفاء الشاشة"],
+"PIN entfernen": ["Remove PIN", "Quitar PIN", "Retirer le PIN", "Rimuovi PIN", "Usuń PIN", "Удалить PIN", "Ondoa PIN", "删除 PIN", "ลบ PIN", "إزالة رمز PIN"],
+"Bedienung mit einer Hand": ["One-handed use", "Uso con una mano", "Utilisation à une main", "Uso con una mano", "Obsługa jedną ręką", "Управление одной рукой", "Matumizi ya mkono mmoja", "单手操作", "ใช้งานมือเดียว", "الاستخدام بيد واحدة"],
+"Linkshänder": ["Left-handed", "Zurdo", "Gaucher", "Mancino", "Leworęczni", "Левша", "Mkono wa kushoto", "左手", "มือซ้าย", "اليد اليسرى"],
+"Rechtshänder": ["Right-handed", "Diestro", "Droitier", "Destrorso", "Praworęczni", "Правша", "Mkono wa kulia", "右手", "มือขวา", "اليد اليمنى"],
+"Pfeile und Pockets liegen links, nah am linken Daumen.": ["Arrows and pockets are on the left, close to your left thumb.", "Flechas y pockets a la izquierda, cerca del pulgar izquierdo.", "Flèches et pockets à gauche, près du pouce gauche.", "Frecce e pocket a sinistra, vicino al pollice sinistro.", "Strzałki i pockety są po lewej, blisko lewego kciuka.", "Стрелки и Pockets слева, у левого большого пальца.", "Mishale na pockets ziko kushoto, karibu na kidole gumba cha kushoto.", "箭头和 Pockets 在左侧，靠近左手拇指。", "ลูกศรและ Pockets อยู่ด้านซ้าย ใกล้นิ้วโป้งซ้าย", "الأسهم وPockets على اليسار، قرب الإبهام الأيسر."],
+"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": ["Arrows and pockets are on the right, close to your right thumb.", "Flechas y pockets a la derecha, cerca del pulgar derecho.", "Flèches et pockets à droite, près du pouce droit.", "Frecce e pocket a destra, vicino al pollice destro.", "Strzałki i pockety są po prawej, blisko prawego kciuka.", "Стрелки и Pockets справа, у правого большого пальца.", "Mishale na pockets ziko kulia, karibu na kidole gumba cha kulia.", "箭头和 Pockets 在右侧，靠近右手拇指。", "ลูกศรและ Pockets อยู่ด้านขวา ใกล้นิ้วโป้งขวา", "الأسهم وPockets على اليمين، قرب الإبهام الأيمن."],
+"Design": ["Design", "Diseño", "Design", "Aspetto", "Wygląd", "Оформление", "Muundo", "外观", "การออกแบบ", "المظهر"],
+"Hell": ["Bright", "Claro", "Clair", "Chiaro", "Jasny", "Светлое", "Angavu", "浅色", "สว่าง", "فاتح"],
+"Dunkel": ["Dark", "Oscuro", "Sombre", "Scuro", "Ciemny", "Тёмное", "Giza", "深色", "มืด", "داكن"],
+"Sprache": ["Language", "Idioma", "Langue", "Lingua", "Język", "Язык", "Lugha", "语言", "ภาษา", "اللغة"],
+"Noch keine Daten: Lade deine Sicherung unter ☰ Sicherung.": ["No data yet: load your backup under ☰ Backup.", "Aún no hay datos: carga tu copia en ☰ Copia de seguridad.", "Pas encore de données : charge ta sauvegarde sous ☰ Sauvegarde.", "Ancora nessun dato: carica il tuo backup in ☰ Backup.", "Brak danych: wczytaj kopię w ☰ Kopia zapasowa.", "Данных пока нет: загрузите копию в ☰ Резервная копия.", "Bado hakuna data: pakia nakala yako kwenye ☰ Nakala rudufu.", "还没有数据：在 ☰ 备份 中载入你的备份。", "ยังไม่มีข้อมูล: โหลดข้อมูลสำรองที่ ☰ สำรองข้อมูล", "لا توجد بيانات بعد: حمّل نسختك من ☰ النسخ الاحتياطي."],
+"Alltag-Rest im Monat": ["Everyday left this month", "Resto del día a día este mes", "Reste du quotidien ce mois-ci", "Resto quotidiano del mese", "Reszta na co dzień w miesiącu", "Остаток на жизнь в месяце", "Salio la kila siku la mwezi", "本月日常余额", "เงินใช้ประจำวันเหลือเดือนนี้", "باقي اليوميات هذا الشهر"],
+"Konto verfügbar": ["Account available", "Disponible en cuenta", "Dispo sur le compte", "Disponibile sul conto", "Dostępne na koncie", "Доступно на счёте", "Zilizopo kwenye akaunti", "账户可用", "เงินในบัญชีที่ใช้ได้", "المتاح في الحساب"],
+"Noch nichts gebucht.": ["No entries yet.", "Aún no hay movimientos.", "Aucune opération.", "Ancora nessun movimento.", "Brak wpisów.", "Записей пока нет.", "Bado hakuna maingizo.", "还没有记录。", "ยังไม่มีรายการ", "لا توجد قيود بعد."],
+"Noch einmal durchgehen": ["Go through it again", "Repasar otra vez", "Refaire le tour", "Ripassa di nuovo", "Przejdź jeszcze raz", "Пройти ещё раз", "Pitia tena", "再过一遍", "ทำอีกครั้ง", "المراجعة مرة أخرى"],
+"Routine starten": ["Start routine", "Empezar rutina", "Lancer la routine", "Avvia routine", "Zacznij rutynę", "Начать", "Anza utaratibu", "开始例行检查", "เริ่มกิจวัตร", "بدء الروتين"],
+"Sonntag": ["Sunday", "Domingo", "Dimanche", "Domenica", "Niedziela", "Воскресенье", "Jumapili", "周日", "วันอาทิตย์", "الأحد"],
+"Letzte 12 Wochen, grün = erledigt": ["Last 12 weeks, green = done", "Últimas 12 semanas, verde = hecho", "12 dernières semaines, vert = fait", "Ultime 12 settimane, verde = fatto", "Ostatnie 12 tygodni, zielone = zrobione", "Последние 12 недель, зелёный = сделано", "Wiki 12 zilizopita, kijani = imekamilika", "最近 12 周，绿色 = 已完成", "12 สัปดาห์ล่าสุด สีเขียว = เสร็จแล้ว", "آخر 12 أسبوعًا، الأخضر = تم"],
+"Monatsabschluss": ["Month close", "Cierre de mes", "Clôture du mois", "Chiusura del mese", "Zamknięcie miesiąca", "Закрытие месяца", "Kufunga mwezi", "月度结账", "ปิดบัญชีเดือน", "إغلاق الشهر"],
+"Noch kein Monat abgeschlossen.": ["No month closed yet.", "Aún no hay meses cerrados.", "Aucun mois clôturé.", "Ancora nessun mese chiuso.", "Żaden miesiąc nie jest zamknięty.", "Закрытых месяцев пока нет.", "Bado hakuna mwezi uliofungwa.", "还没有已结账的月份。", "ยังไม่มีเดือนที่ปิด", "لم يُغلق أي شهر بعد."],
+"Gespart bis": ["Save by", "Ahorrar hasta", "Épargner jusqu’au", "Risparmiare entro", "Odłożyć do", "Накопить до", "Weka akiba hadi", "存到", "ออมให้ครบภายใน", "الادخار حتى"],
+"Reise ändern": ["Edit trip", "Editar viaje", "Modifier le voyage", "Modifica viaggio", "Zmień podróż", "Изменить поездку", "Badilisha safari", "编辑旅行", "แก้ไขทริป", "تعديل الرحلة"],
+"Reise, z. B. Norwegen": ["Trip, e.g. Norway", "Viaje, p. ej. Noruega", "Voyage, p. ex. Norvège", "Viaggio, ad es. Norvegia", "Podróż, np. Norwegia", "Поездка, напр. Норвегия", "Safari, mfano Norwei", "旅行，如挪威", "ทริป เช่น นอร์เวย์", "رحلة، مثلًا النرويج"],
+"Kosten": ["Cost", "Coste", "Coût", "Costo", "Koszt", "Стоимость", "Gharama", "费用", "ค่าใช้จ่าย", "التكلفة"],
+"z. B. 800": ["e.g. 800", "p. ej. 800", "p. ex. 800", "ad es. 800", "np. 800", "напр. 800", "mfano 800", "如 800", "เช่น 800", "مثلًا 800"],
+"Schon gespart": ["Already saved", "Ya ahorrado", "Déjà épargné", "Già risparmiato", "Już odłożone", "Уже накоплено", "Akiba iliyopo", "已存", "ออมแล้ว", "المدخر حتى الآن"],
+"z. B. 200": ["e.g. 200", "p. ej. 200", "p. ex. 200", "ad es. 200", "np. 200", "напр. 200", "mfano 200", "如 200", "เช่น 200", "مثلًا 200"],
+"Datum entfernen": ["Remove date", "Quitar fecha", "Retirer la date", "Togli data", "Usuń datę", "Убрать дату", "Ondoa tarehe", "删除日期", "ลบวันที่", "إزالة التاريخ"],
+"Warteliste": ["Wish list", "Lista de espera", "Liste d’attente", "Lista d’attesa", "Lista oczekujących", "Список ожидания", "Orodha ya kusubiri", "等待清单", "รายการรอซื้อ", "قائمة الانتظار"],
+"Neuer Wunsch": ["New wish", "Nuevo deseo", "Nouvelle envie", "Nuovo desiderio", "Nowe życzenie", "Новое желание", "Tamanio jipya", "新愿望", "สิ่งที่อยากได้ใหม่", "رغبة جديدة"],
+"Regeln": ["Rules", "Reglas", "Règles", "Regole", "Zasady", "Правила", "Kanuni", "规则", "กติกา", "القواعد"],
+"Wünsche": ["Wishes", "Deseos", "Envies", "Desideri", "Życzenia", "Желания", "Matamanio", "愿望", "สิ่งที่อยากได้", "الرغبات"],
+"Keine Wünsche. Gut so.": ["No wishes. Well done.", "Sin deseos. Muy bien.", "Aucune envie. Bravo.", "Nessun desiderio. Bene così.", "Brak życzeń. I dobrze.", "Желаний нет. Отлично.", "Hakuna matamanio. Vizuri.", "没有愿望。很好。", "ไม่มีสิ่งที่อยากได้ ดีมาก", "لا رغبات. أحسنت."],
+"Regeln der Warteliste": ["Wish list rules", "Reglas de la lista de espera", "Règles de la liste d’attente", "Regole della lista d’attesa", "Zasady listy oczekujących", "Правила списка ожидания", "Kanuni za orodha ya kusubiri", "等待清单规则", "กติกาของรายการรอซื้อ", "قواعد قائمة الانتظار"],
+"Wartezeit in Tagen": ["Waiting time in days", "Espera en días", "Attente en jours", "Attesa in giorni", "Czas czekania w dniach", "Срок ожидания в днях", "Muda wa kusubiri kwa siku", "等待天数", "ระยะเวลารอ (วัน)", "مدة الانتظار بالأيام"],
+"Gilt ab diesem Preis": ["Applies from this price", "Se aplica desde este precio", "Valable à partir de ce prix", "Vale da questo prezzo", "Obowiązuje od tej ceny", "Действует от этой цены", "Kuanzia bei hii", "从此价格起适用", "ใช้ตั้งแต่ราคานี้", "تسري من هذا السعر"],
+"Wohlstand": ["Wealth", "Patrimonio", "Patrimoine", "Patrimonio", "Majątek", "Капитал", "Utajiri", "财富", "ความมั่งคั่ง", "الثروة"],
+"Meilensteine": ["Milestones", "Hitos", "Étapes", "Traguardi", "Kamienie milowe", "Этапы", "Hatua muhimu", "里程碑", "หลักชัย", "المحطات"],
+"Stand": ["Status", "Estado", "État", "Stato", "Stan", "Статус", "Hali", "现状", "สถานะตอนนี้", "الوضع"],
+"Anlagen": ["Investments", "Inversiones", "Placements", "Investimenti", "Inwestycje", "Вложения", "Uwekezaji", "投资", "การลงทุน", "الاستثمارات"],
+"Einzahlungen": ["Deposits", "Aportes", "Versements", "Versamenti", "Wpłaty", "Взносы", "Amana", "存入", "เงินฝาก", "الإيداعات"],
+"Freiheit": ["Freedom", "Libertad", "Liberté", "Libertà", "Wolność", "Свобода", "Uhuru", "自由", "อิสรภาพ", "الحرية"],
+"Nettovermögen im Verlauf": ["Net worth over time", "Evolución del patrimonio neto", "Évolution du patrimoine net", "Andamento del patrimonio netto", "Majątek netto w czasie", "Чистый капитал по месяцам", "Mwenendo wa utajiri halisi", "净资产变化", "ความเปลี่ยนแปลงของทรัพย์สินสุทธิ", "تطور صافي الثروة"],
+"Was wäre, wenn": ["What if", "Qué pasaría si", "Et si", "E se", "Co by było, gdyby", "А что, если", "Je, kama", "如果这样", "ถ้าหากว่า", "ماذا لو"],
+"Schließen": ["Close", "Cerrar", "Fermer", "Chiudi", "Zamknij", "Закрыть", "Funga", "关闭", "ปิด", "إغلاق"],
+"Alle leeren Tage": ["All empty days", "Todos los días vacíos", "Tous les jours vides", "Tutti i giorni vuoti", "Wszystkie puste dni", "Все пустые дни", "Siku zote tupu", "所有空白日", "วันที่ว่างทั้งหมด", "كل الأيام الفارغة"],
+"Alles erfasst": ["All recorded", "Todo registrado", "Tout est noté", "Tutto registrato", "Wszystko wpisane", "Всё записано", "Yote yameandikwa", "全部已记录", "บันทึกครบแล้ว", "كل شيء مسجل"],
+"nichts ausgegeben": ["nothing spent", "sin gastos", "rien dépensé", "nessuna spesa", "nic nie wydano", "без расходов", "hakuna matumizi", "没有支出", "ไม่ได้ใช้เงิน", "لا إنفاق"],
+"Eingetragen am": ["Added on", "Anotado el", "Noté le", "Inserito il", "Wpisano dnia", "Добавлено", "Iliandikwa tarehe", "添加日期", "เพิ่มเมื่อ", "أضيفت في"],
+"Wunsch ändern": ["Edit wish", "Editar deseo", "Modifier l’envie", "Modifica desiderio", "Zmień życzenie", "Изменить желание", "Badilisha tamanio", "编辑愿望", "แก้ไขสิ่งที่อยากได้", "تعديل الرغبة"],
+"Kaufen und buchen": ["Buy and enter", "Comprar y anotar", "Acheter et noter", "Compra e registra", "Kup i wpisz", "Купить и записать", "Nunua na uandike", "购买并记账", "ซื้อและบันทึก", "شراء وتسجيل"],
+"Streichen": ["Drop", "Descartar", "Renoncer", "Rinuncia", "Skreśl", "Отказаться", "Acha", "放弃", "ตัดออก", "استغناء"],
+"Wunsch, z. B. Kopfhörer": ["Wish, e.g. headphones", "Deseo, p. ej. auriculares", "Envie, p. ex. casque", "Desiderio, ad es. cuffie", "Życzenie, np. słuchawki", "Желание, напр. наушники", "Tamanio, mfano vipokea sauti", "愿望，如耳机", "สิ่งที่อยากได้ เช่น หูฟัง", "رغبة، مثلًا سماعات"],
+"Preis": ["Price", "Precio", "Prix", "Prezzo", "Cena", "Цена", "Bei", "价格", "ราคา", "السعر"],
+"Wartet": ["Waiting", "En espera", "En attente", "In attesa", "Czeka", "Ждёт", "Inasubiri", "等待中", "รออยู่", "تنتظر"],
+"Kaufen": ["Buy", "Comprar", "Acheter", "Compra", "Kupić", "Купить", "Nunua", "购买", "ซื้อ", "شراء"],
+"Gekauft": ["Bought", "Comprado", "Acheté", "Comprato", "Kupione", "Куплено", "Imenunuliwa", "已购买", "ซื้อแล้ว", "تم الشراء"],
+"Gestrichen": ["Dropped", "Descartado", "Abandonné", "Scartato", "Skreślone", "Отказ", "Imeachwa", "已放弃", "ตัดออกแล้ว", "أُلغيت"],
+"Jahresrückblick": ["Year in review", "Resumen del año", "Bilan de l’année", "Riepilogo dell’anno", "Podsumowanie roku", "Итоги года", "Muhtasari wa mwaka", "年度回顾", "สรุปทั้งปี", "مراجعة السنة"],
+"Monate": ["Months", "Meses", "Mois", "Mesi", "Miesiące", "Месяцы", "Miezi", "月份", "รายเดือน", "الأشهر"],
+"Kategorien": ["Categories", "Categorías", "Catégories", "Categorie", "Kategorie", "Категории", "Makundi", "类别", "หมวดหมู่", "الفئات"],
+"ausgegeben": ["spent", "gastado", "dépensé", "speso", "wydane", "потрачено", "zilizotumika", "支出", "ใช้ไป", "أُنفق"],
+"gespart": ["saved", "ahorrado", "épargné", "risparmiato", "odłożone", "сбережено", "zilizowekwa", "储蓄", "ออมได้", "ادُّخر"],
+"eingenommen": ["earned", "ingresado", "gagné", "incassato", "zarobione", "получено", "zilizoingia", "收入", "รับมา", "الدخل"],
+"zu viel ausgegeben": ["overspent", "gastado de más", "trop dépensé", "speso troppo", "wydano za dużo", "перерасход", "matumizi kupita kiasi", "超支", "ใช้เกิน", "إنفاق زائد"],
+"Keine Ausgaben in diesem Jahr.": ["No expenses this year.", "Sin gastos este año.", "Aucune dépense cette année.", "Nessuna spesa quest’anno.", "Brak wydatków w tym roku.", "В этом году расходов нет.", "Hakuna matumizi mwaka huu.", "今年没有支出。", "ปีนี้ไม่มีรายจ่าย", "لا مصاريف هذه السنة."],
+"Routine erledigt, aber die Sicherung ging nicht.": ["Routine done, but the backup failed.", "Rutina hecha, pero falló la copia.", "Routine faite, mais la sauvegarde a échoué.", "Routine fatta, ma il backup non è riuscito.", "Rutyna zrobiona, ale kopia się nie udała.", "Готово, но копия не сохранилась.", "Utaratibu umekamilika, lakini nakala imeshindwa.", "例行检查完成，但备份失败。", "กิจวัตรเสร็จแล้ว แต่สำรองข้อมูลไม่สำเร็จ", "تم الروتين، لكن فشلت النسخة الاحتياطية."],
+"Routine erledigt und gesichert.": ["Routine done and backed up.", "Rutina hecha y copia guardada.", "Routine faite et sauvegardée.", "Routine fatta e salvata.", "Rutyna zrobiona, kopia zapisana.", "Готово, копия сохранена.", "Utaratibu umekamilika na nakala imehifadhiwa.", "例行检查完成并已备份。", "กิจวัตรเสร็จและสำรองข้อมูลแล้ว", "تم الروتين وحُفظت النسخة."],
+"von {0}": ["of {0}", "de {0}", "sur {0}", "di {0}", "z {0}", "из {0}", "kati ya {0}", "共 {0}", "จาก {0}", "من {0}"],
+"Gestern": ["Yesterday", "Ayer", "Hier", "Ieri", "Wczoraj", "Вчера", "Jana", "昨天", "เมื่อวาน", "أمس"],
+"Tag {0} von {1}": ["Day {0} of {1}", "Día {0} de {1}", "Jour {0} sur {1}", "Giorno {0} di {1}", "Dzień {0} z {1}", "День {0} из {1}", "Siku {0} kati ya {1}", "第 {0} 天，共 {1} 天", "วันที่ {0} จาก {1}", "اليوم {0} من {1}"],
+"Kontostand fehlt": ["Balance missing", "Falta el saldo", "Solde manquant", "Manca il saldo", "Brak stanu konta", "Нет остатка на счёте", "Salio halipo", "缺少余额", "ไม่มียอดเงิน", "الرصيد غير مدخل"],
+"Diese Woche": ["This week", "Esta semana", "Cette semaine", "Questa settimana", "Ten tydzień", "Эта неделя", "Wiki hii", "本周", "สัปดาห์นี้", "هذا الأسبوع"],
+"Letzte Woche": ["Last week", "Semana pasada", "Semaine passée", "Settimana scorsa", "Zeszły tydzień", "Прошлая неделя", "Wiki iliyopita", "上周", "สัปดาห์ที่แล้ว", "الأسبوع الماضي"],
+"Alltag": ["Everyday", "Día a día", "Quotidien", "Quotidiano", "Na co dzień", "Повседневное", "Kila siku", "日常", "ประจำวัน", "اليوميات"],
+"KW {0}": ["Wk {0}", "Sem. {0}", "Sem. {0}", "Sett. {0}", "Tydz. {0}", "Нед. {0}", "Wiki {0}", "第 {0} 周", "สัปดาห์ {0}", "أسبوع {0}"],
+"{0} ist abgeschlossen. Unter Sonntag wieder öffnen.": ["{0} is closed. Reopen it under Sunday.", "{0} está cerrado. Reábrelo en Domingo.", "{0} est clôturé. Rouvre-le sous Dimanche.", "{0} è chiuso. Riaprilo in Domenica.", "{0}: miesiąc zamknięty. Otwórz go ponownie w Niedzieli.", "{0}: месяц закрыт. Открыть снова можно в «Воскресенье».", "{0} umefungwa. Ufungue tena kwenye Jumapili.", "{0} 已结账。可在“周日”中重新打开。", "{0} ปิดแล้ว เปิดอีกครั้งได้ที่วันอาทิตย์", "{0} مغلق. أعد فتحه من صفحة الأحد."],
+"Betrag fehlt, z. B. 12,50.": ["Amount missing, e.g. 12.50.", "Falta el importe, p. ej. 12,50.", "Montant manquant, p. ex. 12,50.", "Manca l’importo, ad es. 12,50.", "Brak kwoty, np. 12,50.", "Нет суммы, напр. 12,50.", "Kiasi hakipo, mfano 12.50.", "缺少金额，如 12.50。", "ไม่มีจำนวนเงิน เช่น 12.50", "المبلغ ناقص، مثلًا 12.50."],
+"Tippe eine Kategorie an.": ["Tap a category.", "Toca una categoría.", "Touche une catégorie.", "Tocca una categoria.", "Dotknij kategorii.", "Выберите категорию.", "Gusa kundi.", "请点选类别。", "แตะเลือกหมวดหมู่", "اختر فئة."],
+"Jahr {0}": ["Year {0}", "Año {0}", "Année {0}", "Anno {0}", "Rok {0}", "Год {0}", "Mwaka {0}", "{0} 年", "ปี {0}", "سنة {0}"],
+"Alle Buchungen": ["All entries", "Todos los movimientos", "Toutes les opérations", "Tutti i movimenti", "Wszystkie wpisy", "Все записи", "Maingizo yote", "所有记录", "รายการทั้งหมด", "كل القيود"],
+"Keine Buchungen": ["No entries", "Sin movimientos", "Aucune opération", "Nessun movimento", "Brak wpisów", "Записей нет", "Hakuna maingizo", "没有记录", "ไม่มีรายการ", "لا قيود"],
+"Sonntags-Routine offen": ["Sunday routine open", "Rutina del domingo pendiente", "Routine du dimanche à faire", "Routine della domenica da fare", "Rutyna niedzielna do zrobienia", "Воскресный обзор не сделан", "Utaratibu wa Jumapili haujafanywa", "周日例行检查未完成", "กิจวัตรวันอาทิตย์ยังไม่ได้ทำ", "روتين الأحد لم يتم"],
+">": [">", ">", ">", ">", ">", ">", ">", ">", ">", "<"],
+"Woche {0}": ["Week {0}", "Semana {0}", "Semaine {0}", "Settimana {0}", "Tydzień {0}", "Неделя {0}", "Wiki {0}", "{0} 周", "สัปดาห์ {0}", "أسبوع {0}"],
+"Warteliste: {0} zu entscheiden": ["Wish list: {0} to decide", "Lista de espera: {0} por decidir", "Liste d’attente : {0} à décider", "Lista d’attesa: {0} da decidere", "Lista oczekujących: {0} do decyzji", "Список ожидания: решить {0}", "Orodha ya kusubiri: {0} za kuamua", "等待清单：{0} 项待决定", "รายการรอซื้อ: รอตัดสินใจ {0}", "قائمة الانتظار: {0} للقرار"],
+"Wartezeit ist um": ["Waiting time is over", "La espera ha terminado", "L’attente est finie", "L’attesa è finita", "Czas czekania minął", "Срок ожидания прошёл", "Muda wa kusubiri umeisha", "等待时间已到", "ครบเวลารอแล้ว", "انتهت مدة الانتظار"],
+"Monatsabschluss offen": ["Month close open", "Cierre de mes pendiente", "Clôture du mois à faire", "Chiusura del mese da fare", "Miesiąc do zamknięcia", "Месяц не закрыт", "Mwezi haujafungwa", "月度结账未完成", "ยังไม่ได้ปิดเดือน", "الشهر غير مغلق"],
+"Strich am Alltag-Ring = heute (Tag {0} von {1})": ["Mark on the Everyday ring = today (day {0} of {1})", "Marca en el anillo Día a día = hoy (día {0} de {1})", "Trait sur l’anneau Quotidien = aujourd’hui (jour {0} sur {1})", "Segno sull’anello Quotidiano = oggi (giorno {0} di {1})", "Kreska na pierścieniu Na co dzień = dziś (dzień {0} z {1})", "Метка на кольце «Повседневное» = сегодня (день {0} из {1})", "Alama kwenye duara la Kila siku = leo (siku {0} kati ya {1})", "“日常”圆环上的刻度 = 今天（第 {0} 天，共 {1} 天）", "ขีดบนวงแหวนประจำวัน = วันนี้ (วันที่ {0} จาก {1})", "العلامة على حلقة اليوميات = اليوم ({0} من {1})"],
+"Sparquote": ["Savings ratio", "Ratio de ahorro", "Ratio d’épargne", "Quota di risparmio", "Udział oszczędności", "Доля сбережений", "Uwiano wa akiba", "储蓄占比", "สัดส่วนการออม", "نسبة الادخار"],
+"Abos noch offen": ["Subscriptions still due", "Suscripciones pendientes", "Abonnements à venir", "Abbonamenti ancora aperti", "Abonamenty do zapłaty", "Подписки к оплате", "Usajili ambao haujalipwa", "未扣订阅", "บริการรายเดือนที่ยังไม่หัก", "اشتراكات مستحقة"],
+"Weitere {0}": ["{0} more", "{0} más", "{0} autres", "Altri {0}", "Kolejne {0}", "Ещё {0}", "Nyingine {0}", "其他 {0} 项", "อีก {0}", "{0} أخرى"],
+"Einzahlungen (Wohlstand)": ["Deposits (Wealth)", "Aportaciones (Patrimonio)", "Versements (Patrimoine)", "Versamenti (Patrimonio)", "Wpłaty (Majątek)", "Взносы (Капитал)", "Amana (Utajiri)", "存入（财富）", "เงินฝาก (ความมั่งคั่ง)", "الإيداعات (الثروة)"],
+"{0} % vom Netto": ["{0} % of net income", "{0} % del neto", "{0} % du net", "{0} % del netto", "{0} % netto", "{0} % чистого дохода", "{0} % ya mapato halisi", "净收入的 {0} %", "{0} % ของรายได้สุทธิ", "{0} % من صافي الدخل"],
+"{0} % der Extras": ["{0} % of extras", "{0} % de los extras", "{0} % des extras", "{0} % degli extra", "{0} % dodatków", "{0} % доплат", "{0} % ya ziada", "额外收入的 {0} %", "{0} % ของรายได้พิเศษ", "{0} % من الإضافات"],
+"Erledigt": ["Done", "Hecho", "Fait", "Fatto", "Zrobione", "Сделано", "Imekamilika", "已完成", "เสร็จแล้ว", "تم"],
+"Offen": ["Open", "Pendiente", "À faire", "Da fare", "Do zrobienia", "Не сделано", "Bado", "未完成", "ยังไม่เสร็จ", "لم يتم"],
+"am {0}": ["on {0}", "el {0}", "le {0}", "il {0}", "dnia {0}", "{0}", "tarehe {0}", "{0}", "เมื่อ {0}", "في {0}"],
+"5 Schritte, etwa 10 Minuten": ["5 steps, about 10 minutes", "5 pasos, unos 10 minutos", "5 étapes, environ 10 minutes", "5 passi, circa 10 minuti", "5 kroków, około 10 minut", "5 шагов, около 10 минут", "Hatua 5, takriban dakika 10", "5 步，约 10 分钟", "5 ขั้น ประมาณ 10 นาที", "5 خطوات، نحو 10 دقائق"],
+"Letzte Sicherung: {0}": ["Last backup: {0}", "Última copia: {0}", "Dernière sauvegarde : {0}", "Ultimo backup: {0}", "Ostatnia kopia: {0}", "Последняя копия: {0}", "Nakala ya mwisho: {0}", "上次备份：{0}", "สำรองล่าสุด: {0}", "آخر نسخة: {0}"],
+"Bei „Fertig“ wird automatisch gesichert.": ["“Done” backs up automatically.", "Con «Listo» se guarda una copia automática.", "« Terminé » sauvegarde automatiquement.", "Con «Fatto» il backup è automatico.", "„Gotowe” automatycznie zapisuje kopię.", "«Готово» сохраняет копию автоматически.", "“Tayari” huhifadhi nakala yenyewe.", "点“完成”时自动备份。", "กด “เสร็จ” แล้วจะสำรองให้อัตโนมัติ", "يحفظ «تم» نسخة تلقائيًا."],
+"{0} abschließen": ["Close {0}", "Cerrar {0}", "Clôturer {0}", "Chiudi {0}", "Zamknij: {0}", "Закрыть: {0}", "Funga {0}", "{0} 结账", "ปิด {0}", "إغلاق {0}"],
+"leer": ["empty", "vacío", "vide", "vuoto", "puste", "пусто", "tupu", "空", "ว่าง", "فارغ"],
+"alle 7 Tage erfasst.": ["all 7 days recorded.", "los 7 días registrados.", "les 7 jours sont notés.", "tutti i 7 giorni registrati.", "wszystkie 7 dni wpisane.", "все 7 дней записаны.", "siku zote 7 zimeandikwa.", "7 天全部已记录。", "บันทึกครบทั้ง 7 วัน", "الأيام السبعة كلها مسجلة."],
+"Gehalt": ["Salary", "Nómina", "Salaire", "Stipendio", "Pensja", "Зарплата", "Mshahara", "工资", "เงินเดือน", "الراتب"],
+"fehlt": ["missing", "falta", "manque", "manca", "brak", "нет", "haupo", "缺少", "ไม่มี", "ناقص"],
+"Extras": ["Extras", "Extras", "Extras", "Extra", "Dodatki", "Доплаты", "Ziada", "额外收入", "รายได้พิเศษ", "الإضافات"],
+"Ohne Gehalt rechnet die App mit dem Plan-Netto.": ["Without a salary the app uses the planned net income.", "Sin nómina la app usa el neto previsto.", "Sans salaire, l’appli compte avec le net prévu.", "Senza stipendio l’app usa il netto previsto.", "Bez pensji aplikacja liczy z planowanym netto.", "Без зарплаты приложение считает по плановому доходу.", "Bila mshahara programu hutumia mapato yaliyopangwa.", "没有工资时，应用按计划净收入计算。", "ถ้าไม่มีเงินเดือน แอปจะใช้รายได้สุทธิตามแผน", "بلا راتب يحسب التطبيق بصافي الدخل المخطط."],
+"Zuletzt: {0} am {1}": ["Last: {0} on {1}", "Último: {0} el {1}", "Dernier : {0} le {1}", "Ultimo: {0} il {1}", "Ostatnio: {0} dnia {1}", "Последний: {0}, {1}", "Ya mwisho: {0} tarehe {1}", "上次：{0}，{1}", "ล่าสุด: {0} เมื่อ {1}", "الأخير: {0} في {1}"],
+"Bitte aktualisieren.": ["Please update.", "Actualízalo, por favor.", "À mettre à jour.", "Da aggiornare.", "Zaktualizuj, proszę.", "Обновите, пожалуйста.", "Tafadhali sasisha.", "请更新。", "โปรดอัปเดต", "يرجى التحديث."],
+"Noch nicht eingetragen.": ["Not entered yet.", "Aún sin anotar.", "Pas encore noté.", "Non ancora inserito.", "Jeszcze nie wpisano.", "Ещё не внесено.", "Bado haijaandikwa.", "尚未填写。", "ยังไม่ได้กรอก", "لم يُدخل بعد."],
+"Konto minus offene Abos, Fixkosten und Spar-Pockets": ["Account minus open subscriptions, fixed costs and savings pockets", "Cuenta menos suscripciones pendientes, gastos fijos y pockets de ahorro", "Compte moins abonnements à venir, charges fixes et pockets d’épargne", "Conto meno abbonamenti aperti, costi fissi e pocket di risparmio", "Konto minus abonamenty, koszty stałe i pockety oszczędności", "Счёт минус подписки, постоянные расходы и сбережения", "Akaunti ukitoa usajili, gharama za kudumu na pockets za akiba", "账户减去未扣订阅、固定支出和储蓄 Pockets", "บัญชีลบบริการรายเดือน ค่าใช้จ่ายคงที่ และ Pockets เงินออม", "الحساب ناقص الاشتراكات والتكاليف الثابتة وPockets الادخار"],
+"Bitte den Kontostand eintippen, z. B. 512,30.": ["Please enter the balance, e.g. 512.30.", "Escribe el saldo, p. ej. 512,30.", "Saisis le solde, p. ex. 512,30.", "Scrivi il saldo, ad es. 512,30.", "Wpisz stan konta, np. 512,30.", "Введите остаток, напр. 512,30.", "Tafadhali andika salio, mfano 512.30.", "请填写余额，如 512.30。", "โปรดกรอกยอดเงิน เช่น 512.30", "يرجى إدخال الرصيد، مثلًا 512.30."],
+"Gesamtstatus": ["Overall status", "Estado general", "État général", "Stato generale", "Status ogólny", "Общий статус", "Hali ya jumla", "总体状态", "สถานะรวม", "الحالة العامة"],
+"Alltag diese Woche": ["Everyday this week", "Día a día esta semana", "Quotidien cette semaine", "Quotidiano questa settimana", "Na co dzień w tym tygodniu", "Повседневное за неделю", "Kila siku wiki hii", "本周日常", "ประจำวันสัปดาห์นี้", "اليوميات هذا الأسبوع"],
+"Ausgaben gesamt": ["Total expenses", "Gastos totales", "Dépenses totales", "Spese totali", "Wydatki razem", "Расходы всего", "Jumla ya matumizi", "总支出", "รายจ่ายทั้งหมด", "مجموع المصاريف"],
+"ohne Sparen": ["without savings", "sin ahorro", "sans l’épargne", "senza risparmio", "bez oszczędności", "без сбережений", "bila akiba", "不含储蓄", "ไม่รวมการออม", "بلا الادخار"],
+"Wochenbudget ab jetzt": ["Weekly budget from now", "Presupuesto semanal desde ahora", "Budget par semaine dès maintenant", "Budget settimanale da ora", "Budżet tygodnia od teraz", "Бюджет на неделю с этого дня", "Bajeti ya wiki kuanzia sasa", "今后每周预算", "งบต่อสัปดาห์จากนี้", "ميزانية الأسبوع من الآن"],
+"Abos in den nächsten 7 Tagen": ["Subscriptions in the next 7 days", "Suscripciones en los próximos 7 días", "Abonnements des 7 prochains jours", "Abbonamenti nei prossimi 7 giorni", "Abonamenty w ciągu 7 dni", "Подписки на 7 дней вперёд", "Usajili katika siku 7 zijazo", "未来 7 天的订阅", "บริการรายเดือนใน 7 วันข้างหน้า", "الاشتراكات في الأيام السبعة القادمة"],
+"{0} zu entscheiden": ["{0} to decide", "{0} por decidir", "{0} à décider", "{0} da decidere", "{0} do decyzji", "решить: {0}", "{0} za kuamua", "{0} 项待决定", "รอตัดสินใจ {0}", "{0} للقرار"],
+"Kündigungsfristen in 30 Tagen": ["Cancellation deadlines in 30 days", "Plazos de cancelación en 30 días", "Délais de résiliation sous 30 jours", "Termini di disdetta in 30 giorni", "Terminy wypowiedzeń w ciągu 30 dni", "Сроки отмены за 30 дней", "Tarehe za kusitisha ndani ya siku 30", "30 天内的取消期限", "กำหนดยกเลิกภายใน 30 วัน", "مواعيد الإلغاء خلال 30 يومًا"],
+"Einnahmen": ["Income", "Ingresos", "Revenus", "Entrate", "Przychody", "Доходы", "Mapato", "收入", "รายได้", "الدخل"],
+"noch Plan-Netto, Gehalt fehlt": ["still planned net income, salary missing", "aún neto previsto, falta la nómina", "encore le net prévu, salaire manquant", "ancora netto previsto, manca lo stipendio", "nadal planowane netto, brak pensji", "пока плановый доход, зарплаты нет", "bado mapato yaliyopangwa, mshahara haupo", "仍为计划净收入，缺少工资", "ยังเป็นรายได้ตามแผน ไม่มีเงินเดือน", "ما زال الصافي المخطط، الراتب ناقص"],
+"Bisher gespart": ["Saved so far", "Ahorrado hasta ahora", "Épargné jusqu’ici", "Risparmiato finora", "Dotąd odłożone", "Сбережено пока", "Akiba hadi sasa", "目前已存", "ออมแล้วถึงตอนนี้", "المدخر حتى الآن"],
+"Vorschlag aus den Pockets: {0}": ["Suggestion from your pockets: {0}", "Sugerencia según tus pockets: {0}", "Suggestion selon tes pockets : {0}", "Proposta dai tuoi pocket: {0}", "Propozycja z twoich pocketów: {0}", "Предложение по вашим Pockets: {0}", "Pendekezo kutoka pockets zako: {0}", "按你的 Pockets 建议：{0}", "คำแนะนำจาก Pockets ของคุณ: {0}", "اقتراح من Pockets الخاصة بك: {0}"],
+"Fixkosten + Alltag": ["Fixed costs + Everyday", "Gastos fijos + Día a día", "Charges fixes + Quotidien", "Costi fissi + Quotidiano", "Koszty stałe + Na co dzień", "Постоянные + Повседневное", "Gharama za kudumu + Kila siku", "固定支出 + 日常", "ค่าใช้จ่ายคงที่ + ประจำวัน", "التكاليف الثابتة + اليوميات"],
+"In der Woche": ["This week", "En la semana", "Dans la semaine", "Nella settimana", "W tygodniu", "За неделю", "Ndani ya wiki", "本周内", "ในสัปดาห์", "خلال الأسبوع"],
+"Wunsch-Anteil der Woche": ["Share of wants this week", "Parte de deseos de la semana", "Part des envies de la semaine", "Quota di desideri della settimana", "Udział zachcianek w tygodniu", "Доля желаний за неделю", "Sehemu ya matamanio ya wiki", "本周愿望占比", "สัดส่วนของที่อยากได้ในสัปดาห์", "حصة الرغبات هذا الأسبوع"],
+"Letzter Vorsatz": ["Last resolution", "Último propósito", "Dernière résolution", "Ultimo proposito", "Ostatnie postanowienie", "Прошлое намерение", "Azimio lililopita", "上次的决心", "ความตั้งใจครั้งก่อน", "العزم السابق"],
+"Tippe eine Art an.": ["Tap a type.", "Toca un tipo.", "Touche un type.", "Tocca un tipo.", "Dotknij rodzaju.", "Выберите вид.", "Gusa aina.", "请点选类型。", "แตะเลือกประเภท", "اختر نوعًا."],
+"Ausgaben": ["Expenses", "Gastos", "Dépenses", "Spese", "Wydatki", "Расходы", "Matumizi", "支出", "รายจ่าย", "المصاريف"],
+"Gespart": ["Saved", "Ahorrado", "Épargné", "Risparmiato", "Odłożone", "Сбережено", "Akiba", "已存", "ออมแล้ว", "المدخر"],
+"Rest": ["Left", "Resto", "Reste", "Resto", "Reszta", "Остаток", "Salio", "剩余", "เหลือ", "الباقي"],
+"Mehr ausgegeben als eingenommen": ["Spent more than earned", "Se gastó más de lo ingresado", "Plus dépensé que gagné", "Speso più di quanto incassato", "Wydano więcej niż zarobiono", "Потрачено больше, чем получено", "Matumizi yamezidi mapato", "支出多于收入", "ใช้มากกว่าที่ได้รับ", "الإنفاق أكثر من الدخل"],
+"Die PIN braucht 4 bis 8 Ziffern.": ["The PIN needs 4 to 8 digits.", "El PIN necesita de 4 a 8 cifras.", "Le PIN doit avoir 4 à 8 chiffres.", "Il PIN deve avere da 4 a 8 cifre.", "PIN musi mieć 4 do 8 cyfr.", "PIN должен содержать от 4 до 8 цифр.", "PIN inahitaji tarakimu 4 hadi 8.", "PIN 需要 4 至 8 位数字。", "PIN ต้องมี 4 ถึง 8 หลัก", "يجب أن يتكون الرمز من 4 إلى 8 أرقام."],
+"Die beiden PINs sind verschieden.": ["The two PINs are different.", "Los dos PIN son distintos.", "Les deux PIN sont différents.", "I due PIN sono diversi.", "Kody PIN są różne.", "PIN не совпадают.", "PIN hizo mbili ni tofauti.", "两次 PIN 不一致。", "PIN ทั้งสองไม่ตรงกัน", "الرمزان مختلفان."],
+"heute": ["today", "hoy", "aujourd’hui", "oggi", "dziś", "сегодня", "leo", "今天", "วันนี้", "اليوم"],
+"morgen": ["tomorrow", "mañana", "demain", "domani", "jutro", "завтра", "kesho", "明天", "พรุ่งนี้", "غدًا"],
+"kündbar bis {0}": ["cancel by {0}", "cancelable hasta {0}", "résiliable jusqu’au {0}", "disdire entro il {0}", "wypowiedzieć do {0}", "отменить до {0}", "sitisha kabla ya {0}", "{0} 前可取消", "ยกเลิกได้ถึง {0}", "الإلغاء حتى {0}"],
+"Pro Monat": ["Per month", "Al mes", "Par mois", "Al mese", "Na miesiąc", "В месяц", "Kwa mwezi", "每月", "ต่อเดือน", "شهريًا"],
+"Diesen Monat noch fällig": ["Still due this month", "Pendiente este mes", "Encore dû ce mois-ci", "Ancora dovuto questo mese", "Jeszcze w tym miesiącu", "Ещё к оплате в этом месяце", "Bado kulipwa mwezi huu", "本月仍需支付", "ยังต้องจ่ายเดือนนี้", "مستحق هذا الشهر"],
+"In den nächsten 7 Tagen": ["In the next 7 days", "En los próximos 7 días", "Dans les 7 prochains jours", "Nei prossimi 7 giorni", "W ciągu 7 dni", "На 7 дней вперёд", "Katika siku 7 zijazo", "未来 7 天", "ใน 7 วันข้างหน้า", "خلال الأيام السبعة القادمة"],
+"Kündigungsfrist in 30 Tagen": ["Cancellation deadline in 30 days", "Plazo de cancelación en 30 días", "Délai de résiliation sous 30 jours", "Termine di disdetta in 30 giorni", "Termin wypowiedzenia w ciągu 30 dni", "Срок отмены за 30 дней", "Tarehe ya kusitisha ndani ya siku 30", "30 天内有取消期限", "กำหนดยกเลิกใน 30 วัน", "موعد إلغاء خلال 30 يومًا"],
+"Name fehlt.": ["Name missing.", "Falta el nombre.", "Nom manquant.", "Manca il nome.", "Brak nazwy.", "Нет названия.", "Jina halipo.", "缺少名称。", "ไม่มีชื่อ", "الاسم ناقص."],
+"bitte eine Zahl von 0 bis 100.": ["please enter a number from 0 to 100.", "escribe un número de 0 a 100.", "un nombre de 0 à 100, s’il te plaît.", "scrivi un numero da 0 a 100.", "podaj liczbę od 0 do 100.", "введите число от 0 до 100.", "tafadhali namba kutoka 0 hadi 100.", "请输入 0 到 100 的数字。", "โปรดใส่ตัวเลข 0 ถึง 100", "أدخل رقمًا من 0 إلى 100."],
+"zu viel, höchstens {0} % sind möglich.": ["too much, at most {0} % is possible.", "demasiado, como máximo {0} %.", "trop, {0} % au maximum.", "troppo, al massimo {0} %.", "za dużo, najwyżej {0} %.", "слишком много, не больше {0} %.", "ni nyingi mno, si zaidi ya {0} %.", "太多，最多 {0} %。", "มากเกินไป ได้ไม่เกิน {0} %", "كثير جدًا، الحد الأقصى {0} %."],
+"dieses Pocket {0} % + Alltag {1} % + andere {2} % = 100 %": ["this pocket {0} % + Everyday {1} % + others {2} % = 100 %", "este pocket {0} % + Día a día {1} % + otros {2} % = 100 %", "ce pocket {0} % + Quotidien {1} % + autres {2} % = 100 %", "questo pocket {0} % + Quotidiano {1} % + altri {2} % = 100 %", "ten pocket {0} % + Na co dzień {1} % + inne {2} % = 100 %", "этот Pocket {0} % + Повседневное {1} % + другие {2} % = 100 %", "pocket hii {0} % + Kila siku {1} % + nyingine {2} % = 100 %", "此 Pocket {0} % + 日常 {1} % + 其他 {2} % = 100 %", "Pocket นี้ {0} % + ประจำวัน {1} % + อื่น ๆ {2} % = 100 %", "هذا الـ Pocket {0} % + اليوميات {1} % + الباقي {2} % = 100 %"],
+"Netto": ["Net", "Neto", "Net", "Netto", "Netto", "Доход", "Halisi", "净收入", "สุทธิ", "الصافي"],
+"Dieses Pocket gibt es schon.": ["This pocket already exists.", "Este pocket ya existe.", "Ce pocket existe déjà.", "Questo pocket esiste già.", "Taki pocket już istnieje.", "Такой Pocket уже есть.", "Pocket hii tayari ipo.", "此 Pocket 已存在。", "มี Pocket นี้อยู่แล้ว", "هذا الـ Pocket موجود بالفعل."],
+"Mehr als {0} Pockets passen nicht auf die Seite.": ["More than {0} pockets do not fit on the page.", "No caben más de {0} pockets en la página.", "Plus de {0} pockets ne tiennent pas sur la page.", "Più di {0} pocket non entrano nella pagina.", "Więcej pocketów niż {0} nie zmieści się na stronie.", "На странице помещается не больше {0} Pockets.", "Zaidi ya pockets {0} hazitoshei kwenye ukurasa.", "页面放不下超过 {0} 个 Pockets。", "หน้านี้ใส่ได้ไม่เกิน {0} Pockets", "لا تتسع الصفحة لأكثر من {0} Pockets."],
+"Bitte nur Zahlen von 0 bis 100.": ["Please use only numbers from 0 to 100.", "Solo números de 0 a 100.", "Seulement des nombres de 0 à 100.", "Solo numeri da 0 a 100.", "Tylko liczby od 0 do 100.", "Только числа от 0 до 100.", "Tafadhali namba kutoka 0 hadi 100 tu.", "请只输入 0 到 100 的数字。", "โปรดใส่เฉพาะตัวเลข 0 ถึง 100", "أرقام من 0 إلى 100 فقط."],
+"So viel ist in Alltag nicht mehr übrig.": ["Everyday does not have that much left.", "En Día a día no queda tanto.", "Il ne reste pas autant dans Quotidien.", "In Quotidiano non resta così tanto.", "Na co dzień nie ma już tyle.", "В «Повседневном» столько уже нет.", "Kila siku haina kiasi hicho tena.", "“日常”中没有这么多了。", "ประจำวันเหลือไม่ถึงจำนวนนี้", "لم يبق هذا القدر في اليوميات."],
+"{0} sparen": ["Save for {0}", "Ahorrar: {0}", "Épargner : {0}", "Risparmio: {0}", "Oszczędzanie: {0}", "Накопить: {0}", "Akiba: {0}", "存{0}", "ออม: {0}", "ادخار: {0}"],
+"Eine Kategorie „{0}“ gibt es schon. Nimm einen anderen Namen.": ["A category “{0}” already exists. Choose another name.", "Ya hay una categoría «{0}». Elige otro nombre.", "Une catégorie « {0} » existe déjà. Choisis un autre nom.", "La categoria «{0}» esiste già. Scegli un altro nome.", "Kategoria „{0}” już istnieje. Wybierz inną nazwę.", "Категория «{0}» уже есть. Выберите другое название.", "Kundi “{0}” tayari lipo. Chagua jina lingine.", "类别“{0}”已存在。请换一个名称。", "มีหมวดหมู่ “{0}” อยู่แล้ว โปรดใช้ชื่ออื่น", "الفئة «{0}» موجودة بالفعل. اختر اسمًا آخر."],
+"Dieses Pocket gehört fest dazu.": ["This pocket is a fixed part of the app.", "Este pocket es parte fija de la app.", "Ce pocket fait partie de l’appli.", "Questo pocket è parte fissa dell’app.", "Ten pocket jest stałą częścią aplikacji.", "Этот Pocket встроен в приложение.", "Pocket hii ni sehemu ya kudumu ya programu.", "此 Pocket 是固定内容。", "Pocket นี้เป็นส่วนถาวรของแอป", "هذا الـ Pocket جزء ثابت من التطبيق."],
+"Jetzt entscheiden": ["Decide now", "Decidir ahora", "Décider maintenant", "Decidi ora", "Zdecyduj teraz", "Пора решить", "Amua sasa", "现在决定", "ตัดสินใจตอนนี้", "قرر الآن"],
+"noch {0}, bis {1}": ["{0} left, until {1}", "quedan {0}, hasta {1}", "encore {0}, jusqu’au {1}", "ancora {0}, fino a {1}", "jeszcze {0}, do {1}", "ещё {0}, до {1}", "bado {0}, hadi {1}", "还有 {0}，到 {1}", "อีก {0} ถึง {1}", "بقي {0}، حتى {1}"],
+"Zu entscheiden": ["To decide", "Por decidir", "À décider", "Da decidere", "Do decyzji", "Решить", "Za kuamua", "待决定", "รอตัดสินใจ", "للقرار"],
+"Wartet noch": ["Still waiting", "Aún en espera", "Encore en attente", "Ancora in attesa", "Jeszcze czeka", "Ещё ждёт", "Bado zinasubiri", "仍在等待", "ยังรออยู่", "ما زالت تنتظر"],
+"Gespart durch Verzicht": ["Saved by doing without", "Ahorrado por renunciar", "Épargné en renonçant", "Risparmiato rinunciando", "Zaoszczędzone dzięki rezygnacji", "Сбережено благодаря отказу", "Akiba kwa kujinyima", "因放弃而省下", "ประหยัดได้เพราะไม่ซื้อ", "وُفّر بالاستغناء"],
+"Ab {0} wartet ein Wunsch {1}.": ["From {0} a wish waits {1}.", "Desde {0} un deseo espera {1}.", "Dès {0}, une envie attend {1}.", "Da {0} un desiderio aspetta {1}.", "Od {0} życzenie czeka {1}.", "От {0} желание ждёт {1}.", "Kuanzia {0} tamanio husubiri {1}.", "{0} 起的愿望需等待 {1}。", "ตั้งแต่ {0} ต้องรอ {1}", "من {0} تنتظر الرغبة {1}."],
+"Wartet noch {0}. Schon jetzt verzichten?": ["Still waiting: {0}. Do without it now?", "Faltan {0}. ¿Renunciar ya?", "Encore {0} d’attente. Renoncer dès maintenant ?", "Mancano {0}. Rinunciare già ora?", "Czeka jeszcze {0}. Zrezygnować już teraz?", "Ждать ещё {0}. Отказаться уже сейчас?", "Bado inasubiri {0}. Uache sasa hivi?", "还需等待 {0}。现在就放弃吗？", "ยังต้องรอ {0} จะตัดใจตอนนี้เลยไหม", "بقي {0} من الانتظار. هل تستغني عنها الآن؟"],
+"Du hast dich fürs Kaufen entschieden.": ["You decided to buy it.", "Has decidido comprarlo.", "Tu as décidé d’acheter.", "Hai deciso di comprarlo.", "Decyzja: kupić.", "Вы решили купить.", "Umeamua kununua.", "你已决定购买。", "คุณตัดสินใจซื้อแล้ว", "قررت الشراء."],
+"Die Wartezeit ist um. Brauchst du es noch?": ["The waiting time is over. Do you still need it?", "La espera ha terminado. ¿Aún lo necesitas?", "L’attente est finie. En as-tu encore besoin ?", "L’attesa è finita. Ti serve ancora?", "Czas czekania minął. Nadal tego potrzebujesz?", "Срок ожидания прошёл. Это ещё нужно?", "Muda wa kusubiri umeisha. Bado unakihitaji?", "等待时间已到。你还需要它吗？", "ครบเวลารอแล้ว ยังจำเป็นอยู่ไหม", "انتهت مدة الانتظار. هل ما زلت بحاجة إليه؟"],
+"Unter deiner Grenze von {0}, du müsstest nicht warten.": ["Below your limit of {0}, you would not have to wait.", "Por debajo de tu límite de {0}, no tendrías que esperar.", "Sous ta limite de {0}, tu n’aurais pas à attendre.", "Sotto il tuo limite di {0}, non dovresti aspettare.", "Poniżej twojej granicy {0}, nie trzeba czekać.", "Ниже вашей границы {0}, ждать не нужно.", "Chini ya kikomo chako cha {0}, si lazima kusubiri.", "低于你的界限 {0}，无需等待。", "ต่ำกว่าเกณฑ์ {0} ของคุณ ไม่จำเป็นต้องรอ", "أقل من حدك {0}، لا يلزم الانتظار."],
+"Entscheiden ab {0}": ["Decide from {0}", "Decidir desde {0}", "À décider dès {0}", "Decidere da {0}", "Decyzja od {0}", "Решать с {0}", "Amua kuanzia {0}", "{0} 起可决定", "ตัดสินใจได้ตั้งแต่ {0}", "القرار من {0}"],
+"Bitte den Wunsch eintragen.": ["Please enter the wish.", "Escribe el deseo.", "Saisis l’envie.", "Scrivi il desiderio.", "Wpisz życzenie.", "Введите желание.", "Tafadhali andika tamanio.", "请填写愿望。", "โปรดกรอกสิ่งที่อยากได้", "يرجى إدخال الرغبة."],
+"Preis fehlt, z. B. 80.": ["Price missing, e.g. 80.", "Falta el precio, p. ej. 80.", "Prix manquant, p. ex. 80.", "Manca il prezzo, ad es. 80.", "Brak ceny, np. 80.", "Нет цены, напр. 80.", "Bei haipo, mfano 80.", "缺少价格，如 80。", "ไม่มีราคา เช่น 80", "السعر ناقص، مثلًا 80."],
+"Die Wartezeit ist eine ganze Zahl, z. B. 5.": ["The waiting time is a whole number, e.g. 5.", "La espera es un número entero, p. ej. 5.", "L’attente est un nombre entier, p. ex. 5.", "L’attesa è un numero intero, ad es. 5.", "Czas czekania to liczba całkowita, np. 5.", "Срок ожидания — целое число, напр. 5.", "Muda wa kusubiri ni namba kamili, mfano 5.", "等待时间须为整数，如 5。", "ระยะเวลารอต้องเป็นจำนวนเต็ม เช่น 5", "مدة الانتظار عدد صحيح، مثلًا 5."],
+"Der Preis fehlt, z. B. 50.": ["The price is missing, e.g. 50.", "Falta el precio, p. ej. 50.", "Le prix manque, p. ex. 50.", "Manca il prezzo, ad es. 50.", "Brak ceny, np. 50.", "Нет цены, напр. 50.", "Bei haipo, mfano 50.", "缺少价格，如 50。", "ไม่มีราคา เช่น 50", "السعر ناقص، مثلًا 50."],
+"bis {0}": ["until {0}", "hasta {0}", "jusqu’au {0}", "entro il {0}", "do {0}", "до {0}", "hadi {0}", "到 {0}", "ถึง {0}", "حتى {0}"],
+"{0} pro Monat": ["{0} per month", "{0} al mes", "{0} par mois", "{0} al mese", "{0} na miesiąc", "{0} в месяц", "{0} kwa mwezi", "每月 {0}", "{0} ต่อเดือน", "{0} شهريًا"],
+"geschafft": ["done", "conseguido", "atteint", "raggiunto", "osiągnięte", "готово", "imefikiwa", "已达成", "สำเร็จ", "تحقق"],
+"kein Datum": ["no date", "sin fecha", "pas de date", "senza data", "bez daty", "без даты", "hakuna tarehe", "无日期", "ไม่มีวันที่", "بلا موعد"],
+"Zusammen pro Monat": ["Total per month", "Total al mes", "Total par mois", "Totale al mese", "Razem na miesiąc", "Всего в месяц", "Jumla kwa mwezi", "每月合计", "รวมต่อเดือน", "المجموع شهريًا"],
+"abbezahlt": ["paid off", "pagado", "remboursé", "saldato", "spłacony", "погашен", "limelipwa", "已还清", "ชำระหมดแล้ว", "مسدد"],
+"Rate {0}": ["Payment {0}", "Cuota {0}", "Mensualité {0}", "Rata {0}", "Rata {0}", "Платёж {0}", "Malipo {0}", "还款 {0}", "ผ่อน {0}", "القسط {0}"],
+"keine Rate": ["no payment", "sin cuota", "sans mensualité", "nessuna rata", "brak raty", "без платежа", "hakuna malipo", "无还款", "ไม่มีการผ่อน", "بلا قسط"],
+"{0} % Zins": ["{0} % interest", "{0} % de interés", "{0} % d’intérêt", "{0} % di interessi", "{0} % odsetek", "{0} % годовых", "riba {0} %", "利率 {0} %", "ดอกเบี้ย {0} %", "{0} % فائدة"],
+"ohne Zins": ["no interest", "sin interés", "sans intérêt", "senza interessi", "bez odsetek", "без процентов", "bila riba", "无利息", "ไม่มีดอกเบี้ย", "بلا فائدة"],
+"Die Rate deckt die Zinsen nicht.": ["The payment does not cover the interest.", "La cuota no cubre los intereses.", "La mensualité ne couvre pas les intérêts.", "La rata non copre gli interessi.", "Rata nie pokrywa odsetek.", "Платёж не покрывает проценты.", "Malipo hayatoshi kulipa riba.", "还款不够支付利息。", "เงินผ่อนไม่พอจ่ายดอกเบี้ย", "القسط لا يغطي الفائدة."],
+"weg ab {0}": ["gone from {0}", "saldada desde {0}", "soldée dès {0}", "saldato da {0}", "spłata: {0}", "погашение: {0}", "kuisha {0}", "{0} 起还清", "หมดหนี้ {0}", "ينتهي في {0}"],
+"Summe": ["Total", "Suma", "Somme", "Somma", "Suma", "Сумма", "Jumla", "合计", "รวม", "المجموع"],
+"Raten zusammen {0} pro Monat": ["Payments total {0} per month", "Cuotas en total {0} al mes", "Mensualités au total {0} par mois", "Rate in totale {0} al mese", "Raty razem {0} na miesiąc", "Платежи всего {0} в месяц", "Malipo yote {0} kwa mwezi", "每月还款合计 {0}", "ผ่อนรวม {0} ต่อเดือน", "مجموع الأقساط {0} شهريًا"],
+"Schuldenfrei in": ["Debt-free in", "Sin deudas en", "Sans dettes dans", "Senza debiti in", "Bez długów za", "Без долгов через", "Bila madeni baada ya", "无债还需", "หมดหนี้ใน", "بلا ديون خلال"],
+"Voll": ["Full", "Completo", "Plein", "Pieno", "Pełny", "Полный", "Imejaa", "已满", "เต็ม", "مكتمل"],
+"Im Aufbau": ["Building up", "En formación", "En cours", "In crescita", "W budowie", "Копится", "Inajengwa", "积累中", "กำลังสะสม", "قيد البناء"],
+"Ziel fehlt": ["Goal missing", "Falta la meta", "Objectif manquant", "Manca l’obiettivo", "Brak celu", "Нет цели", "Lengo halipo", "缺少目标", "ไม่มีเป้าหมาย", "الهدف ناقص"],
+"Es fehlen noch": ["Still missing", "Aún faltan", "Il manque encore", "Mancano ancora", "Jeszcze brakuje", "Ещё не хватает", "Bado zinakosekana", "还差", "ยังขาดอยู่", "ما زال ينقص"],
+"Ziel": ["Goal", "Meta", "Objectif", "Obiettivo", "Cel", "Цель", "Lengo", "目标", "เป้าหมายที่ตั้ง", "الهدف"],
+"Eine Monatsausgabe": ["One monthly expense", "Un gasto mensual", "Une dépense mensuelle", "Una spesa mensile", "Jeden wydatek miesięczny", "Один месячный расход", "Matumizi ya mwezi mmoja", "一个月支出", "รายจ่ายหนึ่งเดือน", "المصروف الشهري الواحد"],
+"Die kleinste Schuld zuerst. Ist sie weg, geht ihre Rate an die nächste. Zinsen sind in den Monaten nicht eingerechnet.": ["Smallest debt first. Once it is gone, its payment goes to the next one. Interest is not included in the months.", "Primero la deuda más pequeña. Cuando desaparece, su cuota pasa a la siguiente. Los meses no incluyen intereses.", "La plus petite dette d’abord. Une fois soldée, sa mensualité passe à la suivante. Les mois sont calculés sans intérêts.", "Prima il debito più piccolo. Quando è saldato, la sua rata passa al successivo. Nei mesi non sono calcolati gli interessi.", "Najpierw najmniejszy dług. Po spłacie jego rata przechodzi na następny. Miesiące nie uwzględniają odsetek.", "Сначала самый маленький долг. После погашения его платёж идёт на следующий. Проценты в месяцах не учтены.", "Deni dogo kwanza. Likiisha, malipo yake yanaenda kwa linalofuata. Riba haijahesabiwa kwenye miezi.", "先还最小的债务。还清后，它的还款转给下一笔。月数未计利息。", "เริ่มจากหนี้ก้อนเล็กสุด เมื่อหมดแล้วเงินผ่อนจะไปที่ก้อนถัดไป จำนวนเดือนยังไม่รวมดอกเบี้ย", "أصغر دين أولًا. عند سداده ينتقل قسطه إلى التالي. الفائدة غير محسوبة في الأشهر."],
+"Geschafft, alles gespart.": ["Done, everything saved.", "Conseguido, todo ahorrado.", "Atteint, tout est épargné.", "Raggiunto, tutto risparmiato.", "Osiągnięte, wszystko odłożone.", "Готово, всё накоплено.", "Imefikiwa, akiba yote ipo.", "已达成，全部存够。", "สำเร็จ ออมครบแล้ว", "تحقق، تم ادخار كل شيء."],
+"Es fehlen {0}, das sind {1} pro Monat.": ["{0} missing, that is {1} per month.", "Faltan {0}, son {1} al mes.", "Il manque {0}, soit {1} par mois.", "Mancano {0}, cioè {1} al mese.", "Brakuje {0}, czyli {1} na miesiąc.", "Не хватает {0}, это {1} в месяц.", "Zinakosekana {0}, yaani {1} kwa mwezi.", "还差 {0}，即每月 {1}。", "ขาดอีก {0} คิดเป็น {1} ต่อเดือน", "ينقص {0}، أي {1} شهريًا."],
+"Es fehlen {0}.": ["{0} missing.", "Faltan {0}.", "Il manque {0}.", "Mancano {0}.", "Brakuje {0}.", "Не хватает {0}.", "Zinakosekana {0}.", "还差 {0}。", "ขาดอีก {0}", "ينقص {0}."],
+"Name der Reise fehlt.": ["Name of the trip missing.", "Falta el nombre del viaje.", "Nom du voyage manquant.", "Manca il nome del viaggio.", "Brak nazwy podróży.", "Нет названия поездки.", "Jina la safari halipo.", "缺少旅行名称。", "ไม่มีชื่อทริป", "اسم الرحلة ناقص."],
+"Kosten fehlen, z. B. 800.": ["Cost missing, e.g. 800.", "Falta el coste, p. ej. 800.", "Coût manquant, p. ex. 800.", "Manca il costo, ad es. 800.", "Brak kosztu, np. 800.", "Нет стоимости, напр. 800.", "Gharama haipo, mfano 800.", "缺少费用，如 800。", "ไม่มีค่าใช้จ่าย เช่น 800", "التكلفة ناقصة، مثلًا 800."],
+"„Schon gespart“ ist keine Zahl.": ["“Already saved” is not a number.", "«Ya ahorrado» no es un número.", "« Déjà épargné » n’est pas un nombre.", "«Già risparmiato» non è un numero.", "„Już odłożone” nie jest liczbą.", "«Уже накоплено» — это не число.", "“Akiba iliyopo” si namba.", "“已存”不是数字。", "“ออมแล้ว” ไม่ใช่ตัวเลข", "«المدخر حتى الآن» ليس رقمًا."],
+"Name fehlt, z. B. die Bank.": ["Name missing, e.g. the bank.", "Falta el nombre, p. ej. el banco.", "Nom manquant, p. ex. la banque.", "Manca il nome, ad es. la banca.", "Brak nazwy, np. bank.", "Нет названия, напр. банк.", "Jina halipo, mfano benki.", "缺少名称，如银行。", "ไม่มีชื่อ เช่น ธนาคาร", "الاسم ناقص، مثلًا البنك."],
+"Restschuld fehlt. Ist alles bezahlt, trage 0 ein.": ["Remaining debt missing. If all is paid, enter 0.", "Falta la deuda pendiente. Si está pagada, escribe 0.", "Dette restante manquante. Si tout est payé, saisis 0.", "Manca il debito residuo. Se è tutto pagato, scrivi 0.", "Brak kwoty długu. Jeśli wszystko spłacone, wpisz 0.", "Нет остатка долга. Если всё выплачено, введите 0.", "Deni lililobaki halipo. Kama yote yamelipwa, andika 0.", "缺少剩余债务。如已还清，请填 0。", "ไม่มียอดหนี้คงเหลือ ถ้าจ่ายหมดแล้วให้ใส่ 0", "الدين المتبقي ناقص. إذا سُدد كله فأدخل 0."],
+"Der Zins ist keine Zahl, z. B. 4,5.": ["The interest is not a number, e.g. 4.5.", "El interés no es un número, p. ej. 4,5.", "L’intérêt n’est pas un nombre, p. ex. 4,5.", "L’interesse non è un numero, ad es. 4,5.", "Odsetki nie są liczbą, np. 4,5.", "Проценты — это не число, напр. 4,5.", "Riba si namba, mfano 4.5.", "利率不是数字，如 4.5。", "ดอกเบี้ยไม่ใช่ตัวเลข เช่น 4.5", "الفائدة ليست رقمًا، مثلًا 4.5."],
+"Die Rate ist keine Zahl, z. B. 40.": ["The payment is not a number, e.g. 40.", "La cuota no es un número, p. ej. 40.", "La mensualité n’est pas un nombre, p. ex. 40.", "La rata non è un numero, ad es. 40.", "Rata nie jest liczbą, np. 40.", "Платёж — это не число, напр. 40.", "Malipo si namba, mfano 40.", "还款不是数字，如 40。", "เงินผ่อนไม่ใช่ตัวเลข เช่น 40", "القسط ليس رقمًا، مثلًا 40."],
+"Bitte eine Zahl von 1 bis 60, z. B. 3.": ["Please enter a number from 1 to 60, e.g. 3.", "Escribe un número de 1 a 60, p. ej. 3.", "Un nombre de 1 à 60, p. ex. 3.", "Scrivi un numero da 1 a 60, ad es. 3.", "Podaj liczbę od 1 do 60, np. 3.", "Введите число от 1 до 60, напр. 3.", "Tafadhali namba kutoka 1 hadi 60, mfano 3.", "请输入 1 到 60 的数字，如 3。", "โปรดใส่ตัวเลข 1 ถึง 60 เช่น 3", "أدخل رقمًا من 1 إلى 60، مثلًا 3."],
+"nie": ["never", "nunca", "jamais", "mai", "nigdy", "никогда", "kamwe", "永不", "ไม่มีวัน", "أبدًا"],
+"Vermögen": ["Assets", "Activos", "Avoirs", "Beni", "Aktywa", "Активы", "Mali", "资产", "ทรัพย์สิน", "الأصول"],
+"Nettovermögen": ["Net worth", "Patrimonio neto", "Patrimoine net", "Patrimonio netto", "Majątek netto", "Чистый капитал", "Utajiri halisi", "净资产", "ทรัพย์สินสุทธิ", "صافي الثروة"],
+"Freiheitszahl": ["Freedom number", "Número de libertad", "Chiffre de liberté", "Numero della libertà", "Liczba wolności", "Число свободы", "Namba ya uhuru", "自由数字", "ตัวเลขอิสรภาพ", "رقم الحرية"],
+"{0} geschafft": ["{0} reached", "{0} conseguido", "{0} atteint", "{0} raggiunto", "osiągnięto {0}", "достигнуто {0}", "{0} imefikiwa", "已达 {0}", "ถึงแล้ว {0}", "تحقق {0}"],
+"eingezahlt {0}": ["paid in {0}", "aportado {0}", "versé {0}", "versato {0}", "wpłacono {0}", "внесено {0}", "imewekwa {0}", "已存入 {0}", "ฝากแล้ว {0}", "أُودع {0}"],
+"Keine Einzahlungen": ["No deposits", "Sin aportaciones", "Aucun versement", "Nessun versamento", "Brak wpłat", "Взносов нет", "Hakuna amana", "没有存入", "ไม่มีเงินฝาก", "لا إيداعات"],
+"zählt nicht zur Sparrate": ["does not count towards the savings rate", "no cuenta para la tasa de ahorro", "ne compte pas dans le taux d’épargne", "non conta per il tasso di risparmio", "nie liczy się do stopy oszczędzania", "не входит в норму сбережений", "haihesabiwi katika kiwango cha akiba", "不计入储蓄率", "ไม่นับในอัตราการออม", "لا يُحسب في معدل الادخار"],
+"Sparrate diesen Monat": ["Savings rate this month", "Tasa de ahorro este mes", "Taux d’épargne ce mois-ci", "Tasso di risparmio del mese", "Stopa oszczędzania w miesiącu", "Норма сбережений за месяц", "Kiwango cha akiba mwezi huu", "本月储蓄率", "อัตราการออมเดือนนี้", "معدل الادخار هذا الشهر"],
+"Soll {0} · Schnitt der letzten 3 Monate {1}": ["Target {0} · average of the last 3 months {1}", "Objetivo {0} · media de los últimos 3 meses {1}", "Cible {0} · moyenne des 3 derniers mois {1}", "Obiettivo {0} · media degli ultimi 3 mesi {1}", "Cel {0} · średnia z 3 miesięcy {1}", "Цель {0} · среднее за 3 месяца {1}", "Lengo {0} · wastani wa miezi 3 iliyopita {1}", "目标 {0} · 最近 3 个月平均 {1}", "เป้า {0} · เฉลี่ย 3 เดือนล่าสุด {1}", "الهدف {0} · متوسط آخر 3 أشهر {1}"],
+"Jahre bis frei": ["Years until free", "Años hasta ser libre", "Années jusqu’à la liberté", "Anni alla libertà", "Lata do wolności", "Лет до свободы", "Miaka hadi uhuru", "距自由年数", "จำนวนปีจนถึงอิสรภาพ", "السنوات حتى الحرية"],
+"mit deinem Schnitt, {0} pro Jahr": ["at your average, {0} per year", "con tu media, {0} al año", "avec ta moyenne, {0} par an", "con la tua media, {0} all’anno", "przy twojej średniej, {0} rocznie", "при вашем среднем, {0} в год", "kwa wastani wako, {0} kwa mwaka", "按你的平均值，每年 {0}", "ตามค่าเฉลี่ยของคุณ {0} ต่อปี", "بمتوسطك، {0} سنويًا"],
+"{0} von {1}": ["{0} of {1}", "{0} de {1}", "{0} sur {1}", "{0} di {1}", "{0} z {1}", "{0} из {1}", "{0} kati ya {1}", "{0} / {1}", "{0} จาก {1}", "{0} من {1}"],
+"als Nächstes: {0}": ["next: {0}", "siguiente: {0}", "ensuite : {0}", "prossimo: {0}", "następny: {0}", "далее: {0}", "inayofuata: {0}", "下一个：{0}", "ถัดไป: {0}", "التالي: {0}"],
+"alle geschafft": ["all reached", "todos conseguidos", "toutes atteintes", "tutti raggiunti", "wszystkie osiągnięte", "все достигнуты", "zote zimefikiwa", "全部达成", "สำเร็จทั้งหมด", "تحققت كلها"],
+"selbst eingetragen": ["entered by you", "anotado por ti", "saisi par toi", "inserito da te", "wpisane przez ciebie", "введено вами", "imeandikwa na wewe", "由你填写", "คุณกรอกเอง", "أدخلته بنفسك"],
+"aus deinen Pockets": ["from your pockets", "según tus pockets", "selon tes pockets", "dai tuoi pocket", "z twoich pocketów", "из ваших Pockets", "kutoka pockets zako", "按你的 Pockets", "จาก Pockets ของคุณ", "من Pockets الخاصة بك"],
+"Rendite pro Jahr": ["Return per year", "Rentabilidad anual", "Rendement annuel", "Rendimento annuo", "Zysk roczny", "Доходность в год", "Faida kwa mwaka", "年收益率", "ผลตอบแทนต่อปี", "العائد السنوي"],
+"Entnahme pro Jahr": ["Withdrawal per year", "Retirada anual", "Retrait annuel", "Prelievo annuo", "Wypłata roczna", "Изъятие в год", "Utoaji kwa mwaka", "年提取率", "ถอนใช้ต่อปี", "السحب السنوي"],
+"Diesen Namen gibt es schon.": ["This name already exists.", "Este nombre ya existe.", "Ce nom existe déjà.", "Questo nome esiste già.", "Taka nazwa już istnieje.", "Такое название уже есть.", "Jina hili tayari lipo.", "此名称已存在。", "มีชื่อนี้อยู่แล้ว", "هذا الاسم موجود بالفعل."],
+"Der Stand ist keine Zahl, z. B. 500.": ["The value is not a number, e.g. 500.", "El valor no es un número, p. ej. 500.", "La valeur n’est pas un nombre, p. ex. 500.", "Il valore non è un numero, ad es. 500.", "Wartość nie jest liczbą, np. 500.", "Стоимость — это не число, напр. 500.", "Thamani si namba, mfano 500.", "价值不是数字，如 500。", "มูลค่าไม่ใช่ตัวเลข เช่น 500", "القيمة ليست رقمًا، مثلًا 500."],
+"Betrag fehlt, z. B. 50.": ["Amount missing, e.g. 50.", "Falta el importe, p. ej. 50.", "Montant manquant, p. ex. 50.", "Manca l’importo, ad es. 50.", "Brak kwoty, np. 50.", "Нет суммы, напр. 50.", "Kiasi hakipo, mfano 50.", "缺少金额，如 50。", "ไม่มีจำนวนเงิน เช่น 50", "المبلغ ناقص، مثلًا 50."],
+"Tippe eine Anlage an.": ["Tap an investment.", "Toca una inversión.", "Touche un placement.", "Tocca un investimento.", "Dotknij inwestycji.", "Выберите вложение.", "Gusa uwekezaji.", "请点选投资。", "แตะเลือกการลงทุน", "اختر استثمارًا."],
+"Rendite: bitte 0 bis 30, z. B. 5.": ["Return: please 0 to 30, e.g. 5.", "Rentabilidad: de 0 a 30, p. ej. 5.", "Rendement : de 0 à 30, p. ex. 5.", "Rendimento: da 0 a 30, ad es. 5.", "Zysk: od 0 do 30, np. 5.", "Доходность: от 0 до 30, напр. 5.", "Faida: 0 hadi 30, mfano 5.", "收益率：0 到 30，如 5。", "ผลตอบแทน: 0 ถึง 30 เช่น 5", "العائد: من 0 إلى 30، مثلًا 5."],
+"Entnahme: bitte bis 30 und mehr als 0, z. B. 4.": ["Withdrawal: please more than 0 and up to 30, e.g. 4.", "Retirada: más de 0 y hasta 30, p. ej. 4.", "Retrait : plus de 0 et jusqu’à 30, p. ex. 4.", "Prelievo: più di 0 e fino a 30, ad es. 4.", "Wypłata: więcej niż 0 i do 30, np. 4.", "Изъятие: больше 0 и до 30, напр. 4.", "Utoaji: zaidi ya 0 hadi 30, mfano 4.", "提取率：大于 0，最多 30，如 4。", "ถอนใช้: มากกว่า 0 และไม่เกิน 30 เช่น 4", "السحب: أكثر من 0 وحتى 30، مثلًا 4."],
+"Die Jahresausgaben sind keine Zahl.": ["The annual expenses are not a number.", "Los gastos del año no son un número.", "Les dépenses de l’année ne sont pas un nombre.", "Le spese annue non sono un numero.", "Wydatki roczne nie są liczbą.", "Расходы за год — это не число.", "Matumizi ya mwaka si namba.", "年支出不是数字。", "รายจ่ายต่อปีไม่ใช่ตัวเลข", "المصاريف السنوية ليست رقمًا."],
+"{0} ausgegeben, {1} gespart": ["{0} spent, {1} saved", "{0} gastado, {1} ahorrado", "{0} dépensé, {1} épargné", "{0} spesi, {1} risparmiati", "wydano {0}, odłożono {1}", "потрачено {0}, сбережено {1}", "{0} zimetumika, {1} zimewekwa", "支出 {0}，储蓄 {1}", "ใช้ {0} ออม {1}", "أُنفق {0}، ادُّخر {1}"],
+"von {0} Einnahmen, Sparquote {1}": ["of {0} income, savings ratio {1}", "de {0} de ingresos, ratio de ahorro {1}", "sur {0} de revenus, ratio d’épargne {1}", "su {0} di entrate, quota di risparmio {1}", "z {0} przychodów, udział oszczędności {1}", "из {0} дохода, доля сбережений {1}", "kati ya mapato {0}, uwiano wa akiba {1}", "收入 {0}，储蓄占比 {1}", "จากรายได้ {0} สัดส่วนการออม {1}", "من دخل {0}، نسبة الادخار {1}"],
+"keine Einnahmen": ["no income", "sin ingresos", "aucun revenu", "nessuna entrata", "brak przychodów", "доходов нет", "hakuna mapato", "没有收入", "ไม่มีรายได้", "لا دخل"],
+"keine Daten": ["no data", "sin datos", "aucune donnée", "nessun dato", "brak danych", "данных нет", "hakuna data", "没有数据", "ไม่มีข้อมูล", "لا بيانات"],
+"Ø ": ["Ø ", "Ø ", "Ø ", "Ø ", "Ø ", "Ø ", "Ø ", "Ø ", "Ø ", "Ø "],
+"Keine Daten": ["No data", "Sin datos", "Aucune donnée", "Nessun dato", "Brak danych", "Данных нет", "Hakuna data", "没有数据", "ไม่มีข้อมูล", "لا بيانات"],
+"Ausgaben ohne Sparen": ["Expenses without savings", "Gastos sin ahorro", "Dépenses sans l’épargne", "Spese senza risparmio", "Wydatki bez oszczędności", "Расходы без сбережений", "Matumizi bila akiba", "不含储蓄的支出", "รายจ่ายไม่รวมการออม", "المصاريف بلا الادخار"],
+"Gespart und investiert": ["Saved and invested", "Ahorrado e invertido", "Épargné et investi", "Risparmiato e investito", "Odłożone i zainwestowane", "Сбережено и вложено", "Akiba na uwekezaji", "储蓄和投资", "ออมและลงทุน", "المدخر والمستثمر"],
+"noch {0} Tag": ["{0} day left", "queda {0} día", "encore {0} jour", "ancora {0} giorno", "jeszcze {0} dzień", "ещё {0} день", "imebaki siku {0}", "还有 {0} 天", "เหลือ {0} วัน", "بقي يوم واحد"],
+"noch {0} Tage": ["{0} days left", "quedan {0} días", "encore {0} jours", "ancora {0} giorni", "jeszcze {0} dni|jeszcze {0} dni", "ещё {0} дня|ещё {0} дней", "zimebaki siku {0}", "还有 {0} 天", "เหลือ {0} วัน", "بقي يومان|بقيت {0} أيام|بقي {0} يومًا"],
+"Vor {0} Woche": ["{0} week ago", "Hace {0} semana", "Il y a {0} semaine", "{0} settimana fa", "{0} tydzień temu", "{0} неделю назад", "Wiki {0} iliyopita", "{0} 周前", "{0} สัปดาห์ก่อน", "قبل أسبوع"],
+"Vor {0} Wochen": ["{0} weeks ago", "Hace {0} semanas", "Il y a {0} semaines", "{0} settimane fa", "{0} tygodnie temu|{0} tygodni temu", "{0} недели назад|{0} недель назад", "Wiki {0} zilizopita", "{0} 周前", "{0} สัปดาห์ก่อน", "قبل أسبوعين|قبل {0} أسابيع|قبل {0} أسبوعًا"],
+"{0} Buchung": ["{0} entry", "{0} movimiento", "{0} opération", "{0} movimento", "{0} wpis", "{0} запись", "Ingizo {0}", "{0} 条记录", "{0} รายการ", "قيد واحد"],
+"{0} Buchungen": ["{0} entries", "{0} movimientos", "{0} opérations", "{0} movimenti", "{0} wpisy|{0} wpisów", "{0} записи|{0} записей", "Maingizo {0}", "{0} 条记录", "{0} รายการ", "قيدان|{0} قيود|{0} قيدًا"],
+"{0} Woche in Folge": ["{0} week in a row", "{0} semana seguida", "{0} semaine de suite", "{0} settimana di fila", "{0} tydzień z rzędu", "{0} неделя подряд", "Wiki {0} mfululizo", "连续 {0} 周", "{0} สัปดาห์ติดต่อกัน", "أسبوع واحد متتالٍ"],
+"{0} Wochen in Folge": ["{0} weeks in a row", "{0} semanas seguidas", "{0} semaines de suite", "{0} settimane di fila", "{0} tygodnie z rzędu|{0} tygodni z rzędu", "{0} недели подряд|{0} недель подряд", "Wiki {0} mfululizo", "连续 {0} 周", "{0} สัปดาห์ติดต่อกัน", "أسبوعان متتاليان|{0} أسابيع متتالية|{0} أسبوعًا متتاليًا"],
+"{0} Tag ist noch leer. Tippe zum Nachtragen.": ["{0} day is still empty. Tap to fill in.", "{0} día sigue vacío. Toca para completarlo.", "{0} jour est encore vide. Touche-le pour compléter.", "{0} giorno è ancora vuoto. Tocca per completare.", "{0} dzień jest jeszcze pusty. Dotknij, aby uzupełnić.", "{0} день ещё пуст. Нажмите, чтобы заполнить.", "Siku {0} bado ni tupu. Gusa ili kujaza.", "{0} 天仍为空。点按补记。", "ยังว่างอยู่ {0} วัน แตะเพื่อเพิ่ม", "يوم واحد ما زال فارغًا. اضغط لإكماله."],
+"{0} Tage sind noch leer. Tippe zum Nachtragen.": ["{0} days are still empty. Tap to fill in.", "{0} días siguen vacíos. Toca para completarlos.", "{0} jours sont encore vides. Touche-les pour compléter.", "{0} giorni sono ancora vuoti. Tocca per completare.", "{0} dni są jeszcze puste. Dotknij, aby uzupełnić.|{0} dni jest jeszcze pustych. Dotknij, aby uzupełnić.", "{0} дня ещё пусты. Нажмите, чтобы заполнить.|{0} дней ещё пусты. Нажмите, чтобы заполнить.", "Siku {0} bado ni tupu. Gusa ili kujaza.", "{0} 天仍为空。点按补记。", "ยังว่างอยู่ {0} วัน แตะเพื่อเพิ่ม", "يومان ما زالا فارغين. اضغط لإكمالهما.|{0} أيام ما زالت فارغة. اضغط لإكمالها.|{0} يومًا ما زالت فارغة. اضغط لإكمالها."],
+"in {0} Tag": ["in {0} day", "en {0} día", "dans {0} jour", "tra {0} giorno", "za {0} dzień", "через {0} день", "baada ya siku {0}", "{0} 天后", "อีก {0} วัน", "بعد يوم"],
+"in {0} Tagen": ["in {0} days", "en {0} días", "dans {0} jours", "tra {0} giorni", "za {0} dni|za {0} dni", "через {0} дня|через {0} дней", "baada ya siku {0}", "{0} 天后", "อีก {0} วัน", "بعد يومين|بعد {0} أيام|بعد {0} يومًا"],
+"{0} Buchung gehört zu diesem Pocket. Setze stattdessen den Anteil auf 0.": ["{0} entry belongs to this pocket. Set the share to 0 instead.", "{0} movimiento es de este pocket. Pon la parte a 0.", "{0} opération est dans ce pocket. Mets plutôt la part à 0.", "{0} movimento è in questo pocket. Metti invece la quota a 0.", "{0} wpis należy do tego pocketu. Ustaw zamiast tego udział na 0.", "{0} запись относится к этому Pocket. Лучше поставьте долю 0.", "Ingizo {0} ni la pocket hii. Badala yake weka sehemu kuwa 0.", "{0} 条记录属于此 Pocket。请改为将份额设为 0。", "มี {0} รายการใน Pocket นี้ ให้ตั้งส่วนแบ่งเป็น 0 แทน", "قيد واحد ينتمي إلى هذا الـ Pocket. اجعل الحصة 0 بدلًا من ذلك."],
+"{0} Buchungen gehören zu diesem Pocket. Setze stattdessen den Anteil auf 0.": ["{0} entries belong to this pocket. Set the share to 0 instead.", "{0} movimientos son de este pocket. Pon la parte a 0.", "{0} opérations sont dans ce pocket. Mets plutôt la part à 0.", "{0} movimenti sono in questo pocket. Metti invece la quota a 0.", "{0} wpisy należą do tego pocketu. Ustaw zamiast tego udział na 0.|{0} wpisów należy do tego pocketu. Ustaw zamiast tego udział na 0.", "{0} записи относятся к этому Pocket. Лучше поставьте долю 0.|{0} записей относятся к этому Pocket. Лучше поставьте долю 0.", "Maingizo {0} ni ya pocket hii. Badala yake weka sehemu kuwa 0.", "{0} 条记录属于此 Pocket。请改为将份额设为 0。", "มี {0} รายการใน Pocket นี้ ให้ตั้งส่วนแบ่งเป็น 0 แทน", "قيدان ينتميان إلى هذا الـ Pocket. اجعل الحصة 0 بدلًا من ذلك.|{0} قيود تنتمي إلى هذا الـ Pocket. اجعل الحصة 0 بدلًا من ذلك.|{0} قيدًا تنتمي إلى هذا الـ Pocket. اجعل الحصة 0 بدلًا من ذلك."],
+"{0} Tag": ["{0} day", "{0} día", "{0} jour", "{0} giorno", "{0} dzień", "{0} день", "siku {0}", "{0} 天", "{0} วัน", "يوم واحد"],
+"{0} Tage": ["{0} days", "{0} días", "{0} jours", "{0} giorni", "{0} dni|{0} dni", "{0} дня|{0} дней", "siku {0}", "{0} 天", "{0} วัน", "يومان|{0} أيام|{0} يومًا"],
+"{0} Monat": ["{0} month", "{0} mes", "{0} mois", "{0} mese", "{0} miesiąc", "{0} месяц", "mwezi {0}", "{0} 个月", "{0} เดือน", "شهر واحد"],
+"{0} Monate": ["{0} months", "{0} meses", "{0} mois", "{0} mesi", "{0} miesiące|{0} miesięcy", "{0} месяца|{0} месяцев", "miezi {0}", "{0} 个月", "{0} เดือน", "شهران|{0} أشهر|{0} شهرًا"],
+"{0} Monatsausgabe": ["{0} monthly expense", "{0} gasto mensual", "{0} dépense mensuelle", "{0} spesa mensile", "{0} wydatek miesięczny", "{0} месячный расход", "matumizi ya mwezi {0}", "{0} 个月支出", "รายจ่าย {0} เดือน", "مصروف شهر واحد"],
+"{0} Monatsausgaben": ["{0} monthly expenses", "{0} gastos mensuales", "{0} dépenses mensuelles", "{0} spese mensili", "{0} wydatki miesięczne|{0} wydatków miesięcznych", "{0} месячных расхода|{0} месячных расходов", "matumizi ya miezi {0}", "{0} 个月支出", "รายจ่าย {0} เดือน", "مصروف شهرين|مصروف {0} أشهر|مصروف {0} شهرًا"],
+"Mit dieser Rate allein in {0} Monat abbezahlt, Zinsen eingerechnet.": ["With this payment alone paid off in {0} month, interest included.", "Solo con esta cuota, pagada en {0} mes, intereses incluidos.", "Avec cette seule mensualité, remboursé en {0} mois, intérêts compris.", "Solo con questa rata saldato in {0} mese, interessi inclusi.", "Samą tą ratą spłacone w {0} miesiąc, z odsetkami.", "Только этим платежом: {0} месяц до погашения, с процентами.", "Kwa malipo haya pekee litaisha kwa mwezi {0}, pamoja na riba.", "仅用此还款，{0} 个月还清，含利息。", "ผ่อนเท่านี้อย่างเดียวจะหมดใน {0} เดือน รวมดอกเบี้ยแล้ว", "بهذا القسط وحده يُسدد خلال شهر واحد مع الفائدة."],
+"Mit dieser Rate allein in {0} Monaten abbezahlt, Zinsen eingerechnet.": ["With this payment alone paid off in {0} months, interest included.", "Solo con esta cuota, pagada en {0} meses, intereses incluidos.", "Avec cette seule mensualité, remboursé en {0} mois, intérêts compris.", "Solo con questa rata saldato in {0} mesi, interessi inclusi.", "Samą tą ratą spłacone w {0} miesiące, z odsetkami.|Samą tą ratą spłacone w {0} miesięcy, z odsetkami.", "Только этим платежом: {0} месяца до погашения, с процентами.|Только этим платежом: {0} месяцев до погашения, с процентами.", "Kwa malipo haya pekee litaisha kwa miezi {0}, pamoja na riba.", "仅用此还款，{0} 个月还清，含利息。", "ผ่อนเท่านี้อย่างเดียวจะหมดใน {0} เดือน รวมดอกเบี้ยแล้ว", "بهذا القسط وحده يُسدد خلال شهرين مع الفائدة.|بهذا القسط وحده يُسدد خلال {0} أشهر مع الفائدة.|بهذا القسط وحده يُسدد خلال {0} شهرًا مع الفائدة."],
+"{0} Jahr": ["{0} year", "{0} año", "{0} an", "{0} anno", "{0} rok", "{0} год", "mwaka {0}", "{0} 年", "{0} ปี", "سنة واحدة"],
+"{0} Jahre": ["{0} years", "{0} años", "{0} ans", "{0} anni", "{0} lata|{0} lat", "{0} года|{0} лет", "miaka {0}", "{0} 年", "{0} ปี", "سنتان|{0} سنوات|{0} سنة"],
+"{0} Einzahlung": ["{0} deposit", "{0} aportación", "{0} versement", "{0} versamento", "{0} wpłata", "{0} взнос", "Amana {0}", "{0} 笔存入", "ฝาก {0} ครั้ง", "إيداع واحد"],
+"{0} Einzahlungen": ["{0} deposits", "{0} aportaciones", "{0} versements", "{0} versamenti", "{0} wpłaty|{0} wpłat", "{0} взноса|{0} взносов", "Amana {0}", "{0} 笔存入", "ฝาก {0} ครั้ง", "إيداعان|{0} إيداعات|{0} إيداعًا"],
+"{0} Monat mit Daten": ["{0} month with data", "{0} mes con datos", "{0} mois avec données", "{0} mese con dati", "{0} miesiąc z danymi", "{0} месяц с данными", "Mwezi {0} wenye data", "{0} 个月有数据", "มีข้อมูล {0} เดือน", "شهر واحد به بيانات"],
+"{0} Monate mit Daten": ["{0} months with data", "{0} meses con datos", "{0} mois avec données", "{0} mesi con dati", "{0} miesiące z danymi|{0} miesięcy z danymi", "{0} месяца с данными|{0} месяцев с данными", "Miezi {0} yenye data", "{0} 个月有数据", "มีข้อมูล {0} เดือน", "شهران بهما بيانات|{0} أشهر بها بيانات|{0} شهرًا بها بيانات"],
+"Januar": ["January", "enero", "janvier", "gennaio", "styczeń", "январь", "Januari", "1月", "มกราคม", "يناير"],
+"Februar": ["February", "febrero", "février", "febbraio", "luty", "февраль", "Februari", "2月", "กุมภาพันธ์", "فبراير"],
+"März": ["March", "marzo", "mars", "marzo", "marzec", "март", "Machi", "3月", "มีนาคม", "مارس"],
+"April": ["April", "abril", "avril", "aprile", "kwiecień", "апрель", "Aprili", "4月", "เมษายน", "أبريل"],
+"Mai": ["May", "mayo", "mai", "maggio", "maj", "май", "Mei", "5月", "พฤษภาคม", "مايو"],
+"Juni": ["June", "junio", "juin", "giugno", "czerwiec", "июнь", "Juni", "6月", "มิถุนายน", "يونيو"],
+"Juli": ["July", "julio", "juillet", "luglio", "lipiec", "июль", "Julai", "7月", "กรกฎาคม", "يوليو"],
+"August": ["August", "agosto", "août", "agosto", "sierpień", "август", "Agosti", "8月", "สิงหาคม", "أغسطس"],
+"September": ["September", "septiembre", "septembre", "settembre", "wrzesień", "сентябрь", "Septemba", "9月", "กันยายน", "سبتمبر"],
+"Oktober": ["October", "octubre", "octobre", "ottobre", "październik", "октябрь", "Oktoba", "10月", "ตุลาคม", "أكتوبر"],
+"November": ["November", "noviembre", "novembre", "novembre", "listopad", "ноябрь", "Novemba", "11月", "พฤศจิกายน", "نوفمبر"],
+"Dezember": ["December", "diciembre", "décembre", "dicembre", "grudzień", "декабрь", "Desemba", "12月", "ธันวาคม", "ديسمبر"],
+"13. Gehalt": ["13th salary", "Paga extra", "13e mois", "Tredicesima", "Trzynastka", "13-я зарплата", "Mshahara wa 13", "第13个月工资", "เงินเดือนที่ 13", "راتب 13"],
+"Urlaubsgeld": ["Holiday pay", "Paga de vacaciones", "Prime de vacances", "Indennità ferie", "Dodatek urlopowy", "Отпускные", "Posho ya likizo", "假期津贴", "เงินช่วยวันหยุด", "بدل إجازة"],
+"Bonus": ["Bonus", "Bonus", "Prime", "Bonus", "Premia", "Премия", "Bonasi", "奖金", "โบนัส", "مكافأة"],
+"Steuererstattung": ["Tax refund", "Devolución fiscal", "Remb. d’impôt", "Rimborso fiscale", "Zwrot podatku", "Возврат налога", "Marejesho ya kodi", "退税", "เงินคืนภาษี", "استرداد ضريبي"],
+"Geschenk": ["Gift", "Regalo", "Cadeau", "Regalo", "Prezent", "Подарок", "Zawadi", "礼物", "ของขวัญ", "هدية"],
+"Nebenjob": ["Side job", "Trabajo extra", "Petit boulot", "Lavoretto", "Praca dodatkowa", "Подработка", "Kazi ya ziada", "兼职", "งานเสริม", "عمل إضافي"],
+"Verkauf": ["Sale", "Venta", "Vente", "Vendita", "Sprzedaż", "Продажа", "Mauzo", "出售", "ขายของ", "بيع"],
+"Sonstiges": ["Other", "Otros", "Autres", "Altro", "Inne", "Прочее", "Nyingine", "其他", "อื่น ๆ", "أخرى"],
+"Miete": ["Rent", "Alquiler", "Loyer", "Affitto", "Czynsz", "Аренда", "Kodi ya nyumba", "房租", "ค่าเช่า", "الإيجار"],
+"Strom": ["Electricity", "Electricidad", "Électricité", "Elettricità", "Prąd", "Электричество", "Umeme", "电费", "ค่าไฟ", "الكهرباء"],
+"Internet": ["Internet", "Internet", "Internet", "Internet", "Internet", "Интернет", "Intaneti", "网络", "อินเทอร์เน็ต", "الإنترنت"],
+"Handy": ["Mobile", "Móvil", "Mobile", "Cellulare", "Telefon", "Телефон", "Simu", "手机", "มือถือ", "الجوال"],
+"Versicherung": ["Insurance", "Seguro", "Assurance", "Assicurazione", "Ubezpieczenie", "Страховка", "Bima", "保险", "ประกัน", "التأمين"],
+"Kredit": ["Loan", "Crédito", "Crédit", "Credito", "Kredyt", "Кредит", "Mkopo", "贷款", "สินเชื่อ", "القرض"],
+"Auto": ["Car", "Coche", "Voiture", "Auto", "Auto", "Машина", "Gari", "汽车", "รถยนต์", "السيارة"],
+"Bahn": ["Train", "Tren", "Train", "Treno", "Pociąg", "Поезд", "Treni", "火车", "รถไฟ", "القطار"],
+"Lebensmittel": ["Groceries", "Supermercado", "Courses", "Spesa", "Spożywcze", "Продукты", "Vyakula", "食品", "ของกินของใช้", "البقالة"],
+"Drogerie": ["Drugstore", "Droguería", "Droguerie", "Drogheria", "Drogeria", "Бытовое", "Vipodozi", "日用品", "ของใช้ส่วนตัว", "مستلزمات"],
+"Tanken": ["Fuel", "Gasolina", "Carburant", "Carburante", "Paliwo", "Бензин", "Mafuta", "加油", "น้ำมัน", "الوقود"],
+"Apotheke": ["Pharmacy", "Farmacia", "Pharmacie", "Farmacia", "Apteka", "Аптека", "Dawa", "药店", "ร้านยา", "الصيدلية"],
+"Restaurant": ["Restaurant", "Restaurante", "Restaurant", "Ristorante", "Restauracja", "Ресторан", "Mgahawa", "餐厅", "ร้านอาหาร", "المطعم"],
+"Lieferdienst": ["Delivery", "A domicilio", "Livraison", "A domicilio", "Dostawa", "Доставка", "Kuletewa", "外卖", "เดลิเวอรี", "توصيل"],
+"Kleidung": ["Clothing", "Ropa", "Vêtements", "Vestiti", "Ubrania", "Одежда", "Nguo", "衣服", "เสื้อผ้า", "الملابس"],
+"Elektronik": ["Electronics", "Electrónica", "Électronique", "Elettronica", "Elektronika", "Электроника", "Elektroniki", "电子产品", "อิเล็กทรอนิกส์", "إلكترونيات"],
+"Hobby": ["Hobby", "Afición", "Loisir", "Hobby", "Hobby", "Хобби", "Burudani", "爱好", "งานอดิเรก", "الهواية"],
+"Sport": ["Sport", "Deporte", "Sport", "Sport", "Sport", "Спорт", "Michezo", "运动", "กีฬา", "الرياضة"],
+"Ausgehen": ["Going out", "Salir", "Sorties", "Uscite", "Wyjścia", "Досуг", "Matembezi", "外出", "เที่ยวกลางคืน", "خروج"],
+"Geschenke": ["Gifts", "Regalos", "Cadeaux", "Regali", "Prezenty", "Подарки", "Zawadi", "送礼", "ซื้อของขวัญ", "الهدايا"],
+"Bildung": ["Education", "Educación", "Formation", "Formazione", "Edukacja", "Учёба", "Elimu", "教育", "การศึกษา", "التعليم"],
+"Kino": ["Cinema", "Cine", "Cinéma", "Cinema", "Kino", "Кино", "Sinema", "电影", "ดูหนัง", "السينما"],
+"Ausflug": ["Day trip", "Excursión", "Excursion", "Gita", "Wycieczka", "Прогулка", "Ziara", "出游", "เที่ยวใกล้ ๆ", "نزهة"],
+"Reparatur": ["Repairs", "Reparación", "Réparation", "Riparazione", "Naprawa", "Ремонт", "Matengenezo", "维修", "ซ่อมแซม", "تصليح"],
+"Arzt": ["Doctor", "Médico", "Médecin", "Medico", "Lekarz", "Врач", "Daktari", "医生", "หาหมอ", "الطبيب"],
+"Jahreskosten": ["Annual costs", "Gastos anuales", "Frais annuels", "Costi annuali", "Koszty roczne", "Годовые", "Gharama za mwaka", "年度支出", "ค่าใช้จ่ายรายปี", "التكاليف السنوية"],
+"Reisekasse": ["Travel fund", "Fondo de viaje", "Caisse voyage", "Fondo viaggi", "Kasa podróżna", "На поездки", "Mfuko wa safari", "旅行基金", "เงินท่องเที่ยว", "صندوق السفر"],
+"Fixkosten": ["Fixed costs", "Gastos fijos", "Charges fixes", "Costi fissi", "Koszty stałe", "Постоянные", "Gharama za kudumu", "固定支出", "ค่าใช้จ่ายคงที่", "التكاليف الثابتة"],
+"Investieren": ["Investing", "Inversión", "Investir", "Investire", "Inwestowanie", "Инвестиции", "Kuwekeza", "投资理财", "ลงทุน", "الاستثمار"],
+"Reise-Pocket": ["Travel pocket", "Pocket de viaje", "Pocket voyage", "Pocket viaggi", "Pocket podróżny", "Pocket на поездки", "Pocket ya safari", "旅行 Pocket", "Pocket ท่องเที่ยว", "Pocket السفر"],
+"ETF Welt": ["World ETF", "ETF mundial", "ETF Monde", "ETF mondo", "ETF Świat", "ETF Мир", "ETF ya dunia", "全球 ETF", "ETF ทั่วโลก", "ETF العالم"],
+"ETF 2": ["ETF 2", "ETF 2", "ETF 2", "ETF 2", "ETF 2", "ETF 2", "ETF 2", "ETF 2", "ETF 2", "ETF 2"],
+"Aktien": ["Shares", "Acciones", "Actions", "Azioni", "Akcje", "Акции", "Hisa", "股票", "หุ้น", "الأسهم"],
+"Krypto": ["Crypto", "Cripto", "Crypto", "Cripto", "Krypto", "Крипто", "Kripto", "加密货币", "คริปโต", "عملات رقمية"],
+"Altersvorsorge": ["Pension", "Pensión", "Retraite", "Pensione", "Emerytura", "Пенсия", "Pensheni", "养老金", "เงินเกษียณ", "التقاعد"],
+"Tagesgeld/Pocket": ["Savings/pocket", "Ahorro/pocket", "Épargne/pocket", "Risparmio/pocket", "Oszczędności/pocket", "Вклад/Pocket", "Akiba/pocket", "活期/Pocket", "เงินออม/Pocket", "ادخار/Pocket"],
+"ETF": ["ETF", "ETF", "ETF", "ETF", "ETF", "ETF", "ETF", "ETF", "ETF", "ETF"],
+"Aktie": ["Share", "Acción", "Action", "Azione", "Akcja", "Акция", "Hisa moja", "单只股票", "หุ้นรายตัว", "سهم"],
+"monatlich": ["monthly", "mensual", "mensuel", "mensile", "co miesiąc", "каждый месяц", "kila mwezi", "每月", "ทุกเดือน", "شهري"],
+"vierteljährlich": ["quarterly", "trimestral", "trimestriel", "trimestrale", "co kwartał", "каждый квартал", "kila robo mwaka", "每季度", "ทุกไตรมาส", "ربع سنوي"],
+"halbjährlich": ["half-yearly", "semestral", "semestriel", "semestrale", "co pół roku", "каждые полгода", "kila nusu mwaka", "每半年", "ทุกครึ่งปี", "نصف سنوي"],
+"jährlich": ["yearly", "anual", "annuel", "annuale", "co rok", "каждый год", "kila mwaka", "每年", "ทุกปี", "سنوي"],
+"Sparen": ["Savings", "Ahorro", "Épargne", "Risparmio", "Oszczędności", "Сбережения", "Kuweka akiba", "储蓄", "ออม", "الادخار"],
+"Alle": ["All", "Todos", "Tous", "Tutti", "Wszystkie", "Все", "Zote", "全部", "ทั้งหมด", "الكل"],
+"bis 10": ["up to 10", "hasta 10", "jusqu’à 10", "fino a 10", "do 10", "до 10", "hadi 10", "10 以下", "ถึง 10", "حتى 10"],
+"10–50": ["10–50", "10–50", "10–50", "10–50", "10–50", "10–50", "10–50", "10–50", "10–50", "10–50"],
+"50–100": ["50–100", "50–100", "50–100", "50–100", "50–100", "50–100", "50–100", "50–100", "50–100", "50–100"],
+"über 100": ["over 100", "más de 100", "plus de 100", "oltre 100", "ponad 100", "больше 100", "zaidi ya 100", "100 以上", "เกิน 100", "فوق 100"],
+"neueste zuerst": ["newest first", "recientes primero", "récents d’abord", "prima i recenti", "najpierw najnowsze", "сначала новые", "mapya kwanza", "最新优先", "ใหม่สุดก่อน", "الأحدث أولًا"],
+"älteste zuerst": ["oldest first", "antiguos primero", "anciens d’abord", "prima i vecchi", "najpierw najstarsze", "сначала старые", "ya zamani kwanza", "最早优先", "เก่าสุดก่อน", "الأقدم أولًا"],
+"höchste zuerst": ["highest first", "mayores primero", "élevés d’abord", "prima i più alti", "najpierw najwyższe", "сначала крупные", "makubwa kwanza", "最高优先", "สูงสุดก่อน", "الأعلى أولًا"],
+"kleinste zuerst": ["lowest first", "menores primero", "faibles d’abord", "prima i più bassi", "najpierw najniższe", "сначала мелкие", "madogo kwanza", "最低优先", "ต่ำสุดก่อน", "الأدنى أولًا"],
+"Belege der Woche": ["Receipts of the week", "Tickets de la semana", "Tickets de la semaine", "Scontrini della settimana", "Paragony tygodnia", "Чеки за неделю", "Risiti za wiki", "本周票据", "ใบเสร็จของสัปดาห์", "إيصالات الأسبوع"],
+"Kontostand": ["Balance", "Saldo", "Solde", "Saldo", "Stan konta", "Остаток на счёте", "Salio la akaunti", "账户余额", "ยอดเงินในบัญชี", "رصيد الحساب"],
+"Woche im Blick": ["The week at a glance", "La semana de un vistazo", "La semaine en bref", "La settimana in breve", "Tydzień w skrócie", "Неделя в целом", "Wiki kwa ufupi", "本周一览", "สัปดาห์โดยสรุป", "الأسبوع بنظرة"],
+"Die 4 Kakeibo-Fragen": ["The 4 Kakeibo questions", "Las 4 preguntas Kakeibo", "Les 4 questions Kakeibo", "Le 4 domande Kakeibo", "4 pytania Kakeibo", "4 вопроса Kakeibo", "Maswali 4 ya Kakeibo", "Kakeibo 四问", "4 คำถาม Kakeibo", "أسئلة Kakeibo الأربعة"],
+"Notgroschen voll": ["Emergency fund full", "Fondo de emergencia completo", "Fonds d’urgence plein", "Fondo d’emergenza pieno", "Fundusz awaryjny pełny", "Резерв полный", "Akiba ya dharura imejaa", "应急金已满", "เงินฉุกเฉินเต็มแล้ว", "صندوق الطوارئ مكتمل"],
+"Schuldenfrei": ["Debt-free", "Sin deudas", "Sans dettes", "Senza debiti", "Bez długów", "Без долгов", "Bila madeni", "无债务", "ปลอดหนี้", "بلا ديون"],
+"1.000 € investiert": ["€1,000 invested", "1.000 € invertidos", "1 000 € investis", "1.000 € investiti", "1 000 € zainwestowane", "1 000 € вложено", "€1,000 zimewekezwa", "已投资 €1,000", "ลงทุนแล้ว €1,000", "استثمار €1,000"],
+"10.000 € investiert": ["€10,000 invested", "10.000 € invertidos", "10 000 € investis", "10.000 € investiti", "10 000 € zainwestowane", "10 000 € вложено", "€10,000 zimewekezwa", "已投资 €10,000", "ลงทุนแล้ว €10,000", "استثمار €10,000"],
+"50.000 € Nettovermögen": ["€50,000 net worth", "50.000 € de patrimonio neto", "50 000 € de patrimoine net", "50.000 € di patrimonio netto", "50 000 € majątku netto", "50 000 € чистого капитала", "€50,000 utajiri halisi", "净资产 €50,000", "ทรัพย์สินสุทธิ €50,000", "صافي ثروة €50,000"],
+"25 % der Freiheitszahl": ["25 % of the freedom number", "25 % del número de libertad", "25 % du chiffre de liberté", "25 % del numero della libertà", "25 % liczby wolności", "25 % числа свободы", "25 % ya namba ya uhuru", "自由数字的 25 %", "25 % ของตัวเลขอิสรภาพ", "25 % من رقم الحرية"],
+"50 % der Freiheitszahl": ["50 % of the freedom number", "50 % del número de libertad", "50 % du chiffre de liberté", "50 % del numero della libertà", "50 % liczby wolności", "50 % числа свободы", "50 % ya namba ya uhuru", "自由数字的 50 %", "50 % ของตัวเลขอิสรภาพ", "50 % من رقم الحرية"],
+"FINANZIELL FREI": ["FINANCIALLY FREE", "LIBERTAD FINANCIERA", "LIBERTÉ FINANCIÈRE", "LIBERTÀ FINANZIARIA", "WOLNOŚĆ FINANSOWA", "ФИНАНСОВАЯ СВОБОДА", "UHURU WA KIFEDHA", "财务自由", "อิสรภาพทางการเงิน", "الحرية المالية"],
+"Notwendig": ["Needs", "Necesario", "Nécessaire", "Necessario", "Konieczne", "Нужное", "Lazima", "必要", "จำเป็น", "ضروري"],
+"Wunsch": ["Wants", "Deseo", "Envie", "Desiderio", "Zachcianka", "Желание", "Tamanio", "想要", "อยากได้", "رغبة"],
+"Kultur": ["Culture", "Cultura", "Culture", "Cultura", "Kultura", "Культура", "Utamaduni", "文化", "วัฒนธรรม", "ثقافة"],
+"Unerwartet": ["Unexpected", "Imprevisto", "Imprévu", "Imprevisto", "Nieoczekiwane", "Неожиданное", "Isiyotarajiwa", "意外", "ไม่คาดคิด", "غير متوقع"],
+"GRÜN": ["GREEN", "VERDE", "VERT", "VERDE", "ZIELONY", "ЗЕЛЁНЫЙ", "KIJANI", "绿", "เขียว", "أخضر"],
+"GELB": ["YELLOW", "AMARILLO", "JAUNE", "GIALLO", "ŻÓŁTY", "ЖЁЛТЫЙ", "NJANO", "黄", "เหลือง", "أصفر"],
+"ROT": ["RED", "ROJO", "ROUGE", "ROSSO", "CZERWONY", "КРАСНЫЙ", "NYEKUNDU", "红", "แดง", "أحمر"],
+"fertig": ["done", "hecho", "fait", "fatto", "gotowe", "готово", "tayari", "完成", "เสร็จ", "تم"],
+"offen": ["open", "pendiente", "à faire", "aperto", "otwarte", "открыто", "bado", "未完成", "ค้างอยู่", "مفتوح"],
+"gekauft": ["bought", "comprado", "acheté", "comprato", "kupione", "куплено", "imenunuliwa", "已购买", "ซื้อแล้ว", "تم شراؤها"],
+"gestrichen": ["dropped", "descartado", "abandonné", "scartato", "skreślone", "отказ", "imeachwa", "已放弃", "ตัดออกแล้ว", "مستغنى عنها"]
+};
 
+// ---- languages: the German text is the key, TEXTS comes from tools/i18n/texts.txt ----
+var LANGUAGES = ['de', 'en', 'es', 'fr', 'it', 'pl', 'ru', 'sw', 'zh', 'th', 'ar'];
+var LANGUAGE_NAMES = ['Deutsch', 'English', 'Español', 'Français', 'Italiano', 'Polski', 'Русский', 'Kiswahili', '中文', 'ไทย', 'العربية'];
+var GERMAN_MONTHS = MONTHS, GERMAN_DAYS = WD;
+NUMFMT.it = ['.', ',']; NUMFMT.sw = NUMFMT.zh = NUMFMT.th = [',', '.']; NUMFMT.pl = NUMFMT.ru = ['\u00a0', ',']; NUMFMT.ar = [',', '.'];
+function setLang(lang) {
+  LANG = LANGUAGES.indexOf(lang) < 0 ? 'de' : lang;
+  MONTHS = GERMAN_MONTHS.map(function (m) { return text(m, LANG); });
+  WD = GERMAN_DAYS.map(function (d) { return text(d, LANG); });
+  WDL = [WD[6]].concat(WD.slice(0, 6));
+}
+// for the bindings of the pages: they follow device.lang by themselves. Names given by the user stay as they are.
+function text(de, lang) {
+  var i = LANGUAGES.indexOf(lang) - 1, all = i < 0 ? null : TEXTS[de];
+  return all && TEXTS.hasOwnProperty(de) ? all[i] : de;
+}
+// in Arabic text a mark on both sides keeps the minus and the currency where they belong
+var eurPlain = eur;
+eur = function (n, digits) { var s = eurPlain(n, digits); return LANG === 'ar' ? '\u200e' + s + '\u200e' : s; };
+function put(s, args) { return s.replace(/\{(\d)\}/g, function (m, n) { return args[+n]; }); }
+// T('von {0}', x): text in the current language, for everything that is calculated here
+function T(de) { return put(text(de, LANG), Array.prototype.slice.call(arguments, 1)); }
+// N(n, 'one', 'many'): the translation of "many" may have forms for small and large numbers, separated by |
+function N(n, one, many, shown) {
+  var single = n === 1 || (LANG === 'fr' && n < 2), forms = text(many, LANG).split('|'), i = 0, d = n % 10, h = n % 100;
+  if (single) { return put(text(one, LANG), [shown || n]); }
+  if (LANG === 'ru' && d === 1 && h !== 11) { return put(text(one, LANG), [shown || n]); }
+  if (LANG === 'ru' || LANG === 'pl') { i = n % 1 || (d >= 2 && d <= 4 && (h < 12 || h > 14)) ? 0 : 1; }   // few | many
+  if (LANG === 'ar') { i = n === 2 ? 0 : (h >= 3 && h <= 10 ? 1 : 2); }                                      // two | 3 to 10 | more
+  return put(forms[Math.min(i, forms.length - 1)], [shown || n]);
+}
 // ---- native part (tools/native.js), works on the same state as the HTML app ----
 function loadState(text) {
   var s = null, ok = true;
@@ -391,16 +941,16 @@ function shiftDay(k, n) { var d = kdate(k); d.setDate(d.getDate() + n); return M
 function moveDay(k, n) { var d = kdate(k); d.setDate(d.getDate() + n); return dkey(d); }   // also into the future
 function dayLabel(k) {
   var t = todayKey(), y = shiftDay(t, -1);
-  return (k === t ? 'Heute, ' : (k === y ? 'Gestern, ' : '')) + dshort(k) + (ymOf(k) === ymOf(t) ? '' : kdate(k).getFullYear());
+  return (k === t ? T('Heute') + ', ' : (k === y ? T('Gestern') + ', ' : '')) + dshort(k) + (ymOf(k) === ymOf(t) ? '' : kdate(k).getFullYear());
 }
-function row(b) { return { id: b.id, title: b.cat, detail: b.note || '', amount: eur(b.amt), day: dshort(b.d), key: b.d }; }
+function row(b) { return { id: b.id, title: T(b.cat), detail: b.note || '', amount: eur(b.amt), day: dshort(b.d), key: b.d }; }
 // The only place with colours. green is measured from the BlackBerry calendar; the text colours are darker
 // and quieter relatives of it, readable on white and on tiles (checked in test_logic.js).
 var BRIGHT = { ok: '#4F6A20', warn: '#775C23', bad: '#944C46', muted: '#606060', '': '#262626', off: '#9A9A96', page: '#FAFAFA',
-  green: '#779933', saved: '#C3D49A', bar: '#E5E5E1', line: '#C9C9C3', panel: '#000000', onPanel: '#B0B0B0', onPanelOff: '#6A6A6A', onPanelGreen: '#A8CC5A',
+  green: '#779933', saved: '#C3D49A', bar: '#E5E5E1', line: '#C9C9C3', panel: '#000000', panelBox: '#262626', onPanel: '#B0B0B0', onPanelOff: '#6A6A6A', onPanelGreen: '#A8CC5A',
   button: '#779933', pressed: '#4F6A20', tile: '#F1F1ED', selected: '#DFE7CE', onSelected: '#3C4F1B', track: '#E6E6E0', ringWarn: '#B8995A', ringBad: '#BD7A73' };
 var DARK = { ok: '#A8CC5A', warn: '#D6B566', bad: '#E59A93', muted: '#A6A6A2', '': '#F2F2EE', off: '#6E6E6A', page: '#121212',
-  green: '#779933', saved: '#C3D49A', bar: '#262626', line: '#454542', panel: '#000000', onPanel: '#B0B0B0', onPanelOff: '#6A6A6A', onPanelGreen: '#A8CC5A',
+  green: '#779933', saved: '#C3D49A', bar: '#262626', line: '#454542', panel: '#000000', panelBox: '#262626', onPanel: '#B0B0B0', onPanelOff: '#6A6A6A', onPanelGreen: '#A8CC5A',
   button: '#779933', pressed: '#5C7829', tile: '#242424', selected: '#3C4A22', onSelected: '#DFE7CE', track: '#3A3A38', ringWarn: '#B8995A', ringBad: '#BD7A73' };
 var COLORS = BRIGHT;
 // for everything that is calculated here, the pages have to be refreshed afterwards
@@ -427,7 +977,7 @@ function monthGrid(ym, future) {
 }
 function dayRows(k) {
   var out = [], s = sorted(), i;
-  for (i = 0; i < s.length; i++) { if (s[i].d === k) { out.push(item(s[i].cat, eur(s[i].amt), '', { key: s[i].id, detail: s[i].note || '' })); } }
+  for (i = 0; i < s.length; i++) { if (s[i].d === k) { out.push(item(T(s[i].cat), eur(s[i].amt), '', { key: s[i].id, detail: s[i].note || '' })); } }
   return out;
 }
 // resolution that applies now: the one from the latest routine; it stays until the next routine is done
@@ -439,8 +989,8 @@ function overview() {
   var c = calc();
   return { month: ymName(thisMonth()), ampel: c.ampel, hasPlan: c.basis > 0, dayFree: eur(c.dayFree), dayBad: c.dayFree < 0,
     weekFree: eur(c.weekFree, 0), monthRest: eur(c.aRest, 0), progress: c.monthDone,
-    dayCount: 'Tag ' + c.day + ' von ' + c.daysInMonth + ' · noch ' + (c.daysInMonth - c.day) + ' Tage',
-    account: c.hasBal ? eur(c.verf, 0) : 'Kontostand fehlt', vorsatz: currentVorsatz(), hint: hint(c) };
+    dayCount: T('Tag {0} von {1}', c.day, c.daysInMonth) + ' · ' + N(c.daysInMonth - c.day, 'noch {0} Tag', 'noch {0} Tage'),
+    account: c.hasBal ? eur(c.verf, 0) : T('Kontostand fehlt'), monthName: MONTHS[c.t.getMonth()], vorsatz: currentVorsatz(), hint: hint(c) };
 }
 
 // the week strip of the overview, back = how many weeks ago; amounts are Alltag only, like the daily budget
@@ -458,7 +1008,7 @@ function weekView(back) {
     days.push({ key: k, name: WD[i], day: '' + d.getDate(), future: d > t, today: k === dkey(t),
       amount: per[k] ? '' + Math.round(per[k]) : (state.noSpend[k] ? '0' : (d > t ? '' : '–')) });
   }
-  return { title: back === 0 ? 'Diese Woche' : (back === 1 ? 'Letzte Woche' : 'Vor ' + back + ' Wochen'), info: weekLabel(w) + ' · Alltag ' + eur(sum, 0), days: days, week: 'KW ' + weekNumber(w.mon) };
+  return { title: back === 0 ? T('Diese Woche') : (back === 1 ? T('Letzte Woche') : N(back, 'Vor {0} Woche', 'Vor {0} Wochen')), info: weekLabel(w) + ' · ' + T('Alltag') + ' ' + eur(sum, 0), days: days, week: T('KW {0}', weekNumber(w.mon)) };
 }
 // ISO week: the week of the year that holds its Thursday
 function weekNumber(monday) {
@@ -476,11 +1026,11 @@ function groupOf(cat) { var ci = catInfo(cat), p = ci ? ci[1] : 'Alltag'; return
 function groupNames(g) {
   var names = [], i;
   for (i = 0; i < CATS.length; i++) { if (groupOf(CATS[i][0]) === g && !isHidden(CATS[i][0])) { names.push(CATS[i][0]); } }
-  return names.sort();
+  return names.sort(function (a, b) { return T(a).localeCompare(T(b)); });
 }
 function findBooking(id) { for (var i = 0; i < state.bookings.length; i++) { if (state.bookings[i].id === id) { return state.bookings[i]; } } return null; }
-function amountText(n) { return n.toFixed(2).replace('.', ','); }
-function closedText(k) { return monthClosed(ymOf(k)) ? ymName(ymOf(k)) + ' ist abgeschlossen. Unter Sonntag wieder öffnen.' : ''; }
+function amountText(n) { return n.toFixed(2).replace('.', NUMFMT[LANG][1]); }
+function closedText(k) { return monthClosed(ymOf(k)) ? T('{0} ist abgeschlossen. Unter Sonntag wieder öffnen.', ymName(ymOf(k))) : ''; }
 // what is left today after this booking; same rule as updateAfter() in the HTML app
 function afterText(id, amtText, cat, k) {
   var c = calc(), amt = parseAmount(amtText), ci = catInfo(cat), v = c.dayFree, old = id ? findBooking(id) : null, oc = old ? catInfo(old.cat) : null;
@@ -491,8 +1041,8 @@ function afterText(id, amtText, cat, k) {
 // returns an error text, or '' when the booking was stored in state
 function saveBooking(id, amtText, cat, note, k) {
   var amt = parseAmount(amtText), ci = catInfo(cat), old = id ? findBooking(id) : null;
-  if (!amt) { return 'Betrag fehlt, z. B. 12,50.'; }
-  if (!ci) { return 'Tippe eine Kategorie an.'; }
+  if (!amt) { return T('Betrag fehlt, z. B. 12,50.'); }
+  if (!ci) { return T('Tippe eine Kategorie an.'); }
   var bl = closedText(k) || (old ? closedText(old.d) : '');
   if (bl) { return bl; }
   if (old) { old.amt = amt; old.cat = ci[0]; old.note = note; old.d = k; }
@@ -517,16 +1067,16 @@ function fits(b, f, words) {
   var ci = catInfo(b.cat), text, i;
   if (f.pocket && (!ci || ci[1] !== f.pocket)) { return false; }
   if (f.amount && (b.amt < AMOUNT_FROM[f.amount] || b.amt >= AMOUNT_TO[f.amount])) { return false; }
-  text = (b.cat + ' ' + (b.note || '') + ' ' + b.amt.toFixed(2) + ' ' + amountText(b.amt) + ' ' + dshort(b.d)).toLowerCase();
+  text = (b.cat + ' ' + T(b.cat) + ' ' + (b.note || '') + ' ' + b.amt.toFixed(2) + ' ' + amountText(b.amt) + ' ' + dshort(b.d)).toLowerCase();
   for (i = 0; i < words.length; i++) { if (text.indexOf(words[i]) < 0) { return false; } }
   return true;
 }
 function filterText(f) {
   var out = [];
   if (f.words) { out.push('„' + f.words + '“'); }
-  if (f.pocket) { out.push(f.pocket); }
-  if (f.amount) { out.push(AMOUNTS[f.amount] + ' ' + CUR); }
-  if (f.order) { out.push(ORDERS[f.order]); }
+  if (f.pocket) { out.push(T(f.pocket)); }
+  if (f.amount) { out.push(T(AMOUNTS[f.amount]) + ' ' + CUR); }
+  if (f.order) { out.push(T(ORDERS[f.order])); }
   return out.join(' · ');
 }
 function bookingList(ym, f) {
@@ -540,8 +1090,8 @@ function bookingList(ym, f) {
     if (f.period === 2) { r.day = dfull(s[i].d); }
     out.push(r); sum += s[i].amt;
   }
-  return { title: f.period === 0 ? ymName(ym) : (f.period === 1 ? 'Jahr ' + y : 'Alle Buchungen'), rows: out, sum: eur(sum), active: filterText(f),
-    info: out.length ? (out.length === 1 ? '1 Buchung, ' : out.length + ' Buchungen, ') + eur(sum) : 'Keine Buchungen' };
+  return { title: f.period === 0 ? ymName(ym) : (f.period === 1 ? T('Jahr {0}', y) : T('Alle Buchungen')), rows: out, sum: eur(sum), active: filterText(f),
+    info: out.length ? N(out.length, '{0} Buchung', '{0} Buchungen') + ', ' + eur(sum) : T('Keine Buchungen') };
 }
 function monthBookings(ym) { return bookingList(ym, makeFilter('', '', 0, 0, 0)); }
 
@@ -555,24 +1105,24 @@ function rowOfDay(rows, k) {
 function hint(c) {
   var w = routineWeek(), n = wishCounts().decide, mc = monthToClose();
   if (!c.basis) { return []; }
-  if (!weekDone(w.key)) { return [item('Sonntags-Routine offen', '>', 'warn', { key: 1, detail: 'Woche ' + weekLabel(w) })]; }
-  if (n) { return [item('Warteliste: ' + n + ' zu entscheiden', '>', 'warn', { key: 2, detail: 'Wartezeit ist um' })]; }
-  if (mc) { return [item('Monatsabschluss offen', '>', 'warn', { key: 1, detail: ymName(mc) })]; }
+  if (!weekDone(w.key)) { return [item(T('Sonntags-Routine offen'), T('>'), 'warn', { key: 1, detail: T('Woche {0}', weekLabel(w)) })]; }
+  if (n) { return [item(T('Warteliste: {0} zu entscheiden', n), T('>'), 'warn', { key: 2, detail: T('Wartezeit ist um') })]; }
+  if (mc) { return [item(T('Monatsabschluss offen'), T('>'), 'warn', { key: 1, detail: ymName(mc) })]; }
   return [];
 }
 
 // ---- Pockets ----
 function pocketItem(n, c) {
   var r = c.soll[n] ? c.ist[n] / c.soll[n] : 0, s = c.st[n];
-  return { name: n, ratio: r, percent: Math.round(r * 100) + ' %', color: COLORS[stClass(s)], ring: ringColor(stClass(s)), status: stLabel(s),
+  return { name: n, ratio: r, percent: Math.round(r * 100) + ' %', color: COLORS[stClass(s)], ring: ringColor(stClass(s)), status: T(stLabel(s)),
     mark: n === 'Alltag' ? c.day / c.daysInMonth : 0, amounts: eur(c.ist[n], 0) + ' / ' + eur(c.soll[n], 0) };
 }
 function pockets() {
   var c = calc(), list = [], i;
   for (i = 0; i < POCKETS.length; i++) { list.push(pocketItem(POCKETS[i][0], c)); }
   return { month: ymName(thisMonth()), list: list,
-    hint: 'Strich am Alltag-Ring = heute (Tag ' + c.day + ' von ' + c.daysInMonth + ')',
-    facts: [item('Status', c.ampel, ampelClass(c.ampel)), item('Sparquote', pct(c.sparquote)), item('Abos noch offen', eur(c.abosOpen, 0)), item('Konto verfügbar', c.hasBal ? eur(c.verf, 0) : '–')] };
+    hint: T('Strich am Alltag-Ring = heute (Tag {0} von {1})', c.day, c.daysInMonth),
+    facts: [item(T('Status'), T(c.ampel), ampelClass(c.ampel)), item(T('Sparquote'), pct(c.sparquote)), item(T('Abos noch offen'), eur(c.abosOpen, 0)), item(T('Konto verfügbar'), c.hasBal ? eur(c.verf, 0) : '–')] };
 }
 function pocketSum(n, ym) {
   var s = 0, i, ci;
@@ -588,14 +1138,14 @@ function pocketDetail(n) {
   for (k in per) { if (per.hasOwnProperty(k)) { list.push([k, per[k]]); } }
   list.sort(function (a, b) { return b[1] - a[1]; });
   // the page has room for 9 rows, the smallest categories are added up in the last one
-  if (list.length > 9) { v = list.splice(8); m = 0; for (i = 0; i < v.length; i++) { m += v[i][1]; } list.push(['Weitere ' + v.length, m]); }
-  for (i = 0; i < list.length; i++) { v = c.ist[n] ? list[i][1] / c.ist[n] : 0; cats.push(item(list[i][0] + ' · ' + pct(v), eur(list[i][1]), '', { ratio: v })); }
-  if (n === 'Investieren' && invMonth(ym)) { cats.push(item('Einzahlungen (Wohlstand)', eur(invMonth(ym)))); }
+  if (list.length > 9) { v = list.splice(8); m = 0; for (i = 0; i < v.length; i++) { m += v[i][1]; } list.push([T('Weitere {0}', v.length), m]); }
+  for (i = 0; i < list.length; i++) { v = c.ist[n] ? list[i][1] / c.ist[n] : 0; cats.push(item(T(list[i][0]) + ' · ' + pct(v), eur(list[i][1]), '', { ratio: v })); }
+  if (n === 'Investieren' && invMonth(ym)) { cats.push(item(T('Einzahlungen (Wohlstand)'), eur(invMonth(ym)))); }
   for (i = 0; i < 6; i++) { m = addMonths(ym, -i); v = pocketSum(n, m); months.push([m, v]); mx = Math.max(mx, v); }
   p.months = [];
   for (i = 0; i < 6; i++) { p.months.push(item(ymName(months[i][0]), eur(months[i][1], 0), '', { ratio: mx ? months[i][1] / mx : 0 })); }
   p.cats = cats;
-  p.info = 'von ' + eur(c.soll[n]) + ' · ' + (state.shares[n] || 0) + ' % vom Netto' + (c.extras ? ' + ' + (state.extra[n] || 0) + ' % der Extras' : '');
+  p.info = T('von {0}', eur(c.soll[n])) + ' · ' + T('{0} % vom Netto', state.shares[n] || 0) + (c.extras ? ' + ' + T('{0} % der Extras', state.extra[n] || 0) : '');
   p.spent = eur(c.ist[n]);
   return p;
 }
@@ -609,12 +1159,12 @@ function sunday() {
   months.sort(function (a, b) { return b - a; });
   for (i = 0; i < months.length; i++) {
     sn = state.months[months[i]].snap || {};
-    months[i] = item(ymName(months[i]), sn.ok ? 'OK' : '–', sn.ok ? 'ok' : 'warn', { key: months[i], detail: 'gespart ' + eur(sn.gespart || 0, 0) + ' / ' + eur(state.months[months[i]].goal || 0, 0) });
+    months[i] = item(ymName(months[i]), sn.ok ? 'OK' : '–', sn.ok ? 'ok' : 'warn', { key: months[i], detail: T('gespart') + ' ' + eur(sn.gespart || 0, 0) + ' / ' + eur(state.months[months[i]].goal || 0, 0) });
   }
-  return { week: 'Woche ' + weekLabel(w), done: done, status: done ? 'Erledigt' : 'Offen', color: COLORS[done ? 'ok' : 'warn'],
-    detail: done ? 'am ' + dfull(wk.at) : '5 Schritte, etwa 10 Minuten', serie: n === 1 ? '1 Woche in Folge' : n + ' Wochen in Folge',
-    vorsatz: v ? 'Vorsatz: ' + v : '', strip: strip, backup: b ? 'Letzte Sicherung: ' + dfull(b.d) : 'Bei „Fertig“ wird automatisch gesichert.',
-    toClose: mc, toCloseText: mc ? ymName(mc) + ' abschließen' : '', months: months };
+  return { week: T('Woche {0}', weekLabel(w)), done: done, status: done ? T('Erledigt') : T('Offen'), color: COLORS[done ? 'ok' : 'warn'],
+    detail: done ? T('am {0}', dfull(wk.at)) : T('5 Schritte, etwa 10 Minuten'), serie: N(n, '{0} Woche in Folge', '{0} Wochen in Folge'),
+    vorsatz: v ? T('Vorsatz: {0}', v) : '', strip: strip, backup: b ? T('Letzte Sicherung: {0}', dfull(b.d)) : T('Bei „Fertig“ wird automatisch gesichert.'),
+    toClose: mc, toCloseText: mc ? T('{0} abschließen', ymName(mc)) : '', months: months };
 }
 var STEPS = ['Belege der Woche', 'Einnahmen', 'Kontostand', 'Woche im Blick', 'Die 4 Kakeibo-Fragen'];
 function stepReceipts() {
@@ -622,10 +1172,10 @@ function stepReceipts() {
   for (i = 0; i < 7; i++) {
     d = new Date(w.mon.getFullYear(), w.mon.getMonth(), w.mon.getDate() + i); k = dkey(d);
     if (ws.days[k]) { rows.push(item(dshort(k), eur(ws.days[k]), '', { key: k })); }
-    else if (state.noSpend[k]) { rows.push(item(dshort(k), 'nichts ausgegeben', 'ok', { key: k })); }
-    else { rows.push(item(dshort(k), 'leer', 'warn', { key: k })); empty++; }
+    else if (state.noSpend[k]) { rows.push(item(dshort(k), T('nichts ausgegeben'), 'ok', { key: k })); }
+    else { rows.push(item(dshort(k), T('leer'), 'warn', { key: k })); empty++; }
   }
-  return { rows: rows, empty: empty, text: 'Woche ' + weekLabel(w) + ': ' + (empty ? empty + (empty === 1 ? ' Tag ist' : ' Tage sind') + ' noch leer. Tippe zum Nachtragen.' : 'alle 7 Tage erfasst.'), color: COLORS[empty ? 'warn' : 'ok'] };
+  return { rows: rows, empty: empty, text: T('Woche {0}', weekLabel(w)) + ': ' + (empty ? N(empty, '{0} Tag ist noch leer. Tippe zum Nachtragen.', '{0} Tage sind noch leer. Tippe zum Nachtragen.') : T('alle 7 Tage erfasst.')), color: COLORS[empty ? 'warn' : 'ok'] };
 }
 // marks every empty day of the routine week as "nothing spent"
 function fillNoSpend() {
@@ -636,41 +1186,41 @@ function toggleNoSpend(k) { if (state.noSpend[k]) { delete state.noSpend[k]; } e
 function dayHasBookings(k) { for (var i = 0; i < state.bookings.length; i++) { if (state.bookings[i].d === k) { return true; } } return false; }
 function stepIncome() {
   var c = calc(), rows = [], s = state.incomes.slice().sort(function (a, b) { return b.d - a.d || b.id - a.id; }), i;
-  for (i = 0; i < s.length; i++) { if (ymOf(s[i].d) === thisMonth()) { rows.push(item(s[i].art, eur(s[i].amt), '', { key: s[i].id, detail: dshort(s[i].d) + (s[i].note ? '  ' + s[i].note : '') })); } }
-  return { head: [item('Gehalt ' + MONTHS[c.t.getMonth()], c.salary ? eur(c.salary) : 'fehlt', c.salary ? 'ok' : 'warn'), item('Extras', eur(c.extras))], rows: rows,
-    text: c.salary ? '' : 'Ohne Gehalt rechnet die App mit dem Plan-Netto.' };
+  for (i = 0; i < s.length; i++) { if (ymOf(s[i].d) === thisMonth()) { rows.push(item(T(s[i].art), eur(s[i].amt), '', { key: s[i].id, detail: dshort(s[i].d) + (s[i].note ? '  ' + s[i].note : '') })); } }
+  return { head: [item(T('Gehalt') + ' ' + MONTHS[c.t.getMonth()], c.salary ? eur(c.salary) : T('fehlt'), c.salary ? 'ok' : 'warn'), item(T('Extras'), eur(c.extras))], rows: rows,
+    text: c.salary ? '' : T('Ohne Gehalt rechnet die App mit dem Plan-Netto.') };
 }
 function stepBalance() {
   var b = state.balance, c = calc(), old = !b || !b.amt || b.d < routineWeek().from;
-  return { text: b && b.amt ? 'Zuletzt: ' + eur(b.amt) + ' am ' + dfull(b.d) + (old ? '. Bitte aktualisieren.' : '') : 'Noch nicht eingetragen.', color: COLORS[old ? 'warn' : 'muted'],
-    rows: c.hasBal ? [item('Konto verfügbar', eur(c.verf, 0), c.verf < 0 ? 'bad' : '', { detail: 'Konto minus offene Abos, Fixkosten und Spar-Pockets' })] : [] };
+  return { text: b && b.amt ? T('Zuletzt: {0} am {1}', eur(b.amt), dfull(b.d)) + (old ? '. ' + T('Bitte aktualisieren.') : '') : T('Noch nicht eingetragen.'), color: COLORS[old ? 'warn' : 'muted'],
+    rows: c.hasBal ? [item(T('Konto verfügbar'), eur(c.verf, 0), c.verf < 0 ? 'bad' : '', { detail: T('Konto minus offene Abos, Fixkosten und Spar-Pockets') })] : [] };
 }
 function saveBalance(text) {
   var v = parseAmount(text);
-  if (!v) { return 'Bitte den Kontostand eintippen, z. B. 512,30.'; }
+  if (!v) { return T('Bitte den Kontostand eintippen, z. B. 512,30.'); }
   state.balance = { d: todayKey(), amt: v };
   return '';
 }
 function pillarRows(p) {
   var n = ['Notwendig', 'Wunsch', 'Kultur', 'Unerwartet'], sum = 0, out = [], i, r;
   for (i = 0; i < 4; i++) { sum += p[n[i]] || 0; }
-  for (i = 0; i < 4; i++) { r = sum ? (p[n[i]] || 0) / sum : 0; out.push(item(n[i], eur(p[n[i]] || 0, 0) + ' · ' + pct(r), '', { ratio: r })); }
+  for (i = 0; i < 4; i++) { r = sum ? (p[n[i]] || 0) / sum : 0; out.push(item(T(n[i]), eur(p[n[i]] || 0, 0) + ' · ' + pct(r), '', { ratio: r })); }
   return out;
 }
 function stepWeek() {
-  var c = calc(), ws = weekStats(routineWeek()), st = [item('Gesamtstatus', c.ampel, ampelClass(c.ampel))], w = wishCounts().decide, i, n, sums;
-  for (i = 0; i < POCKETS.length; i++) { n = POCKETS[i][0]; if (c.st[n]) { st.push(item(n, stLabel(c.st[n]), stClass(c.st[n]))); } }
-  sums = [item('Alltag diese Woche', eur(ws.alltag)), item('Ausgaben gesamt', eur(ws.all), '', { detail: 'ohne Sparen' }), item('Wochenbudget ab jetzt', eur(c.weekV2, 0)), item('Abos in den nächsten 7 Tagen', eur(c.abosWeek, 0))];
-  if (w) { sums.push(item('Warteliste', w + ' zu entscheiden', 'warn')); }
-  if (c.cancelSoon) { sums.push(item('Kündigungsfristen in 30 Tagen', '' + c.cancelSoon, 'warn')); }
+  var c = calc(), ws = weekStats(routineWeek()), st = [item(T('Gesamtstatus'), T(c.ampel), ampelClass(c.ampel))], w = wishCounts().decide, i, n, sums;
+  for (i = 0; i < POCKETS.length; i++) { n = POCKETS[i][0]; if (c.st[n]) { st.push(item(T(n), T(stLabel(c.st[n])), stClass(c.st[n]))); } }
+  sums = [item(T('Alltag diese Woche'), eur(ws.alltag)), item(T('Ausgaben gesamt'), eur(ws.all), '', { detail: T('ohne Sparen') }), item(T('Wochenbudget ab jetzt'), eur(c.weekV2, 0)), item(T('Abos in den nächsten 7 Tagen'), eur(c.abosWeek, 0))];
+  if (w) { sums.push(item(T('Warteliste'), T('{0} zu entscheiden', w), 'warn')); }
+  if (c.cancelSoon) { sums.push(item(T('Kündigungsfristen in 30 Tagen'), '' + c.cancelSoon, 'warn')); }
   return { sums: sums, status: st, pillars: pillarRows(ws.pillars) };
 }
 function stepQuestions() {
   var w = routineWeek(), ms = monthStats(thisMonth()), ws = weekStats(w), v = lastVorsatz(w.key);
-  return { have: [item('Einnahmen ' + ymName(ms.ym), eur(ms.einnahmen, 0), '', { detail: ms.planOnly ? 'noch Plan-Netto, Gehalt fehlt' : '' })],
-    goal: '' + Math.round(ms.goal), saved: [item('Bisher gespart', eur(ms.gespart, 0), ms.gespart >= ms.goal ? 'ok' : '', { ratio: ms.goal ? ms.gespart / ms.goal : 0, detail: 'Vorschlag aus den Pockets: ' + eur(ms.goalDefault, 0) })],
-    spent: [item('Diesen Monat', eur(ms.ausgaben, 0), '', { detail: 'Fixkosten + Alltag' }), item('In der Woche', eur(ws.all, 0))],
-    better: [item('Wunsch-Anteil der Woche', pct(ws.wunschPct), ws.wunschPct > 0.3 ? 'warn' : '')].concat(v ? [item('Letzter Vorsatz', '', '', { detail: v })] : []),
+  return { have: [item(T('Einnahmen') + ' ' + ymName(ms.ym), eur(ms.einnahmen, 0), '', { detail: ms.planOnly ? T('noch Plan-Netto, Gehalt fehlt') : '' })],
+    goal: '' + Math.round(ms.goal), saved: [item(T('Bisher gespart'), eur(ms.gespart, 0), ms.gespart >= ms.goal ? 'ok' : '', { ratio: ms.goal ? ms.gespart / ms.goal : 0, detail: T('Vorschlag aus den Pockets: {0}', eur(ms.goalDefault, 0)) })],
+    spent: [item(T('Diesen Monat'), eur(ms.ausgaben, 0), '', { detail: T('Fixkosten + Alltag') }), item(T('In der Woche'), eur(ws.all, 0))],
+    better: [item(T('Wunsch-Anteil der Woche'), pct(ws.wunschPct), ws.wunschPct > 0.3 ? 'warn' : '')].concat(v ? [item(T('Letzter Vorsatz'), '', '', { detail: v })] : []),
     vorsatz: (state.weeks[w.key] || {}).vorsatz || '' };
 }
 function trim(s) { return String(s || '').replace(/^\s+|\s+$/g, ''); }
@@ -686,8 +1236,8 @@ function finishRoutine(goal, vorsatz, backupName) {
 function findIncome(id) { for (var i = 0; i < state.incomes.length; i++) { if (state.incomes[i].id === id) { return state.incomes[i]; } } return null; }
 function saveIncome(id, amtText, art, note, k) {
   var amt = parseAmount(amtText), old = id ? findIncome(id) : null;
-  if (!amt) { return 'Betrag fehlt, z. B. 12,50.'; }
-  if (INCOME_ARTS.indexOf(art) < 0) { return 'Tippe eine Art an.'; }
+  if (!amt) { return T('Betrag fehlt, z. B. 12,50.'); }
+  if (INCOME_ARTS.indexOf(art) < 0) { return T('Tippe eine Art an.'); }
   if (old) { old.amt = amt; old.art = art; old.d = k; old.note = note; }
   else { state.incomes.push({ id: nextId(), d: k, art: art, amt: amt, note: note || '' }); }
   return '';
@@ -699,9 +1249,9 @@ function monthView(ym) {
   var mo = state.months[ym] || {}, closed = !!mo.closed, ms = monthStats(ym), v = closed && mo.snap ? mo.snap : ms, goal = closed ? mo.goal || 0 : ms.goal;
   var rest = v.einnahmen - v.ausgaben - v.gespart;
   return { title: ymName(ym), closed: closed, goal: '' + Math.round(goal), review: mo.rueck || '',
-    facts: [item('Einnahmen', eur(v.einnahmen, 0)), item('Ausgaben', eur(v.ausgaben, 0), '', { detail: 'Fixkosten + Alltag' }),
-      item('Gespart', eur(v.gespart, 0) + ' / ' + eur(goal, 0), v.gespart >= goal ? 'ok' : 'warn', { ratio: goal ? v.gespart / goal : 0 }),
-      rest >= 0 ? item('Rest', eur(rest, 0)) : item('Mehr ausgegeben als eingenommen', eur(-rest, 0), 'bad')],
+    facts: [item(T('Einnahmen'), eur(v.einnahmen, 0)), item(T('Ausgaben'), eur(v.ausgaben, 0), '', { detail: T('Fixkosten + Alltag') }),
+      item(T('Gespart'), eur(v.gespart, 0) + ' / ' + eur(goal, 0), v.gespart >= goal ? 'ok' : 'warn', { ratio: goal ? v.gespart / goal : 0 }),
+      rest >= 0 ? item(T('Rest'), eur(rest, 0)) : item(T('Mehr ausgegeben als eingenommen'), eur(-rest, 0), 'bad')],
     pillars: pillarRows(v.pillars) };
 }
 function closeMonth(ym, goalText, review) {
@@ -715,8 +1265,8 @@ function reopenMonth(ym) { state.months[ym].closed = 0; }
 function hasPin() { return !!state.cfg.pinH; }
 function pinFits(text) { return hasPin() && pinHash(String(text).replace(/\s/g, '')) === state.cfg.pinH; }
 function setPin(pin, again) {
-  if (!/^[0-9]{4,8}$/.test(pin)) { return 'Die PIN braucht 4 bis 8 Ziffern.'; }
-  if (pin !== again) { return 'Die beiden PINs sind verschieden.'; }
+  if (!/^[0-9]{4,8}$/.test(pin)) { return T('Die PIN braucht 4 bis 8 Ziffern.'); }
+  if (pin !== again) { return T('Die beiden PINs sind verschieden.'); }
   state.cfg.pinH = pinHash(pin); return '';
 }
 function removePin() { delete state.cfg.pinH; }
@@ -737,10 +1287,10 @@ function abos() {
     a = list[i][0]; days = Math.round((list[i][1] - t) / DAY);
     late = a.cancel && a.cancel >= dkey(t) && Math.round((kdate(a.cancel) - t) / DAY) <= 30;
     rows.push(item(a.name, eur(a.amt), late ? 'warn' : '', { key: a.id,
-      detail: intervalName(a.every) + ' · ' + dshort(dkey(list[i][1])) + (days === 0 ? ' (heute)' : days === 1 ? ' (morgen)' : ' (in ' + days + ' Tagen)') + (a.cancel ? ' · kündbar bis ' + dfull(a.cancel) : '') }));
+      detail: T(intervalName(a.every)) + ' · ' + dshort(dkey(list[i][1])) + ' (' + (days === 0 ? T('heute') : days === 1 ? T('morgen') : N(days, 'in {0} Tag', 'in {0} Tagen')) + ')' + (a.cancel ? ' · ' + T('kündbar bis {0}', dfull(a.cancel)) : '') }));
   }
-  facts = [item('Pro Monat', eur(c.abosMonth)), item('Diesen Monat noch fällig', eur(c.abosOpen)), item('In den nächsten 7 Tagen', eur(c.abosWeek))];
-  if (c.cancelSoon) { facts.push(item('Kündigungsfrist in 30 Tagen', c.cancelSoon + 'x', 'warn')); }
+  facts = [item(T('Pro Monat'), eur(c.abosMonth)), item(T('Diesen Monat noch fällig'), eur(c.abosOpen)), item(T('In den nächsten 7 Tagen'), eur(c.abosWeek))];
+  if (c.cancelSoon) { facts.push(item(T('Kündigungsfrist in 30 Tagen'), c.cancelSoon + 'x', 'warn')); }
   return { facts: facts, rows: rows };
 }
 function aboForm(id) {
@@ -752,8 +1302,8 @@ function trimmed(text) { return String(text).replace(/^\s+|\s+$/g, '').replace(/
 function saveAbo(id, name, amtText, interval, first, cancel) {
   var a = id ? findAbo(id) : null, amt = parseAmount(amtText);
   name = trimmed(name);
-  if (!name) { return 'Name fehlt.'; }
-  if (!amt) { return 'Betrag fehlt, z. B. 12,50.'; }
+  if (!name) { return T('Name fehlt.'); }
+  if (!amt) { return T('Betrag fehlt, z. B. 12,50.'); }
   if (!a) { a = { id: nextId() }; state.abos.push(a); }
   a.name = name; a.amt = amt; a.every = INTERVALS[interval][0]; a.first = first; a.cancel = cancel;
   return '';
@@ -775,7 +1325,7 @@ function syncPockets() {
   for (i = 0; i < list.length; i++) { POCKETS.push([list[i].name, 'Ruecklage']); }
   POCKETS.push(FIXED_POCKETS[FIXED_POCKETS.length - 1]);
 }
-function percentText(n) { return String(n || 0).replace('.', ','); }
+function percentText(n) { return String(n || 0).replace('.', NUMFMT[LANG][1]); }
 // -1 = not a percentage; empty = 0
 function parsePercent(text) {
   text = String(text).replace(/[\s%]/g, '').replace(',', '.');
@@ -796,25 +1346,25 @@ function fillAlltag(map) { var rest = alltagAfter(map, '', 0); if (rest >= 0) { 
 // one line below the form; red when the share is not possible
 function shareLine(label, map, name, text) {
   var value = parsePercent(text), rest = alltagAfter(map, name, value);
-  if (value < 0) { return { text: label + ': bitte eine Zahl von 0 bis 100.', color: COLORS.bad }; }
-  if (rest < 0) { return { text: label + ': zu viel, höchstens ' + percentText(Math.max(0, Math.round((rest + value) * 10) / 10)) + ' % sind möglich.', color: COLORS.bad }; }
-  return { text: label + ': dieses Pocket ' + percentText(value) + ' % + Alltag ' + percentText(rest) + ' % + andere ' + percentText(Math.round((100 - value - rest) * 10) / 10) + ' % = 100 %', color: COLORS.muted };
+  if (value < 0) { return { text: label + ': ' + T('bitte eine Zahl von 0 bis 100.'), color: COLORS.bad }; }
+  if (rest < 0) { return { text: label + ': ' + T('zu viel, höchstens {0} % sind möglich.', percentText(Math.max(0, Math.round((rest + value) * 10) / 10))), color: COLORS.bad }; }
+  return { text: label + ': ' + T('dieses Pocket {0} % + Alltag {1} % + andere {2} % = 100 %', percentText(value), percentText(rest), percentText(Math.round((100 - value - rest) * 10) / 10)), color: COLORS.muted };
 }
-function shareLines(name, shareText, extraText) { return [shareLine('Netto', state.shares, name, shareText), shareLine('Extras', state.extra || {}, name, extraText)]; }
+function shareLines(name, shareText, extraText) { return [shareLine(T('Netto'), state.shares, name, shareText), shareLine(T('Extras'), state.extra || {}, name, extraText)]; }
 function savePocket(old, name, shareText, extraText) {
   var s = parsePercent(shareText), x = parsePercent(extraText), p = old ? ownPocket(old) : null, i, as, ax, cat;
   if (!state.extra) { state.extra = {}; }
   name = old && !p ? old : trimmed(name);
-  if (!name) { return 'Name fehlt.'; }
-  for (i = 0; i < POCKETS.length; i++) { if (POCKETS[i][0] !== old && POCKETS[i][0].toLowerCase() === name.toLowerCase()) { return 'Dieses Pocket gibt es schon.'; } }
-  if (!old && POCKETS.length >= MAX_POCKETS) { return 'Mehr als ' + MAX_POCKETS + ' Pockets passen nicht auf die Seite.'; }
-  if (s < 0 || x < 0) { return 'Bitte nur Zahlen von 0 bis 100.'; }
+  if (!name) { return T('Name fehlt.'); }
+  for (i = 0; i < POCKETS.length; i++) { if (POCKETS[i][0] !== old && POCKETS[i][0].toLowerCase() === name.toLowerCase()) { return T('Dieses Pocket gibt es schon.'); } }
+  if (!old && POCKETS.length >= MAX_POCKETS) { return T('Mehr als {0} Pockets passen nicht auf die Seite.', MAX_POCKETS); }
+  if (s < 0 || x < 0) { return T('Bitte nur Zahlen von 0 bis 100.'); }
   as = alltagAfter(state.shares, old, s); ax = alltagAfter(state.extra, old, x);
-  if (as < 0 || ax < 0) { return 'So viel ist in Alltag nicht mehr übrig.'; }
+  if (as < 0 || ax < 0) { return T('So viel ist in Alltag nicht mehr übrig.'); }
   if (name !== old) {
     // a category with the same name, so money can be booked to the Pocket
-    cat = catInfo(name) && !(p && p.cat.toLowerCase() === name.toLowerCase()) ? name + ' sparen' : name;
-    if (catInfo(cat) && !(p && p.cat.toLowerCase() === cat.toLowerCase())) { return 'Eine Kategorie „' + cat + '“ gibt es schon. Nimm einen anderen Namen.'; }
+    cat = catInfo(name) && !(p && p.cat.toLowerCase() === name.toLowerCase()) ? T('{0} sparen', name) : name;
+    if (catInfo(cat) && !(p && p.cat.toLowerCase() === cat.toLowerCase())) { return T('Eine Kategorie „{0}“ gibt es schon. Nimm einen anderen Namen.', cat); }
     if (!state.customPockets) { state.customPockets = []; }
     if (p) { renamePocket(p, name, cat); }
     else { state.customPockets.push({ name: name, cat: cat }); state.customCats.push([cat, name, 'Sparen']); }
@@ -837,9 +1387,9 @@ function renamePocket(p, name, cat) {
 // only without bookings, they would lose their Pocket in old months
 function deletePocket(name) {
   var p = ownPocket(name), i, ci, n = 0;
-  if (!p) { return 'Dieses Pocket gehört fest dazu.'; }
+  if (!p) { return T('Dieses Pocket gehört fest dazu.'); }
   for (i = 0; i < state.bookings.length; i++) { ci = catInfo(state.bookings[i].cat); if (ci && ci[1] === name) { n++; } }
-  if (n) { return (n === 1 ? 'Eine Buchung gehört' : n + ' Buchungen gehören') + ' zu diesem Pocket. Setze stattdessen den Anteil auf 0.'; }
+  if (n) { return N(n, '{0} Buchung gehört zu diesem Pocket. Setze stattdessen den Anteil auf 0.', '{0} Buchungen gehören zu diesem Pocket. Setze stattdessen den Anteil auf 0.'); }
   delete state.shares[name]; delete state.extra[name];
   fillAlltag(state.shares); fillAlltag(state.extra);
   state.customPockets.splice(state.customPockets.indexOf(p), 1);
@@ -859,7 +1409,7 @@ function lockDue(choice, left, now) {
 // ---- wish list ----
 var WISH_STATES = ['wartet', 'kaufen', 'gekauft', 'gestrichen'];
 function findWish(id) { for (var i = 0; i < state.wishes.length; i++) { if (state.wishes[i].id === id) { return state.wishes[i]; } } return null; }
-function daysText(n) { return n + (n === 1 ? ' Tag' : ' Tage'); }
+function daysText(n) { return N(n, '{0} Tag', '{0} Tage'); }
 function wishes() {
   var t = today0(), wc = wishCounts(), list = [], rows = [], i, w, inf;
   // to decide, waiting, done; the newest first in each group
@@ -869,26 +1419,26 @@ function wishes() {
   for (i = 0; i < list.length; i++) {
     w = list[i].w; inf = list[i].inf;
     rows.push(item(w.name, eur(w.price, 0), inf.decide ? 'warn' : (rank(list[i]) === 2 ? 'muted' : ''), { key: w.id,
-      detail: inf.decide ? 'Jetzt entscheiden' : (inf.wait ? 'noch ' + daysText(Math.round((inf.ab - t) / DAY)) + ', bis ' + dshort(dkey(inf.ab)) : inf.text) }));
+      detail: inf.decide ? T('Jetzt entscheiden') : (inf.wait ? T('noch {0}, bis {1}', daysText(Math.round((inf.ab - t) / DAY)), dshort(dkey(inf.ab))) : T(inf.text)) }));
   }
-  return { rows: rows, facts: [item('Zu entscheiden', String(wc.decide), wc.decide ? 'warn' : ''), item('Wartet noch', String(wc.wait)), item('Gespart durch Verzicht', eur(wc.saved, 0), 'ok')],
-    rule: 'Ab ' + eur(state.cfg.waitLimit, 0) + ' wartet ein Wunsch ' + daysText(state.cfg.waitDays) + '.' };
+  return { rows: rows, facts: [item(T('Zu entscheiden'), String(wc.decide), wc.decide ? 'warn' : ''), item(T('Wartet noch'), String(wc.wait)), item(T('Gespart durch Verzicht'), eur(wc.saved, 0), 'ok')],
+    rule: T('Ab {0} wartet ein Wunsch {1}.', eur(state.cfg.waitLimit, 0), daysText(state.cfg.waitDays)) };
 }
 function wishForm(id) {
   var w = id ? findWish(id) : null, inf = w ? wishInfo(w, today0()) : null, st = w ? Math.max(0, WISH_STATES.indexOf(w.status)) : 0, open = w && st < 2;
   return { id: w ? id : 0, name: w ? w.name : '', price: w ? amountText(w.price) : '', day: w ? w.d : todayKey(), status: st, canBuy: !!open && !inf.wait,
-    question: !open ? '' : (inf.wait ? 'Wartet noch ' + daysText(Math.round((inf.ab - today0()) / DAY)) + '. Schon jetzt verzichten?' : (st === 1 ? 'Du hast dich fürs Kaufen entschieden.' : 'Die Wartezeit ist um. Brauchst du es noch?')) };
+    question: !open ? '' : (inf.wait ? T('Wartet noch {0}. Schon jetzt verzichten?', daysText(Math.round((inf.ab - today0()) / DAY))) : (st === 1 ? T('Du hast dich fürs Kaufen entschieden.') : T('Die Wartezeit ist um. Brauchst du es noch?'))) };
 }
 function wishInfoText(day, priceText) {
   var p = parseAmount(priceText);
-  if (p && p < state.cfg.waitLimit) { return 'Unter deiner Grenze von ' + eur(state.cfg.waitLimit, 0) + ', du müsstest nicht warten.'; }
-  return 'Entscheiden ab ' + dshort(moveDay(day, state.cfg.waitDays));
+  if (p && p < state.cfg.waitLimit) { return T('Unter deiner Grenze von {0}, du müsstest nicht warten.', eur(state.cfg.waitLimit, 0)); }
+  return T('Entscheiden ab {0}', dshort(moveDay(day, state.cfg.waitDays)));
 }
 function saveWish(id, name, priceText, day, status) {
   var w = id ? findWish(id) : null, price = parseAmount(priceText);
   name = trimmed(name);
-  if (!name) { return 'Bitte den Wunsch eintragen.'; }
-  if (!price) { return 'Preis fehlt, z. B. 80.'; }
+  if (!name) { return T('Bitte den Wunsch eintragen.'); }
+  if (!price) { return T('Preis fehlt, z. B. 80.'); }
   if (!w) { w = { id: nextId() }; state.wishes.push(w); }
   w.name = name; w.price = price; w.d = day; w.status = WISH_STATES[status];
   return '';
@@ -897,8 +1447,8 @@ function wishBought(id) { var w = findWish(id); if (w) { w.status = 'gekauft'; }
 function deleteWish(id) { var w = findWish(id); if (w) { state.wishes.splice(state.wishes.indexOf(w), 1); } return ''; }
 function saveWaitRules(days, limit) {
   days = trimmed(days); limit = trimmed(limit).replace(',', '.');
-  if (!/^\d{1,3}$/.test(days)) { return 'Die Wartezeit ist eine ganze Zahl, z. B. 5.'; }
-  if (!/^\d+(\.\d+)?$/.test(limit)) { return 'Der Preis fehlt, z. B. 50.'; }
+  if (!/^\d{1,3}$/.test(days)) { return T('Die Wartezeit ist eine ganze Zahl, z. B. 5.'); }
+  if (!/^\d+(\.\d+)?$/.test(limit)) { return T('Der Preis fehlt, z. B. 50.'); }
   state.cfg.waitDays = +days; state.cfg.waitLimit = +limit;
   return '';
 }
@@ -918,36 +1468,36 @@ function tripRate(tr) {
   u = kdate(tr.until);
   return Math.max(0, tr.cost - (tr.saved || 0)) / Math.max(1, (u.getFullYear() - t.getFullYear()) * 12 + u.getMonth() - t.getMonth());
 }
-function months(n) { return n + (n === 1 ? ' Monat' : ' Monate'); }
+function months(n) { return N(n, '{0} Monat', '{0} Monate'); }
 function goals() {
   var w = wealth(), t = today0(), full = w.ngStatus === 'VOLL', trips = [], debts = [], sum = 0, cum = 0, slow = false, i, x, r, list, gone, info;
   for (i = 0; i < state.trips.length; i++) {
     x = state.trips[i]; r = tripRate(x); sum += r;
     trips.push(item(x.name, eur(x.saved || 0, 0) + ' / ' + eur(x.cost, 0), (x.saved || 0) >= x.cost ? 'ok' : '', { key: x.id, ratio: (x.saved || 0) / x.cost,
-      detail: x.until ? 'bis ' + dfull(x.until) + (r > 0 ? ' · ' + eur(r, 0) + ' pro Monat' : ' · geschafft') : 'kein Datum' }));
+      detail: x.until ? T('bis {0}', dfull(x.until)) + ' · ' + (r > 0 ? T('{0} pro Monat', eur(r, 0)) : T('geschafft')) : T('kein Datum') }));
   }
-  if (sum > 0) { trips.push(item('Zusammen pro Monat', eur(sum, 0))); }
+  if (sum > 0) { trips.push(item(T('Zusammen pro Monat'), eur(sum, 0))); }
   // smallest first, paid ones last
   list = state.debts.slice();
   list.sort(function (a, b) { return (debtRank(a) || 99) - (debtRank(b) || 99); });
   for (i = 0; i < list.length; i++) { if (debtMonths(list[i]) === 'Rate zu klein') { slow = true; } }
   for (i = 0; i < list.length; i++) {
     x = list[i];
-    if (!x.rest) { debts.push(item(x.name, 'abbezahlt', 'ok', { key: x.id })); continue; }
+    if (!x.rest) { debts.push(item(x.name, T('abbezahlt'), 'ok', { key: x.id })); continue; }
     cum += x.rest;
-    info = (x.rate ? 'Rate ' + eur(x.rate, 0) : 'keine Rate') + ' · ' + (x.zins ? percentText(x.zins) + ' % Zins' : 'ohne Zins');
-    if (debtMonths(x) === 'Rate zu klein') { info += ' · Die Rate deckt die Zinsen nicht.'; }
-    else if (w.rateSum > 0 && !slow) { gone = new Date(t.getFullYear(), t.getMonth() + Math.ceil(cum / w.rateSum), 1); info += ' · weg ab ' + MONTHS[gone.getMonth()] + ' ' + gone.getFullYear(); }
+    info = (x.rate ? T('Rate {0}', eur(x.rate, 0)) : T('keine Rate')) + ' · ' + (x.zins ? T('{0} % Zins', percentText(x.zins)) : T('ohne Zins'));
+    if (debtMonths(x) === 'Rate zu klein') { info += ' · ' + T('Die Rate deckt die Zinsen nicht.'); }
+    else if (w.rateSum > 0 && !slow) { gone = new Date(t.getFullYear(), t.getMonth() + Math.ceil(cum / w.rateSum), 1); info += ' · ' + T('weg ab {0}', MONTHS[gone.getMonth()] + ' ' + gone.getFullYear()); }
     debts.push(item(debtRank(x) + '. ' + x.name, eur(x.rest), debtMonths(x) === 'Rate zu klein' ? 'bad' : '', { key: x.id, detail: info }));
   }
   if (w.schulden > 0) {
-    debts.push(item('Summe', eur(w.schulden), '', { detail: w.rateSum > 0 ? 'Raten zusammen ' + eur(w.rateSum, 0) + ' pro Monat' : '' }));
-    if (w.rateSum > 0 && !slow) { debts.push(item('Schuldenfrei in', months(Math.ceil(w.schulden / w.rateSum)), 'ok')); }
+    debts.push(item(T('Summe'), eur(w.schulden), '', { detail: w.rateSum > 0 ? T('Raten zusammen {0} pro Monat', eur(w.rateSum, 0)) : '' }));
+    if (w.rateSum > 0 && !slow) { debts.push(item(T('Schuldenfrei in'), months(Math.ceil(w.schulden / w.rateSum)), 'ok')); }
   }
   return { trips: trips, debts: debts,
-    fund: [item(full ? 'Voll' : (w.ngZiel ? 'Im Aufbau' : 'Ziel fehlt'), eur(w.ngStand, 0) + ' / ' + eur(w.ngZiel, 0), full ? 'ok' : '', { ratio: w.ngZiel ? w.ngStand / w.ngZiel : 0 }),
-      item('Es fehlen noch', eur(w.ngFehlt, 0)), item('Ziel', percentText(state.cfg.ngMonths) + (state.cfg.ngMonths === 1 ? ' Monatsausgabe' : ' Monatsausgaben'), '', { key: 1 }), item('Eine Monatsausgabe', eur(w.ngMonthly, 0))],
-    rule: w.schulden > 0 ? 'Die kleinste Schuld zuerst. Ist sie weg, geht ihre Rate an die nächste. Zinsen sind in den Monaten nicht eingerechnet.' : '' };
+    fund: [item(full ? T('Voll') : (w.ngZiel ? T('Im Aufbau') : T('Ziel fehlt')), eur(w.ngStand, 0) + ' / ' + eur(w.ngZiel, 0), full ? 'ok' : '', { ratio: w.ngZiel ? w.ngStand / w.ngZiel : 0 }),
+      item(T('Es fehlen noch'), eur(w.ngFehlt, 0)), item(T('Ziel'), N(state.cfg.ngMonths, '{0} Monatsausgabe', '{0} Monatsausgaben', percentText(state.cfg.ngMonths)), '', { key: 1 }), item(T('Eine Monatsausgabe'), eur(w.ngMonthly, 0))],
+    rule: w.schulden > 0 ? T('Die kleinste Schuld zuerst. Ist sie weg, geht ihre Rate an die nächste. Zinsen sind in den Monaten nicht eingerechnet.') : '' };
 }
 function tripForm(id) {
   var x = id ? findIn(state.trips, id) : null;
@@ -956,16 +1506,16 @@ function tripForm(id) {
 function tripInfo(costText, savedText, until) {
   var cost = numberOf(costText), saved = numberOf(savedText), r;
   if (cost <= 0 || saved < 0) { return ''; }
-  if (saved >= cost) { return 'Geschafft, alles gespart.'; }
+  if (saved >= cost) { return T('Geschafft, alles gespart.'); }
   r = tripRate({ cost: cost, saved: saved, until: until });
-  return 'Es fehlen ' + eur(cost - saved, 0) + (until ? ', das sind ' + eur(r, 0) + ' pro Monat.' : '.');
+  return until ? T('Es fehlen {0}, das sind {1} pro Monat.', eur(cost - saved, 0), eur(r, 0)) : T('Es fehlen {0}.', eur(cost - saved, 0));
 }
 function saveTrip(id, name, costText, savedText, until) {
   var x = id ? findIn(state.trips, id) : null, cost = numberOf(costText), saved = numberOf(savedText);
   name = trimmed(name);
-  if (!name) { return 'Name der Reise fehlt.'; }
-  if (cost <= 0) { return 'Kosten fehlen, z. B. 800.'; }
-  if (saved < 0) { return '„Schon gespart“ ist keine Zahl.'; }
+  if (!name) { return T('Name der Reise fehlt.'); }
+  if (cost <= 0) { return T('Kosten fehlen, z. B. 800.'); }
+  if (saved < 0) { return T('„Schon gespart“ ist keine Zahl.'); }
   if (!x) { x = { id: nextId() }; state.trips.push(x); }
   x.name = name; x.cost = cost; x.saved = saved; x.until = until;
   return '';
@@ -979,15 +1529,15 @@ function debtInfo(restText, interestText, rateText) {
   var d = { rest: numberOf(restText), zins: numberOf(interestText), rate: numberOf(rateText) }, m;
   if (d.rest <= 0 || d.zins < 0 || d.rate <= 0) { return ''; }
   m = debtMonths(d);
-  return m === 'Rate zu klein' ? 'Die Rate deckt die Zinsen nicht.' : 'Mit dieser Rate allein in ' + (m === 1 ? 'einem Monat' : m + ' Monaten') + ' abbezahlt, Zinsen eingerechnet.';
+  return m === 'Rate zu klein' ? T('Die Rate deckt die Zinsen nicht.') : N(m, 'Mit dieser Rate allein in {0} Monat abbezahlt, Zinsen eingerechnet.', 'Mit dieser Rate allein in {0} Monaten abbezahlt, Zinsen eingerechnet.');
 }
 function saveDebt(id, name, restText, interestText, rateText) {
   var x = id ? findIn(state.debts, id) : null, rest = numberOf(restText), zins = numberOf(interestText), rate = numberOf(rateText);
   name = trimmed(name);
-  if (!name) { return 'Name fehlt, z. B. die Bank.'; }
-  if (rest < 0 || trimmed(restText) === '') { return 'Restschuld fehlt. Ist alles bezahlt, trage 0 ein.'; }
-  if (zins < 0) { return 'Der Zins ist keine Zahl, z. B. 4,5.'; }
-  if (rate < 0) { return 'Die Rate ist keine Zahl, z. B. 40.'; }
+  if (!name) { return T('Name fehlt, z. B. die Bank.'); }
+  if (rest < 0 || trimmed(restText) === '') { return T('Restschuld fehlt. Ist alles bezahlt, trage 0 ein.'); }
+  if (zins < 0) { return T('Der Zins ist keine Zahl, z. B. 4,5.'); }
+  if (rate < 0) { return T('Die Rate ist keine Zahl, z. B. 40.'); }
   if (!x) { x = { id: nextId() }; state.debts.push(x); }
   x.name = name; x.rest = rest; x.zins = zins; x.rate = rate;
   return '';
@@ -995,14 +1545,14 @@ function saveDebt(id, name, restText, interestText, rateText) {
 function deleteDebt(id) { return removeIn(state.debts, id); }
 function saveFundMonths(text) {
   var n = numberOf(text);
-  if (n <= 0 || n > 60) { return 'Bitte eine Zahl von 1 bis 60, z. B. 3.'; }
+  if (n <= 0 || n > 60) { return T('Bitte eine Zahl von 1 bis 60, z. B. 3.'); }
   state.cfg.ngMonths = n;
   return '';
 }
 
 // ---- wealth ----
 function percent1(x) { return percentText(Math.round(x * 1000) / 10) + ' %'; }
-function yearsText(y) { return y === 'nie' ? 'nie' : percentText(y) + (y === 1 ? ' Jahr' : ' Jahre'); }
+function yearsText(y) { return y === 'nie' ? T('nie') : N(y, '{0} Jahr', '{0} Jahre', percentText(y)); }
 function hasStand(a) { return a.stand !== null && a.stand !== undefined; }
 function wealthFacts() {   // segment 0
   var w = wealth(), hist = [], keys = [], max = 1, k, i;
@@ -1012,33 +1562,33 @@ function wealthFacts() {   // segment 0
   keys = keys.slice(0, 6);
   for (i = 0; i < keys.length; i++) { max = Math.max(max, Math.abs(state.netHist[keys[i]])); }
   if (keys.length > 1) { for (i = 0; i < keys.length; i++) { k = state.netHist[keys[i]]; hist.push(item(ymName(keys[i]), eur(k, 0), k < 0 ? 'bad' : '', { ratio: Math.abs(k) / max })); } }
-  return { history: hist, facts: [item('Vermögen', eur(w.verm, 0)), item('Schulden', eur(w.schulden, 0)), item('Nettovermögen', eur(w.netto, 0), w.netto < 0 ? 'bad' : 'ok'),
-    item('Freiheitszahl', eur(w.freiheit, 0), '', { ratio: w.fort, detail: percent1(w.fort) + ' geschafft' })] };
+  return { history: hist, facts: [item(T('Vermögen'), eur(w.verm, 0)), item(T('Schulden'), eur(w.schulden, 0)), item(T('Nettovermögen'), eur(w.netto, 0), w.netto < 0 ? 'bad' : 'ok'),
+    item(T('Freiheitszahl'), eur(w.freiheit, 0), '', { ratio: w.fort, detail: T('{0} geschafft', percent1(w.fort)) })] };
 }
 function wealthAssets() {   // segment 1
   return wealth().assets.map(function (a, i) {
     var diff = a.wert - a.einz;
-    return item(a.name, eur(a.wert, 0), a.wert ? '' : 'muted', { key: i + 1, detail: !a.einz && !hasStand(a) ? '' : 'eingezahlt ' + eur(a.einz, 0) + (hasStand(a) ? ' · ' + (diff < 0 ? '' : '+') + eur(diff, 0) + (a.einz ? ' (' + (diff < 0 ? '' : '+') + percent1(diff / a.einz) + ')' : '') : '') });
+    return item(T(a.name), eur(a.wert, 0), a.wert ? '' : 'muted', { key: i + 1, detail: !a.einz && !hasStand(a) ? '' : T('eingezahlt {0}', eur(a.einz, 0)) + (hasStand(a) ? ' · ' + (diff < 0 ? '' : '+') + eur(diff, 0) + (a.einz ? ' (' + (diff < 0 ? '' : '+') + percent1(diff / a.einz) + ')' : '') : '') });
   });
 }
 function wealthDeposits(ym) {   // segment 2, one month
   var w = wealth(), list = [], sum = 0, i;
   for (i = 0; i < state.deposits.length; i++) { if (ymOf(state.deposits[i].d) === ym) { list.push(state.deposits[i]); sum += state.deposits[i].amt; } }
   list.sort(function (x, y) { return y.d - x.d || y.id - x.id; });
-  return { title: ymName(ym), info: list.length ? (list.length === 1 ? '1 Einzahlung, ' : list.length + ' Einzahlungen, ') + eur(sum) : 'Keine Einzahlungen',
-    rows: list.map(function (d) { return item(d.asset, eur(d.amt), '', { key: d.id, detail: dshort(d.d) + (d.note ? ' · ' + d.note : '') + (isInvest(d) ? '' : ' · zählt nicht zur Sparrate') }); }),
-    rate: [item('Sparrate diesen Monat', percent1(w.ist), w.ist >= w.soll ? 'ok' : 'warn', { detail: 'Soll ' + percent1(w.soll) + ' · Schnitt der letzten 3 Monate ' + percent1(w.schnitt) })] };
+  return { title: ymName(ym), info: list.length ? N(list.length, '{0} Einzahlung', '{0} Einzahlungen') + ', ' + eur(sum) : T('Keine Einzahlungen'),
+    rows: list.map(function (d) { return item(T(d.asset), eur(d.amt), '', { key: d.id, detail: dshort(d.d) + (d.note ? ' · ' + d.note : '') + (isInvest(d) ? '' : ' · ' + T('zählt nicht zur Sparrate')) }); }),
+    rate: [item(T('Sparrate diesen Monat'), percent1(w.ist), w.ist >= w.soll ? 'ok' : 'warn', { detail: T('Soll {0} · Schnitt der letzten 3 Monate {1}', percent1(w.soll), percent1(w.schnitt)) })] };
 }
 function wealthPlan() {   // segment 3
   var w = wealth(), max = 1, done = 0, next = '', i, y, out = [];
   for (i = 0; i < w.sc.length; i++) { if (w.sc[i].y !== 'nie') { max = Math.max(max, w.sc[i].y); } }
-  for (i = 0; i < w.sc.length; i++) { y = w.sc[i].y; out.push(item(pct(w.sc[i].p) + ' sparen', yearsText(y), '', { ratio: y === 'nie' ? 0 : y / max, detail: eur(w.sc[i].m, 0) })); }
-  for (i = 0; i < w.miles.length; i++) { if (w.miles[i][0]) { done++; } else if (!next) { next = w.miles[i][1]; } }
-  return { scenes: out, miles: w.miles.map(function (m) { return (m[0] ? '✓  ' : '–  ') + m[1]; }).join('\n'),
-    free: [item('Jahre bis frei', yearsText(w.years), w.years === 'nie' ? 'warn' : 'ok', { detail: 'mit deinem Schnitt, ' + eur(w.sparJahr, 0) + ' pro Jahr' }),
-      item('Meilensteine', done + ' von ' + w.miles.length, done ? 'ok' : '', { key: 2, detail: next ? 'als Nächstes: ' + next : 'alle geschafft' }),
-      item('Jahresausgaben', eur(w.jahres, 0), '', { key: 1, detail: state.cfg.jahresManual > 0 ? 'selbst eingetragen' : 'aus deinen Pockets' }),
-      item('Rendite pro Jahr', percentText(state.cfg.rendite) + ' %', '', { key: 1 }), item('Entnahme pro Jahr', percentText(state.cfg.entnahme) + ' %', '', { key: 1 })] };
+  for (i = 0; i < w.sc.length; i++) { y = w.sc[i].y; out.push(item(T('{0} sparen', pct(w.sc[i].p)), yearsText(y), '', { ratio: y === 'nie' ? 0 : y / max, detail: eur(w.sc[i].m, 0) })); }
+  for (i = 0; i < w.miles.length; i++) { if (w.miles[i][0]) { done++; } else if (!next) { next = T(w.miles[i][1]); } }
+  return { scenes: out, miles: w.miles.map(function (m) { return (m[0] ? '✓  ' : '–  ') + T(m[1]); }).join('\n'),
+    free: [item(T('Jahre bis frei'), yearsText(w.years), w.years === 'nie' ? 'warn' : 'ok', { detail: T('mit deinem Schnitt, {0} pro Jahr', eur(w.sparJahr, 0)) }),
+      item(T('Meilensteine'), T('{0} von {1}', done, w.miles.length), done ? 'ok' : '', { key: 2, detail: next ? T('als Nächstes: {0}', next) : T('alle geschafft') }),
+      item(T('Jahresausgaben'), eur(w.jahres, 0), '', { key: 1, detail: state.cfg.jahresManual > 0 ? T('selbst eingetragen') : T('aus deinen Pockets') }),
+      item(T('Rendite pro Jahr'), percentText(state.cfg.rendite) + ' %', '', { key: 1 }), item(T('Entnahme pro Jahr'), percentText(state.cfg.entnahme) + ' %', '', { key: 1 })] };
 }
 // these names link an asset to the bookings of its Pocket, see wealth()
 function assetForm(i) {
@@ -1048,9 +1598,9 @@ function assetForm(i) {
 function saveAsset(i, name, standText) {
   var a = state.assets[i], stand = numberOf(standText), k;
   name = assetForm(i).fixed ? a.name : trimmed(name);
-  if (!name) { return 'Name fehlt.'; }
-  for (k = 0; k < state.assets.length; k++) { if (k !== i && state.assets[k].name.toLowerCase() === name.toLowerCase()) { return 'Diesen Namen gibt es schon.'; } }
-  if (stand < 0) { return 'Der Stand ist keine Zahl, z. B. 500.'; }
+  if (!name) { return T('Name fehlt.'); }
+  for (k = 0; k < state.assets.length; k++) { if (k !== i && state.assets[k].name.toLowerCase() === name.toLowerCase()) { return T('Diesen Namen gibt es schon.'); } }
+  if (stand < 0) { return T('Der Stand ist keine Zahl, z. B. 500.'); }
   for (k = 0; k < state.deposits.length; k++) { if (state.deposits[k].asset === a.name) { state.deposits[k].asset = name; } }
   a.name = name; a.stand = trimmed(standText) === '' ? null : stand;
   return '';
@@ -1062,8 +1612,8 @@ function depositForm(id) {
 }
 function saveDeposit(id, amtText, asset, day, note) {
   var d = id ? findIn(state.deposits, id) : null, amt = parseAmount(amtText), closed = closedText(day) || (d ? closedText(d.d) : '');
-  if (!amt) { return 'Betrag fehlt, z. B. 50.'; }
-  if (!assetType(asset)) { return 'Tippe eine Anlage an.'; }
+  if (!amt) { return T('Betrag fehlt, z. B. 50.'); }
+  if (!assetType(asset)) { return T('Tippe eine Anlage an.'); }
   if (closed) { return closed; }
   if (!d) { d = { id: nextId() }; state.deposits.push(d); }
   d.amt = amt; d.asset = asset; d.d = day; d.note = trimmed(note);
@@ -1076,9 +1626,9 @@ function deleteDeposit(id) {
 function planForm() { return { profit: percentText(state.cfg.rendite), payout: percentText(state.cfg.entnahme), year: state.cfg.jahresManual > 0 ? percentText(state.cfg.jahresManual) : '' }; }
 function savePlan(profitText, payoutText, yearText) {
   var r = numberOf(profitText), e = numberOf(payoutText), y = numberOf(yearText);
-  if (r < 0 || r > 30) { return 'Rendite: bitte 0 bis 30, z. B. 5.'; }
-  if (e <= 0 || e > 30) { return 'Entnahme: bitte bis 30 und mehr als 0, z. B. 4.'; }
-  if (y < 0) { return 'Die Jahresausgaben sind keine Zahl.'; }
+  if (r < 0 || r > 30) { return T('Rendite: bitte 0 bis 30, z. B. 5.'); }
+  if (e <= 0 || e > 30) { return T('Entnahme: bitte bis 30 und mehr als 0, z. B. 4.'); }
+  if (y < 0) { return T('Die Jahresausgaben sind keine Zahl.'); }
   state.cfg.rendite = r; state.cfg.entnahme = e; state.cfg.jahresManual = y;
   return '';
 }
@@ -1090,16 +1640,16 @@ function yearPage(y) {
   for (i = 0; i < 12; i++) { m = d.mo[i]; max = Math.max(max, m.spend + m.saved, m.inc); }
   for (i = 0; i < 12; i++) {
     m = d.mo[i]; bad = m.inc > 0 && m.spend > m.inc; over = over || bad;
-    columns.push({ label: MONTHS[i].charAt(0), ratio: Math.max(0, m.spend / max), more: Math.max(0, m.saved / max), mark: m.inc / max, color: bad ? COLORS.ringBad : COLORS.green,
-      text: MONTHS[i] + (m.n || m.inc || m.saved ? ': ' + eur(m.spend, 0) + ' ausgegeben, ' + eur(m.saved, 0) + ' gespart\n' + (m.inc > 0 ? 'von ' + eur(m.inc, 0) + ' Einnahmen, Sparquote ' + pct(m.saved / m.inc) : 'keine Einnahmen') : ': keine Daten\n ') });
+    columns.push({ label: LANG === 'ar' ? String(i + 1) : MONTHS[i].charAt(0).toUpperCase(), ratio: Math.max(0, m.spend / max), more: Math.max(0, m.saved / max), mark: m.inc / max, color: bad ? COLORS.ringBad : COLORS.green,
+      text: MONTHS[i] + ': ' + (m.n || m.inc || m.saved ? T('{0} ausgegeben, {1} gespart', eur(m.spend, 0), eur(m.saved, 0)) + '\n' + (m.inc > 0 ? T('von {0} Einnahmen, Sparquote {1}', eur(m.inc, 0), pct(m.saved / m.inc)) : T('keine Einnahmen')) : T('keine Daten') + '\n ') });
   }
   m = 1;
   for (i = 0; i < POCKETS.length; i++) { m = Math.max(m, d.pk[POCKETS[i][0]] || 0); }
-  for (i = 0; i < POCKETS.length; i++) { n = POCKETS[i][0]; q = d.pk[n] || 0; pockets.push(item(n, eur(q, 0), '', { ratio: Math.max(0, q / m), detail: 'Ø ' + eur(t.months ? q / t.months : 0, 0) })); }
-  for (i = 0; i < d.cats.length; i++) { cats.push(item(d.cats[i][0], eur(d.cats[i][1], 0), '', { ratio: Math.max(0, d.cats[i][1] / d.cats[0][1]), detail: t.spend ? pct(d.cats[i][1] / t.spend) : '' })); }
+  for (i = 0; i < POCKETS.length; i++) { n = POCKETS[i][0]; q = d.pk[n] || 0; pockets.push(item(T(n), eur(q, 0), '', { ratio: Math.max(0, q / m), detail: T('Ø ') + eur(t.months ? q / t.months : 0, 0) })); }
+  for (i = 0; i < d.cats.length; i++) { cats.push(item(T(d.cats[i][0]), eur(d.cats[i][1], 0), '', { ratio: Math.max(0, d.cats[i][1] / d.cats[0][1]), detail: t.spend ? pct(d.cats[i][1] / t.spend) : '' })); }
   return { month: now ? today0().getMonth() : 11, months: columns, tooMuch: over, pockets: pockets, categories: cats,
-    info: t.months ? (t.months === 1 ? '1 Monat' : t.months + ' Monate') + ' mit Daten' : 'Keine Daten',
-    facts: [item('Einnahmen', eur(t.inc, 0)), item('Ausgaben ohne Sparen', eur(t.spend, 0), t.inc > 0 && t.spend > t.inc ? 'bad' : ''),
-      item('Gespart und investiert' + (t.inc ? ' (' + pct(t.saved / t.inc) + ')' : ''), eur(t.saved, 0), 'ok')] };
+    info: t.months ? N(t.months, '{0} Monat mit Daten', '{0} Monate mit Daten') : T('Keine Daten'),
+    facts: [item(T('Einnahmen'), eur(t.inc, 0)), item(T('Ausgaben ohne Sparen'), eur(t.spend, 0), t.inc > 0 && t.spend > t.inc ? 'bad' : ''),
+      item(T('Gespart und investiert') + (t.inc ? ' (' + pct(t.saved / t.inc) + ')' : ''), eur(t.saved, 0), 'ok')] };
 }
 

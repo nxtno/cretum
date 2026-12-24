@@ -56,7 +56,7 @@ Container {
         Container {
             horizontalAlignment: device.leftHanded ? HorizontalAlignment.Right : HorizontalAlignment.Left
             verticalAlignment: VerticalAlignment.Center
-            Label {
+            TextLabel {
                 id: titleLabel
                 horizontalAlignment: device.leftHanded ? HorizontalAlignment.Right : HorizontalAlignment.Left
                 bottomMargin: 0
@@ -64,7 +64,7 @@ Container {
                 textStyle.fontWeight: FontWeight.W500
                 textStyle.color: Color.create(Logic.color("ok", device.dark))
             }
-            Label {
+            TextLabel {
                 id: infoLabel
                 horizontalAlignment: device.leftHanded ? HorizontalAlignment.Right : HorizontalAlignment.Left
                 topMargin: 0
@@ -77,16 +77,16 @@ Container {
     }
     Container {
         verticalAlignment: VerticalAlignment.Center
-        layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+        layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
         Button {
             id: back
-            text: "<"
+            text: device.rtl ? ">" : "<"
             preferredWidth: ui.du(Logic.tile(12))
             onClicked: stepper.moved(-1)
         }
         Button {
             id: next
-            text: ">"
+            text: device.rtl ? "<" : ">"
             preferredWidth: ui.du(Logic.tile(12))
             onClicked: stepper.moved(1)
         }

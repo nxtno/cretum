@@ -21,8 +21,8 @@ Container {
         leftPadding: ui.du(2)
         rightPadding: ui.du(2)
         layout: DockLayout {}
-        Label {
-            text: "Übersicht"
+        TextLabel {
+            text: Logic.text("Übersicht", device.lang)
             verticalAlignment: VerticalAlignment.Center
             textStyle.fontSize: FontSize.XLarge
         }
@@ -31,17 +31,17 @@ Container {
             verticalAlignment: VerticalAlignment.Center
             leftPadding: ui.du(20)
             rightPadding: ui.du(20)
-            Label {
+            TextLabel {
                 visible: head.vorsatz != ""
-                text: "Vorsatz: " + head.vorsatz
+                text: Logic.text("Vorsatz: {0}", device.lang).replace("{0}", head.vorsatz)
                 horizontalAlignment: HorizontalAlignment.Center
                 textStyle.fontSize: FontSize.Small
                 textStyle.color: Color.create(Logic.color("muted", device.dark))
             }
         }
-        Label {
+        TextLabel {
             id: weekLabel
-            horizontalAlignment: HorizontalAlignment.Right
+            horizontalAlignment: device.rtl ? HorizontalAlignment.Left : HorizontalAlignment.Right
             verticalAlignment: VerticalAlignment.Center
             textStyle.fontSize: FontSize.Small
             textStyle.color: Color.create(Logic.color("muted", device.dark))
@@ -54,7 +54,7 @@ Container {
         background: Color.create(Logic.color("line", device.dark))
     }
     Container {   // the part that is over
-        horizontalAlignment: HorizontalAlignment.Left
+        horizontalAlignment: device.rtl ? HorizontalAlignment.Right : HorizontalAlignment.Left
         verticalAlignment: VerticalAlignment.Bottom
         preferredHeight: ui.du(0.6)
         preferredWidth: ui.du(120) * head.progress

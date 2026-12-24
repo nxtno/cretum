@@ -46,7 +46,7 @@ Container {
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
                 topMargin: ui.du(1.5)
-                layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
             }
         },
         ComponentDefinition {

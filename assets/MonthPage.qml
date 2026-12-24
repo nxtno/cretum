@@ -31,11 +31,11 @@ Page {
     titleBar: TitleBar {
         id: bar
         dismissAction: ActionItem {
-            title: "Zurück"
+            title: Logic.text("Zurück", device.lang)
             onTriggered: page.cancelled()
         }
         acceptAction: ActionItem {
-            title: page.closed ? "Wieder öffnen" : "Abschließen"
+            title: page.closed ? Logic.text("Wieder öffnen", device.lang) : Logic.text("Abschließen", device.lang)
             onTriggered: {
                 if (page.closed) {
                     Logic.reopenMonth(page.month);
@@ -56,35 +56,37 @@ Page {
             bottomPadding: ui.du(3)
 
             RowList { id: facts }
-            SectionTitle { title: "Wofür ging das Geld?" }
+            SectionTitle { title: Logic.text("Wofür ging das Geld?", device.lang) }
             RowList { id: pillars }
             Container {
                 visible: !page.closed
                 horizontalAlignment: HorizontalAlignment.Fill
                 topMargin: ui.du(2)
-                Label { textStyle.fontSize: FontSize.Medium; text: "Sparziel" }
+                TextLabel { textStyle.fontSize: FontSize.Medium; text: Logic.text("Sparziel", device.lang) }
                 TextField {
+                    textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
                     id: goal
                     textStyle.fontSize: FontSize.Medium
                     input.submitKey: SubmitKey.Done
                     onTextChanging: page.goalText = text
                 }
-                Label { textStyle.fontSize: FontSize.Medium; text: "Rückblick" }
+                TextLabel { textStyle.fontSize: FontSize.Medium; text: Logic.text("Rückblick", device.lang) }
                 TextField {
+                    textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
                     id: review
                     textStyle.fontSize: FontSize.Medium
-                    hintText: "Was lief gut, was änderst du?"
+                    hintText: Logic.text("Was lief gut, was änderst du?", device.lang)
                     input.submitKey: SubmitKey.Done
                     onTextChanging: page.reviewText = text
                 }
-                Label {
+                TextLabel {
                     multiline: true
-                    text: "Nach dem Abschluss sind die Buchungen des Monats gesperrt. Du kannst ihn wieder öffnen."
+                    text: Logic.text("Nach dem Abschluss sind die Buchungen des Monats gesperrt. Du kannst ihn wieder öffnen.", device.lang)
                     textStyle.fontSize: FontSize.Small
                     textStyle.color: Color.create(Logic.color("muted", device.dark))
                 }
             }
-            Label {
+            TextLabel {
                 id: reviewShown
                 textStyle.fontSize: FontSize.Medium
                 visible: page.closed && text != ""

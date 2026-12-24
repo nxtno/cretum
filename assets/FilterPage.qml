@@ -39,13 +39,13 @@ Page {
     }
 
     titleBar: TitleBar {
-        title: "Suche und Filter"
+        title: Logic.text("Suche und Filter", device.lang)
         dismissAction: ActionItem {
-            title: "Abbrechen"
+            title: Logic.text("Abbrechen", device.lang)
             onTriggered: page.cancelled()
         }
         acceptAction: ActionItem {
-            title: "Anzeigen"
+            title: Logic.text("Anzeigen", device.lang)
             onTriggered: page.changed()
         }
     }
@@ -59,8 +59,10 @@ Page {
             bottomPadding: ui.du(2)
 
             TextField {
+
+                textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
                 id: search
-                hintText: "Notiz, Kategorie oder Betrag"
+                hintText: Logic.text("Notiz, Kategorie oder Betrag", device.lang)
                 textStyle.fontSize: FontSize.Large
                 input {
                     submitKey: SubmitKey.Search
@@ -71,7 +73,7 @@ Page {
                     page.count();
                 }
             }
-            Label {
+            TextLabel {
                 id: hits
                 textStyle.fontSize: FontSize.Small
                 textStyle.color: Color.create(Logic.color("muted", device.dark))
@@ -81,11 +83,11 @@ Page {
                 topMargin: ui.du(1.5)
                 horizontalAlignment: HorizontalAlignment.Fill
                 onSelectedIndexChanged: page.count()
-                Option { text: "Monat" }
-                Option { text: "Jahr" }
-                Option { text: "Alles" }
+                Option { text: Logic.text("Monat", device.lang) }
+                Option { text: Logic.text("Jahr", device.lang) }
+                Option { text: Logic.text("Alles", device.lang) }
             }
-            FilterTitle { text: "Pocket" }
+            FilterTitle { text: Logic.text("Pocket", device.lang) }
             TileGrid {
                 id: pockets
                 compact: true
@@ -96,7 +98,7 @@ Page {
                     page.count();
                 }
             }
-            FilterTitle { text: "Betrag" }
+            FilterTitle { text: Logic.text("Betrag", device.lang) }
             TileGrid {
                 id: amounts
                 compact: true
@@ -106,14 +108,14 @@ Page {
                     page.count();
                 }
             }
-            FilterTitle { text: "Zuerst zeigen" }
+            FilterTitle { text: Logic.text("Zuerst zeigen", device.lang) }
             SegmentedControl {
                 id: orders
                 horizontalAlignment: HorizontalAlignment.Fill
-                Option { text: "Neueste" }
-                Option { text: "Älteste" }
-                Option { text: "Höchste" }
-                Option { text: "Kleinste" }
+                Option { text: Logic.text("Neueste", device.lang) }
+                Option { text: Logic.text("Älteste", device.lang) }
+                Option { text: Logic.text("Höchste", device.lang) }
+                Option { text: Logic.text("Kleinste", device.lang) }
             }
         }
     }

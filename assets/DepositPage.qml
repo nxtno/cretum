@@ -35,7 +35,7 @@ Page {
     }
 
     function update() {
-        stepper.show(Logic.dayLabel(day), "Datum", day < Logic.todayKey(), day);
+        stepper.show(Logic.dayLabel(day), Logic.text("Datum", device.lang), day < Logic.todayKey(), day);
     }
 
     function save() {
@@ -51,13 +51,13 @@ Page {
     }
 
     titleBar: TitleBar {
-        title: page.depositId ? "Einzahlung ändern" : "Neue Einzahlung"
+        title: page.depositId ? Logic.text("Einzahlung ändern", device.lang) : Logic.text("Neue Einzahlung", device.lang)
         dismissAction: ActionItem {
-            title: "Abbrechen"
+            title: Logic.text("Abbrechen", device.lang)
             onTriggered: page.cancelled()
         }
         acceptAction: ActionItem {
-            title: "Speichern"
+            title: Logic.text("Speichern", device.lang)
             onTriggered: page.save()
         }
     }
@@ -70,7 +70,7 @@ Page {
             topPadding: ui.du(2)
             bottomPadding: ui.du(3)
 
-            Label {
+            TextLabel {
                 id: hint
                 textStyle.fontSize: FontSize.Large
                 visible: text != ""
@@ -78,8 +78,9 @@ Page {
                 textStyle.color: Color.create(Logic.color("bad", device.dark))
             }
             TextField {
+                textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
                 id: amount
-                hintText: "Betrag"
+                hintText: Logic.text("Betrag", device.lang)
                 inputMode: TextFieldInputMode.NumbersAndPunctuation
                 textStyle.fontSize: FontSize.Large
                 input.submitKey: SubmitKey.Done
@@ -105,23 +106,24 @@ Page {
                 }
             }
             TextField {
+                textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
                 id: note
                 topMargin: ui.du(2)
-                hintText: "Notiz, z. B. Sparplan"
+                hintText: Logic.text("Notiz, z. B. Sparplan", device.lang)
                 textStyle.fontSize: FontSize.Large
                 input.submitKey: SubmitKey.Done
                 onTextChanging: page.noteText = text
             }
-            Label {
+            TextLabel {
                 multiline: true
-                text: "Beginnt die Notiz mit „Altbestand“, zählt die Einzahlung nicht zur Sparrate."
+                text: Logic.text("Beginnt die Notiz mit „Altbestand“, zählt die Einzahlung nicht zur Sparrate.", device.lang)
                 textStyle.fontSize: FontSize.Small
                 textStyle.color: Color.create(Logic.color("muted", device.dark))
             }
             FlatButton {
                 visible: page.depositId !== 0
                 topMargin: ui.du(3)
-                text: "Löschen"
+                text: Logic.text("Löschen", device.lang)
                 danger: true
                 onClicked: page.finish(Logic.deleteDeposit(page.depositId))
             }

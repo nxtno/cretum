@@ -35,7 +35,7 @@ Page {
     }
 
     function update() {
-        untilStepper.show(until ? Logic.dfull(until) : "Kein Datum", "Gespart bis", true, until ? until : Logic.todayKey());
+        untilStepper.show(until ? Logic.dfull(until) : Logic.text("Kein Datum", device.lang), Logic.text("Gespart bis", device.lang), true, until ? until : Logic.todayKey());
         noDate.visible = until > 0;
         info.text = Logic.tripInfo(costText, savedText, until);
     }
@@ -58,13 +58,13 @@ Page {
     }
 
     titleBar: TitleBar {
-        title: page.tripId ? "Reise ändern" : "Neue Reise"
+        title: page.tripId ? Logic.text("Reise ändern", device.lang) : Logic.text("Neue Reise", device.lang)
         dismissAction: ActionItem {
-            title: "Abbrechen"
+            title: Logic.text("Abbrechen", device.lang)
             onTriggered: page.cancelled()
         }
         acceptAction: ActionItem {
-            title: "Speichern"
+            title: Logic.text("Speichern", device.lang)
             onTriggered: page.save()
         }
     }
@@ -77,7 +77,7 @@ Page {
             topPadding: ui.du(2)
             bottomPadding: ui.du(3)
 
-            Label {
+            TextLabel {
                 id: hint
                 textStyle.fontSize: FontSize.Large
                 visible: text != ""
@@ -85,8 +85,9 @@ Page {
                 textStyle.color: Color.create(Logic.color("bad", device.dark))
             }
             TextField {
+                textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
                 id: name
-                hintText: "Reise, z. B. Norwegen"
+                hintText: Logic.text("Reise, z. B. Norwegen", device.lang)
                 textStyle.fontSize: FontSize.Large
                 input {
                     submitKey: SubmitKey.Next
@@ -97,10 +98,11 @@ Page {
                     page.update();
                 }
             }
-            SectionTitle { title: "Kosten" }
+            SectionTitle { title: Logic.text("Kosten", device.lang) }
             TextField {
+                textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
                 id: cost
-                hintText: "z. B. 800"
+                hintText: Logic.text("z. B. 800", device.lang)
                 inputMode: TextFieldInputMode.NumbersAndPunctuation
                 textStyle.fontSize: FontSize.Large
                 input {
@@ -112,10 +114,11 @@ Page {
                     page.update();
                 }
             }
-            SectionTitle { title: "Schon gespart" }
+            SectionTitle { title: Logic.text("Schon gespart", device.lang) }
             TextField {
+                textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
                 id: saved
-                hintText: "z. B. 200"
+                hintText: Logic.text("z. B. 200", device.lang)
                 inputMode: TextFieldInputMode.NumbersAndPunctuation
                 textStyle.fontSize: FontSize.Large
                 input.submitKey: SubmitKey.Done
@@ -124,7 +127,7 @@ Page {
                     page.update();
                 }
             }
-            Label {
+            TextLabel {
                 id: info
                 multiline: true
                 textStyle.fontSize: FontSize.Small
@@ -140,13 +143,13 @@ Page {
             FlatButton {
                 id: noDate
                 topMargin: ui.du(2)
-                text: "Datum entfernen"
+                text: Logic.text("Datum entfernen", device.lang)
                 onClicked: page.setUntil(0)
             }
             FlatButton {
                 visible: page.tripId !== 0
                 topMargin: ui.du(3)
-                text: "Löschen"
+                text: Logic.text("Löschen", device.lang)
                 danger: true
                 onClicked: page.finish(Logic.deleteTrip(page.tripId))
             }

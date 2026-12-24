@@ -9,14 +9,14 @@ Container {
     horizontalAlignment: HorizontalAlignment.Fill
     topMargin: ui.du(1.5)
 
-    Label {
+    TextLabel {
         id: valueLabel
         bottomMargin: 0
         textStyle.fontSize: FontSize.PointValue
         textStyle.fontSizeValue: 7
         textStyle.color: Color.create(Logic.color("", device.dark))
     }
-    Label {
+    TextLabel {
         id: titleLabel
         topMargin: 0
         textStyle.fontSize: FontSize.PointValue

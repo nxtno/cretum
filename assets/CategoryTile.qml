@@ -19,7 +19,7 @@ Container {
 
     Label {
         textStyle.fontSize: tile.compact ? FontSize.Medium : FontSize.Large
-        text: tile.name
+        text: Logic.text(tile.name, device.lang)
         horizontalAlignment: HorizontalAlignment.Center
         verticalAlignment: VerticalAlignment.Center
         textStyle.fontWeight: tile.selected ? FontWeight.W500 : FontWeight.Normal

@@ -34,7 +34,7 @@ Container {
 
     horizontalAlignment: HorizontalAlignment.Fill
 
-    Label {
+    TextLabel {
         id: captionLabel
         multiline: true
         textStyle.fontSize: FontSize.Medium
@@ -42,7 +42,7 @@ Container {
     Container {
         id: row
         horizontalAlignment: HorizontalAlignment.Fill
-        layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+        layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
     }
 
     attachedObjects: [

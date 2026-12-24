@@ -7,17 +7,19 @@ Container {
     property bool line: false
     property alias text: label.text
 
-    rightMargin: ui.du(3)
-    layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+    rightMargin: device.rtl ? 0 : ui.du(3)
+    leftMargin: device.rtl ? ui.du(3) : 0
+    layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
 
     Container {
         verticalAlignment: VerticalAlignment.Center
-        rightMargin: ui.du(1)
+        rightMargin: device.rtl ? 0 : ui.du(1)
+        leftMargin: device.rtl ? ui.du(1) : 0
         preferredWidth: ui.du(2)
         preferredHeight: line ? 4 : ui.du(2)
         background: Color.create(color)
     }
-    Label {
+    TextLabel {
         id: label
         verticalAlignment: VerticalAlignment.Center
         textStyle.fontSize: FontSize.Small

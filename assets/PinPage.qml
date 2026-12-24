@@ -32,13 +32,13 @@ Page {
     }
 
     titleBar: TitleBar {
-        title: "PIN festlegen"
+        title: Logic.text("PIN festlegen", device.lang)
         dismissAction: ActionItem {
-            title: "Abbrechen"
+            title: Logic.text("Abbrechen", device.lang)
             onTriggered: page.cancelled()
         }
         acceptAction: ActionItem {
-            title: "Speichern"
+            title: Logic.text("Speichern", device.lang)
             onTriggered: page.save()
         }
     }
@@ -51,7 +51,7 @@ Page {
 
         TextField {
             id: pin
-            hintText: "Neue PIN, 4 bis 8 Ziffern"
+            hintText: Logic.text("Neue PIN, 4 bis 8 Ziffern", device.lang)
             inputMode: TextFieldInputMode.NumericPassword
             textStyle.fontSize: FontSize.XLarge
             input {
@@ -63,7 +63,7 @@ Page {
         TextField {
             id: again
             topMargin: ui.du(3)
-            hintText: "PIN wiederholen"
+            hintText: Logic.text("PIN wiederholen", device.lang)
             inputMode: TextFieldInputMode.NumericPassword
             textStyle.fontSize: FontSize.XLarge
             input {
@@ -72,19 +72,19 @@ Page {
             }
             onTextChanging: page.second = text
         }
-        Label {
+        TextLabel {
             id: hint
             visible: text != ""
             multiline: true
             textStyle.fontSize: FontSize.Large
             textStyle.color: Color.create(Logic.color("bad", device.dark))
         }
-        Label {
+        TextLabel {
             topMargin: ui.du(3)
             multiline: true
             textStyle.fontSize: FontSize.Medium
             textStyle.color: Color.create(Logic.color("muted", device.dark))
-            text: "Merke dir die PIN gut, die App kann sie nicht zurücksetzen. Sie schützt vor neugierigen Blicken, die Daten selbst werden nicht verschlüsselt."
+            text: Logic.text("Merke dir die PIN gut, die App kann sie nicht zurücksetzen. Sie schützt vor neugierigen Blicken, die Daten selbst werden nicht verschlüsselt.", device.lang)
         }
     }
 }

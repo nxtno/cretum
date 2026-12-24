@@ -18,12 +18,12 @@ Container {
     Container {
         horizontalAlignment: HorizontalAlignment.Fill
         bottomPadding: ui.du(1.5)
-        layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+        layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
         Container {
             verticalAlignment: VerticalAlignment.Center
             layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-            Label { id: titleLabel; textStyle.fontSize: FontSize.Medium; bottomMargin: 0 }
-            Label {
+            TextLabel { id: titleLabel; textStyle.fontSize: FontSize.Medium; bottomMargin: 0 }
+            TextLabel {
                 visible: row.detail != ""
                 text: row.detail
                 topMargin: 0
@@ -32,7 +32,7 @@ Container {
                 textStyle.color: Color.create(Logic.color("muted", device.dark))
             }
         }
-        Label {
+        TextLabel {
             id: valueLabel
             textStyle.fontSize: FontSize.Medium
             verticalAlignment: VerticalAlignment.Center

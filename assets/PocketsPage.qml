@@ -51,10 +51,10 @@ NavigationPane {
 
     Page {
         id: overview
-        titleBar: TitleBar { title: "Pockets" }
+        titleBar: TitleBar { title: Logic.text("Pockets", device.lang) }
         actions: [
             ActionItem {
-                title: "Neues Pocket"
+                title: Logic.text("Neues Pocket", device.lang)
                 imageSource: "asset:///images/ic_add.png"
                 ActionBar.placement: ActionBarPlacement.OnBar
                 onTriggered: nav.edit("")
@@ -87,7 +87,7 @@ NavigationPane {
                     SectionTitle { id: monthTitle; topPadding: ui.du(2.5) }
                     RowList { id: facts }
                 }
-                Label {
+                TextLabel {
                     id: hintLabel
                     verticalAlignment: VerticalAlignment.Bottom
                     multiline: true

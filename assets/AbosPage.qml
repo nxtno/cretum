@@ -18,11 +18,11 @@ Page {
         empty.visible = a.rows.length == 0;
     }
 
-    titleBar: TitleBar { title: "Abos" }
+    titleBar: TitleBar { title: Logic.text("Abos", device.lang) }
 
     actions: [
         ActionItem {
-            title: "Neues Abo"
+            title: Logic.text("Neues Abo", device.lang)
             imageSource: "asset:///images/ic_add.png"
             ActionBar.placement: ActionBarPlacement.OnBar
             onTriggered: page.edit(0)
@@ -38,11 +38,11 @@ Page {
             bottomPadding: ui.du(3)
 
             RowList { id: facts }
-            SectionTitle { title: "Nach Fälligkeit" }
-            Label {
+            SectionTitle { title: Logic.text("Nach Fälligkeit", device.lang) }
+            TextLabel {
                 id: empty
                 multiline: true
-                text: "Noch keine Abos. Mit „Neues Abo“ legst du das erste an."
+                text: Logic.text("Noch keine Abos. Mit „Neues Abo“ legst du das erste an.", device.lang)
                 textStyle.fontSize: FontSize.Medium
                 textStyle.color: Color.create(Logic.color("muted", device.dark))
             }

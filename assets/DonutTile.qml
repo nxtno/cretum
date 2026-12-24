@@ -42,7 +42,7 @@ Container {
     Label {
         textStyle.fontSize: FontSize.Medium
         visible: !tile.large
-        text: tile.name
+        text: Logic.text(tile.name, device.lang)
         topMargin: ui.du(0.5)
         horizontalAlignment: HorizontalAlignment.Center
         bottomMargin: 0

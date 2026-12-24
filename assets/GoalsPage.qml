@@ -24,12 +24,12 @@ Page {
         rule.text = g.rule;
     }
 
-    titleBar: TitleBar { title: "Ziele" }
+    titleBar: TitleBar { title: Logic.text("Ziele", device.lang) }
 
     actions: [
         // one item that changes with the segment
         ActionItem {
-            title: page.segment == 0 ? "Ziel ändern" : (page.segment == 1 ? "Neue Reise" : "Neue Schuld")
+            title: page.segment == 0 ? Logic.text("Ziel ändern", device.lang) : (page.segment == 1 ? Logic.text("Neue Reise", device.lang) : Logic.text("Neue Schuld", device.lang))
             imageSource: page.segment == 0 ? "asset:///images/ic_edit.png" : "asset:///images/ic_add.png"
             ActionBar.placement: ActionBarPlacement.OnBar
             onTriggered: {
@@ -55,9 +55,9 @@ Page {
         SegmentedControl {
             id: segments
             horizontalAlignment: HorizontalAlignment.Fill
-            Option { text: "Notgroschen" }
-            Option { text: "Reisen" }
-            Option { text: "Schulden" }
+            Option { text: Logic.text("Notgroschen", device.lang) }
+            Option { text: Logic.text("Reisen", device.lang) }
+            Option { text: Logic.text("Schulden", device.lang) }
         }
         ScrollView {
             visible: segments.selectedIndex == 0
@@ -79,9 +79,9 @@ Page {
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
                 topPadding: ui.du(1)
-                Label {
+                TextLabel {
                     id: noTrips
-                    text: "Noch keine Reise."
+                    text: Logic.text("Noch keine Reise.", device.lang)
                     textStyle.fontSize: FontSize.Medium
                     textStyle.color: Color.create(Logic.color("muted", device.dark))
                 }
@@ -98,9 +98,9 @@ Page {
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
                 topPadding: ui.du(1)
-                Label {
+                TextLabel {
                     id: noDebts
-                    text: "Keine Schulden."
+                    text: Logic.text("Keine Schulden.", device.lang)
                     textStyle.fontSize: FontSize.Medium
                     textStyle.color: Color.create(Logic.color("muted", device.dark))
                 }
@@ -108,7 +108,7 @@ Page {
                     id: debts
                     onTapped: page.editDebt(key)
                 }
-                Label {
+                TextLabel {
                     id: rule
                     visible: text != ""
                     multiline: true

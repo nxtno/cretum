@@ -23,7 +23,7 @@ Page {
     function refresh() {
         var o = Logic.overview();
         monthLabel.text = o.month;
-        ampelLabel.text = o.ampel;
+        ampelLabel.text = Logic.T(o.ampel);
         ampelLabel.textStyle.color = Color.create(o.ampel == "ROT" ? Logic.color("bad", device.dark) : (o.ampel == "GELB" ? Logic.color("warn", device.dark) : Logic.color("ok", device.dark)));
         freeLabel.text = o.dayFree;
         freeLabel.textStyle.color = Color.create(o.dayBad ? Logic.color("bad", device.dark) : Logic.color("", device.dark));
@@ -58,7 +58,7 @@ Page {
     // bookings below the week: the chosen day, otherwise today
     function showDay() {
         var day = chosenDay || Logic.todayKey(), rows = Logic.dayRows(day);
-        dayTitle.title = day == Logic.todayKey() ? "Heute" : Logic.dayLabel(day);
+        dayTitle.title = day == Logic.todayKey() ? Logic.text("Heute", device.lang) : Logic.dayLabel(day);
         dayList.fill(rows);
         nothing.visible = rows.length == 0;
     }
@@ -99,12 +99,12 @@ Page {
                         rightPadding: ui.du(3)
                         topPadding: ui.du(2)
 
-                        Label {
+                        TextLabel {
                             id: planHint
                             textStyle.fontSize: FontSize.Medium
                             visible: false
                             multiline: true
-                            text: "Noch keine Daten: Lade deine Sicherung unter ☰ Sicherung."
+                            text: Logic.text("Noch keine Daten: Lade deine Sicherung unter ☰ Sicherung.", device.lang)
                             textStyle.color: Color.create(Logic.color("warn", device.dark))
                         }
                         RowList {
@@ -114,41 +114,41 @@ Page {
                         Container {
                             horizontalAlignment: HorizontalAlignment.Fill
                             topMargin: ui.du(2)
-                            layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                            Label {
+                            layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
+                            TextLabel {
                                 id: monthLabel
                                 textStyle.fontSize: FontSize.Medium
                                 textStyle.color: Color.create(Logic.color("muted", device.dark))
                                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                             }
-                            Label {
+                            TextLabel {
                                 id: ampelLabel
                                 textStyle.fontSize: FontSize.Medium
                                 textStyle.fontWeight: FontWeight.W500
                             }
                         }
-                        Label {
+                        TextLabel {
                             textStyle.fontSize: FontSize.Medium
                             topMargin: ui.du(3)
-                            text: "Heute frei"
+                            text: Logic.text("Heute frei", device.lang)
                             bottomMargin: 0
                         }
-                        Label {
+                        TextLabel {
                             id: freeLabel
                             topMargin: 0
                             textStyle.fontSize: FontSize.PercentageValue
                             textStyle.fontSizeValue: 230
                             textStyle.fontWeight: FontWeight.W300
                         }
-                        Label {
+                        TextLabel {
                             id: dayCount
                         bottomMargin: ui.du(2)
                             textStyle.fontSize: FontSize.Small
                             textStyle.color: Color.create(Logic.color("muted", device.dark))
                         }
-                        ValueRow { id: weekRow; title: "Diese Woche noch" }
-                        ValueRow { id: restRow; title: "Alltag-Rest im Monat" }
-                        ValueRow { id: accountRow; title: "Konto verfügbar" }
+                        ValueRow { id: weekRow; title: Logic.text("Diese Woche noch", device.lang) }
+                        ValueRow { id: restRow; title: Logic.text("Alltag-Rest im Monat", device.lang) }
+                        ValueRow { id: accountRow; title: Logic.text("Konto verfügbar", device.lang) }
                     }
 
                     Container {
@@ -173,7 +173,7 @@ Page {
                         horizontalAlignment: HorizontalAlignment.Fill
                         leftPadding: ui.du(3)
                         rightPadding: ui.du(3)
-                        layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                        layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
                         DayTile { first: true; onTapped: page.book(key) }
                         DayTile { onTapped: page.book(key) }
                         DayTile { onTapped: page.book(key) }
@@ -188,10 +188,10 @@ Page {
                         horizontalAlignment: HorizontalAlignment.Fill
                         leftPadding: ui.du(3)
                         rightPadding: ui.du(3)
-                        Label {
+                        TextLabel {
                             id: nothing
                             textStyle.fontSize: FontSize.Medium
-                            text: "Noch nichts gebucht."
+                            text: Logic.text("Noch nichts gebucht.", device.lang)
                             textStyle.color: Color.create(Logic.color("muted", device.dark))
                         }
                         RowList {

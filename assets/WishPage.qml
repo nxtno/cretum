@@ -39,7 +39,7 @@ Page {
     }
 
     function update() {
-        stepper.show(Logic.dayLabel(day), "Eingetragen am", day < Logic.todayKey(), day);
+        stepper.show(Logic.dayLabel(day), Logic.text("Eingetragen am", device.lang), day < Logic.todayKey(), day);
         info.text = Logic.wishInfoText(day, priceText);
     }
 
@@ -66,13 +66,13 @@ Page {
     }
 
     titleBar: TitleBar {
-        title: page.wishId ? "Wunsch ändern" : "Neuer Wunsch"
+        title: page.wishId ? Logic.text("Wunsch ändern", device.lang) : Logic.text("Neuer Wunsch", device.lang)
         dismissAction: ActionItem {
-            title: "Abbrechen"
+            title: Logic.text("Abbrechen", device.lang)
             onTriggered: page.cancelled()
         }
         acceptAction: ActionItem {
-            title: "Speichern"
+            title: Logic.text("Speichern", device.lang)
             onTriggered: page.save()
         }
     }
@@ -85,7 +85,7 @@ Page {
             topPadding: ui.du(2)
             bottomPadding: ui.du(3)
 
-            Label {
+            TextLabel {
                 id: hint
                 textStyle.fontSize: FontSize.Large
                 visible: text != ""
@@ -96,7 +96,7 @@ Page {
                 id: decision
                 horizontalAlignment: HorizontalAlignment.Fill
                 bottomMargin: ui.du(3)
-                Label {
+                TextLabel {
                     id: question
                     multiline: true
                     textStyle.fontSize: FontSize.Large
@@ -104,26 +104,28 @@ Page {
                 Container {
                     horizontalAlignment: HorizontalAlignment.Fill
                     topMargin: ui.du(2)
-                    layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                    layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
                     FlatButton {
                         id: buyButton
-                        text: "Kaufen und buchen"
+                        text: Logic.text("Kaufen und buchen", device.lang)
                         primary: true
-                        rightMargin: ui.du(1.5)
+                        rightMargin: device.rtl ? 0 : ui.du(1.5)
+                        leftMargin: device.rtl ? ui.du(1.5) : 0
                         layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                         onClicked: page.startBuying()
                     }
                     FlatButton {
-                        text: "Streichen"
+                        text: Logic.text("Streichen", device.lang)
                         layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                         onClicked: page.finish(Logic.saveWish(page.wishId, page.nameText, page.priceText, page.day, 3))
                     }
                 }
             }
             TextField {
+                textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
                 id: name
                 topMargin: ui.du(3)
-                hintText: "Wunsch, z. B. Kopfhörer"
+                hintText: Logic.text("Wunsch, z. B. Kopfhörer", device.lang)
                 textStyle.fontSize: FontSize.Large
                 input {
                     submitKey: SubmitKey.Next
@@ -132,9 +134,10 @@ Page {
                 onTextChanging: page.nameText = text
             }
             TextField {
+                textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
                 id: price
                 topMargin: ui.du(2)
-                hintText: "Preis"
+                hintText: Logic.text("Preis", device.lang)
                 textStyle.fontSize: FontSize.Large
                 input.submitKey: SubmitKey.Done
                 onTextChanging: {
@@ -142,7 +145,7 @@ Page {
                     page.update();
                 }
             }
-            Label {
+            TextLabel {
                 id: info
                 multiline: true
                 textStyle.fontSize: FontSize.Small
@@ -164,15 +167,15 @@ Page {
                 id: state
                 topMargin: ui.du(2)
                 horizontalAlignment: HorizontalAlignment.Fill
-                Option { text: "Wartet" }
-                Option { text: "Kaufen" }
-                Option { text: "Gekauft" }
-                Option { text: "Gestrichen" }
+                Option { text: Logic.text("Wartet", device.lang) }
+                Option { text: Logic.text("Kaufen", device.lang) }
+                Option { text: Logic.text("Gekauft", device.lang) }
+                Option { text: Logic.text("Gestrichen", device.lang) }
             }
             FlatButton {
                 visible: page.wishId !== 0
                 topMargin: ui.du(3)
-                text: "Löschen"
+                text: Logic.text("Löschen", device.lang)
                 danger: true
                 onClicked: page.finish(Logic.deleteWish(page.wishId))
             }

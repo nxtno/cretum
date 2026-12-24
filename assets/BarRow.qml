@@ -19,20 +19,21 @@ Container {
     }
 
     horizontalAlignment: HorizontalAlignment.Fill
-    layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+    layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
 
     Container {
         verticalAlignment: VerticalAlignment.Center
         preferredWidth: ui.du(32)
-        Label { id: nameLabel; textStyle.fontSize: FontSize.Medium }
+        TextLabel { id: nameLabel; textStyle.fontSize: FontSize.Medium }
     }
     Container {
         verticalAlignment: VerticalAlignment.Center
         layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-        layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+        layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
         Container {
             id: full
             layoutProperties: StackLayoutProperties { id: fullPart; spaceQuota: 1 }
+            leftMargin: 0
             rightMargin: 0
             preferredHeight: ui.du(2)
         }
@@ -40,6 +41,7 @@ Container {
             id: empty
             layoutProperties: StackLayoutProperties { id: emptyPart; spaceQuota: 1 }
             leftMargin: 0
+            rightMargin: 0
             preferredHeight: ui.du(2)
             background: Color.create(Logic.color("track", device.dark))
         }
@@ -47,9 +49,9 @@ Container {
     Container {
         verticalAlignment: VerticalAlignment.Center
         preferredWidth: ui.du(18)
-        Label {
+        TextLabel {
             id: valueLabel
-            horizontalAlignment: HorizontalAlignment.Right
+            horizontalAlignment: device.rtl ? HorizontalAlignment.Left : HorizontalAlignment.Right
             textStyle.fontSize: FontSize.Medium
             textStyle.fontWeight: FontWeight.W500
         }
@@ -58,9 +60,9 @@ Container {
         visible: detailLabel.text != ""
         verticalAlignment: VerticalAlignment.Center
         preferredWidth: ui.du(18)
-        Label {
+        TextLabel {
             id: detailLabel
-            horizontalAlignment: HorizontalAlignment.Right
+            horizontalAlignment: device.rtl ? HorizontalAlignment.Left : HorizontalAlignment.Right
             textStyle.fontSize: FontSize.Small
             textStyle.color: Color.create(Logic.color("muted", device.dark))
         }

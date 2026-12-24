@@ -9,7 +9,7 @@ Page {
 
     function show(p) {
         pocket = p.name;
-        bar.title = p.name;
+        bar.title = Logic.T(p.name);
         tile.show(p);
         spent.text = p.spent;
         info.text = p.info;
@@ -21,7 +21,7 @@ Page {
     titleBar: TitleBar { id: bar }
     actions: [
         ActionItem {
-            title: "Anteil ändern"
+            title: Logic.text("Anteil ändern", device.lang)
             imageSource: "asset:///images/ic_edit.png"
             enabled: page.pocket != "Alltag"    // Alltag is what the others leave
             ActionBar.placement: ActionBarPlacement.OnBar
@@ -35,26 +35,26 @@ Page {
             topPadding: ui.du(2)
             leftPadding: ui.du(3)
             rightPadding: ui.du(2)
-            layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+            layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
 
             Container {
                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                 rightPadding: ui.du(3)
                 Container {
                     horizontalAlignment: HorizontalAlignment.Fill
-                    layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                    layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
                     DonutTile { id: tile; large: true }
                     Container {
                         verticalAlignment: VerticalAlignment.Center
                         leftPadding: ui.du(1)
                         layoutProperties: StackLayoutProperties { spaceQuota: 1.3 }
-                        Label {
+                        TextLabel {
                             id: spent
                             bottomMargin: 0
                             textStyle.fontSize: FontSize.XLarge
                             textStyle.fontWeight: FontWeight.W300
                         }
-                        Label {
+                        TextLabel {
                             id: info
                             topMargin: 0
                             multiline: true
@@ -63,7 +63,7 @@ Page {
                         }
                     }
                 }
-                SectionTitle { title: "Letzte 6 Monate"; topPadding: ui.du(2) }
+                SectionTitle { title: Logic.text("Letzte 6 Monate", device.lang); topPadding: ui.du(2) }
                 RowList { id: months }
             }
             Container {
@@ -72,10 +72,10 @@ Page {
                 leftPadding: ui.du(2.5)
                 rightPadding: ui.du(2.5)
                 background: Color.create(Logic.color("tile", device.dark))
-                SectionTitle { title: "Diesen Monat"; topPadding: ui.du(1) }
-                Label {
+                SectionTitle { title: Logic.text("Diesen Monat", device.lang); topPadding: ui.du(1) }
+                TextLabel {
                     id: empty
-                    text: "Noch nichts in diesem Pocket."
+                    text: Logic.text("Noch nichts in diesem Pocket.", device.lang)
                     multiline: true
                     textStyle.fontSize: FontSize.Medium
                     textStyle.color: Color.create(Logic.color("muted", device.dark))

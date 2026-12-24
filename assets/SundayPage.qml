@@ -22,7 +22,7 @@ Page {
         serieLabel.text = s.serie;
         vorsatzLabel.text = s.vorsatz;
         backupLabel.text = s.backup;
-        startButton.text = s.done ? "Noch einmal durchgehen" : "Routine starten";
+        startButton.text = s.done ? Logic.text("Noch einmal durchgehen", device.lang) : Logic.text("Routine starten", device.lang);
         for (var i = 0; i < 12; i++) {
             strip.at(i).background = Color.create(s.strip[i] ? Logic.color("green", device.dark) : Logic.color("track", device.dark));
         }
@@ -32,7 +32,7 @@ Page {
         noMonths.visible = s.months.length == 0;
     }
 
-    titleBar: TitleBar { title: "Sonntag" }
+    titleBar: TitleBar { title: Logic.text("Sonntag", device.lang) }
 
     ScrollView {
         SwipeArea {
@@ -47,14 +47,14 @@ Page {
                 topPadding: ui.du(2)
                 bottomPadding: ui.du(2)
 
-                Label { id: weekLabel; textStyle.fontSize: FontSize.Medium; textStyle.color: Color.create(Logic.color("muted", device.dark)); bottomMargin: 0 }
-                Label { id: statusLabel; topMargin: 0; bottomMargin: 0; textStyle.base: SystemDefaults.TextStyles.BigText }
-                Label { id: detailLabel; textStyle.fontSize: FontSize.Medium; topMargin: 0; textStyle.color: Color.create(Logic.color("muted", device.dark)) }
-                Label { id: serieLabel; topMargin: ui.du(3); textStyle.fontSize: FontSize.Medium; textStyle.fontWeight: FontWeight.W500 }
+                TextLabel { id: weekLabel; textStyle.fontSize: FontSize.Medium; textStyle.color: Color.create(Logic.color("muted", device.dark)); bottomMargin: 0 }
+                TextLabel { id: statusLabel; topMargin: 0; bottomMargin: 0; textStyle.base: SystemDefaults.TextStyles.BigText }
+                TextLabel { id: detailLabel; textStyle.fontSize: FontSize.Medium; topMargin: 0; textStyle.color: Color.create(Logic.color("muted", device.dark)) }
+                TextLabel { id: serieLabel; topMargin: ui.du(3); textStyle.fontSize: FontSize.Medium; textStyle.fontWeight: FontWeight.W500 }
                 Container {
                     id: strip
                     horizontalAlignment: HorizontalAlignment.Fill
-                    layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                    layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
                     WeekDot {}
                     WeekDot {}
                     WeekDot {}
@@ -68,19 +68,19 @@ Page {
                     WeekDot {}
                     WeekDot {}
                 }
-                Label {
-                    text: "Letzte 12 Wochen, grün = erledigt"
+                TextLabel {
+                    text: Logic.text("Letzte 12 Wochen, grün = erledigt", device.lang)
                     textStyle.fontSize: FontSize.Small
                     textStyle.color: Color.create(Logic.color("muted", device.dark))
                 }
-                Label { id: vorsatzLabel; textStyle.fontSize: FontSize.Medium; visible: text != ""; multiline: true }
+                TextLabel { id: vorsatzLabel; textStyle.fontSize: FontSize.Medium; visible: text != ""; multiline: true }
                 FlatButton {
                     id: startButton
                     topMargin: ui.du(3)
                     primary: true
                     onClicked: page.startRoutine()
                 }
-                Label {
+                TextLabel {
                     id: backupLabel
                     topMargin: ui.du(2)
                     multiline: true
@@ -88,7 +88,7 @@ Page {
                     textStyle.color: Color.create(Logic.color("muted", device.dark))
                 }
             }
-            SectionTitle { title: "Monatsabschluss"; leftPadding: ui.du(3); rightPadding: ui.du(3) }
+            SectionTitle { title: Logic.text("Monatsabschluss", device.lang); leftPadding: ui.du(3); rightPadding: ui.du(3) }
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
                 leftPadding: ui.du(3)
@@ -98,11 +98,11 @@ Page {
                     visible: page.toClose !== 0
                     onClicked: page.openMonth(page.toClose)
                 }
-                Label {
+                TextLabel {
                     id: noMonths
                     textStyle.fontSize: FontSize.Medium
                     multiline: true
-                    text: "Noch kein Monat abgeschlossen."
+                    text: Logic.text("Noch kein Monat abgeschlossen.", device.lang)
                     textStyle.color: Color.create(Logic.color("muted", device.dark))
                 }
                 RowList {

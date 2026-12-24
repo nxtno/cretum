@@ -84,12 +84,17 @@ class Device(QObject):
     def putDark(self, v): self.night = v; self.darkChanged.emit()
     def get(self): return self.left
     def put(self, v): self.left = v; self.changed.emit()
+    langChanged = Signal(); language = 'de'
+    def getLang(self): return self.language
+    def putLang(self, v): self.language = v; self.langChanged.emit()
+    def getRtl(self): return self.language == 'ar'
     options = {}
     @Slot(str, int, result=int)
     def option(self, n, d): return self.options.get(n, d)
     @Slot(str, int)
     def setOption(self, n, v): self.options[n] = v
     leftHanded = Property(bool, get, put, notify=changed); dark = Property(bool, getDark, putDark, notify=darkChanged)
+    lang = Property(str, getLang, putLang, notify=langChanged); rtl = Property(bool, getRtl, notify=langChanged)
 class Donut(QObject):
     n = 0
     @Slot(QObject, int, float, str, float, str, str)
