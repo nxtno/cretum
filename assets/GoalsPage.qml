@@ -27,17 +27,20 @@ Page {
     titleBar: TitleBar { title: "Ziele" }
 
     actions: [
+        // one item that changes with the segment
         ActionItem {
-            title: "Neue Reise"
-            imageSource: "asset:///images/ic_add.png"
+            title: page.segment == 0 ? "Ziel ändern" : (page.segment == 1 ? "Neue Reise" : "Neue Schuld")
+            imageSource: page.segment == 0 ? "asset:///images/ic_edit.png" : "asset:///images/ic_add.png"
             ActionBar.placement: ActionBarPlacement.OnBar
-            onTriggered: page.editTrip(0)
-        },
-        ActionItem {
-            title: "Neue Schuld"
-            imageSource: "asset:///images/ic_add.png"
-            ActionBar.placement: ActionBarPlacement.OnBar
-            onTriggered: page.editDebt(0)
+            onTriggered: {
+                if (page.segment == 0) {
+                    page.editFund();
+                } else if (page.segment == 1) {
+                    page.editTrip(0);
+                } else {
+                    page.editDebt(0);
+                }
+            }
         }
     ]
 

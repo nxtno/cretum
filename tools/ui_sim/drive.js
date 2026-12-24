@@ -67,6 +67,10 @@ var yn = Logic.thisYear(); ok(yearPage.year == yn && yearPage.dates === undefine
 // search and filter
 bookingsPage.search(); ok(filterSheet.isOpen, "filter"); filterPage.words = "zzz"; filterPage.period = 2; filterPage.changed(); ok(!filterSheet.isOpen && bookingsPage.filter.words == "zzz" && !bookingsPage.dates.backAllowed, "filter set"); bookingsPage.moveMonth(0); bookingsPage.showDay(y); ok(bookingsPage.filter.period == 0 && bookingsPage.dates.backAllowed && bookingsPage.shownRow < 0, "a day leaves the long list");
 bookingsPage.search(); ok(filterPage.words == "zzz", "filter kept"); filterPage.words = ""; filterPage.period = 1; filterPage.pocket = "Reisen"; filterPage.changed(); bookingsPage.moveMonth(-1); ok(Math.floor(bookingsPage.month / 100) == Logic.thisYear() - 1, "one year back"); bookingsPage.moveMonth(1); ok(bookingsPage.month == Logic.thisMonth(), "this year again"); bookingsPage.setFilter(Logic.makeFilter("", "", 0, 0, 0));
+// every segment only offers its own action
+function bar(p) { return p.actions.length + p.actions[0].title; }
+goalsPage.segment = 1; ok(bar(goalsPage) == "1Neue Reise", "trips"); goalsPage.actions[0].triggered(); ok(tripSheet.isOpen, "new trip"); tripSheet.close(); goalsPage.segment = 2; ok(bar(goalsPage) == "1Neue Schuld", "debts"); goalsPage.segment = 0; ok(bar(goalsPage) == "1Ziel ändern", "fund");
+wealthPage.segment = 0; ok(bar(wealthPage) == "1Meilensteine", "miles"); wealthPage.segment = 2; ok(bar(wealthPage) == "1Neue Einzahlung", "deposits"); wealthPage.segment = 3; ok(bar(wealthPage) == "1Annahmen", "plan"); wealthPage.segment = 0;
 // PIN: locks at every minimize, shows no amounts, keeps what was open
 lock(); ok(!lockScreen.isOpen, "no lock without PIN"); settingsPage.choosePin(); pinPage.first = "12"; pinPage.second = "12"; pinPage.save(); ok(pinSheet.isOpen && pinPage.message != "", "short PIN");
 pinPage.first = "2468"; pinPage.save(); ok(pinSheet.isOpen, "PINs differ"); pinPage.second = "2468"; pinPage.save(); ok(!pinSheet.isOpen && Logic.hasPin() && !locked, "PIN set");

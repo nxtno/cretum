@@ -246,12 +246,10 @@ TabbedPane {
                 fundSheet.open();
             }
             onEditTrip: {
-                segment = 1;
                 tripPage.start(tripId);
                 tripSheet.open();
             }
             onEditDebt: {
-                segment = 2;
                 debtPage.start(debtId);
                 debtSheet.open();
             }
@@ -268,7 +266,6 @@ TabbedPane {
                 assetSheet.open();
             }
             onEditDeposit: {
-                segment = 2;
                 depositPage.start(depositId);
                 depositSheet.open();
             }

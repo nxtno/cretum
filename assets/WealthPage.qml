@@ -42,18 +42,26 @@ Page {
 
     titleBar: TitleBar { title: "Wohlstand" }
 
+    function showMiles() {
+        miles.body = milesText;
+        miles.show();
+    }
+
     actions: [
+        // one item that changes with the segment
         ActionItem {
-            title: "Einzahlung"
-            imageSource: "asset:///images/ic_add.png"
+            title: page.segment == 2 ? "Neue Einzahlung" : (page.segment == 3 ? "Annahmen" : "Meilensteine")
+            imageSource: page.segment == 2 ? "asset:///images/ic_add.png" : (page.segment == 3 ? "asset:///images/ic_edit.png" : "asset:///images/ic_goals.png")
             ActionBar.placement: ActionBarPlacement.OnBar
-            onTriggered: page.editDeposit(0)
-        },
-        ActionItem {
-            title: "Annahmen"
-            imageSource: "asset:///images/ic_edit.png"
-            ActionBar.placement: ActionBarPlacement.OnBar
-            onTriggered: page.editPlan()
+            onTriggered: {
+                if (page.segment == 2) {
+                    page.editDeposit(0);
+                } else if (page.segment == 3) {
+                    page.editPlan();
+                } else {
+                    page.showMiles();
+                }
+            }
         }
     ]
 
@@ -139,8 +147,7 @@ Page {
                     id: free
                     onTapped: {
                         if (key == 2) {
-                            miles.body = page.milesText;
-                            miles.show();
+                            page.showMiles();
                         } else {
                             page.editPlan();
                         }
