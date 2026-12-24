@@ -19,6 +19,7 @@ Page {
     function refresh() {
         var w = Logic.wishes();
         saved.fill(w.saved);
+        bar.fill(w.bar);
         toMark.text = w.toMark;
         mark.text = w.nextMark;
         showNotes();
@@ -69,9 +70,10 @@ Page {
                 }
             }
             RowList { id: saved }
+            ShareBar { id: bar; topMargin: ui.du(1.5) }
             Container {    // below the bar: how far it is, and the sum at its right end
                 horizontalAlignment: HorizontalAlignment.Fill
-                topMargin: 0
+                topMargin: ui.du(1)
                 layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
                 TextLabel {
                     id: toMark

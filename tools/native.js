@@ -712,7 +712,7 @@ function wishes() {
   var list = state.wishes.slice().sort(function (a, b) { return b.d - a.d || b.id - a.id; });
   for (i = 0; i < list.length; i++) { n = note(list[i], t); (n.paper === 'noteOpen' ? open : done).push(n); }
   open = open.filter(function (x) { return x.decide; }).concat(open.filter(function (x) { return !x.decide; }));
-  return { open: open, done: done, saved: [item(T('Gespart durch Verzicht'), eur(saved, 0), 'ok', { ratio: saved / mark })], nextMark: eur(mark, 0),
+  return { open: open, done: done, saved: [item(T('Gespart durch Verzicht'), eur(saved, 0), 'ok')], bar: [{ ratio: 1, color: COLORS.green, full: saved / mark }], nextMark: eur(mark, 0),
     toMark: T('Jeder gestrichene Wunsch füllt den Balken. Noch {0} bis zur nächsten Marke.', eur(mark - saved, 0)),
     rule: T('Ab {0} wartet ein Wunsch {1}.', eur(state.cfg.waitLimit, 0), daysText(state.cfg.waitDays)) };
 }
@@ -1202,7 +1202,7 @@ function way(step) {
       r.gain = T('Zurück im Plan bleiben dir im Monat {0} mehr für dein Ziel.', eur(v, 0));
     } else {
       r.why = T('Kein Pocket ist überzogen. Das ist die Grundlage für alles Weitere.');
-      r.plan = [T('Heute sind noch {0} frei.', eur(Math.max(0, c.dayFree))), joyless ? joyText(joyless) : T('Bleib bei der Sonntags-Routine, so merkst du Abweichungen früh.')];
+      r.plan = [c.dayFree > 0 ? T('Heute sind noch {0} frei.', eur(c.dayFree)) : T('Heute ist nichts mehr frei. Morgen geht es weiter.'), joyless ? joyText(joyless) : T('Bleib bei der Sonntags-Routine, so merkst du Abweichungen früh.')];
     }
   } else if (step === 1) {
     r.why = T('Eine Monatsausgabe als Reserve schützt dich vor neuen Schulden.');
