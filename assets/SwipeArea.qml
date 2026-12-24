@@ -7,6 +7,8 @@ Container {
     id: area
     property real startX: 0
     property real startY: 0
+    property real wayX: 0
+    property real wayY: 0
     property bool tracking: false
     property bool edge: false
     property int edgePull: 0      // 1 = started at the edge, 2 = is pulling
@@ -19,7 +21,7 @@ Container {
             edgePull = edge && x > ui.du(120 - 6) ? 1 : 0;
         }
         if (edgePull == 0) {
-            follow(type, x, y);
+            follow(type, x, y, 18);
         } else if (type == TouchType.Move) {
             if (edgePull == 2 || x < ui.du(120 - 8)) {
                 edgePull = 2;
@@ -38,18 +40,31 @@ Container {
         requestFocus();
     }
 
-    // Decides while the finger moves, because a scrolling page cancels the touch before it ends.
-    function follow(type, x, y) {
-        var dx = x - startX;
+    // Decides while the finger moves, because a scrolling page takes the touch away before it ends.
+    // If that happens, the way of the finger so far decides, a cancel has no useful position.
+    function follow(type, x, y, limit) {
         if (type == TouchType.Down) {
             startX = x;
             startY = y;
+            wayX = 0;
+            wayY = 0;
             tracking = true;
-        } else if (tracking && Math.abs(dx) > ui.du(18) && Math.abs(dx) > 2 * Math.abs(y - startY)) {
+            return;
+        }
+        if (!tracking) {
+            return;
+        }
+        if (type == TouchType.Move || type == TouchType.Up) {
+            wayX = x - startX;
+            wayY = y - startY;
+        }
+        if (type != TouchType.Move) {
             tracking = false;
-            swiped(dx < 0 ? 1 : -1);
-        } else if (type != TouchType.Move) {
+            limit = limit / 2;
+        }
+        if (Math.abs(wayX) > ui.du(limit) && Math.abs(wayX) > 1.5 * Math.abs(wayY)) {
             tracking = false;
+            swiped(wayX < 0 ? 1 : -1);
         }
     }
 
@@ -61,7 +76,7 @@ Container {
     onTouch: followScreen(event.touchType, event.windowX, event.windowY)
     eventHandlers: [
         TouchKeyboardHandler {
-            onTouch: area.follow(event.touchType, event.screenX, event.screenY)
+            onTouch: area.follow(event.touchType, event.screenX, event.screenY, 10)
         }
     ]
 }

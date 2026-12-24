@@ -1,3 +1,4 @@
+var i;
 function ok(c, m) { if (!c) throw new Error("check: " + m); }
 var y = Logic.todayKey();
 Logic.state.income = 1000; store();
@@ -34,12 +35,12 @@ openBooking(0, 0); goTo(bookPage, Logic.shiftDay(y, -3)); ok(bookPage.day == Log
 var fa = startPage.content.content, had = fa.asked; activeTab = at(0);
 Application.sceneChanged(root); ok(fa.asked == had + 1, "focus at start"); openBooking(0, 0); bookSheet.close(); ok(fa.asked == had + 2, "focus after booking");
 startPage.dates.choose(); startPage.dates.panel.leave(); ok(fa.asked == had + 3, "focus after date"); startPage.dates.choose(); startPage.dates.panel.pick(y); ok(fa.asked == had + 4, "focus after picking");
-var pa = pocketsPage.content.content.content, hp = pa.asked; pocketsPage.focusContent(); ok(pa.asked == hp, "no focus behind a Pocket");
+var pa = pocketsPage.content.content, hp = pa.asked; pocketsPage.focusContent(); ok(pa.asked == hp, "no focus behind a Pocket");
 // swipes: one step for each finger movement, none while scrolling
 activeTab = at(0); focusContent(); var area = startPage.content.content;
-function swipe(a, dx, dy) { a.follow(TouchType.Down, 700, 700); a.follow(TouchType.Move, 700 + dx / 2, 700 + dy / 2); a.follow(TouchType.Move, 700 + dx, 700 + dy); a.follow(TouchType.Up, 700 + 2 * dx, 700 + dy); }
+function swipe(a, dx, dy) { a.follow(TouchType.Down, 700, 700, 18); a.follow(TouchType.Move, 700 + dx / 2, 700 + dy / 2, 18); a.follow(TouchType.Move, 700 + dx, 700 + dy, 18); a.follow(TouchType.Up, 700 + 2 * dx, 700 + dy, 18); }
 swipe(area, 300, 0); ok(indexOf(activeTab) == 0, "first page"); swipe(area, -300, 40); ok(indexOf(activeTab) == 1, "next page"); swipe(area, 300, 0); ok(indexOf(activeTab) == 0, "back");
-swipe(area, -300, 400); swipe(area, -60, 0); ok(indexOf(activeTab) == 0, "scrolling is no swipe");
+swipe(area, -300, 400); swipe(area, -40, 0); ok(indexOf(activeTab) == 0, "scrolling is no swipe");
 for (var t = 0; t < 9; t++) { at(indexOf(activeTab)).content.swiped(1); focusContent(); } ok(indexOf(activeTab) == count() - 1, "last page"); activeTab = at(0);
 // date panel: pulled in from the right edge, follows the finger, months up and down
 var dp = startPage.dates.panel, D = TouchType.Down, M = TouchType.Move, U = TouchType.Up; activeTab = at(0);
@@ -49,9 +50,13 @@ dp.follow(D, 1000, 700); dp.follow(M, 1000, 500); dp.follow(U, 1000, 500); dp.fo
 dp.follow(D, 1000, 700); dp.follow(M, 1080, 700); ok(dp.offset == 80, "moves along"); dp.follow(U, 1080, 700); ok(dp.isOpen && dp.offset == 0, "springs back"); had = area.asked; dp.follow(D, 1000, 700); dp.follow(M, 1300, 700); dp.follow(U, 1300, 700); ok(!dp.isOpen && area.asked == had + 1, "pushed away");
 area.followScreen(D, 1435, 700); area.followScreen(M, 1310, 700); area.followScreen(U, 1310, 700); ok(!dp.isOpen, "short pull"); area.followScreen(D, 1435, 700); area.followScreen(M, 1300, 700); area.followScreen(TouchType.Cancel, 0, 0); ok(dp.isOpen, "touch taken away"); dp.leave();
 area.followScreen(D, 700, 700); area.followScreen(M, 400, 700); area.followScreen(U, 400, 700); ok(indexOf(activeTab) == 1 && !dp.isOpen, "still a tab swipe"); activeTab = at(0);
-var cp = bookPage.categories; cp.start("Tanken"); swipe(cp.content.content, -300, 0); ok(cp.group == 1, "next group"); swipe(cp.content.content, -300, 0); swipe(cp.content.content, -300, 0); ok(cp.group == 2, "last group");
+var cp = bookPage.categories; cp.start("Tanken"); swipe(cp.content, -300, 0); ok(cp.group == 1, "next group"); swipe(cp.content, -300, 0); swipe(cp.content, -300, 0); ok(cp.group == 2, "last group");
+// keyboard: shorter way, and a scrolling page may take the touch away
+var ca = cp.content; cp.group = 0; had = ca.asked; ca.follow(D, 700, 100, 10); ca.follow(M, 570, 150, 10); ca.follow(U, 500, 150, 10); ok(cp.group == 1 && ca.asked == had + 1, "keyboard swipe");
+ca.follow(D, 700, 100, 10); ca.follow(M, 625, 110, 10); ca.follow(TouchType.Cancel, 0, 0, 10); ok(cp.group == 2, "touch taken away in a swipe"); ca.follow(D, 700, 100, 10); ca.follow(M, 730, 200, 10); ca.follow(TouchType.Cancel, 0, 0, 10); ca.follow(D, 700, 100, 10); ca.follow(U, 702, 100, 10); ok(cp.group == 2, "scrolling and tapping change nothing");
+var many = [], mg = cp.tiles; for (i = 0; i < 38; i++) many.push("K" + i); mg.fill(many, ""); ok(mg.count() == 13 && mg.count() * (mg.at(0).at(0).units + 1.5) <= 90.01, "many categories fit"); cp.start("");
 ok(!device.leftHanded && settingsPage.handIndex == 1, "right"); settingsPage.handIndex = 0; ok(device.leftHanded, "left"); settingsPage.handIndex = 1; ok(!device.leftHanded, "right again");
 ok(Application.cover === cover, "cover"); cover.refresh();
-var g = pocketsPage.grid, all = Logic.pockets().list, n, list, i;
+var g = pocketsPage.grid, all = Logic.pockets().list, n, list;
 [1, 2, 3, 6, 7, 9, 12, 13, 16, 6].forEach(function (n) { list = []; for (i = 0; i < n; i++) { list.push(all[i % 6]); } g.fill(list); ok(g.shown == n && g.count() * g.columns >= n, "grid " + n); });
 return "OK";

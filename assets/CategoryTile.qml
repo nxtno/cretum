@@ -6,12 +6,13 @@ Container {
     property string name
     property bool selected: false
     property bool compact: false
+    property real units: Logic.tile(compact ? 9.5 : 11)
     signal picked(string value)
 
     layoutProperties: StackLayoutProperties { spaceQuota: 1 }
     leftMargin: ui.du(1.5)
     rightMargin: ui.du(1.5)
-    minHeight: ui.du(Logic.tile(compact ? 9.5 : 11))
+    minHeight: ui.du(units)
     opacity: name == "" ? 0 : 1
     background: Color.create(selected ? Logic.COLORS.selected : Logic.COLORS.tile)
     layout: DockLayout {}

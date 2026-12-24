@@ -37,40 +37,38 @@ NavigationPane {
         id: overview
         titleBar: TitleBar { title: "Pockets" }
 
-        ScrollView {
-            SwipeArea {
-                id: area
-                onSwiped: nav.swiped(step)
-                topPadding: ui.du(2)
-                leftPadding: ui.du(2)
-                rightPadding: ui.du(2)
-                layout: StackLayout { orientation: device.leftHanded ? LayoutOrientation.LeftToRight : LayoutOrientation.RightToLeft }
+        SwipeArea {
+            id: area
+            onSwiped: nav.swiped(step)
+            topPadding: ui.du(2)
+            leftPadding: ui.du(2)
+            rightPadding: ui.du(2)
+            layout: StackLayout { orientation: device.leftHanded ? LayoutOrientation.LeftToRight : LayoutOrientation.RightToLeft }
 
-                PocketGrid {
-                    id: pocketGrid
-                    layoutProperties: StackLayoutProperties { spaceQuota: 1.2 }
-                    onTapped: nav.openPocket(pocket)
-                }
+            PocketGrid {
+                id: pocketGrid
+                layoutProperties: StackLayoutProperties { spaceQuota: 1.2 }
+                onTapped: nav.openPocket(pocket)
+            }
+            Container {
+                layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                preferredHeight: ui.du(90)
+                leftPadding: ui.du(2.5)
+                rightPadding: ui.du(2.5)
+                background: Color.create(Logic.COLORS.tile)
+                bottomPadding: ui.du(2)
+                layout: DockLayout {}
                 Container {
-                    layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                    preferredHeight: ui.du(90)
-                    leftPadding: ui.du(2.5)
-                    rightPadding: ui.du(2.5)
-                    background: Color.create(Logic.COLORS.tile)
-                    bottomPadding: ui.du(2)
-                    layout: DockLayout {}
-                    Container {
-                        horizontalAlignment: HorizontalAlignment.Fill
-                        SectionTitle { id: monthTitle; topPadding: ui.du(2.5) }
-                        RowList { id: facts }
-                    }
-                    Label {
-                        id: hintLabel
-                        verticalAlignment: VerticalAlignment.Bottom
-                        multiline: true
-                        textStyle.fontSize: FontSize.Small
-                        textStyle.color: Color.create(Logic.COLORS.muted)
-                    }
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    SectionTitle { id: monthTitle; topPadding: ui.du(2.5) }
+                    RowList { id: facts }
+                }
+                Label {
+                    id: hintLabel
+                    verticalAlignment: VerticalAlignment.Bottom
+                    multiline: true
+                    textStyle.fontSize: FontSize.Small
+                    textStyle.color: Color.create(Logic.COLORS.muted)
                 }
             }
         }

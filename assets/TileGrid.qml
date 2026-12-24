@@ -4,6 +4,7 @@ import bb.cascades 1.3
 Container {
     id: grid
     property bool compact: false
+    property real space: 0       // height in du that all rows together may use, 0 = no limit
     signal picked(string value)
 
     function fill(names, selected) {
@@ -14,6 +15,9 @@ Container {
             for (j = i; j < i + 3; j++) {
                 tile = tileDefinition.createObject();
                 tile.compact = compact;
+                if (space > 0) {
+                    tile.units = Math.min(tile.units, space / Math.ceil(names.length / 3) - 1.5);
+                }
                 tile.name = j < names.length ? names[j] : "";
                 tile.selected = tile.name != "" && tile.name == selected;
                 line.add(tile);
