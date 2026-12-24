@@ -65,7 +65,7 @@ Page {
             }
             Label {
                 multiline: true
-                text: "Eine Monatsausgabe ist dein Netto mal die Anteile von Fixkosten, Jahreskosten und Alltag. Der Stand kommt aus deinen Buchungen auf das Pocket Notgroschen. Hast du in der alten App unter Wohlstand einen festen Stand eingetragen, gilt dieser."
+                text: "Eine Monatsausgabe ist dein Netto mal die Anteile von Fixkosten, Jahreskosten und Alltag. Der Stand kommt aus deinen Buchungen auf das Pocket Notgroschen. Hast du unter Wohlstand einen festen Stand eingetragen, gilt dieser."
                 textStyle.fontSize: FontSize.Small
                 textStyle.color: Color.create(Logic.COLORS.muted)
             }

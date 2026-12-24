@@ -85,6 +85,7 @@ TabbedPane {
         bookingsPage.refresh();
         waitPage.refresh();
         goalsPage.refresh();
+        wealthPage.refresh();
         abosPage.refresh();
         backupPage.refresh();
         settingsPage.refresh();
@@ -250,6 +251,26 @@ TabbedPane {
         }
     }
     Tab {
+        title: "Wohlstand"
+        imageSource: "asset:///images/ic_wealth.png"
+        WealthPage {
+            id: wealthPage
+            onSwiped: root.moveTab(step)
+            onEditAsset: {
+                assetPage.start(index);
+                assetSheet.open();
+            }
+            onEditDeposit: {
+                depositPage.start(depositId);
+                depositSheet.open();
+            }
+            onEditPlan: {
+                planPage.start();
+                planSheet.open();
+            }
+        }
+    }
+    Tab {
         title: "Abos"
         imageSource: "asset:///images/ic_abos.png"
         AbosPage {
@@ -371,6 +392,37 @@ TabbedPane {
                 id: fundPage
                 onCancelled: fundSheet.close()
                 onChanged: root.change(fundSheet)
+            }
+        },
+        Sheet {
+            id: assetSheet
+            peekEnabled: false
+            onClosed: root.focusContent()
+            content: AssetPage {
+                id: assetPage
+                onCancelled: assetSheet.close()
+                onChanged: root.change(assetSheet)
+            }
+        },
+        Sheet {
+            id: depositSheet
+            peekEnabled: false
+            onClosed: root.focusContent()
+            content: DepositPage {
+                id: depositPage
+                onCancelled: depositSheet.close()
+                onChanged: root.change(depositSheet)
+            }
+            onOpened: depositPage.focusAmount()
+        },
+        Sheet {
+            id: planSheet
+            peekEnabled: false
+            onClosed: root.focusContent()
+            content: PlanPage {
+                id: planPage
+                onCancelled: planSheet.close()
+                onChanged: root.change(planSheet)
             }
         },
         Sheet {

@@ -355,7 +355,12 @@ function loadState(text) {
   CUR = state.cfg.cur || '€';
   return ok;
 }
-function stateJson() { return JSON.stringify(state); }
+function stateJson() { rememberNet(); return JSON.stringify(state); }
+// net worth of every month, for the history on the wealth page
+function rememberNet() {
+  if (!state.netHist) { state.netHist = {}; }
+  state.netHist[thisMonth()] = Math.round(wealth().netto);
+}
 function backupInfo(text) {
   var s = null;
   try { s = JSON.parse(text); } catch (e) { s = null; }
@@ -934,6 +939,90 @@ function saveFundMonths(text) {
   var n = numberOf(text);
   if (n <= 0 || n > 60) { return 'Bitte eine Zahl von 1 bis 60, z. B. 3.'; }
   state.cfg.ngMonths = n;
+  return '';
+}
+
+// ---- wealth ----
+function percent1(x) { return percentText(Math.round(x * 1000) / 10) + ' %'; }
+function yearsText(y) { return y === 'nie' ? 'nie' : percentText(y) + (y === 1 ? ' Jahr' : ' Jahre'); }
+function hasStand(a) { return a.stand !== null && a.stand !== undefined; }
+function wealthFacts() {   // segment 0
+  var w = wealth(), rows, hist = [], keys = [], max = 1, debt = false, k, i;
+  rememberNet();
+  rows = [item('Vermögen', eur(w.verm, 0)), item('Schulden', eur(w.schulden, 0)), item('Nettovermögen', eur(w.netto, 0), w.netto < 0 ? 'bad' : 'ok'),
+    item('Freiheitszahl', eur(w.freiheit, 0), '', { ratio: w.fort, detail: percent1(w.fort) + ' geschafft' })];
+  for (k in state.netHist) { if (state.netHist.hasOwnProperty(k)) { keys.push(+k); } }
+  keys.sort(function (a, b) { return b - a; });
+  keys = keys.slice(0, 6);
+  for (i = 0; i < keys.length; i++) { max = Math.max(max, state.netHist[keys[i]]); debt = debt || state.netHist[keys[i]] < 0; }
+  if (keys.length > 1) { for (i = 0; i < keys.length; i++) { k = state.netHist[keys[i]]; hist.push(item(ymName(keys[i]), eur(k, 0), k < 0 ? 'bad' : '', { ratio: debt ? -1 : k / max })); } }
+  return { facts: rows, history: hist, miles: w.miles.map(function (m) { return item(m[1], m[0] ? 'geschafft' : 'offen', m[0] ? 'ok' : 'muted'); }) };
+}
+function wealthAssets() {   // segment 1
+  var w = wealth(), assets = [], deps = [], list, i, a, diff, d;
+  for (i = 0; i < w.assets.length; i++) {
+    a = w.assets[i]; diff = a.wert - a.einz;
+    assets.push(item(a.name, eur(a.wert, 0), '', { key: i + 1, detail: 'eingezahlt ' + eur(a.einz, 0) + (hasStand(a) ? ' · ' + (diff < 0 ? '' : '+') + eur(diff, 0) + (a.einz ? ' (' + (diff < 0 ? '' : '+') + percent1(diff / a.einz) + ')' : '') : '') }));
+  }
+  assets.push(item('Summe', eur(w.verm, 0), 'ok'));
+  list = state.deposits.slice();
+  list.sort(function (x, y) { return y.d - x.d || y.id - x.id; });
+  for (i = 0; i < list.length && i < 30; i++) {
+    d = list[i];
+    deps.push(item(d.asset, eur(d.amt), '', { key: d.id, detail: dfull(d.d) + (d.note ? ' · ' + d.note : '') + (isInvest(d) ? '' : ' · zählt nicht zur Sparrate') }));
+  }
+  return { assets: assets, deposits: deps };
+}
+function wealthPlan() {   // segment 2
+  var w = wealth(), max = 1, i, y, out = [];
+  for (i = 0; i < w.sc.length; i++) { if (w.sc[i].y !== 'nie') { max = Math.max(max, w.sc[i].y); } }
+  for (i = 0; i < w.sc.length; i++) { y = w.sc[i].y; out.push(item(pct(w.sc[i].p) + ' sparen', yearsText(y), '', { ratio: y === 'nie' ? 0 : y / max, detail: eur(w.sc[i].m, 0) + ' pro Monat' })); }
+  return { rate: [item('Soll', percent1(w.soll)), item('Diesen Monat', percent1(w.ist), w.ist >= w.soll ? 'ok' : 'warn'), item('Schnitt der letzten 3 Monate', percent1(w.schnitt))],
+    free: [item('Jahre bis frei', yearsText(w.years), w.years === 'nie' ? 'warn' : 'ok', { detail: 'mit deinem Schnitt, ' + eur(w.sparJahr, 0) + ' pro Jahr' }),
+      item('Jahresausgaben', eur(w.jahres, 0), '', { key: 1, detail: state.cfg.jahresManual > 0 ? 'selbst eingetragen' : 'aus deinen Pockets' }),
+      item('Rendite pro Jahr', percentText(state.cfg.rendite) + ' %', '', { key: 1 }), item('Entnahme pro Jahr', percentText(state.cfg.entnahme) + ' %', '', { key: 1 })],
+    scenes: out };
+}
+// these names link an asset to the bookings of its Pocket, see wealth()
+function assetForm(i) {
+  var a = state.assets[i];
+  return { name: a.name, stand: hasStand(a) ? percentText(a.stand) : '', fixed: a.name === 'Notgroschen' || a.name === 'Reise-Pocket' || a.name === 'Jahreskosten' };
+}
+function saveAsset(i, name, standText) {
+  var a = state.assets[i], stand = numberOf(standText), k;
+  name = assetForm(i).fixed ? a.name : trimmed(name);
+  if (!name) { return 'Name fehlt.'; }
+  for (k = 0; k < state.assets.length; k++) { if (k !== i && state.assets[k].name.toLowerCase() === name.toLowerCase()) { return 'Diesen Namen gibt es schon.'; } }
+  if (stand < 0) { return 'Der Stand ist keine Zahl, z. B. 500.'; }
+  for (k = 0; k < state.deposits.length; k++) { if (state.deposits[k].asset === a.name) { state.deposits[k].asset = name; } }
+  a.name = name; a.stand = trimmed(standText) === '' ? null : stand;
+  return '';
+}
+function assetNames() { return state.assets.map(function (a) { return a.name; }); }
+function depositForm(id) {
+  var d = id ? findIn(state.deposits, id) : null, names = assetNames();
+  return { id: d ? id : 0, amount: d ? amountText(d.amt) : '', asset: d ? d.asset : (names[2] || names[0] || ''), day: d ? d.d : todayKey(), note: d ? d.note || '' : '' };
+}
+function saveDeposit(id, amtText, asset, day, note) {
+  var d = id ? findIn(state.deposits, id) : null, amt = parseAmount(amtText), closed = closedText(day) || (d ? closedText(d.d) : '');
+  if (!amt) { return 'Betrag fehlt, z. B. 50.'; }
+  if (!assetType(asset)) { return 'Tippe eine Anlage an.'; }
+  if (closed) { return closed; }
+  if (!d) { d = { id: nextId() }; state.deposits.push(d); }
+  d.amt = amt; d.asset = asset; d.d = day; d.note = trimmed(note);
+  return '';
+}
+function deleteDeposit(id) {
+  var d = findIn(state.deposits, id);
+  return d && closedText(d.d) ? closedText(d.d) : removeIn(state.deposits, id);
+}
+function planForm() { return { profit: percentText(state.cfg.rendite), payout: percentText(state.cfg.entnahme), year: state.cfg.jahresManual > 0 ? percentText(state.cfg.jahresManual) : '' }; }
+function savePlan(profitText, payoutText, yearText) {
+  var r = numberOf(profitText), e = numberOf(payoutText), y = numberOf(yearText);
+  if (r < 0 || r > 30) { return 'Rendite: bitte 0 bis 30, z. B. 5.'; }
+  if (e <= 0 || e > 30) { return 'Entnahme: bitte bis 30 und mehr als 0, z. B. 4.'; }
+  if (y < 0) { return 'Die Jahresausgaben sind keine Zahl.'; }
+  state.cfg.rendite = r; state.cfg.entnahme = e; state.cfg.jahresManual = y;
   return '';
 }
 
