@@ -6,6 +6,7 @@ Container {
     property string name
     property bool selected: false
     property bool compact: false
+    property bool faded: false
     property real units: Logic.tile(compact ? 9.5 : 11)
     signal picked(string value)
 
@@ -13,7 +14,7 @@ Container {
     leftMargin: ui.du(1.5)
     rightMargin: ui.du(1.5)
     minHeight: ui.du(units)
-    opacity: name == "" ? 0 : 1
+    opacity: name == "" ? 0 : (faded ? 0.45 : 1)
     background: Color.create(selected ? Logic.color("selected", device.dark) : Logic.color("tile", device.dark))
     layout: DockLayout {}
 

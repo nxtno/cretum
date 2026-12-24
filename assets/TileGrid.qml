@@ -1,10 +1,12 @@
 import bb.cascades 1.3
+import "logic.js" as Logic
 
 // Choice of names in rows.
 Container {
     id: grid
     property bool compact: false
     property int columns: 3
+    property bool showHidden: false   // fades hidden categories
     property real space: 0       // height in du for all rows together, 0 = no limit
     signal picked(string value)
 
@@ -20,6 +22,7 @@ Container {
                     tile.units = Math.max(6, Math.min(tile.units, space / Math.ceil(names.length / columns) - 1.5));
                 }
                 tile.name = j < names.length ? names[j] : "";
+                tile.faded = showHidden && Logic.isHidden(tile.name);
                 tile.selected = tile.name != "" && tile.name == selected;
                 line.add(tile);
             }

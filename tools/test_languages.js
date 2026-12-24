@@ -20,7 +20,7 @@ run("loadState(''); [].concat(GERMAN_MONTHS, GERMAN_DAYS, INCOME_ARTS, CATS.map(
   .forEach(function (k) { keys[k] = 'built-in name'; });
 
 var SCRIPT = { ru: /[а-яё]/i, zh: /[\u4e00-\u9fff]/, th: /[\u0e00-\u0e7f]/, ar: /[\u0600-\u06ff]/ };
-var SAME = /^(Name|Pocket|Pockets|Status|Bonus|Extras|Filter: \{0\}|Internet|Restaurant|Sport|Hobby|Kino|Auto|Kredit|Design|Krypto|ETF.*|Ø |>|10–50|50–100|\{0\} .*|1 Min\.|5 Min\.|April|August|September|November|Rest|Notiz.*|Mo|Mi|So|Di|Do|Kultur|Netto|Stand|Status|Miete|Reisen|Plan|Bis.*|Juni)$/;
+var SAME = /^(Name|Typ|Pocket|Pockets|Status|Bonus|Extras|Filter: \{0\}|Internet|Restaurant|Sport|Hobby|Kino|Auto|Kredit|Design|Krypto|ETF.*|Ø |>|10–50|50–100|\{0\} .*|1 Min\.|5 Min\.|April|August|September|November|Rest|Notiz.*|Mo|Mi|So|Di|Do|Kultur|Netto|Stand|Status|Miete|Reisen|Plan|Bis.*|Juni)$/;
 var EUR = { en: '€1,234.50', es: '1.234,50 €', fr: '1\u00a0234,50 €', it: '1.234,50 €', pl: '1\u00a0234,50 €', ru: '1\u00a0234,50 €', sw: '1,234.50 €', zh: '1,234.50 €', th: '1,234.50 €', ar: '\u200e1,234.50 €\u200e' };
 var FORMS = { pl: 2, ru: 2, ar: 3 };
 var COUNT = {   // {0} Tage with 1, 2, 5, 21

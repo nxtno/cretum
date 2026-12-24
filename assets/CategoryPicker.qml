@@ -8,11 +8,19 @@ SwipeArea {
     property string category
     property alias group: segments.selectedIndex
     property alias tiles: grid
+    property alias space: grid.space
+    property bool all: false        // with the hidden ones
     signal picked(string value)
 
     function start(name) {
         category = name;
         group = name ? Logic.groupOf(name) : 0;
+        fill();
+    }
+
+    // the same segment again without a choice
+    function clear() {
+        category = "";
         fill();
     }
 
@@ -22,7 +30,8 @@ SwipeArea {
     }
 
     function fill() {
-        grid.fill(Logic.groupNames(group), category);
+        grid.showHidden = all;
+        grid.fill(all ? Logic.allNames(group) : Logic.groupNames(group), category);
     }
 
     minHeight: 0

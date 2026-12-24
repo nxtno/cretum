@@ -772,3 +772,114 @@ function yearPage(y) {
     facts: [item(T('Einnahmen'), eur(t.inc, 0)), item(T('Ausgaben ohne Sparen'), eur(t.spend, 0), t.inc > 0 && t.spend > t.inc ? 'bad' : ''),
       item(T('Gespart und investiert') + (t.inc ? ' (' + pct(t.saved / t.inc) + ')' : ''), eur(t.saved, 0), 'ok')] };
 }
+
+// ---- categories: own ones, other names, hidden ones ----
+var CAT_ARTS = ['Notwendig', 'Wunsch', 'Kultur', 'Unerwartet'], MAX_SHOWN = 24;   // 24 tiles fit into the booking window
+function customIndex(cat) { for (var i = 0; i < state.customCats.length; i++) { if (state.customCats[i][0] === cat) { return i; } } return -1; }
+// the category that was made together with an own Pocket
+function pocketOfCat(cat) { var list = state.customPockets || [], i; for (i = 0; i < list.length; i++) { if (list[i].cat === cat) { return list[i]; } } return null; }
+// hidden ones too, at the end
+function allNames(g) {
+  var hidden = [], i;
+  for (i = 0; i < CATS.length; i++) { if (groupOf(CATS[i][0]) === g && isHidden(CATS[i][0])) { hidden.push(CATS[i][0]); } }
+  return groupNames(g).concat(hidden.sort(function (a, b) { return T(a).localeCompare(T(b)); }));
+}
+function categoryPockets() { return POCKETS.map(function (p) { return p[0]; }).filter(function (n) { return n !== 'Investieren'; }).reverse(); }
+function categoryForm(cat) {
+  var c = catInfo(cat), own = !c || (customIndex(cat) >= 0 && !pocketOfCat(cat));
+  return { own: own, name: c ? T(cat) : '', pocket: c ? c[1] : 'Alltag', art: c ? Math.max(0, CAT_ARTS.indexOf(c[2])) : 1, shown: !isHidden(cat) };
+}
+function hasArt(pocket) { return pocket === 'Alltag' || pocket === 'Fixkosten'; }
+function sameWord(a, b) { return a.toLowerCase() === b.toLowerCase(); }
+// old = '' for a new one. Built-in categories keep their Pocket.
+function saveCategory(old, name, pocket, art, shown) {
+  var c = old ? catInfo(old) : null, at = old ? customIndex(old) : -1, own = categoryForm(old).own, group, i, linked;
+  name = trimmed(String(name).replace(/[\u200e\u200f]/g, ''));
+  if (!name) { return T('Name fehlt.'); }
+  if (c && name === T(old).replace(/\u200f/g, '')) { name = old; }   // the translated name was not touched
+  if (name !== old) {
+    if (name.length > 18) { return T('Der Name ist zu lang, höchstens {0} Zeichen.', 18); }
+    for (i = 0; i < CATS.length; i++) {
+      if (CATS[i][0] !== old && (sameWord(CATS[i][0], name) || sameWord(T(CATS[i][0]).replace(/\u200f/g, ''), name))) { return T('Diese Kategorie gibt es schon, vielleicht ist sie ausgeblendet.'); }
+    }
+  }
+  if (!own) { pocket = c[1]; }
+  group = pocket === 'Alltag' ? 0 : (pocket === 'Fixkosten' ? 1 : 2);
+  if (shown && (!c || isHidden(old) || groupOf(old) !== group) && groupNames(group).length >= MAX_SHOWN) { return T('Mehr als {0} Kategorien passen nicht in einen Reiter. Blende zuerst eine aus.', MAX_SHOWN); }
+  art = hasArt(pocket) ? CAT_ARTS[art] : 'Sparen';
+  if (!state.hiddenCats) { state.hiddenCats = {}; }
+  if (at >= 0) {
+    linked = pocketOfCat(old);
+    if (linked) { linked.cat = name; }
+    state.customCats[at] = [name, pocket, linked ? 'Sparen' : art];
+    delete state.hiddenCats[old];
+  } else if (name !== old) {   // new, or a built-in one with another name: the original is hidden
+    state.customCats.push([name, pocket, c ? c[2] : art]);
+    if (c) { state.hiddenCats[old] = 1; }
+  }
+  if (c && name !== old) {
+    for (i = 0; i < state.bookings.length; i++) { if (state.bookings[i].cat === old) { state.bookings[i].cat = name; } }
+    for (i = 0; i < state.chips.length; i++) { if (state.chips[i] === old) { state.chips[i] = name; } }
+  }
+  if (shown) { delete state.hiddenCats[name]; } else { state.hiddenCats[name] = 1; }
+  syncCats();
+  return '';
+}
+function deleteCategory(cat) {
+  var i, n = 0;
+  if (!categoryForm(cat).own) { return T('Diese Kategorie gehört fest dazu. Blende sie stattdessen aus.'); }
+  for (i = 0; i < state.bookings.length; i++) { if (state.bookings[i].cat === cat) { n++; } }
+  if (n) { return N(n, '{0} Buchung gehört zu dieser Kategorie. Blende sie stattdessen aus.', '{0} Buchungen gehören zu dieser Kategorie. Blende sie stattdessen aus.'); }
+  state.customCats.splice(customIndex(cat), 1);
+  i = state.chips.indexOf(cat); if (i >= 0) { state.chips.splice(i, 1); }
+  if (state.hiddenCats) { delete state.hiddenCats[cat]; }
+  syncCats();
+  return '';
+}
+
+// ---- planned net income and templates for the Pockets, same numbers as in the HTML app ----
+var PLANS = [null,   // 0 = the own shares stay
+  [{ Fixkosten: 50, Notgroschen: 10, Jahreskosten: 5, Reisen: 7, Investieren: 6 }, { Fixkosten: 0, Notgroschen: 50, Jahreskosten: 0, Reisen: 0, Investieren: 30 }],
+  [{ Fixkosten: 50, Notgroschen: 10, Jahreskosten: 0, Reisen: 0, Investieren: 10 }, { Fixkosten: 0, Notgroschen: 50, Jahreskosten: 0, Reisen: 0, Investieren: 30 }],
+  [{ Fixkosten: 60, Notgroschen: 10, Jahreskosten: 5, Reisen: 0, Investieren: 10 }, { Fixkosten: 0, Notgroschen: 50, Jahreskosten: 0, Reisen: 0, Investieren: 40 }]];
+// shares after choosing a template; own Pockets keep theirs, Alltag is the rest
+function planShares(index, part) {
+  var from = part ? state.extra || {} : state.shares, map = {}, i, n;
+  for (i = 0; i < POCKETS.length; i++) { n = POCKETS[i][0]; map[n] = index && PLANS[index][part].hasOwnProperty(n) ? PLANS[index][part][n] : from[n] || 0; }
+  if (index) { map.Alltag = alltagAfter(map, '', 0); }
+  return map;
+}
+function planText(index) {
+  var map = planShares(index, 0), out = [], i, n;
+  if (map.Alltag < 0) { return T('Mit deinen eigenen Pockets sind das mehr als 100 %.'); }
+  for (i = 0; i < POCKETS.length; i++) { n = POCKETS[i][0]; if (map[n]) { out.push(T(n) + ' ' + percentText(map[n]) + ' %'); } }
+  return out.join(' · ');
+}
+function netText() { return state.income > 0 ? amountText(state.income) : ''; }
+function saveNet(text, index) {
+  var net = parseAmount(text), shares = planShares(index, 0), extra = planShares(index, 1);
+  if (!net) { return T('Netto fehlt.'); }
+  if (shares.Alltag < 0 || extra.Alltag < 0) { return T('Mit deinen eigenen Pockets sind das mehr als 100 %.'); }
+  state.income = net;
+  if (index) { state.shares = shares; state.extra = extra; }
+  return '';
+}
+
+// ---- currency and export ----
+var CURRENCIES = ['€', '$', '£', 'CHF'];
+function currencyIndex() { return Math.max(0, CURRENCIES.indexOf(state.cfg.cur || '€')); }
+function setCurrency(index) { CUR = state.cfg.cur = CURRENCIES[index]; }
+// for Excel and LibreOffice: expenses, income and deposits, sorted by date
+function csvText() {
+  var comma = NUMFMT[LANG][1] === ',', sep = comma ? ';' : ',', rows = [], i, b, ci;
+  function plain(v) { return String(v === null || v === undefined ? '' : v).replace(/[\u200e\u200f]/g, ''); }
+  function quoted(v) { v = plain(v); return v.indexOf(sep) >= 0 || /["\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function number(x) { var t = (Math.round(x * 100) / 100).toFixed(2); return comma ? t.replace('.', ',') : t; }
+  function date(k) { return Math.floor(k / 10000) + '-' + pad(Math.floor(k / 100) % 100) + '-' + pad(k % 100); }
+  for (i = 0; i < state.bookings.length; i++) { b = state.bookings[i]; ci = catInfo(b.cat); rows.push([date(b.d), T('Ausgabe'), T(b.cat), ci ? T(ci[1]) : '', number(b.amt), b.note]); }
+  for (i = 0; i < state.incomes.length; i++) { b = state.incomes[i]; rows.push([date(b.d), T('Einnahme'), T(b.art), '', number(b.amt), b.note]); }
+  for (i = 0; i < (state.deposits || []).length; i++) { b = state.deposits[i]; rows.push([date(b.d), T('Einzahlung'), T(b.asset), T('Investieren'), number(b.amt), b.note]); }
+  rows.sort(function (x, y) { return x[0] < y[0] ? -1 : (x[0] > y[0] ? 1 : 0); });
+  rows.unshift([T('Datum'), T('Typ'), T('Kategorie'), T('Pocket'), T('Betrag'), T('Notiz')]);
+  return '\ufeff' + rows.map(function (r) { return r.map(quoted).join(sep); }).join('\r\n') + '\r\n';
+}

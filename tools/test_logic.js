@@ -156,4 +156,23 @@ assert.deepStrictEqual(Object.keys(L.DARK), Object.keys(L.BRIGHT));
 });
 L.setDark(true); assert.strictEqual(L.COLORS, L.DARK); L.setDark(false); assert.strictEqual(L.COLORS, L.BRIGHT); assert.strictEqual(L.color('bad', true), L.DARK.bad);
 assert.ok(L.lockDue(0, 5, 5) && !L.lockDue(0, 0, 5) && !L.lockDue(1, 1000, 60999) && L.lockDue(1, 1000, 61000) && L.lockDue(2, 1000, 500) && !L.lockDue(3, 1, 1e12));
+// categories: new, renamed, hidden, deleted; same result as renameCat() in the HTML app
+L.loadState(''); L.state.income = 1000; L.saveBooking(0, '10', 'Miete', '', L.todayKey());
+assert.ok(L.saveCategory('', ' ', 'Alltag', 1, true)); assert.ok(L.saveCategory('', 'kino', 'Alltag', 1, true)); assert.ok(L.saveCategory('', 'Ein viel zu langer Name', 'Alltag', 1, true));
+assert.strictEqual(L.saveCategory('', ' Haus  tier ', 'Alltag', 0, true), ''); assert.ok(L.groupNames(0).indexOf('Haus tier') >= 0); assert.strictEqual(L.catInfo('Haus tier').join(), 'Haus tier,Alltag,Notwendig');
+assert.strictEqual(L.saveCategory('Miete', 'Wohnen', 'Alltag', 0, true), ''); assert.strictEqual(L.state.bookings[0].cat, 'Wohnen'); assert.strictEqual(L.catInfo('Wohnen')[1], 'Fixkosten'); assert.ok(L.isHidden('Miete') && L.groupNames(1).indexOf('Miete') < 0 && L.allNames(1).indexOf('Miete') >= 0);
+assert.ok(/ausgeblendet/.test(L.saveCategory('Kino', 'Miete', 'Alltag', 0, true))); assert.ok(/1 Buchung/.test(L.deleteCategory('Wohnen'))); assert.ok(/fest dazu/.test(L.deleteCategory('Kino')));
+assert.strictEqual(L.saveCategory('Kino', 'Kino', 'Alltag', 2, false), ''); assert.ok(L.isHidden('Kino') && L.state.customCats.length === 2); assert.strictEqual(L.saveCategory('Kino', 'Kino', 'Alltag', 2, true), ''); assert.ok(!L.isHidden('Kino'));
+assert.strictEqual(L.saveCategory('Haus tier', 'Hund', 'Reisen', 0, false), ''); assert.strictEqual(L.catInfo('Hund').join(), 'Hund,Reisen,Sparen'); assert.ok(!L.catInfo('Haus tier') && !L.state.hiddenCats['Haus tier'] && L.isHidden('Hund')); assert.strictEqual(L.deleteCategory('Hund'), ''); assert.ok(!L.catInfo('Hund') && !L.isHidden('Hund'));
+L.savePocket('', 'Werkstatt', '5', '0'); assert.ok(!L.categoryForm('Werkstatt').own); assert.strictEqual(L.saveCategory('Werkstatt', 'Auto Werkstatt', 'Alltag', 0, true), ''); assert.strictEqual(L.state.customPockets[0].cat, 'Auto Werkstatt'); assert.strictEqual(L.catInfo('Auto Werkstatt')[1], 'Werkstatt');
+for (var ci = 0; L.groupNames(0).length < 24; ci++) { assert.strictEqual(L.saveCategory('', 'Test ' + ci, 'Alltag', 1, true), ''); } assert.ok(/24/.test(L.saveCategory('', 'zu viel', 'Alltag', 1, true))); assert.strictEqual(L.saveCategory('', 'zu viel', 'Alltag', 1, false), ''); assert.ok(/24/.test(L.saveCategory('zu viel', 'zu viel', 'Alltag', 1, true)));
+L.setLang('ar'); assert.strictEqual(L.categoryForm('Kino').name, L.T('Kino')); assert.strictEqual(L.saveCategory('Kino', L.T('Kino'), 'Alltag', 2, true), ''); assert.ok(!L.isHidden('Kino')); assert.ok(L.saveCategory('Hobby', L.T('Kino'), 'Alltag', 2, true)); L.setLang('de');
+// planned net income and templates
+assert.ok(L.saveNet('', 0)); assert.strictEqual(L.saveNet('1200,50', 0), ''); assert.strictEqual(L.state.income, 1200.5); assert.strictEqual(L.state.shares.Werkstatt, 5);
+[1, 2, 3].forEach(function (i) { assert.strictEqual(L.saveNet('1200', i), ''); [L.state.shares, L.state.extra].forEach(function (m) { assert.strictEqual(Object.keys(m).reduce(function (s, k) { return s + m[k]; }, 0), 100); }); assert.strictEqual(L.state.shares.Werkstatt, 5); });
+assert.strictEqual(L.state.shares.Alltag, 10); L.state.shares.Werkstatt = 40; assert.ok(/100/.test(L.saveNet('1200', 3)));
+// currency and export
+L.setCurrency(1); assert.strictEqual(L.eur(5), '5,00 $'); assert.strictEqual(L.currencyIndex(), 1); L.loadState(L.stateJson()); assert.strictEqual(L.eur(5), '5,00 $'); L.setCurrency(0);
+L.saveBooking(0, '1234,5', 'Kino', 'a;"b"', 20260105); var CSV = L.csvText(); assert.strictEqual(CSV.charAt(0), '\ufeff'); assert.strictEqual(CSV.split('\r\n')[1], '2026-01-05;Ausgabe;Kino;Alltag;1234,50;"a;""b"""'); assert.strictEqual(CSV.split('\r\n').length, 4);
+L.setLang('ar'); assert.ok(!/[\u200e\u200f]/.test(L.csvText())); assert.ok(/,1234\.50,/.test(L.csvText())); L.setLang('de');
 console.log('logic.js: alle Tests OK');

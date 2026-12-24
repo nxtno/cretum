@@ -522,13 +522,10 @@ var TEXTS = {
 "Bedienung mit einer Hand": ["One-handed use", "Uso con una mano", "Utilisation à une main", "Uso con una mano", "Obsługa jedną ręką", "Управление одной рукой", "Matumizi ya mkono mmoja", "单手操作", "ใช้งานมือเดียว", "الاستخدام بيد واحدة"],
 "Linkshänder": ["Left-handed", "Zurdo", "Gaucher", "Mancino", "Leworęczni", "Левша", "Mkono wa kushoto", "左手", "มือซ้าย", "اليد اليسرى"],
 "Rechtshänder": ["Right-handed", "Diestro", "Droitier", "Destrorso", "Praworęczni", "Правша", "Mkono wa kulia", "右手", "มือขวา", "اليد اليمنى"],
-"Pfeile und Pockets liegen links, nah am linken Daumen.": ["Arrows and pockets are on the left, close to your left thumb.", "Flechas y pockets a la izquierda, cerca del pulgar izquierdo.", "Flèches et pockets à gauche, près du pouce gauche.", "Frecce e pocket a sinistra, vicino al pollice sinistro.", "Strzałki i pockety są po lewej, blisko lewego kciuka.", "Стрелки и Pockets слева, у левого большого пальца.", "Mishale na pockets ziko kushoto, karibu na kidole gumba cha kushoto.", "箭头和 Pockets 在左侧，靠近左手拇指。", "ลูกศรและ Pockets อยู่ด้านซ้าย ใกล้นิ้วโป้งซ้าย", "الأسهم وPockets على اليسار، قرب الإبهام الأيسر."],
-"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": ["Arrows and pockets are on the right, close to your right thumb.", "Flechas y pockets a la derecha, cerca del pulgar derecho.", "Flèches et pockets à droite, près du pouce droit.", "Frecce e pocket a destra, vicino al pollice destro.", "Strzałki i pockety są po prawej, blisko prawego kciuka.", "Стрелки и Pockets справа, у правого большого пальца.", "Mishale na pockets ziko kulia, karibu na kidole gumba cha kulia.", "箭头和 Pockets 在右侧，靠近右手拇指。", "ลูกศรและ Pockets อยู่ด้านขวา ใกล้นิ้วโป้งขวา", "الأسهم وPockets على اليمين، قرب الإبهام الأيمن."],
 "Design": ["Design", "Diseño", "Design", "Aspetto", "Wygląd", "Оформление", "Muundo", "外观", "การออกแบบ", "المظهر"],
 "Hell": ["Bright", "Claro", "Clair", "Chiaro", "Jasny", "Светлое", "Angavu", "浅色", "สว่าง", "فاتح"],
 "Dunkel": ["Dark", "Oscuro", "Sombre", "Scuro", "Ciemny", "Тёмное", "Giza", "深色", "มืด", "داكن"],
 "Sprache": ["Language", "Idioma", "Langue", "Lingua", "Język", "Язык", "Lugha", "语言", "ภาษา", "اللغة"],
-"Noch keine Daten: Lade deine Sicherung unter ☰ Sicherung.": ["No data yet: load your backup under ☰ Backup.", "Aún no hay datos: carga tu copia en ☰ Copia de seguridad.", "Pas encore de données : charge ta sauvegarde sous ☰ Sauvegarde.", "Ancora nessun dato: carica il tuo backup in ☰ Backup.", "Brak danych: wczytaj kopię w ☰ Kopia zapasowa.", "Данных пока нет: загрузите копию в ☰ Резервная копия.", "Bado hakuna data: pakia nakala yako kwenye ☰ Nakala rudufu.", "还没有数据：在 ☰ 备份 中载入你的备份。", "ยังไม่มีข้อมูล: โหลดข้อมูลสำรองที่ ☰ สำรองข้อมูล", "لا توجد بيانات بعد: حمّل نسختك من ☰ النسخ الاحتياطي."],
 "Alltag-Rest im Monat": ["Everyday left this month", "Resto del día a día este mes", "Reste du quotidien ce mois-ci", "Resto quotidiano del mese", "Reszta na co dzień w miesiącu", "Остаток на жизнь в месяце", "Salio la kila siku la mwezi", "本月日常余额", "เงินใช้ประจำวันเหลือเดือนนี้", "باقي اليوميات هذا الشهر"],
 "Konto verfügbar": ["Account available", "Disponible en cuenta", "Dispo sur le compte", "Disponibile sul conto", "Dostępne na koncie", "Доступно на счёте", "Zilizopo kwenye akaunti", "账户可用", "เงินในบัญชีที่ใช้ได้", "المتاح في الحساب"],
 "Noch nichts gebucht.": ["No entries yet.", "Aún no hay movimientos.", "Aucune opération.", "Ancora nessun movimento.", "Brak wpisów.", "Записей пока нет.", "Bado hakuna maingizo.", "还没有记录。", "ยังไม่มีรายการ", "لا توجد قيود بعد."],
@@ -878,7 +875,41 @@ var TEXTS = {
 "offen": ["open", "pendiente", "à faire", "aperto", "otwarte", "открыто", "bado", "未完成", "ค้างอยู่", "مفتوح"],
 "gekauft": ["bought", "comprado", "acheté", "comprato", "kupione", "куплено", "imenunuliwa", "已购买", "ซื้อแล้ว", "تم شراؤها"],
 "gestrichen": ["dropped", "descartado", "abandonné", "scartato", "skreślone", "отказ", "imeachwa", "已放弃", "ตัดออกแล้ว", "مستغنى عنها"],
-"Gesperrt": ["Locked", "Bloqueado", "Verrouillé", "Bloccato", "Zablokowane", "Закрыто", "Imefungwa", "已锁定", "ล็อกอยู่", "مقفل"]
+"Gesperrt": ["Locked", "Bloqueado", "Verrouillé", "Bloccato", "Zablokowane", "Закрыто", "Imefungwa", "已锁定", "ล็อกอยู่", "مقفل"],
+"Als CSV für Excel speichern": ["Save as CSV for Excel", "Guardar como CSV para Excel", "Enregistrer en CSV pour Excel", "Salva come CSV per Excel", "Zapisz jako CSV do Excela", "Сохранить как CSV для Excel", "Hifadhi kama CSV ya Excel", "另存为 Excel 用的 CSV", "บันทึกเป็น CSV สำหรับ Excel", "حفظ بصيغة CSV لبرنامج Excel"],
+"Neu": ["New", "Nueva", "Nouveau", "Nuova", "Nowa", "Новая", "Mpya", "新建", "ใหม่", "جديد"],
+"Blasse Kategorien sind ausgeblendet und fehlen beim Buchen.": ["Faded categories are hidden and missing when you book.", "Las categorías tenues están ocultas y no aparecen al registrar.", "Les catégories pâles sont masquées et absentes lors de la saisie.", "Le categorie sbiadite sono nascoste e non compaiono quando registri.", "Wyblakłe kategorie są ukryte i nie widać ich przy wpisywaniu.", "Бледные категории скрыты и не видны при записи.", "Makundi yaliyofifia yamefichwa na hayaonekani unapoandika.", "变淡的类别已隐藏，记账时不显示。", "หมวดหมู่ที่จางถูกซ่อนไว้และไม่แสดงตอนบันทึก", "الفئات الباهتة مخفية ولا تظهر عند التسجيل."],
+"Neue Kategorie": ["New category", "Nueva categoría", "Nouvelle catégorie", "Nuova categoria", "Nowa kategoria", "Новая категория", "Kundi jipya", "新类别", "หมวดหมู่ใหม่", "فئة جديدة"],
+"Kategorie ändern": ["Edit category", "Editar categoría", "Modifier la catégorie", "Modifica categoria", "Zmień kategorię", "Изменить категорию", "Badilisha kundi", "修改类别", "แก้ไขหมวดหมู่", "تعديل الفئة"],
+"Name, z. B. Haustier": ["Name, e.g. pet", "Nombre, p. ej. mascota", "Nom, p. ex. animal", "Nome, ad es. animale", "Nazwa, np. zwierzak", "Название, напр. питомец", "Jina, k.m. mnyama", "名称，例如宠物", "ชื่อ เช่น สัตว์เลี้ยง", "الاسم، مثل حيوان أليف"],
+"Beim Buchen anzeigen": ["Show when booking", "Mostrar al registrar", "Afficher à la saisie", "Mostra quando registri", "Pokaż przy wpisywaniu", "Показывать при записи", "Onyesha unapoandika", "记账时显示", "แสดงตอนบันทึก", "إظهار عند التسجيل"],
+"Zählt zum Pocket": ["Counts towards Pocket", "Cuenta para el Pocket", "Compte pour le Pocket", "Conta per il Pocket", "Liczy się do Pocketu", "Относится к Pocket", "Huhesabiwa kwenye Pocket", "计入 Pocket", "นับรวมใน Pocket ใด", "تُحسب ضمن Pocket"],
+"Art der Ausgabe": ["Kind of expense", "Tipo de gasto", "Type de dépense", "Tipo di spesa", "Rodzaj wydatku", "Вид расхода", "Namna ya matumizi", "支出性质", "ลักษณะรายจ่าย", "نوع الإنفاق"],
+"Netto und Plan": ["Net income and plan", "Neto y plan", "Net et plan", "Netto e piano", "Netto i plan", "Доход и план", "Mapato halisi na mpango", "净收入和计划", "รายได้สุทธิและแผน", "الصافي والخطة"],
+"Netto pro Monat": ["Net income per month", "Neto al mes", "Net par mois", "Netto al mese", "Netto miesięcznie", "Чистый доход в месяц", "Mapato halisi kwa mwezi", "每月净收入", "รายได้สุทธิต่อเดือน", "الصافي شهريًا"],
+"Gilt, bis das echte Gehalt des Monats unter Einnahmen steht.": ["Applies until this month's real salary is entered under Income.", "Vale hasta que la nómina real del mes esté en Ingresos.", "Valable jusqu’à ce que le vrai salaire du mois figure dans les revenus.", "Vale finché lo stipendio reale del mese non è tra le entrate.", "Obowiązuje, dopóki w przychodach nie ma prawdziwej pensji z tego miesiąca.", "Действует, пока в доходах нет настоящей зарплаты за месяц.", "Hutumika hadi mshahara halisi wa mwezi uandikwe kwenye mapato.", "在收入中填写本月实际工资之前有效。", "ใช้จนกว่าจะใส่เงินเดือนจริงของเดือนในรายได้", "يُستخدم حتى يُسجَّل راتب الشهر الفعلي ضمن الدخل."],
+"Vorlage für die Pockets": ["Template for the Pockets", "Plantilla para los Pockets", "Modèle pour les Pockets", "Modello per i Pocket", "Szablon dla Pocketów", "Шаблон для Pockets", "Kiolezo cha Pockets", "Pocket 模板", "แม่แบบสำหรับ Pockets", "قالب لـ Pockets"],
+"Eigene": ["Own", "Propio", "Perso", "Proprio", "Własny", "Свой", "Yangu", "自定", "ของฉัน", "خاص"],
+"Sparsam": ["Frugal", "Ahorrador", "Économe", "Parsimonioso", "Oszczędny", "Экономный", "Kubana", "节俭", "ประหยัด", "مقتصد"],
+"Beim Speichern ersetzt die Vorlage deine jetzigen Anteile.": ["Saving replaces your current shares with the template.", "Al guardar, la plantilla sustituye tus porcentajes actuales.", "À l’enregistrement, le modèle remplace tes parts actuelles.", "Salvando, il modello sostituisce le tue quote attuali.", "Przy zapisie szablon zastąpi twoje obecne udziały.", "При сохранении шаблон заменит ваши текущие доли.", "Ukihifadhi, kiolezo kitachukua nafasi ya asilimia zako za sasa.", "保存时，模板会替换你当前的比例。", "เมื่อบันทึก แม่แบบจะแทนที่สัดส่วนปัจจุบันของคุณ", "عند الحفظ يستبدل القالب نسبك الحالية."],
+"Währung": ["Currency", "Moneda", "Devise", "Valuta", "Waluta", "Валюта", "Sarafu", "货币", "สกุลเงิน", "العملة"],
+"Noch kein Plan: Lade deine Sicherung unter ☰ Sicherung oder trage unter ☰ Pockets dein Netto ein.": ["No plan yet: load your backup under ☰ Backup or enter your net income under ☰ Pockets.", "Aún no hay plan: carga tu copia en ☰ Copia de seguridad o escribe tu neto en ☰ Pockets.", "Pas encore de plan : charge ta sauvegarde sous ☰ Sauvegarde ou saisis ton net sous ☰ Pockets.", "Ancora nessun piano: carica il backup in ☰ Backup o inserisci il tuo netto in ☰ Pocket.", "Nie ma jeszcze planu: wczytaj kopię w ☰ Kopia zapasowa lub wpisz netto w ☰ Pockety.", "Плана ещё нет: загрузите копию в ☰ Резервная копия или впишите чистый доход в ☰ Pockets.", "Bado hakuna mpango: pakia nakala yako kwenye ☰ Nakala rudufu au andika mapato halisi kwenye ☰ Pockets.", "还没有计划：在 ☰ 备份中载入备份，或在 ☰ Pockets 中填写净收入。", "ยังไม่มีแผน: โหลดข้อมูลสำรองที่ ☰ สำรองข้อมูล หรือใส่รายได้สุทธิที่ ☰ Pockets", "لا توجد خطة بعد: حمّل نسختك من ☰ النسخ الاحتياطي أو أدخل صافي دخلك في ☰ Pockets."],
+"Der Name ist zu lang, höchstens {0} Zeichen.": ["The name is too long, {0} characters at most.", "El nombre es demasiado largo, máximo {0} caracteres.", "Le nom est trop long, {0} caractères au maximum.", "Il nome è troppo lungo, massimo {0} caratteri.", "Nazwa jest za długa, najwyżej {0} znaków.", "Название слишком длинное, не больше {0} знаков.", "Jina ni refu mno, herufi {0} tu.", "名称太长，最多 {0} 个字符。", "ชื่อยาวเกินไป ไม่เกิน {0} ตัวอักษร", "الاسم طويل جدًا، {0} حرفًا كحد أقصى."],
+"Diese Kategorie gibt es schon, vielleicht ist sie ausgeblendet.": ["This category already exists, it may be hidden.", "Esta categoría ya existe, quizá esté oculta.", "Cette catégorie existe déjà, elle est peut-être masquée.", "Questa categoria esiste già, forse è nascosta.", "Ta kategoria już istnieje, może jest ukryta.", "Такая категория уже есть, возможно, она скрыта.", "Kundi hili tayari lipo, labda limefichwa.", "该类别已存在，可能已被隐藏。", "มีหมวดหมู่นี้แล้ว อาจถูกซ่อนอยู่", "هذه الفئة موجودة بالفعل، ربما تكون مخفية."],
+"Mehr als {0} Kategorien passen nicht in einen Reiter. Blende zuerst eine aus.": ["More than {0} categories do not fit in one tab. Hide one first.", "Más de {0} categorías no caben en una pestaña. Oculta una primero.", "Plus de {0} catégories ne tiennent pas dans un onglet. Masques-en une d’abord.", "Più di {0} categorie non entrano in una scheda. Prima nascondine una.", "Więcej niż {0} kategorii nie zmieści się w zakładce. Najpierw ukryj jedną.", "Больше {0} категорий не помещается на вкладке. Сначала скройте одну.", "Zaidi ya makundi {0} hayatoshi kwenye kichupo kimoja. Ficha moja kwanza.", "一个标签页放不下超过 {0} 个类别。请先隐藏一个。", "เกิน {0} หมวดจะไม่พอดีในแท็บเดียว ซ่อนหนึ่งหมวดก่อน", "أكثر من {0} فئة لا تتسع في تبويب واحد. أخفِ واحدة أولًا."],
+"Diese Kategorie gehört fest dazu. Blende sie stattdessen aus.": ["This category is built in. Hide it instead.", "Esta categoría es fija. Mejor ocúltala.", "Cette catégorie est intégrée. Masque-la plutôt.", "Questa categoria è fissa. Nascondila invece.", "Ta kategoria jest stała. Możesz ją ukryć.", "Эта категория встроенная. Её можно скрыть.", "Kundi hili ni la kudumu. Lifiche badala yake.", "这是内置类别，可以将其隐藏。", "หมวดนี้เป็นหมวดตายตัว ให้ซ่อนแทน", "هذه فئة ثابتة. أخفها بدلًا من ذلك."],
+"Mit deinen eigenen Pockets sind das mehr als 100 %.": ["With your own Pockets this is more than 100 %.", "Con tus propios Pockets es más del 100 %.", "Avec tes propres Pockets, cela dépasse 100 %.", "Con i tuoi Pocket è più del 100 %.", "Z twoimi własnymi Pocketami to ponad 100 %.", "С вашими Pockets это больше 100 %.", "Pamoja na Pockets zako ni zaidi ya 100 %.", "加上你自己的 Pocket 超过了 100 %。", "เมื่อรวม Pockets ของคุณแล้วเกิน 100 %", "مع Pockets الخاصة بك يتجاوز ذلك 100 %."],
+"Netto fehlt.": ["Net income is missing.", "Falta el neto.", "Le net manque.", "Manca il netto.", "Brakuje netto.", "Не указан чистый доход.", "Mapato halisi hayapo.", "缺少净收入。", "ยังไม่ได้ใส่รายได้สุทธิ", "الصافي مفقود."],
+"Ausgabe": ["Expense", "Gasto", "Dépense", "Spesa", "Wydatek", "Расход", "Tumizi", "支出", "รายจ่าย", "مصروف"],
+"Einnahme": ["Income", "Ingreso", "Revenu", "Entrata", "Przychód", "Доход", "Pato", "收入", "รายได้", "دخل"],
+"Einzahlung": ["Deposit", "Aportación", "Versement", "Versamento", "Wpłata", "Взнос", "Amana", "存入", "เงินฝากเข้า", "إيداع"],
+"Typ": ["Type", "Tipo", "Type", "Tipo", "Typ", "Тип", "Namna", "类型", "ประเภท", "النوع"],
+"Kategorie": ["Category", "Categoría", "Catégorie", "Categoria", "Kategoria", "Категория", "Kundi", "类别", "หมวดหมู่", "الفئة"],
+"Notiz": ["Note", "Nota", "Note", "Nota", "Notatka", "Заметка", "Maelezo", "备注", "หมายเหตุ", "ملاحظة"],
+"{0} Buchung gehört zu dieser Kategorie. Blende sie stattdessen aus.": ["{0} entry belongs to this category. Hide it instead.", "{0} movimiento pertenece a esta categoría. Mejor ocúltala.", "{0} opération appartient à cette catégorie. Masque-la plutôt.", "{0} movimento appartiene a questa categoria. Nascondila invece.", "{0} wpis należy do tej kategorii. Możesz ją ukryć.", "{0} запись относится к этой категории. Её можно скрыть.", "Ingizo {0} ni la kundi hili. Lifiche badala yake.", "有 {0} 笔记录属于该类别，可以将其隐藏。", "มี {0} รายการอยู่ในหมวดนี้ ให้ซ่อนแทน", "قيد واحد يتبع هذه الفئة. أخفها بدلًا من ذلك."],
+"{0} Buchungen gehören zu dieser Kategorie. Blende sie stattdessen aus.": ["{0} entries belong to this category. Hide it instead.", "{0} movimientos pertenecen a esta categoría. Mejor ocúltala.", "{0} opérations appartiennent à cette catégorie. Masque-la plutôt.", "{0} movimenti appartengono a questa categoria. Nascondila invece.", "{0} wpisy należą do tej kategorii. Możesz ją ukryć.|{0} wpisów należy do tej kategorii. Możesz ją ukryć.", "{0} записи относятся к этой категории. Её можно скрыть.|{0} записей относятся к этой категории. Её можно скрыть.", "Maingizo {0} ni ya kundi hili. Lifiche badala yake.", "有 {0} 笔记录属于该类别，可以将其隐藏。", "มี {0} รายการอยู่ในหมวดนี้ ให้ซ่อนแทน", "قيدان يتبعان هذه الفئة. أخفها بدلًا من ذلك.|{0} قيود تتبع هذه الفئة. أخفها بدلًا من ذلك.|{0} قيدًا يتبع هذه الفئة. أخفها بدلًا من ذلك."],
+"Pfeile und Pockets liegen links, nah am linken Daumen.": ["Arrows and pockets are on the left, close to your left thumb.", "Flechas y pockets a la izquierda, cerca del pulgar izquierdo.", "Flèches et pockets à gauche, près du pouce gauche.", "Frecce e pocket a sinistra, vicino al pollice sinistro.", "Strzałki i pockety są po lewej, blisko lewego kciuka.", "Стрелки и Pockets слева, у левого большого пальца.", "Mishale na pockets ziko kushoto, karibu na kidole gumba cha kushoto.", "箭头和 Pockets 在左侧，靠近左手拇指。", "ลูกศรและ Pockets อยู่ด้านซ้าย ใกล้นิ้วโป้งซ้าย", "الأسهم وPockets على اليسار، قرب الإبهام الأيسر."],
+"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": ["Arrows and pockets are on the right, close to your right thumb.", "Flechas y pockets a la derecha, cerca del pulgar derecho.", "Flèches et pockets à droite, près du pouce droit.", "Frecce e pocket a destra, vicino al pollice destro.", "Strzałki i pockety są po prawej, blisko prawego kciuka.", "Стрелки и Pockets справа, у правого большого пальца.", "Mishale na pockets ziko kulia, karibu na kidole gumba cha kulia.", "箭头和 Pockets 在右侧，靠近右手拇指。", "ลูกศรและ Pockets อยู่ด้านขวา ใกล้นิ้วโป้งขวา", "الأسهم وPockets على اليمين، قرب الإبهام الأيمن."]
 };
 
 // ---- languages: the German text is the key, TEXTS comes from tools/i18n/texts.txt ----
@@ -1653,5 +1684,116 @@ function yearPage(y) {
     info: t.months ? N(t.months, '{0} Monat mit Daten', '{0} Monate mit Daten') : T('Keine Daten'),
     facts: [item(T('Einnahmen'), eur(t.inc, 0)), item(T('Ausgaben ohne Sparen'), eur(t.spend, 0), t.inc > 0 && t.spend > t.inc ? 'bad' : ''),
       item(T('Gespart und investiert') + (t.inc ? ' (' + pct(t.saved / t.inc) + ')' : ''), eur(t.saved, 0), 'ok')] };
+}
+
+// ---- categories: own ones, other names, hidden ones ----
+var CAT_ARTS = ['Notwendig', 'Wunsch', 'Kultur', 'Unerwartet'], MAX_SHOWN = 24;   // 24 tiles fit into the booking window
+function customIndex(cat) { for (var i = 0; i < state.customCats.length; i++) { if (state.customCats[i][0] === cat) { return i; } } return -1; }
+// the category that was made together with an own Pocket
+function pocketOfCat(cat) { var list = state.customPockets || [], i; for (i = 0; i < list.length; i++) { if (list[i].cat === cat) { return list[i]; } } return null; }
+// hidden ones too, at the end
+function allNames(g) {
+  var hidden = [], i;
+  for (i = 0; i < CATS.length; i++) { if (groupOf(CATS[i][0]) === g && isHidden(CATS[i][0])) { hidden.push(CATS[i][0]); } }
+  return groupNames(g).concat(hidden.sort(function (a, b) { return T(a).localeCompare(T(b)); }));
+}
+function categoryPockets() { return POCKETS.map(function (p) { return p[0]; }).filter(function (n) { return n !== 'Investieren'; }).reverse(); }
+function categoryForm(cat) {
+  var c = catInfo(cat), own = !c || (customIndex(cat) >= 0 && !pocketOfCat(cat));
+  return { own: own, name: c ? T(cat) : '', pocket: c ? c[1] : 'Alltag', art: c ? Math.max(0, CAT_ARTS.indexOf(c[2])) : 1, shown: !isHidden(cat) };
+}
+function hasArt(pocket) { return pocket === 'Alltag' || pocket === 'Fixkosten'; }
+function sameWord(a, b) { return a.toLowerCase() === b.toLowerCase(); }
+// old = '' for a new one. Built-in categories keep their Pocket.
+function saveCategory(old, name, pocket, art, shown) {
+  var c = old ? catInfo(old) : null, at = old ? customIndex(old) : -1, own = categoryForm(old).own, group, i, linked;
+  name = trimmed(String(name).replace(/[\u200e\u200f]/g, ''));
+  if (!name) { return T('Name fehlt.'); }
+  if (c && name === T(old).replace(/\u200f/g, '')) { name = old; }   // the translated name was not touched
+  if (name !== old) {
+    if (name.length > 18) { return T('Der Name ist zu lang, höchstens {0} Zeichen.', 18); }
+    for (i = 0; i < CATS.length; i++) {
+      if (CATS[i][0] !== old && (sameWord(CATS[i][0], name) || sameWord(T(CATS[i][0]).replace(/\u200f/g, ''), name))) { return T('Diese Kategorie gibt es schon, vielleicht ist sie ausgeblendet.'); }
+    }
+  }
+  if (!own) { pocket = c[1]; }
+  group = pocket === 'Alltag' ? 0 : (pocket === 'Fixkosten' ? 1 : 2);
+  if (shown && (!c || isHidden(old) || groupOf(old) !== group) && groupNames(group).length >= MAX_SHOWN) { return T('Mehr als {0} Kategorien passen nicht in einen Reiter. Blende zuerst eine aus.', MAX_SHOWN); }
+  art = hasArt(pocket) ? CAT_ARTS[art] : 'Sparen';
+  if (!state.hiddenCats) { state.hiddenCats = {}; }
+  if (at >= 0) {
+    linked = pocketOfCat(old);
+    if (linked) { linked.cat = name; }
+    state.customCats[at] = [name, pocket, linked ? 'Sparen' : art];
+    delete state.hiddenCats[old];
+  } else if (name !== old) {   // new, or a built-in one with another name: the original is hidden
+    state.customCats.push([name, pocket, c ? c[2] : art]);
+    if (c) { state.hiddenCats[old] = 1; }
+  }
+  if (c && name !== old) {
+    for (i = 0; i < state.bookings.length; i++) { if (state.bookings[i].cat === old) { state.bookings[i].cat = name; } }
+    for (i = 0; i < state.chips.length; i++) { if (state.chips[i] === old) { state.chips[i] = name; } }
+  }
+  if (shown) { delete state.hiddenCats[name]; } else { state.hiddenCats[name] = 1; }
+  syncCats();
+  return '';
+}
+function deleteCategory(cat) {
+  var i, n = 0;
+  if (!categoryForm(cat).own) { return T('Diese Kategorie gehört fest dazu. Blende sie stattdessen aus.'); }
+  for (i = 0; i < state.bookings.length; i++) { if (state.bookings[i].cat === cat) { n++; } }
+  if (n) { return N(n, '{0} Buchung gehört zu dieser Kategorie. Blende sie stattdessen aus.', '{0} Buchungen gehören zu dieser Kategorie. Blende sie stattdessen aus.'); }
+  state.customCats.splice(customIndex(cat), 1);
+  i = state.chips.indexOf(cat); if (i >= 0) { state.chips.splice(i, 1); }
+  if (state.hiddenCats) { delete state.hiddenCats[cat]; }
+  syncCats();
+  return '';
+}
+
+// ---- planned net income and templates for the Pockets, same numbers as in the HTML app ----
+var PLANS = [null,   // 0 = the own shares stay
+  [{ Fixkosten: 50, Notgroschen: 10, Jahreskosten: 5, Reisen: 7, Investieren: 6 }, { Fixkosten: 0, Notgroschen: 50, Jahreskosten: 0, Reisen: 0, Investieren: 30 }],
+  [{ Fixkosten: 50, Notgroschen: 10, Jahreskosten: 0, Reisen: 0, Investieren: 10 }, { Fixkosten: 0, Notgroschen: 50, Jahreskosten: 0, Reisen: 0, Investieren: 30 }],
+  [{ Fixkosten: 60, Notgroschen: 10, Jahreskosten: 5, Reisen: 0, Investieren: 10 }, { Fixkosten: 0, Notgroschen: 50, Jahreskosten: 0, Reisen: 0, Investieren: 40 }]];
+// shares after choosing a template; own Pockets keep theirs, Alltag is the rest
+function planShares(index, part) {
+  var from = part ? state.extra || {} : state.shares, map = {}, i, n;
+  for (i = 0; i < POCKETS.length; i++) { n = POCKETS[i][0]; map[n] = index && PLANS[index][part].hasOwnProperty(n) ? PLANS[index][part][n] : from[n] || 0; }
+  if (index) { map.Alltag = alltagAfter(map, '', 0); }
+  return map;
+}
+function planText(index) {
+  var map = planShares(index, 0), out = [], i, n;
+  if (map.Alltag < 0) { return T('Mit deinen eigenen Pockets sind das mehr als 100 %.'); }
+  for (i = 0; i < POCKETS.length; i++) { n = POCKETS[i][0]; if (map[n]) { out.push(T(n) + ' ' + percentText(map[n]) + ' %'); } }
+  return out.join(' · ');
+}
+function netText() { return state.income > 0 ? amountText(state.income) : ''; }
+function saveNet(text, index) {
+  var net = parseAmount(text), shares = planShares(index, 0), extra = planShares(index, 1);
+  if (!net) { return T('Netto fehlt.'); }
+  if (shares.Alltag < 0 || extra.Alltag < 0) { return T('Mit deinen eigenen Pockets sind das mehr als 100 %.'); }
+  state.income = net;
+  if (index) { state.shares = shares; state.extra = extra; }
+  return '';
+}
+
+// ---- currency and export ----
+var CURRENCIES = ['€', '$', '£', 'CHF'];
+function currencyIndex() { return Math.max(0, CURRENCIES.indexOf(state.cfg.cur || '€')); }
+function setCurrency(index) { CUR = state.cfg.cur = CURRENCIES[index]; }
+// for Excel and LibreOffice: expenses, income and deposits, sorted by date
+function csvText() {
+  var comma = NUMFMT[LANG][1] === ',', sep = comma ? ';' : ',', rows = [], i, b, ci;
+  function plain(v) { return String(v === null || v === undefined ? '' : v).replace(/[\u200e\u200f]/g, ''); }
+  function quoted(v) { v = plain(v); return v.indexOf(sep) >= 0 || /["\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function number(x) { var t = (Math.round(x * 100) / 100).toFixed(2); return comma ? t.replace('.', ',') : t; }
+  function date(k) { return Math.floor(k / 10000) + '-' + pad(Math.floor(k / 100) % 100) + '-' + pad(k % 100); }
+  for (i = 0; i < state.bookings.length; i++) { b = state.bookings[i]; ci = catInfo(b.cat); rows.push([date(b.d), T('Ausgabe'), T(b.cat), ci ? T(ci[1]) : '', number(b.amt), b.note]); }
+  for (i = 0; i < state.incomes.length; i++) { b = state.incomes[i]; rows.push([date(b.d), T('Einnahme'), T(b.art), '', number(b.amt), b.note]); }
+  for (i = 0; i < (state.deposits || []).length; i++) { b = state.deposits[i]; rows.push([date(b.d), T('Einzahlung'), T(b.asset), T('Investieren'), number(b.amt), b.note]); }
+  rows.sort(function (x, y) { return x[0] < y[0] ? -1 : (x[0] > y[0] ? 1 : 0); });
+  rows.unshift([T('Datum'), T('Typ'), T('Kategorie'), T('Pocket'), T('Betrag'), T('Notiz')]);
+  return '\ufeff' + rows.map(function (r) { return r.map(quoted).join(sep); }).join('\r\n') + '\r\n';
 }
 

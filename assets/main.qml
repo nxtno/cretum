@@ -189,6 +189,14 @@ TabbedPane {
                 pocketForm.start(pocket);
                 pocketSheet.open();
             }
+            onEditCategories: {
+                categoriesPage.start();
+                categoriesSheet.open();
+            }
+            onEditNet: {
+                netPage.start();
+                netSheet.open();
+            }
         }
     }
     Tab {
@@ -527,6 +535,40 @@ TabbedPane {
                 }
             }
             onOpened: pocketForm.focusName()
+        },
+        Sheet {
+            id: categoriesSheet
+            peekEnabled: false
+            onClosed: root.focusContent()
+            content: CategoriesPage {
+                id: categoriesPage
+                onClosed: categoriesSheet.close()
+                onEdit: {
+                    categoryForm.start(category);
+                    categorySheet.open();
+                }
+            }
+        },
+        Sheet {
+            id: categorySheet
+            peekEnabled: false
+            onClosed: categoriesPage.refresh()
+            content: CategoryForm {
+                id: categoryForm
+                onCancelled: categorySheet.close()
+                onChanged: root.change(categorySheet)
+            }
+            onOpened: categoryForm.focusName()
+        },
+        Sheet {
+            id: netSheet
+            peekEnabled: false
+            onClosed: root.focusContent()
+            content: NetPage {
+                id: netPage
+                onCancelled: netSheet.close()
+                onChanged: root.change(netSheet)
+            }
         },
         Sheet {
             id: pinSheet

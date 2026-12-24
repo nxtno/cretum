@@ -9,6 +9,8 @@ NavigationPane {
     property variant detail: null   // the open page of one Pocket
     signal swiped(int step)
     signal edit(string pocket)      // "" = new
+    signal editCategories()
+    signal editNet()
 
     function focusContent() {
         if (!top || top == overview) {   // not while the page of one Pocket is open
@@ -58,6 +60,18 @@ NavigationPane {
                 imageSource: "asset:///images/ic_add.png"
                 ActionBar.placement: ActionBarPlacement.OnBar
                 onTriggered: nav.edit("")
+            },
+            ActionItem {
+                title: Logic.text("Kategorien", device.lang)
+                imageSource: "asset:///images/ic_list.png"
+                ActionBar.placement: ActionBarPlacement.OnBar
+                onTriggered: nav.editCategories()
+            },
+            ActionItem {
+                title: Logic.text("Netto und Plan", device.lang)
+                imageSource: "asset:///images/ic_edit.png"
+                ActionBar.placement: ActionBarPlacement.OnBar
+                onTriggered: nav.editNet()
             }
         ]
 

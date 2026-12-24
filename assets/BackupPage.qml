@@ -19,6 +19,11 @@ Page {
         saveButton.enabled = Logic.state != null;
     }
 
+    function exportCsv() {
+        var name = "kakeibo-export-" + Logic.fileDate() + ".csv";
+        message = storage.save("shared", name, Logic.csvText()) ? Logic.T("Gespeichert: {0}", "documents/Kakeibo-Kompass/" + name) : Logic.text("Speichern ging nicht.", device.lang);
+    }
+
     function ask(path) {
         var text = storage.loadFile(path), count = Logic.backupInfo(text);
         if (count < 0) {
@@ -71,6 +76,11 @@ Page {
                     var ok = storage.save("shared", name, Logic.stateJson());
                     page.message = ok ? Logic.T("Gespeichert: {0}", "documents/Kakeibo-Kompass/" + name) : Logic.text("Speichern ging nicht.", device.lang);
                 }
+            }
+            FlatButton {
+                topMargin: ui.du(2)
+                text: Logic.text("Als CSV für Excel speichern", device.lang)
+                onClicked: page.exportCsv()
             }
             TextLabel {
                 id: result
