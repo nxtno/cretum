@@ -12,6 +12,10 @@ Page {
         list.start("");
     }
 
+    function focusContent() {
+        list.takeFocus();
+    }
+
     function refresh() {
         list.clear();
     }

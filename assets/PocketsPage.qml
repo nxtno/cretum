@@ -14,7 +14,9 @@ NavigationPane {
     signal editNet()
 
     function focusContent() {
-        if (!top || top == overview) {   // not while the page of one Pocket is open
+        if (detail) {
+            detail.focusContent();
+        } else {
             area.takeFocus();
         }
     }
@@ -31,6 +33,7 @@ NavigationPane {
         var page = detailDefinition.createObject();
         page.show(Logic.pocketDetail(name));
         page.edit.connect(edit);
+        page.swiped.connect(swiped);
         detail = page;
         push(page);
     }
@@ -46,6 +49,7 @@ NavigationPane {
         }
     }
 
+    onPushTransitionEnded: focusContent()
     onPopTransitionEnded: {
         detail = null;
         page.destroy();

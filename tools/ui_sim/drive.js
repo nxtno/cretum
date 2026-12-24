@@ -14,7 +14,7 @@ bookPage.save(); ok(bookPage.message.indexOf("Betrag") == 0, "msg " + bookPage.m
 bookPage.amountText = "12,50"; bookPage.pick("Tanken"); bookPage.categories.start("Tanken"); ok(bookPage.categories.group == 0, "group"); bookPage.categories.group = 1; bookPage.categories.tiles.choose("Bahn"); ok(bookPage.category == "Bahn", "picked");
 bookPage.categories.start("Bahn"); ok(bookPage.categories.group == 1, "group of category"); bookPage.pick("Tanken"); bookPage.moveDay(-1); bookPage.moveDay(1); bookPage.save();
 ok(!bookSheet.isOpen && Logic.state.bookings.length == 1, "saved");
-startPage.edit(Logic.state.bookings[0].id); ok(bookPage.amountText == "12,50", "edit"); bookPage.cancelled(); ok(!bookSheet.isOpen, "cancel");
+startPage.edit(Logic.state.bookings[0].id); ok(bookPage.amountText == "12,50" && Application.focused === bookPage.categories, "edit"); bookPage.cancelled(); ok(!bookSheet.isOpen, "cancel");
 pocketsPage.openPocket("Alltag"); ok(pocketsPage.pushed, "pocket"); pocketsPage.openPocket("Investieren");
 startPage.openTask(2); ok(activeTab === waitTab, "wish tab"); startPage.openTask(1); ok(activeTab === sundayTab, "tab");
 sundayPage.startRoutine(); ok(routineSheet.isOpen && routinePage.step == 1, "routine");
@@ -40,16 +40,31 @@ goTo(startPage, Logic.shiftDay(y, -7)); ok(startPage.weeksBack == 1 && startPage
 goTo(bookingsPage, 20260203); ok(bookingsPage.month == 202602, "go to month"); goTo(bookingsPage, y); ok(bookingsPage.month == Logic.thisMonth() && bookingsPage.shownRow == 0, "go to day in list");
 openBooking(0, 0); goTo(bookPage, Logic.shiftDay(y, -3)); ok(bookPage.day == Logic.shiftDay(y, -3), "go to day"); bookPage.cancelled();
 // the page below takes the focus again after every sheet, otherwise keyboard swipes stop working
-var fa = startPage.swipes, had = fa.asked; activeTab = at(0);
+activeTab = at(0); var fa = startPage.swipes, had = fa.asked;
 Application.sceneChanged(root); ok(fa.asked == had + 1, "focus at start"); openBooking(0, 0); bookSheet.close(); ok(fa.asked == had + 2, "focus after booking");
 startPage.dates.choose(); startPage.dates.panel.leave(); ok(fa.asked == had + 3, "focus after date"); startPage.dates.choose(); startPage.dates.panel.pick(y); ok(fa.asked == had + 4, "focus after picking");
 var pa = pocketsPage.content.content, hp = pa.asked; pocketsPage.focusContent(); ok(pa.asked == hp, "no focus behind a Pocket");
 // swipes: one step for each finger movement, none while scrolling
 activeTab = at(0); focusContent(); var area = startPage.swipes;
 function swipe(a, dx, dy) { a.follow(TouchType.Down, 700, 700, 18); a.follow(TouchType.Move, 700 + dx / 2, 700 + dy / 2, 18); a.follow(TouchType.Move, 700 + dx, 700 + dy, 18); a.follow(TouchType.Up, 700 + 2 * dx, 700 + dy, 18); }
-swipe(area, 300, 0); ok(indexOf(activeTab) == 0, "first page"); swipe(area, -300, 40); ok(indexOf(activeTab) == 1, "next page"); swipe(area, 300, 0); ok(indexOf(activeTab) == 0, "back");
+swipe(area, -300, 40); ok(indexOf(activeTab) == 1, "next page"); swipe(area, 300, 0); ok(indexOf(activeTab) == 0, "back");
 swipe(area, -300, 400); swipe(area, -40, 0); ok(indexOf(activeTab) == 0, "scrolling is no swipe");
-for (var t = 0; t < count() + 1; t++) { at(indexOf(activeTab)).content.swiped(1); focusContent(); } ok(indexOf(activeTab) == count() - 1, "last page"); activeTab = at(0);
+// once around without an end: every page and every segment exactly once, on the screen and on the keyboard, the focus always follows
+function areaOf(o) { var i, found; if (!o) { return null; } if (o.followScreen) { return o; } if (o.content && (found = areaOf(o.content))) { return found; } for (i = 0; o.count && i < o.count(); i++) { if ((found = areaOf(o.at(i)))) { return found; } } return null; }
+function screen(a, type, x) { a.touch({ touchType: type, windowX: x, windowY: 700 }); }
+function keys(a, type, x) { a.eventHandlers[0].touch({ touchType: type, screenX: x, screenY: 100 }); }
+function move(by, dx) { var a = areaOf(activeTab.content.top || activeTab.content); by(a, TouchType.Down, 700); by(a, TouchType.Move, 700 + dx); by(a, TouchType.Up, 700 + dx); }
+function place() { return indexOf(activeTab) + "/" + (activeTab.content.parts ? activeTab.content.parts.selectedIndex : 0); }
+function focused() { var a = areaOf(activeTab.content.top || activeTab.content); return Application.focused === a || (activeTab.content === bookingsPage && Application.focused === a.at(1)); }
+var places = [], j, t; for (t = 0; t < count(); t++) { for (j = 0; j < (at(t).content.parts ? at(t).content.parts.count() : 1); j++) { places.push(t + "/" + j); } } ok(places.length > count() + 5, "segments counted " + places.length);
+function around(by, dx, name) {
+    var from = places.indexOf(place()), n = places.length, want;
+    for (t = 1; t <= n; t++) { move(by, dx); want = places[(from + (dx < 0 ? t : n - t)) % n]; ok(place() == want, name + ": " + place() + " instead of " + want); ok(focused(), name + ": focus on " + want); }
+}
+activeTab = at(0); around(screen, -400, "screen forward"); around(screen, 400, "screen backward"); around(keys, -200, "keyboard forward"); around(keys, 200, "keyboard backward");
+pocketsPage.openPocket("Alltag"); activeTab = at(1); focusContent(); ok(focused() && Application.focused !== pa, "focus on the page of a Pocket"); around(keys, -200, "with an open Pocket"); pocketsPage.pop(); ok(Application.focused === pa, "focus back on the Pockets"); activeTab = at(0);
+goalsPage.segment = 1; ok(Application.focused === areaOf(goalsPage), "focus after a tap on a segment"); sidebarState = SidebarState.VisibleFull; Application.focused = null; sidebarState = SidebarState.Hidden; ok(Application.focused === area, "focus after the menu"); goalsPage.segment = 0;
+bookingsPage.setFilter(Logic.makeFilter("gibtesnicht", "", 0, 0, 0)); bookingsPage.focusContent(); ok(Application.focused === areaOf(bookingsPage), "an empty list leaves the focus to the page"); bookingsPage.setFilter(Logic.makeFilter("", "", 0, 0, 0)); activeTab = at(0);
 // subscriptions, their dates may lie in the future
 abosPage.edit(0); ok(aboSheet.isOpen, "abo"); aboPage.save(); ok(aboPage.message == "Name fehlt.", "abo name"); aboPage.nameText = "Test"; aboPage.amountText = "9,99"; aboPage.interval = 3; aboPage.setCancel(Logic.moveDay(y, 20)); aboPage.setCancel(0); aboPage.save();
 ok(!aboSheet.isOpen && Logic.state.abos.length == 1 && Logic.state.abos[0].every == 12, "abo saved"); abosPage.edit(Logic.state.abos[0].id); ok(aboPage.amountText == "9,99", "abo edit"); aboPage.finish(Logic.deleteAbo(aboPage.aboId)); ok(Logic.state.abos.length == 0, "abo deleted");
@@ -97,10 +112,10 @@ Application.thumbnail(); leftAt -= 61000; Application.fullscreen(); ok(locked &&
 settingsPage.asleepOn = false; Application.asleep(); ok(leftAt == 0, "display does not count"); Application.awake(); settingsPage.asleepOn = true; settingsPage.afterIndex = 3; Application.thumbnail(); leftAt -= 1e9; Application.fullscreen(); ok(!locked, "only at the start");
 start(); ok(locked, "start"); Application.sceneChanged(root); lockScreen.attempt("2468"); settingsPage.afterIndex = 0; Application.thumbnail(); ok(locked, "at once"); Application.fullscreen(); ok(locked, "stays locked"); lockScreen.attempt("2468"); ok(!locked, "open"); Logic.removePin(); store();
 // categories, planned net income, currency, export
-pocketsPage.editCategories(); ok(categoriesSheet.isOpen, "categories"); categoriesPage.edit(""); ok(categorySheet.isOpen && categoryForm.own && categoryForm.shown, "new category");
+pocketsPage.editCategories(); ok(categoriesSheet.isOpen && Application.focused === categoriesPage.picker, "categories"); categoriesPage.edit(""); ok(categorySheet.isOpen && categoryForm.own && categoryForm.shown, "new category");
 categoryForm.save(); ok(categoryForm.message != "", "name missing"); categoryForm.nameText = "Haustier"; categoryForm.choose("Reisen"); categoryForm.save(); ok(!categorySheet.isOpen && Logic.catInfo("Haustier")[1] == "Reisen", "saved");
 categoriesPage.picker.group = 0; categoriesPage.picker.tiles.choose("Kino"); ok(categorySheet.isOpen && !categoryForm.own && categoryForm.category == "Kino", "built-in"); categoryForm.shown = false; categoryForm.save(); ok(Logic.isHidden("Kino"), "hidden"); ok(categoriesPage.picker.category == "", "choice cleared");
-openBooking(0, 0); ok(Logic.groupNames(0).indexOf("Kino") < 0, "not when booking"); bookSheet.close(); categoriesPage.edit("Kino"); ok(!categoryForm.shown, "is hidden"); categoryForm.shown = true; categoryForm.save(); categoriesPage.edit("Haustier"); categoryForm.finish(Logic.deleteCategory("Haustier")); ok(!Logic.catInfo("Haustier"), "deleted"); categoriesSheet.close();
+openBooking(0, 0); ok(Logic.groupNames(0).indexOf("Kino") < 0, "not when booking"); bookSheet.close(); categoriesPage.edit("Kino"); ok(!categoryForm.shown, "is hidden"); categoryForm.shown = true; categoryForm.save(); categoriesPage.edit("Haustier"); categoryForm.finish(Logic.deleteCategory("Haustier")); ok(Application.focused === categoriesPage.picker, "focus on the categories"); ok(!Logic.catInfo("Haustier"), "deleted"); categoriesSheet.close();
 var before = Logic.stateJson(); pocketsPage.editNet(); ok(netSheet.isOpen && netPage.plan == 0, "net"); netPage.netText = ""; netPage.save(); ok(netSheet.isOpen && netPage.message != "", "net missing"); netPage.netText = "2000"; netPage.plan = 1; netPage.save(); ok(!netSheet.isOpen && Logic.state.income == 2000 && Logic.state.shares.Fixkosten == 50, "template"); Logic.loadState(before); store();
 pocketsPage.editNet(); netPage.netText = "2000"; netPage.currencyIndex = 3; netPage.save(); ok(Logic.CUR == "CHF" && Logic.eur(1) == "1,00 CHF", "currency"); netPage.start(); ok(netPage.currencyIndex == 3, "currency kept"); Logic.loadState(before); store(); ok(Logic.CUR == "€", "euro"); backupPage.exportCsv(); ok(/csv/.test(backupPage.message), backupPage.message);
 // date panel: pulled in from the right edge, follows the finger, months up and down
@@ -112,7 +127,7 @@ dp.follow(D, 1000, 700); dp.follow(M, 1080, 700); ok(dp.offset == 80, "moves alo
 area.followScreen(D, 1435, 700); area.followScreen(M, 1310, 700); area.followScreen(U, 1310, 700); ok(!dp.isOpen, "short pull"); area.followScreen(D, 1435, 700); area.followScreen(M, 1300, 700); area.followScreen(TouchType.Cancel, 0, 0); ok(dp.isOpen, "touch taken away"); dp.leave();
 area.followScreen(D, 700, 700); area.followScreen(M, 400, 700); area.followScreen(U, 400, 700); ok(indexOf(activeTab) == 1 && !dp.isOpen, "still a tab swipe"); activeTab = at(0);
 startPage.menu(); ok(sidebarState == SidebarState.VisibleFull, "menu"); var sb = startPage.content.at(2); sb.book(); ok(bookSheet.isOpen, "book from the bar"); bookSheet.close(); sb.cornerTapped(); ok(dp.isOpen, "date from the bar"); dp.leave(); ok(Math.abs(startPage.monthProgress - Logic.overview().progress) < 0.001 && startPage.monthProgress > 0, "month in the title line"); ok(sb.canBook && !bookingsPage.content.at(1).canBook, "plus only on the overview");
-var cp = bookPage.categories; cp.start("Tanken"); swipe(cp, -300, 0); ok(cp.group == 1, "next group"); swipe(cp, -300, 0); swipe(cp, -300, 0); ok(cp.group == 2, "last group");
+var cp = bookPage.categories; cp.start("Tanken"); swipe(cp, -300, 0); ok(cp.group == 1, "next group"); swipe(cp, -300, 0); swipe(cp, -300, 0); ok(cp.group == 0, "around without an end"); swipe(cp, 300, 0); ok(cp.group == 2 && Application.focused === cp, "last group");
 // keyboard: shorter way, and a scrolling page may take the touch away
 var ca = cp; cp.group = 0; had = ca.asked; ca.follow(D, 700, 100, 10); ca.follow(M, 570, 150, 10); ca.follow(U, 500, 150, 10); ok(cp.group == 1 && ca.asked == had + 1, "keyboard swipe");
 ca.follow(D, 700, 100, 10); ca.follow(M, 625, 110, 10); ca.follow(TouchType.Cancel, 0, 0, 10); ok(cp.group == 2, "touch taken away in a swipe"); ca.follow(D, 700, 100, 10); ca.follow(M, 730, 200, 10); ca.follow(TouchType.Cancel, 0, 0, 10); ca.follow(D, 700, 100, 10); ca.follow(U, 702, 100, 10); ok(cp.group == 2, "scrolling and tapping change nothing");
@@ -127,10 +142,10 @@ wealthPage.segment = 3; wealthPage.openWay(); ok(waySheet.isOpen && wayPage.step
 wayPage.show(2); ok(wayPage.step == 2 && wayPage.why.indexOf("Kredit") == 0, "plan of a step " + wayPage.why); wayPage.closed(); ok(!waySheet.isOpen, "way closed");
 wealthPage.showMonth(Logic.addMonths(Logic.thisMonth(), -1)); ok(wealthPage.month == Logic.addMonths(Logic.thisMonth(), -1), "month of the columns"); wealthPage.showMonth(Logic.thisMonth());
 goalsPage.editTrip(Logic.state.trips[Logic.state.trips.length - 1].id); ok(tripPage.since == Logic.shiftDay(y, -90), "saving since"); tripPage.setSince(Logic.shiftDay(y, 5)); ok(tripPage.since == y, "not in the future"); tripPage.cancelled(); activeTab = was;
-return "OK";
 // speed: a change only fills the page in view, the others when they are opened
 activeTab = at(0); visit(); store(); ok(!startPage.stale && yearPage.stale && goalsPage.stale, "others wait"); activeTab = at(5); ok(!goalsPage.stale && yearPage.stale, "filled when opened"); activeTab = at(0); ok(Logic.calc() !== Logic.calc(), "nothing held");
 // no space left: the change is taken back, a second try does not book twice
 var before = Logic.state.bookings.length; storage.fill(true); openBooking(0, 0); bookPage.amountText = "3"; bookPage.pick("Kino"); bookPage.save(); ok(bookSheet.isOpen && Logic.state.bookings.length == before, "taken back");
 storage.fill(false); bookPage.save(); ok(!bookSheet.isOpen && Logic.state.bookings.length == before + 1, "booked once"); Logic.deleteBooking(Logic.state.bookings[before].id); store();
 ok(startPage.burnChart.filled, "line chart"); Logic.state.income = 0; Logic.state.incomes = []; store(); ok(!startPage.burnChart.filled && !startPage.burnChart.visible, "no chart without a plan");
+return "OK";

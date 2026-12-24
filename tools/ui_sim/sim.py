@@ -14,15 +14,15 @@ base = '''property var ui: ({du: function(x){return x*12}})
  signal touch(var event); property real translationX; property int touchPropagationMode; property bool visible: true; property bool enabled: true; property real opacity: 1; property var textStyle_color; property var parentC: null
  property XTs textStyle: XTs {}
  property XIn input: XIn {}
- property int asked: 0; function requestFocus() { asked++ }'''
+ property int asked: 0; function requestFocus() { asked++; Application.focused = this }'''
 kids = '''default property list<QtObject> kids; property var arr: []
  function add(c) { if (!c) throw "null"; arr.push(c) } function removeAll() { arr = [] }
  function count() { return kids.length + arr.length } function at(i) { return i < kids.length ? kids[i] : arr[i - kids.length] }'''
 T = {
  'Container': kids, 'ScrollView': 'default property var content; property int scrollRole; function scrollToPoint(x,y,a) { if (a===undefined) throw "enum" }',
  'Page': 'default property var content; property var titleBar; property int actionBarVisibility', 'Tab': 'default property var content; property string title; property var imageSource',
- 'NavigationPane': 'default property var content; property var pushed: null; property var top: content; signal popTransitionEnded(var page); function push(p) { if (!p) throw "null"; pushed = p; top = p } function pop() { var p = pushed; pushed = null; top = content; popTransitionEnded(p) }',
- 'TabbedPane': 'default property list<QtObject> tabs; property bool showTabsOnActionBar; property int sidebarState; property var activeTab: tabs[0]; signal activePaneTransitionEnded(var p); function count() { return tabs.length } function at(i) { return tabs[i] } function indexOf(t) { for (var i = 0; i < tabs.length; i++) if (tabs[i] === t) return i; return -1 }',
+ 'NavigationPane': 'default property var content; property var pushed: null; property var top: content; signal popTransitionEnded(var page); signal pushTransitionEnded(var page); function push(p) { if (!p) throw "null"; pushed = p; top = p; pushTransitionEnded(p) } function pop() { var p = pushed; pushed = null; top = content; popTransitionEnded(p) }',
+ 'TabbedPane': 'default property list<QtObject> tabs; property bool showTabsOnActionBar; property int sidebarState; property var activeTab: tabs[0]; signal activePaneTransitionEnded(var p); onActiveTabChanged: activePaneTransitionEnded(activeTab); function count() { return tabs.length } function at(i) { return tabs[i] } function indexOf(t) { for (var i = 0; i < tabs.length; i++) if (tabs[i] === t) return i; return -1 }',
  'FreeFormTitleBarKindProperties': 'default property var content', 'TouchKeyboardHandler': '',
  'TitleBar': 'property int kind; property var kindProperties; property string title; property var dismissAction; property var acceptAction', 'ActionItem': 'property string title; property var imageSource; signal triggered()',
  'Label': 'property string text; property bool multiline', 'Button': 'property string text; property var color; signal clicked()',
@@ -39,7 +39,7 @@ T = {
  'ListItemComponent': 'default property Component content', 'StandardListItem': 'property string title; property string description; property string status',
  'SystemDialog': 'property string title; property string body; property int shown: 0; property SystemXB confirmButton: SystemXB {} property SystemXB cancelButton: SystemXB {} property SystemXB customButton: SystemXB {} signal finished(int value); function show() { shown++ }',
  'SceneCover': 'property var content', 'ToggleButton': 'property bool checked: false',
- 'SegmentedControl': 'default property list<QtObject> options; property int selectedIndex: 0', 'Option': 'property string text', 'SystemToast': 'property string body; function show() { console.log("TOAST " + body) }',
+ 'SegmentedControl': 'default property list<QtObject> options; property int selectedIndex: 0; function count() { return options.length }', 'Option': 'property string text', 'SystemToast': 'property string body; function show() { console.log("TOAST " + body) }',
  'FilePicker': 'property string title; property int type; property int mode; property var filter; property var directories; signal fileSelected(var selectedFiles); function open() {}',
 }
 mod = {'bb/cascades': [], 'bb/system': [], 'bb/cascades/pickers': []}
@@ -53,7 +53,7 @@ for e in 'FontSize FontWeight TextFieldInputMode VisualStyle HorizontalAlignment
     b = re.search(r'name: "bb::(?:cascades|system|cascades::pickers)::%s"(.*?)\n    }' % e, q, re.S).group(1)
     put(e, 'enum T { ' + ', '.join(sorted(set(re.findall(r'"(\w+)": -?\d+', b)))) + ' }')
 put('Color', 'function create(s, g, b, a) { if (a !== undefined) return "rgba(" + s * 255 + "," + g * 255 + "," + b * 255 + "," + a + ")"; if (!/^#[0-9A-F]{6}$/i.test(s)) throw "color " + s; return s }', True)
-put('Application', 'property var cover; function setCover(c) { if (!c) throw "null"; cover = c } signal awake(); property int style: -1; property var themeSupport: ({setVisualStyle: function(s) { if (s === undefined) throw "enum"; style = s }}); property int minimized: 0; function minimize() { minimized++ } signal thumbnail(); signal asleep(); signal fullscreen(); signal sceneChanged(var scene)', True)
+put('Application', 'property var focused; property var cover; function setCover(c) { if (!c) throw "null"; cover = c } signal awake(); property int style: -1; property var themeSupport: ({setVisualStyle: function(s) { if (s === undefined) throw "enum"; style = s }}); property int minimized: 0; function minimize() { minimized++ } signal thumbnail(); signal asleep(); signal fullscreen(); signal sceneChanged(var scene)', True)
 for m, l in mod.items(): open(f'{OUT}/{m}/qmldir', 'w').write('module ' + m.replace('/', '.') + '\n' + '\n'.join(l) + '\n')
 for f in os.listdir(APP):
     if f.endswith(('.qml', '.js')):

@@ -6,6 +6,7 @@ Page {
     id: page
     property bool stale: true   // see refresh() in main.qml
     property alias segment: segments.selectedIndex
+    property alias parts: segments    // see moveTab() in main.qml
     signal swiped(int step)
     signal editFund()
     signal editTrip(int tripId)    // 0 = new
@@ -64,6 +65,7 @@ Page {
         SegmentedControl {
             id: segments
             horizontalAlignment: HorizontalAlignment.Fill
+            onSelectedIndexChanged: page.focusContent()
             Option { text: Logic.text("Notgroschen", device.lang) }
             Option { text: Logic.text("Reisen", device.lang) }
             Option { text: Logic.text("Schulden", device.lang) }

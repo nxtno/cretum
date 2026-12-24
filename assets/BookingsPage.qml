@@ -14,7 +14,11 @@ Page {
     signal search()
 
     function focusContent() {
-        list.requestFocus();
+        if (rows.size() > 0) {
+            list.requestFocus();
+        } else {
+            area.takeFocus();   // an empty list cannot keep it
+        }
     }
 
     function refresh() {
@@ -72,6 +76,7 @@ Page {
             bottomPadding: ui.du(12)    // height of the bar
             layout: DockLayout {}       // keeps the content as high as the free space
             SwipeArea {
+                id: area
                 verticalAlignment: VerticalAlignment.Fill
                 onSwiped: page.swiped(step)
                 edge: true
@@ -105,7 +110,10 @@ Page {
                         Button {
                             text: Logic.text("Entfernen", device.lang)
                             preferredWidth: ui.du(24)
-                            onClicked: page.setFilter(Logic.makeFilter("", "", 0, page.filter.period, 0))
+                            onClicked: {
+                                page.setFilter(Logic.makeFilter("", "", 0, page.filter.period, 0));
+                                page.focusContent();   // this button is gone now
+                            }
                         }
                     }
                 }

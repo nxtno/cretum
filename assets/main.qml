@@ -116,12 +116,20 @@ TabbedPane {
         return ok;
     }
 
-    // Swipe to the page beside the current one, without going around at the ends.
+    // The one way for all swipes: through the segments of a page ("parts"), then to the page beside it,
+    // around without an end. A page opens on its first segment, or backwards on its last one.
     function moveTab(step) {
-        var i = indexOf(activeTab) + step;
-        if (i >= 0 && i < count()) {
-            activeTab = at(i);
+        var parts = activeTab.content.parts, next;
+        if (parts && parts.selectedIndex + step >= 0 && parts.selectedIndex + step < parts.count()) {
+            parts.selectedIndex += step;
+            return;
         }
+        next = at((indexOf(activeTab) + step + count()) % count());
+        parts = next.content.parts;
+        if (parts) {
+            parts.selectedIndex = step > 0 ? 0 : parts.count() - 1;
+        }
+        activeTab = next;
     }
 
     // Keyboard swipes need a focused page. The focus is gone after every sheet.
@@ -206,6 +214,11 @@ TabbedPane {
 
     onActiveTabChanged: showTab()
     onActivePaneTransitionEnded: focusContent()
+    onSidebarStateChanged: {
+        if (sidebarState == SidebarState.Hidden) {
+            focusContent();   // the menu was closed without another page
+        }
+    }
 
     Tab {
         title: Logic.text("Übersicht", device.lang)
@@ -589,6 +602,7 @@ TabbedPane {
         Sheet {
             id: categoriesSheet
             peekEnabled: false
+            onOpened: categoriesPage.focusContent()
             onClosed: root.focusContent()
             content: CategoriesPage {
                 id: categoriesPage
@@ -602,7 +616,10 @@ TabbedPane {
         Sheet {
             id: categorySheet
             peekEnabled: false
-            onClosed: categoriesPage.refresh()
+            onClosed: {
+                categoriesPage.refresh();
+                categoriesPage.focusContent();
+            }
             content: CategoryForm {
                 id: categoryForm
                 onCancelled: categorySheet.close()

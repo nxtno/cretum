@@ -12,13 +12,19 @@ Container {
     property alias backAllowed: back.enabled
     signal moved(int step)       // -1 = earlier, 1 = later
     signal picked(int day)
-    signal closed()              // the date panel is gone, the page below can take the focus again
+    signal closed()              // date panel gone or arrow used, the page can take the focus again
 
     function show(title, info, nextAllowed, day) {
         titleLabel.text = title;
         infoLabel.text = info;
         next.enabled = nextAllowed;
         current = day;
+    }
+
+    // An arrow that was used for the last time is switched off and takes the focus with it.
+    function arrow(by) {
+        moved(by);
+        closed();
     }
 
     function choose() {
@@ -82,13 +88,13 @@ Container {
             id: back
             text: device.rtl ? ">" : "<"
             preferredWidth: ui.du(Logic.tile(12))
-            onClicked: stepper.moved(-1)
+            onClicked: stepper.arrow(-1)
         }
         Button {
             id: next
             text: device.rtl ? "<" : ">"
             preferredWidth: ui.du(Logic.tile(12))
-            onClicked: stepper.moved(1)
+            onClicked: stepper.arrow(1)
         }
     }
 
