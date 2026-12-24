@@ -41,6 +41,7 @@ TabbedPane {
         pocketsPage.refresh();
         sundayPage.refresh();
         bookingsPage.refresh();
+        abosPage.refresh();
         backupPage.refresh();
         settingsPage.refresh();
     }
@@ -164,6 +165,18 @@ TabbedPane {
         }
     }
     Tab {
+        title: "Abos"
+        imageSource: "asset:///images/ic_abos.png"
+        AbosPage {
+            id: abosPage
+            onSwiped: root.moveTab(step)
+            onEdit: {
+                aboPage.start(aboId);
+                aboSheet.open();
+            }
+        }
+    }
+    Tab {
         title: "Sicherung"
         imageSource: "asset:///images/ic_backup.png"
         BackupPage {
@@ -241,6 +254,17 @@ TabbedPane {
                 onCancelled: monthSheet.close()
                 onChanged: root.change(monthSheet)
             }
+        },
+        Sheet {
+            id: aboSheet
+            peekEnabled: false
+            onClosed: root.focusContent()
+            content: AboPage {
+                id: aboPage
+                onCancelled: aboSheet.close()
+                onChanged: root.change(aboSheet)
+            }
+            onOpened: aboPage.focusName()
         },
         Sheet {
             id: pinSheet

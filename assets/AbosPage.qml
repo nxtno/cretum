@@ -1,0 +1,55 @@
+import bb.cascades 1.3
+import "logic.js" as Logic
+
+// All subscriptions, the next debit first.
+Page {
+    id: page
+    signal swiped(int step)
+    signal edit(int aboId)    // 0 = new
+
+    function focusContent() {
+        area.takeFocus();
+    }
+
+    function refresh() {
+        var a = Logic.abos();
+        facts.fill(a.facts);
+        rows.fill(a.rows);
+        empty.visible = a.rows.length == 0;
+    }
+
+    titleBar: TitleBar { title: "Abos" }
+
+    actions: [
+        ActionItem {
+            title: "Neues Abo"
+            imageSource: "asset:///images/ic_add.png"
+            ActionBar.placement: ActionBarPlacement.OnBar
+            onTriggered: page.edit(0)
+        }
+    ]
+
+    ScrollView {
+        SwipeArea {
+            id: area
+            onSwiped: page.swiped(step)
+            leftPadding: ui.du(3)
+            rightPadding: ui.du(3)
+            bottomPadding: ui.du(3)
+
+            RowList { id: facts }
+            SectionTitle { title: "Nach Fälligkeit" }
+            Label {
+                id: empty
+                multiline: true
+                text: "Noch keine Abos. Mit „Neues Abo“ legst du das erste an."
+                textStyle.fontSize: FontSize.Medium
+                textStyle.color: Color.create(Logic.COLORS.muted)
+            }
+            RowList {
+                id: rows
+                onTapped: page.edit(key)
+            }
+        }
+    }
+}

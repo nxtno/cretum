@@ -8,6 +8,7 @@ Container {
     id: stepper
     property int current: 0      // day key shown first in the date panel
     property variant panel: null // made when it is needed for the first time, so the app starts fast
+    property bool future: false
     signal moved(int step)       // -1 = earlier, 1 = later
     signal picked(int day)
     signal closed()              // the date panel is gone, the page below can take the focus again
@@ -27,6 +28,7 @@ Container {
     function makePanel() {
         if (!panel) {
             panel = panelDefinition.createObject(stepper);
+            panel.future = future;
         }
     }
 

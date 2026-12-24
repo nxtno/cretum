@@ -25,6 +25,7 @@ var BUILTIN_N = CATS.length;
   var POCKETS = [['Fixkosten', 'Fix'], ['Notgroschen', 'Sparen'], ['Jahreskosten', 'Ruecklage'], ['Reisen', 'Ruecklage'], ['Investieren', 'Sparen'], ['Alltag', 'Variabel']];
   var ASSET_DEFAULT = [['Notgroschen', 'Tagesgeld/Pocket'], ['Reise-Pocket', 'Tagesgeld/Pocket'], ['ETF Welt', 'ETF'], ['ETF 2', 'ETF'], ['Aktien', 'Aktie'], ['Krypto', 'Krypto'], ['Altersvorsorge', 'Altersvorsorge'], ['Sonstiges', 'Sonstiges']];
   var CFG_DEFAULT = { waitDays: 5, waitLimit: 50, ngMonths: 3, rendite: 5, entnahme: 4, jahresManual: 0 };
+  var INTERVALS = [[1, 'monatlich'], [3, 'vierteljährlich'], [6, 'halbjährlich'], [12, 'jährlich']];
   function today0() {
     var d;
     if (window.KK_TODAY) { var p = window.KK_TODAY.split('-'); d = new Date(+p[0], +p[1] - 1, +p[2]); } else { d = new Date(); }
@@ -279,6 +280,7 @@ var BUILTIN_N = CATS.length;
     return r;
   }
   function pinHash(p) { var h = 2166136261, t = 'kakeibo:' + p, i; for (i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = (h * 16777619) >>> 0; } return h.toString(16); }
+  function intervalName(n) { for (var i = 0; i < INTERVALS.length; i++) { if (INTERVALS[i][0] === n) { return INTERVALS[i][1]; } } return n + ' Monate'; }
 
 // ---- native part (tools/native.js), works on the same state as the HTML app ----
 function loadState(text) {
@@ -299,6 +301,7 @@ function fileDate() { var t = today0(); return t.getFullYear() + '-' + pad(t.get
 function todayKey() { return dkey(today0()); }
 function thisMonth() { return ymOf(todayKey()); }
 function shiftDay(k, n) { var d = kdate(k); d.setDate(d.getDate() + n); return Math.min(dkey(d), todayKey()); }
+function moveDay(k, n) { var d = kdate(k); d.setDate(d.getDate() + n); return dkey(d); }   // also into the future
 function dayLabel(k) {
   var t = todayKey(), y = shiftDay(t, -1);
   return (k === t ? 'Heute, ' : (k === y ? 'Gestern, ' : '')) + dshort(k) + (ymOf(k) === ymOf(t) ? '' : kdate(k).getFullYear());
@@ -319,13 +322,13 @@ function item(title, value, cls, more) {
 }
 
 // month for DatePanel.qml: 6 weeks from Monday, key 0 = place outside the month
-function monthGrid(ym) {
+function monthGrid(ym, future) {
   var y = Math.floor(ym / 100), m = ym % 100 - 1, lead = (new Date(y, m, 1).getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate(), t = todayKey(), out = [], i, d, k;
   for (i = 0; i < 42; i++) {
     d = i - lead + 1; k = d > 0 && d <= n ? ym * 100 + d : 0;
-    out.push({ key: k, text: k ? String(d) : '', open: k > 0 && k <= t, today: k === t });
+    out.push({ key: k, text: k ? String(d) : '', open: k > 0 && (future || k <= t), today: k === t });
   }
-  return { title: ymName(ym), later: ym < ymOf(t), days: out };
+  return { title: ymName(ym), later: !!future || ym < ymOf(t), days: out };
 }
 function dayRows(k) {
   var out = [], s = sorted(), i;
@@ -596,4 +599,37 @@ function importState(text) {
   if (ok && pin) { state.cfg.pinH = pin; }
   return ok;
 }
+
+// ---- subscriptions: they count for "Verfügbar", the debit itself is booked like any other expense ----
+function findAbo(id) { for (var i = 0; i < state.abos.length; i++) { if (state.abos[i].id === id) { return state.abos[i]; } } return null; }
+function abos() {
+  var c = calc(), t = c.t, list = [], rows = [], facts, i, a, days, late;
+  for (i = 0; i < state.abos.length; i++) { list.push([state.abos[i], aboNext(state.abos[i], t)]); }
+  list.sort(function (x, y) { return x[1] - y[1]; });
+  for (i = 0; i < list.length; i++) {
+    a = list[i][0]; days = Math.round((list[i][1] - t) / DAY);
+    late = a.cancel && a.cancel >= dkey(t) && Math.round((kdate(a.cancel) - t) / DAY) <= 30;
+    rows.push(item(a.name, eur(a.amt), late ? 'warn' : '', { key: a.id,
+      detail: intervalName(a.every) + ' · ' + dshort(dkey(list[i][1])) + (days === 0 ? ' (heute)' : days === 1 ? ' (morgen)' : ' (in ' + days + ' Tagen)') + (a.cancel ? ' · kündbar bis ' + dfull(a.cancel) : '') }));
+  }
+  facts = [item('Pro Monat', eur(c.abosMonth)), item('Diesen Monat noch fällig', eur(c.abosOpen)), item('In den nächsten 7 Tagen', eur(c.abosWeek))];
+  if (c.cancelSoon) { facts.push(item('Kündigungsfrist in 30 Tagen', c.cancelSoon + 'x', 'warn')); }
+  return { facts: facts, rows: rows };
+}
+function aboForm(id) {
+  var a = id ? findAbo(id) : null, i, n = 0;
+  for (i = 0; a && i < INTERVALS.length; i++) { if (INTERVALS[i][0] === a.every) { n = i; } }
+  return { id: a ? id : 0, name: a ? a.name : '', amount: a ? amountText(a.amt) : '', interval: n, first: a ? a.first : todayKey(), cancel: a && a.cancel ? a.cancel : 0 };
+}
+function trimmed(text) { return String(text).replace(/^\s+|\s+$/g, '').replace(/\s+/g, ' '); }
+function saveAbo(id, name, amtText, interval, first, cancel) {
+  var a = id ? findAbo(id) : null, amt = parseAmount(amtText);
+  name = trimmed(name);
+  if (!name) { return 'Name fehlt.'; }
+  if (!amt) { return 'Betrag fehlt, z. B. 12,50.'; }
+  if (!a) { a = { id: nextId() }; state.abos.push(a); }
+  a.name = name; a.amt = amt; a.every = INTERVALS[interval][0]; a.first = first; a.cancel = cancel;
+  return '';
+}
+function deleteAbo(id) { var a = findAbo(id); if (a) { state.abos.splice(state.abos.indexOf(a), 1); } return ''; }
 

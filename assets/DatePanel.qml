@@ -7,6 +7,7 @@ Dialog {
     id: dialog
     property int month: 0
     property int chosen: 0
+    property bool future: false       // days after today can be picked too
     property real panelWidth: ui.du(58)
     property real screenWidth: ui.du(120)
     property real offset: 0           // 0 = open, panelWidth = outside the screen
@@ -34,7 +35,7 @@ Dialog {
     }
 
     function fill() {
-        var m = Logic.monthGrid(month), i, j, week, cell, d;
+        var m = Logic.monthGrid(month, future), i, j, week, cell, d;
         monthLabel.text = m.title;
         later.active = m.later;
         for (i = 0; i < 6; i++) {
@@ -53,7 +54,7 @@ Dialog {
 
     function turn(step) {
         var m = Logic.addMonths(month, step);
-        if (m <= Logic.thisMonth()) {
+        if (future || m <= Logic.thisMonth()) {
             month = m;
             fill();
         }

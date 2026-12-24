@@ -70,6 +70,12 @@ var W = L.state.wishes; L.state.wishes = [{ name: 'Lampe', price: 80, d: 2026120
 var G = L.monthGrid(202701); assert.strictEqual(G.days.length, 42); assert.strictEqual(G.days[3].key, 0); assert.strictEqual(G.days[4].key, 20270101); assert.ok(G.days[16].today && G.days[16].open && !G.days[17].open);
 assert.strictEqual(G.days[34].key, 20270131); assert.strictEqual(G.days[35].key, 0); assert.strictEqual(G.later, false); assert.strictEqual(L.monthGrid(202612).later, true);
 G = L.monthGrid(202608); assert.strictEqual(G.days[5].text, '1'); assert.strictEqual(G.days[35].text, '31'); assert.strictEqual(L.monthGrid(202802).days[29].text, '29');
+assert.ok(L.monthGrid(202701, true).days[34].open && L.monthGrid(202701, true).later); assert.strictEqual(L.moveDay(20270131, 1), 20270201);
+// subscriptions
+var an = L.state.abos.length; assert.ok(L.saveAbo(0, ' ', '5', 0, 20270101, 0)); assert.ok(L.saveAbo(0, 'A', '', 0, 20270101, 0)); assert.strictEqual(L.state.abos.length, an);
+assert.strictEqual(L.saveAbo(0, ' Musik  Test ', '30', 1, 20261115, 20270120), ''); same('abo'); var ab = L.state.abos[an]; assert.strictEqual(ab.name, 'Musik Test'); assert.strictEqual(ab.every, 3);
+var AR = L.abos().rows.filter(function (r) { return r.key === ab.id; })[0]; assert.ok(/vierteljährlich · Mo 15.02. \(in 33 Tagen\) · kündbar bis 20.01.2027/.test(AR.detail), AR.detail); assert.strictEqual(L.abos().facts.length, 4);
+assert.strictEqual(L.aboForm(ab.id).interval, 1); L.saveAbo(ab.id, 'Musik', '10', 3, 20270201, 0); same('abo changed'); assert.strictEqual(L.state.abos.length, an + 1); L.deleteAbo(ab.id); assert.strictEqual(L.state.abos.length, an); same('abo deleted');
 // month close
 L.closeMonth(202701, '100', 'gut'); assert.ok(L.monthView(202701).closed); assert.strictEqual(L.state.months[202701].snap.ok, true);
 assert.ok(/wieder öffnen/.test(L.saveBooking(0, '5', 'Kino', '', 20270113)));

@@ -42,6 +42,9 @@ function swipe(a, dx, dy) { a.follow(TouchType.Down, 700, 700, 18); a.follow(Tou
 swipe(area, 300, 0); ok(indexOf(activeTab) == 0, "first page"); swipe(area, -300, 40); ok(indexOf(activeTab) == 1, "next page"); swipe(area, 300, 0); ok(indexOf(activeTab) == 0, "back");
 swipe(area, -300, 400); swipe(area, -40, 0); ok(indexOf(activeTab) == 0, "scrolling is no swipe");
 for (var t = 0; t < 9; t++) { at(indexOf(activeTab)).content.swiped(1); focusContent(); } ok(indexOf(activeTab) == count() - 1, "last page"); activeTab = at(0);
+// subscriptions, their dates may lie in the future
+abosPage.edit(0); ok(aboSheet.isOpen, "abo"); aboPage.save(); ok(aboPage.message == "Name fehlt.", "abo name"); aboPage.nameText = "Test"; aboPage.amountText = "9,99"; aboPage.interval = 3; aboPage.setCancel(Logic.moveDay(y, 20)); aboPage.setCancel(0); aboPage.save();
+ok(!aboSheet.isOpen && Logic.state.abos.length == 1 && Logic.state.abos[0].every == 12, "abo saved"); abosPage.edit(Logic.state.abos[0].id); ok(aboPage.amountText == "9,99", "abo edit"); aboPage.finish(Logic.deleteAbo(aboPage.aboId)); ok(Logic.state.abos.length == 0, "abo deleted");
 // PIN: locks at every minimize, shows no amounts, keeps what was open
 lock(); ok(!lockSheet.isOpen, "no lock without PIN"); settingsPage.choosePin(); pinPage.first = "12"; pinPage.second = "12"; pinPage.save(); ok(pinSheet.isOpen && pinPage.message != "", "short PIN");
 pinPage.first = "2468"; pinPage.save(); ok(pinSheet.isOpen, "PINs differ"); pinPage.second = "2468"; pinPage.save(); ok(!pinSheet.isOpen && Logic.hasPin() && !locked, "PIN set");
