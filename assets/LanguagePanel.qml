@@ -52,7 +52,7 @@ SidePanel {
         }
     }
 
-    Container {
+    body: Container {
         id: lines
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Center

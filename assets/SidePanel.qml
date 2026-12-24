@@ -5,7 +5,7 @@ import "logic.js" as Logic
 // It follows the finger, a swipe to the right or a tap beside it closes it. Same on the keyboard.
 Dialog {
     id: dialog
-    default property alias body: panel.controls
+    property Container body           // what the panel shows
     property real panelWidth: ui.du(58)
     property real offset: 0           // 0 = open, panelWidth = outside the screen
     property bool pulled: false       // the finger pulls the panel in from the edge
@@ -107,8 +107,10 @@ Dialog {
         close();
     }
 
-    // it would lie above the PIN lock
-    onCreationCompleted: Application.thumbnail.connect(hide)
+    onCreationCompleted: {
+        panel.add(body);
+        Application.thumbnail.connect(hide);   // it would lie above the PIN lock
+    }
 
     onOpened: {
         area.requestFocus();   // keyboard swipes

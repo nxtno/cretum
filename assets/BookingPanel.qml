@@ -42,62 +42,67 @@ SidePanel {
         }
     }
 
-    Container {
+    body: Container {
         horizontalAlignment: HorizontalAlignment.Fill
-        verticalAlignment: VerticalAlignment.Top
-        topPadding: ui.du(4)
+        verticalAlignment: VerticalAlignment.Fill
+        layout: DockLayout {}
         Container {
             horizontalAlignment: HorizontalAlignment.Fill
-            leftPadding: ui.du(1.5)
-            rightPadding: ui.du(1.5)
-            bottomPadding: ui.du(3)
-            TextLabel {
-                id: category
-                bottomMargin: 0
-                textStyle.fontSize: FontSize.Medium
-                textStyle.color: Color.create("#FFFFFF")
+            verticalAlignment: VerticalAlignment.Top
+            topPadding: ui.du(4)
+            Container {
+                horizontalAlignment: HorizontalAlignment.Fill
+                leftPadding: ui.du(1.5)
+                rightPadding: ui.du(1.5)
+                bottomPadding: ui.du(3)
+                TextLabel {
+                    id: category
+                    bottomMargin: 0
+                    textStyle.fontSize: FontSize.Medium
+                    textStyle.color: Color.create("#FFFFFF")
+                }
+                TextLabel {
+                    id: amount
+                    topMargin: 0
+                    bottomMargin: ui.du(1)
+                    textStyle.fontSize: FontSize.XXLarge
+                    textStyle.fontWeight: FontWeight.W300
+                    textStyle.color: Color.create("#FFFFFF")
+                }
+                TextLabel {
+                    id: date
+                    textStyle.fontSize: FontSize.Small
+                    textStyle.color: Color.create(Logic.color("onPanel", device.dark))
+                }
+                TextLabel {
+                    id: note
+                    visible: text != ""
+                    multiline: true
+                    textStyle.fontSize: FontSize.Small
+                    textStyle.color: Color.create(Logic.color("onPanel", device.dark))
+                }
+                TextLabel {
+                    id: hint
+                    visible: text != ""
+                    multiline: true
+                    topMargin: ui.du(2)
+                    textStyle.fontSize: FontSize.Medium
+                    textStyle.color: Color.create(Logic.color("bad", true))    // the panel is always dark
+                }
             }
-            TextLabel {
-                id: amount
-                topMargin: 0
-                bottomMargin: ui.du(1)
-                textStyle.fontSize: FontSize.XXLarge
-                textStyle.fontWeight: FontWeight.W300
-                textStyle.color: Color.create("#FFFFFF")
-            }
-            TextLabel {
-                id: date
-                textStyle.fontSize: FontSize.Small
-                textStyle.color: Color.create(Logic.color("onPanel", device.dark))
-            }
-            TextLabel {
-                id: note
-                visible: text != ""
-                multiline: true
-                textStyle.fontSize: FontSize.Small
-                textStyle.color: Color.create(Logic.color("onPanel", device.dark))
-            }
-            TextLabel {
-                id: hint
-                visible: text != ""
-                multiline: true
-                topMargin: ui.du(2)
-                textStyle.fontSize: FontSize.Medium
-                textStyle.color: Color.create(Logic.color("bad", true))    // the panel is always dark
+            PanelAction {
+                horizontalAlignment: device.rtl ? HorizontalAlignment.Right : HorizontalAlignment.Left
+                image: "asset:///images/ic_edit.png"
+                text: Logic.text("Ändern", device.lang)
+                onTapped: dialog.change()
             }
         }
         PanelAction {
-            horizontalAlignment: device.rtl ? HorizontalAlignment.Right : HorizontalAlignment.Left
-            image: "asset:///images/ic_edit.png"
-            text: Logic.text("Ändern", device.lang)
-            onTapped: dialog.change()
+            horizontalAlignment: HorizontalAlignment.Right
+            verticalAlignment: VerticalAlignment.Bottom
+            image: "asset:///images/ic_delete.png"
+            text: Logic.text("Löschen", device.lang)
+            onTapped: dialog.remove()
         }
-    }
-    PanelAction {
-        horizontalAlignment: HorizontalAlignment.Right
-        verticalAlignment: VerticalAlignment.Bottom
-        image: "asset:///images/ic_delete.png"
-        text: Logic.text("Löschen", device.lang)
-        onTapped: dialog.remove()
     }
 }

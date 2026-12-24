@@ -63,7 +63,7 @@ SidePanel {
 
     onTurned: turn(step)
 
-    Container {
+    body: Container {
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Center
 
