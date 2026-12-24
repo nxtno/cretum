@@ -7,6 +7,7 @@ TabbedPane {
     showTabsOnActionBar: false
     property bool locked: false    // the data is hidden until the PIN is right
     property bool asking: false    // the lock is open
+    property bool dark: false
 
     // Reads the saved data. A damaged file is kept under another name, never overwritten.
     function start() {
@@ -15,13 +16,23 @@ TabbedPane {
             storage.save("private", "kakeibo-defekt.json", text);
         }
         locked = Logic.hasPin();
+        darken(locked);
         refresh();
+    }
+
+    // System controls and number pad are dark on the PIN page only. Changing the style is slow, so never twice.
+    function darken(on) {
+        if (on != dark) {
+            dark = on;
+            Application.themeSupport.setVisualStyle(on ? VisualStyle.Dark : VisualStyle.Bright);
+        }
     }
 
     // Nothing is shown before the PIN is right. What was open stays open below the lock.
     function lock() {
         if (Logic.hasPin()) {
             locked = true;
+            darken(true);
             refresh();
             if (!asking) {
                 asking = true;
@@ -303,6 +314,7 @@ TabbedPane {
                 onUnlocked: {
                     root.locked = false;
                     root.asking = false;
+                    root.darken(false);
                     root.refresh();
                     lockSheet.close();
                 }
