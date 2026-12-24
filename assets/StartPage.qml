@@ -10,6 +10,7 @@ Page {
     signal openSunday()
     signal swiped(int step)
     property alias dates: stepper
+    property alias vorsatzText: vorsatz.text
     property alias dayHeading: dayTitle.title
 
     function focusContent() {
@@ -29,6 +30,7 @@ Page {
         progress.value = o.progress;
         dayCount.text = o.dayCount;
         planHint.visible = !o.hasPlan;
+        vorsatz.text = o.vorsatz ? "Vorsatz: " + o.vorsatz : "";
         showWeek();
         hintList.fill(o.hint);
     }
@@ -64,7 +66,7 @@ Page {
         showWeek();
     }
 
-    // like the calendar: page on the left, week number in the corner
+    // like the calendar: page and resolution on the left, week number in the corner
     titleBar: TitleBar {
         kind: TitleBarKind.FreeForm
         kindProperties: FreeFormTitleBarKindProperties {
@@ -74,10 +76,21 @@ Page {
                 horizontalAlignment: HorizontalAlignment.Fill
                 verticalAlignment: VerticalAlignment.Fill
                 layout: DockLayout {}
-                Label {
-                    text: "Übersicht"
+                Container {
                     verticalAlignment: VerticalAlignment.Center
-                    textStyle.fontSize: FontSize.XLarge
+                    rightPadding: ui.du(12)    // free space for the week number
+                    Label {
+                        text: "Übersicht"
+                        bottomMargin: 0
+                        textStyle.fontSize: FontSize.XLarge
+                    }
+                    Label {
+                        id: vorsatz
+                        visible: text != ""
+                        topMargin: 0
+                        textStyle.fontSize: FontSize.Small
+                        textStyle.color: Color.create(Logic.COLORS.muted)
+                    }
                 }
                 Label {
                     id: weekNumber

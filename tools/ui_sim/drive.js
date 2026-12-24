@@ -18,7 +18,7 @@ routinePage.editIncome(Logic.state.incomes[0].id); ok(incomePage.incomeId > 0, "
 routinePage.next(); routinePage.balanceText = "x"; routinePage.next(); ok(routinePage.step == 3, "bad balance stays"); routinePage.balanceText = "500"; routinePage.next(); ok(routinePage.step == 4 && Logic.state.balance.amt == 500, "4");
 routinePage.next(); ok(routinePage.goalText == "320", "goal " + routinePage.goalText);
 routinePage.goalText = "300"; routinePage.show(4); routinePage.next(); ok(routinePage.goalText == "300", "goal kept");
-routinePage.vorsatzText = "Test"; routinePage.next(); ok(!routineSheet.isOpen, "done"); ok(Logic.sunday().done, "done2");
+routinePage.vorsatzText = "Test"; routinePage.next(); ok(!routineSheet.isOpen, "done"); ok(Logic.sunday().done, "done2"); ok(startPage.vorsatzText == "Vorsatz: Test", "resolution in the header");
 sundayPage.openMonth(Logic.thisMonth()); ok(monthSheet.isOpen && !monthPage.closed, "month");
 Logic.closeMonth(monthPage.month, monthPage.goalText, "gut"); monthPage.changed(); ok(!monthSheet.isOpen, "closed");
 sundayPage.openMonth(Logic.thisMonth()); ok(monthPage.closed, "is closed"); monthPage.cancelled();

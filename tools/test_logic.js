@@ -64,7 +64,9 @@ assert.strictEqual(L.stepWeek().pillars.length, 4); assert.strictEqual(L.stepQue
 L.finishRoutine('250', ' weniger Lieferdienst ', 'x.json');
 assert.deepStrictEqual(JSON.parse(JSON.stringify(L.state.weeks[20270104])), { done: 1, at: 20270113, vorsatz: 'weniger Lieferdienst' });
 assert.strictEqual(L.sunday().done, true); assert.strictEqual(L.state.months[202701].goal, 250); assert.strictEqual(L.serie(), 1);
-assert.strictEqual(L.overview().hint[0].title, 'Vorsatz der Woche');
+assert.strictEqual(L.overview().vorsatz, 'weniger Lieferdienst');
+L.window.KK_TODAY = '2027-01-17'; assert.strictEqual(L.overview().hint[0].title, 'Sonntags-Routine offen'); assert.strictEqual(L.overview().vorsatz, 'weniger Lieferdienst'); L.window.KK_TODAY = '2027-01-13';
+var W = L.state.wishes; L.state.wishes = [{ name: 'Lampe', price: 80, d: 20261201, status: '' }]; assert.ok(/^Warteliste/.test(L.overview().hint[0].title)); assert.strictEqual(L.overview().vorsatz, 'weniger Lieferdienst'); L.state.wishes = W;
 // month close
 L.closeMonth(202701, '100', 'gut'); assert.ok(L.monthView(202701).closed); assert.strictEqual(L.state.months[202701].snap.ok, true);
 assert.ok(/wieder öffnen/.test(L.saveBooking(0, '5', 'Kino', '', 20270113)));

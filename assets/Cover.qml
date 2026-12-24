@@ -17,9 +17,8 @@ SceneCover {
         dot.textStyle.color = Color.create(Logic.ringColor(Logic.ampelClass(o.ampel)));
         ampel.text = o.ampel;
         // an open task in ochre, otherwise the resolution for this week in grey
-        var task = o.hint.length ? o.hint[0] : null, isOpen = task && task.color == Logic.COLORS.warn;
-        open.text = task ? (isOpen ? task.title : task.detail) : "";
-        open.textStyle.color = Color.create(isOpen ? Logic.COLORS.warn : Logic.COLORS.muted);
+        open.text = o.hint.length ? o.hint[0].title : o.vorsatz;
+        open.textStyle.color = Color.create(o.hint.length ? Logic.COLORS.warn : Logic.COLORS.muted);
     }
 
     // point sizes: the frame ignores the font size chosen on the phone

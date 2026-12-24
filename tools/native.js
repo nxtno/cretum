@@ -42,12 +42,17 @@ function dayRows(k) {
   for (i = 0; i < s.length; i++) { if (s[i].d === k) { out.push(item(s[i].cat, eur(s[i].amt), '', { key: s[i].id, detail: s[i].note || '' })); } }
   return out;
 }
+// resolution that applies now: the one from the latest routine; it stays until the next routine is done
+function currentVorsatz() {
+  var k = routineWeek().key;
+  return (weekDone(k) ? state.weeks[k].vorsatz : lastVorsatz(k)) || '';
+}
 function overview() {
   var c = calc();
   return { month: ymName(thisMonth()), ampel: c.ampel, hasPlan: c.basis > 0, dayFree: eur(c.dayFree), dayBad: c.dayFree < 0,
     weekFree: eur(c.weekFree, 0), monthRest: eur(c.aRest, 0), progress: c.monthDone,
     dayCount: 'Tag ' + c.day + ' von ' + c.daysInMonth + ' · noch ' + (c.daysInMonth - c.day) + ' Tage',
-    account: c.hasBal ? eur(c.verf, 0) : 'Kontostand fehlt', hint: hint(c) };
+    account: c.hasBal ? eur(c.verf, 0) : 'Kontostand fehlt', vorsatz: currentVorsatz(), hint: hint(c) };
 }
 
 // the week strip of the overview, back = how many weeks ago; amounts are Alltag only, like the daily budget
@@ -139,7 +144,6 @@ function hint(c) {
   if (!weekDone(w.key)) { return [item('Sonntags-Routine offen', '>', 'warn', { key: 1, detail: 'Woche ' + weekLabel(w) })]; }
   if (n) { return [item('Warteliste: ' + n + ' zu entscheiden', '', 'warn')]; }
   if (mc) { return [item('Monatsabschluss offen', '>', 'warn', { key: 1, detail: ymName(mc) })]; }
-  if (state.weeks[w.key].vorsatz) { return [item('Vorsatz der Woche', '', '', { detail: state.weeks[w.key].vorsatz })]; }
   return [];
 }
 
@@ -184,7 +188,7 @@ function pocketDetail(n) {
 
 // ---- Sunday routine ----
 function sunday() {
-  var w = routineWeek(), done = weekDone(w.key), n = serie(), wk = state.weeks[w.key], v = done ? wk.vorsatz : lastVorsatz(w.key), mc = monthToClose();
+  var w = routineWeek(), done = weekDone(w.key), n = serie(), wk = state.weeks[w.key], v = currentVorsatz(), mc = monthToClose();
   var strip = [], months = [], k, i, d, sn, b = state.lastBackup;
   for (i = 11; i >= 0; i--) { d = new Date(w.mon.getFullYear(), w.mon.getMonth(), w.mon.getDate() - 7 * i); strip.push(weekDone(dkey(d))); }
   for (k in state.months) { if (state.months.hasOwnProperty(k) && state.months[k].closed) { months.push(+k); } }
