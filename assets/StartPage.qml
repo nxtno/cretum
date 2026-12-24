@@ -66,7 +66,7 @@ Page {
         showWeek();
     }
 
-    // like the calendar: page and resolution on the left, week number in the corner
+    // like the calendar: page on the left, resolution in the middle, week number in the corner
     titleBar: TitleBar {
         kind: TitleBarKind.FreeForm
         kindProperties: FreeFormTitleBarKindProperties {
@@ -76,18 +76,20 @@ Page {
                 horizontalAlignment: HorizontalAlignment.Fill
                 verticalAlignment: VerticalAlignment.Fill
                 layout: DockLayout {}
-                Container {
+                Label {
+                    text: "Übersicht"
                     verticalAlignment: VerticalAlignment.Center
-                    rightPadding: ui.du(12)    // free space for the week number
-                    Label {
-                        text: "Übersicht"
-                        bottomMargin: 0
-                        textStyle.fontSize: FontSize.XLarge
-                    }
+                    textStyle.fontSize: FontSize.XLarge
+                }
+                Container {   // same space on both sides, so the text is in the middle of the screen
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    verticalAlignment: VerticalAlignment.Center
+                    leftPadding: ui.du(20)
+                    rightPadding: ui.du(20)
                     Label {
                         id: vorsatz
                         visible: text != ""
-                        topMargin: 0
+                        horizontalAlignment: HorizontalAlignment.Center
                         textStyle.fontSize: FontSize.Small
                         textStyle.color: Color.create(Logic.COLORS.muted)
                     }
