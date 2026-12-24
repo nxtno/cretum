@@ -1,6 +1,6 @@
 # Architektur von Kakeibo
 
-Stand: Version 1.1.0. So ist der Code aufgebaut, für alle, die mitlesen oder etwas ändern wollen.
+Stand: Version 1.1.1. So ist der Code aufgebaut, für alle, die mitlesen oder etwas ändern wollen.
 
 ## 1. Das Wichtigste zuerst
 
@@ -213,6 +213,7 @@ Tipp darauf       öffnet Seite Sonntag
 test_logic.js      Rechnung und Regeln
 test_overview.js   Übersicht und Wochen,
                    ein zweites Mal gerechnet
+test_pages.js      ebenso alle anderen Seiten
 test_languages.js  alle Texte, Sprachen
 ui_sim/sim.py      bedient alle Seiten
                    am PC

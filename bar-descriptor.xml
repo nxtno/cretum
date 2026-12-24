@@ -2,7 +2,7 @@
 <qnx xmlns="http://www.qnx.com/schemas/application/1.0">
     <id>de.kakeibo.nativ</id>
     <name>Kakeibo</name>
-    <versionNumber>1.1.0</versionNumber>
+    <versionNumber>1.1.1</versionNumber>
     <buildId>1</buildId>
     <description>Made by nxtno. Offline household book after the Kakeibo method: Pockets, a Sunday routine and no tracking.</description>
     <author>Kakeibo contributors</author>

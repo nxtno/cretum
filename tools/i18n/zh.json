@@ -713,5 +713,6 @@
 "Sie kommt auch, wenn die App geschlossen ist. Ist die Routine schon fertig, bleibt es still.": "应用关闭时也会收到。如果已完成周日例行整理，则不会提醒。",
 "Testnachricht senden": "发送测试消息",
 "Gesendet. Schau in den Hub.": "已发送。请查看 Hub。",
-"Der Hub hat die Nachricht nicht angenommen.": "Hub 未接受该消息。"
+"Der Hub hat die Nachricht nicht angenommen.": "Hub 未接受该消息。",
+"{0} entnommen": "已取出 {0}"
 }

@@ -1,4 +1,4 @@
-# Kakeibo 1.1.0
+# Kakeibo 1.1.1
 
 An offline household book for BlackBerry 10, after the Japanese Kakeibo method. Native, no account, no tracking, no internet permission. This is the first public release. *Made by nxtno.*
 
@@ -23,8 +23,8 @@ An offline household book for BlackBerry 10, after the Japanese Kakeibo method. 
 
 **Files**
 
-- `kakeibo-1.1.0.bar`: the app
-- `kakeibo-1.1.0-source.zip`: the source, MIT license
+- `kakeibo-1.1.1.bar`: the app
+- `kakeibo-1.1.1-source.zip`: the source, MIT license
 - `SHA256SUMS`: checksums of both
 
 **Please test on the device**
@@ -49,7 +49,7 @@ Please report what you find together with your phone model and system version. *
 
 ---
 
-# Kakeibo 1.1.0 (Deutsch)
+# Kakeibo 1.1.1 (Deutsch)
 
 Ein Haushaltsbuch für BlackBerry 10 nach der japanischen Kakeibo-Methode, ganz ohne Internet. Nativ, ohne Konto, ohne Tracking, ohne Berechtigung für das Internet. Das ist die erste öffentliche Version. *Made by nxtno.*
 
@@ -74,8 +74,8 @@ Ein Haushaltsbuch für BlackBerry 10 nach der japanischen Kakeibo-Methode, ganz 
 
 **Dateien**
 
-- `kakeibo-1.1.0.bar`: die App
-- `kakeibo-1.1.0-source.zip`: der Quelltext, MIT-Lizenz
+- `kakeibo-1.1.1.bar`: die App
+- `kakeibo-1.1.1-source.zip`: der Quelltext, MIT-Lizenz
 - `SHA256SUMS`: Prüfsummen von beiden
 
 ## Bitte auf dem Gerät testen

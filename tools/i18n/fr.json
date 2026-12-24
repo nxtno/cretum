@@ -713,5 +713,6 @@
 "Sie kommt auch, wenn die App geschlossen ist. Ist die Routine schon fertig, bleibt es still.": "Il arrive aussi quand l’app est fermée. Si la routine est déjà faite, rien ne s’affiche.",
 "Testnachricht senden": "Envoyer un message test",
 "Gesendet. Schau in den Hub.": "Envoyé. Regarde dans le Hub.",
-"Der Hub hat die Nachricht nicht angenommen.": "Le Hub n’a pas accepté le message."
+"Der Hub hat die Nachricht nicht angenommen.": "Le Hub n’a pas accepté le message.",
+"{0} entnommen": "{0} retirés"
 }

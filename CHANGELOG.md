@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.1
+
+All calculations were checked again. `tools/test_pages.js` counts the other pages a second time on 500 made-up households.
+
+- **Pockets:** ring and percentage now follow the amounts below them. Before, a Pocket showed 100 % and "done" although money had been taken out again. The status now says how much was taken out, and the money is not asked for a second time.
+- "100 %" only appears when the goal is exactly reached, 99.6 % is no longer rounded up.
+- Spending in fixed costs or everyday without any share in the plan is red now, not 0 % and green.
+- **Year:** taking money out of annual costs, travel or an own Pocket no longer lowers the spending of the year. Months with deposits only count as months with data.
+- **Wealth:** the average savings rate was up to three times too high if no income was booked.
+- **Goals:** a bonus no longer makes the emergency fund look faster in all later months.
+- **Subscriptions:** a debit on the 29th to 31st falls on the last day of a shorter month, not into the next month.
+- The change to winter time no longer shifts the waiting time of wishes and the 7 and 30 day limits of subscriptions.
+- **Sunday routine:** a day with money put aside and taken out again is no longer "empty".
+- **Search:** entries with an unknown category appear under everyday, where they are counted.
+
 ## 1.1.0
 
 - **Sunday reminder:** a message in the BlackBerry Hub every Sunday, also when the app is closed. Switch it on or off and choose the time under Settings, Sunday reminder. It is on at 18:00 at first, and it stays quiet if the routine is already done. A tap on it opens the Sunday page.

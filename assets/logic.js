@@ -1075,7 +1075,8 @@ var TEXTS = {
 "Sie kommt auch, wenn die App geschlossen ist. Ist die Routine schon fertig, bleibt es still.": ["It also arrives when the app is closed. If the routine is already done, it stays quiet.", "También llega con la app cerrada. Si la rutina ya está hecha, no suena nada.", "Il arrive aussi quand l’app est fermée. Si la routine est déjà faite, rien ne s’affiche.", "Arriva anche con l’app chiusa. Se la routine è già fatta, resta in silenzio.", "Przychodzi także, gdy aplikacja jest zamknięta. Jeśli rutyna jest już zrobiona, jest cisza.", "Приходит и при закрытом приложении. Если обзор уже сделан, сообщения не будет.", "Unafika hata programu ikiwa imefungwa. Utaratibu ukiwa umekamilika, hakuna ujumbe.", "应用关闭时也会收到。如果已完成周日例行整理，则不会提醒。", "ส่งถึงแม้ปิดแอปอยู่ ถ้าทำกิจวัตรเสร็จแล้วจะไม่มีการเตือน", "تصل أيضًا عندما يكون التطبيق مغلقًا. إذا أُنجز الروتين فلن تصل رسالة."],
 "Testnachricht senden": ["Send a test message", "Enviar mensaje de prueba", "Envoyer un message test", "Invia messaggio di prova", "Wyślij wiadomość testową", "Отправить тестовое сообщение", "Tuma ujumbe wa majaribio", "发送测试消息", "ส่งข้อความทดสอบ", "إرسال رسالة تجريبية"],
 "Gesendet. Schau in den Hub.": ["Sent. Have a look at the Hub.", "Enviado. Mira en el Hub.", "Envoyé. Regarde dans le Hub.", "Inviato. Guarda nell’Hub.", "Wysłano. Zajrzyj do Huba.", "Отправлено. Загляни в Hub.", "Umetumwa. Angalia kwenye Hub.", "已发送。请查看 Hub。", "ส่งแล้ว ดูใน Hub ได้เลย", "تم الإرسال. انظر في Hub."],
-"Der Hub hat die Nachricht nicht angenommen.": ["The Hub did not accept the message.", "El Hub no ha aceptado el mensaje.", "Le Hub n’a pas accepté le message.", "L’Hub non ha accettato il messaggio.", "Hub nie przyjął wiadomości.", "Hub не принял сообщение.", "Hub haikukubali ujumbe.", "Hub 未接受该消息。", "Hub ไม่รับข้อความ", "لم يقبل Hub الرسالة."]
+"Der Hub hat die Nachricht nicht angenommen.": ["The Hub did not accept the message.", "El Hub no ha aceptado el mensaje.", "Le Hub n’a pas accepté le message.", "L’Hub non ha accettato il messaggio.", "Hub nie przyjął wiadomości.", "Hub не принял сообщение.", "Hub haikukubali ujumbe.", "Hub 未接受该消息。", "Hub ไม่รับข้อความ", "لم يقبل Hub الرسالة."],
+"{0} entnommen": ["{0} taken out", "{0} retirados", "{0} retirés", "{0} prelevati", "wypłacono {0}", "снято {0}", "{0} zimetolewa", "已取出 {0}", "ถอนแล้ว {0}", "سُحب {0}"]
 };
 
 // ---- languages: the German text is the key, TEXTS comes from tools/i18n/texts.txt ----
@@ -1376,7 +1377,7 @@ function makeFilter(words, pocket, amount, period, order) { return { words: trim
 function filterPockets() { return ['Alle'].concat(POCKETS.map(function (p) { return p[0]; }).filter(function (n) { return n !== 'Investieren'; })); }   // money for Investieren is a deposit, not a booking
 function fits(b, f, words) {
   var ci = catInfo(b.cat), text, i;
-  if (f.pocket && (!ci || ci[1] !== f.pocket)) { return false; }
+  if (f.pocket && (ci ? ci[1] : 'Alltag') !== f.pocket) { return false; }
   if (f.amount && (Math.abs(b.amt) < AMOUNT_FROM[f.amount] || Math.abs(b.amt) >= AMOUNT_TO[f.amount])) { return false; }
   text = (b.cat + ' ' + T(b.cat) + ' ' + (b.note || '') + ' ' + b.amt.toFixed(2) + ' ' + amountText(b.amt) + ' ' + dshort(b.d)).toLowerCase();
   for (i = 0; i < words.length; i++) { if (text.indexOf(words[i]) < 0) { return false; } }
@@ -1423,9 +1424,19 @@ function hint(c) {
 }
 
 // ---- Pockets ----
+// "100 %" only stands for exactly reached: 99.6 is 99, 100.4 is 101
+function exactPercent(x) {
+  var n = Math.round(x * 100);
+  return x < 0.99999 ? Math.min(99, n) : (x > 1.00001 ? Math.max(101, n) : 100);
+}
+function progressText(x) { return pct(exactPercent(x) / 100); }
+// Ring, percentage and amounts all show the same: what is in the Pocket after everything that was taken out.
+// Money that was saved and then taken out has not to be saved again, so the status names it instead of "open".
 function pocketItem(n, c) {
-  var r = c.soll[n] ? Math.max(0, (c.put || c.ist)[n] / c.soll[n]) : 0, s = c.st[n];
-  return { name: n, ratio: r, percent: Math.round(r * 100) + ' %', color: COLORS[stClass(s)], ring: ringColor(stClass(s)), status: T(stLabel(s)),
+  var plan = c.soll[n], r = plan ? Math.max(0, c.ist[n] / plan) : (c.st[n] === 'ROT' ? 1 : 0), s = c.st[n], out = c.put ? c.put[n] - c.ist[n] : 0;
+  var taken = s === 'ERLEDIGT' && out > 0.004 && c.ist[n] < plan - 0.004;
+  return { name: n, ratio: r, percent: plan || Math.abs(c.ist[n]) < 0.005 ? exactPercent(r) + ' %' : '–', color: COLORS[taken ? 'muted' : stClass(s)], ring: ringColor(stClass(s)),
+    status: taken ? T('{0} entnommen', eur(out, 0)) : T(stLabel(s)),
     mark: n === 'Alltag' ? c.day / c.daysInMonth : 0, amounts: eur(c.ist[n], 0) + ' / ' + eur(c.soll[n], 0) };
 }
 function pockets() {
@@ -1502,7 +1513,7 @@ function stepReceipts() {
   var w = routineWeek(), ws = weekStats(w), rows = [], empty = 0, i, d, k;
   for (i = 0; i < 7; i++) {
     d = new Date(w.mon.getFullYear(), w.mon.getMonth(), w.mon.getDate() + i); k = dkey(d);
-    if (ws.days[k]) { rows.push(item(dshort(k), eur(ws.days[k]), '', { key: k })); }
+    if (dayHasBookings(k)) { rows.push(item(dshort(k), eur(ws.days[k] || 0), '', { key: k })); }
     else if (state.noSpend[k]) { rows.push(item(dshort(k), T('nichts ausgegeben'), 'ok', { key: k })); }
     else { rows.push(item(dshort(k), T('leer'), 'warn', { key: k })); empty++; }
   }
@@ -1510,8 +1521,8 @@ function stepReceipts() {
 }
 // marks every empty day of the routine week as "nothing spent"
 function fillNoSpend() {
-  var r = stepReceipts().rows, i, ws = weekStats(routineWeek());
-  for (i = 0; i < r.length; i++) { if (!ws.days[r[i].key]) { state.noSpend[r[i].key] = 1; } }
+  var r = stepReceipts().rows, i;
+  for (i = 0; i < r.length; i++) { if (!dayHasBookings(r[i].key)) { state.noSpend[r[i].key] = 1; } }
 }
 function toggleNoSpend(k) { if (state.noSpend[k]) { delete state.noSpend[k]; } else { state.noSpend[k] = 1; } }
 function dayHasBookings(k) { for (var i = 0; i < state.bookings.length; i++) { if (state.bookings[i].d === k) { return true; } } return false; }
@@ -1887,7 +1898,7 @@ function tripBars(x, rate) {
     r.color = COLORS[late ? 'bad' : 'ok'];
     if (!full) { r.detail += ' · ' + (late ? T('hinter dem Plan') : T('im Plan')); }
   }
-  r.money = item(T('Geld'), pct(money), late ? 'bad' : '', { ratio: money });
+  r.money = item(T('Geld'), progressText(money), late ? 'bad' : '', { ratio: money });
   return r;
 }
 // what is left of all debts, down to zero, in at most 13 columns
@@ -1899,6 +1910,8 @@ function debtStairs(w) {
   }
   return out;
 }
+// what the emergency fund gets every month; a bonus of this month does not come again
+function fundRate() { return Math.round(calc().basis * (state.shares.Notgroschen || 0) / 100); }
 function goals() {
   var w = wealth(), t = today0(), full = w.ngStatus === 'VOLL', trips = [], debts = [], sum = 0, cum = 0, slow = false, i, x, r, list, gone, info;
   for (i = 0; i < state.trips.length; i++) { r = tripRate(state.trips[i]); sum += r; trips.push(tripBars(state.trips[i], r)); }
@@ -1922,7 +1935,7 @@ function goals() {
   return { trips: trips, debts: debts, tripSum: sum > 0 ? [item(T('Zusammen pro Monat'), eur(sum, 0))] : [], stairs: w.rateSum > 0 && !slow ? debtStairs(w) : [],
     reach: w.ngMonthly > 0 ? T('Dein Geld reicht für {0}', months(Math.max(0, Math.round(w.ngStand / w.ngMonthly * 10) / 10))) : '', cells: fundCells(w),
     fund: [item(full ? T('Voll') : (w.ngZiel ? T('Im Aufbau') : T('Ziel fehlt')), eur(w.ngStand, 0) + ' / ' + eur(w.ngZiel, 0), full ? 'ok' : ''),
-      item(T('Es fehlen noch'), eur(w.ngFehlt, 0), '', w.ngFehlt > 0 && calc().soll.Notgroschen > 0 ? { detail: T('in diesem Tempo noch {0}', months(Math.ceil(w.ngFehlt / calc().soll.Notgroschen))) } : {})].concat(fundRows(w)),
+      item(T('Es fehlen noch'), eur(w.ngFehlt, 0), '', w.ngFehlt > 0 && fundRate() > 0 ? { detail: T('in diesem Tempo noch {0}', months(Math.ceil(w.ngFehlt / fundRate()))) } : {})].concat(fundRows(w)),
     rule: w.schulden > 0 ? T('Die kleinste Schuld zuerst. Ist sie weg, geht ihre Rate an die nächste. Zinsen sind in den Monaten nicht eingerechnet.') : '' };
 }
 function tripForm(id) {
@@ -1973,6 +1986,15 @@ function deleteDebt(id) { return removeIn(state.debts, id); }
 // The goal of the emergency fund is one of three: months of spending, months of net income, a fixed amount.
 // The HTML app only knows the first, so wealth() gets the other two here.
 function fundMode() { return state.cfg.ngAmount > 0 ? 2 : (state.cfg.ngNets > 0 ? 1 : 0); }
+// Average saving of the last three months. The HTML app divides by the months with income; without booked income three
+// months of deposits would count as one. Months with deposits count, too.
+function averageRate(w) {
+  var ym = thisMonth(), basis = calc().basis, sum = 0, n = 0, i, m, v;
+  for (i = 0; i < 3; i++) { m = addMonths(ym, -i); v = invMonth(m); sum += v; if (v || incomeMonth(m) > 0) { n++; } }
+  w.schnitt = basis ? sum / Math.max(1, n) / basis : 0; w.sparJahr = w.schnitt * basis * 12;
+  w.years = yearsFree(w.netto, w.freiheit, w.rend, w.sparJahr);
+  return w;
+}
 var wealthOld = wealth;
 function wealthPlain() {
   var assets = state.assets, cfg = state.cfg, sh = state.shares, own = 0, k, w;
@@ -1984,7 +2006,7 @@ function wealthPlain() {
   }
   state.assets = assets.map(function (a) { return { name: a.name, type: a.type, stand: hasStand(a) ? standNow(a) : a.stand }; });
   try { w = wealthOld(); } finally { state.assets = assets; state.cfg = cfg; }
-  return w;
+  return averageRate(w);
 }
 wealth = function () {
   var w = wealthPlain(), mode = fundMode();
@@ -2036,6 +2058,33 @@ function saveFund(months, nets, amount) {
 // The balance is a photo of the account on one day. Everything booked after it is counted on, or a bill that was just paid
 // would look like money that is free again.
 var calcOld = calc;
+// a debit on the 31st comes on the last day of a shorter month, not on the 1st to 3rd of the next one
+aboNext = function (a, t) {
+  var f = kdate(a.first), i = Math.max(0, Math.floor(((t.getFullYear() - f.getFullYear()) * 12 + t.getMonth() - f.getMonth()) / a.every)), d;
+  function at(n) {
+    var y = f.getFullYear(), m = f.getMonth() + n * a.every;
+    return new Date(y, m, Math.min(f.getDate(), new Date(y, m + 1, 0).getDate()));
+  }
+  d = at(i);
+  return d < t ? at(i + 1) : d;
+};
+var wishInfoOld = wishInfo;
+// the same day as in wishInfoText(), also over the change to winter time
+wishInfo = function (w, t) {
+  var ab = kdate(moveDay(w.d, state.cfg.waitDays)), r = wishInfoOld(w, t), open = !w.status || w.status === 'wartet', days = Math.round((ab - t) / DAY);
+  return { ab: ab, text: !open ? r.text : (days <= 0 ? 'Entscheiden!' : 'noch ' + days + ' Tage'), decide: open && days <= 0, wait: open && days > 0 };
+};
+// What went into Jahreskosten, Reisen or an own Pocket was counted as spent when it was put aside. Taking it out to pay
+// a bill must not make the year cheaper.
+var yearDataOld = yearData;
+yearData = function (y) {
+  var books = state.bookings, d, i;
+  state.bookings = books.filter(function (b) { var ci = catInfo(b.cat); return b.amt >= 0 || !ci || groupOf(b.cat) !== 2 || ci[1] === 'Notgroschen'; });
+  try { d = yearDataOld(y); } finally { state.bookings = books; }
+  d.tot.months = 0;
+  for (i = 0; i < 12; i++) { if (d.mo[i].n || d.mo[i].inc || d.mo[i].saved) { d.tot.months++; } }   // also a month with deposits only
+  return d;
+};
 function sinceBalance() {
   var b = state.balance, end = thisMonth() * 100 + 31, sum = 0;
   function later(x) { return x.d <= end && (x.d > b.d || (x.d === b.d && b.id > 0 && x.id >= b.id)); }   // b.id = the next id when it was typed
@@ -2064,6 +2113,15 @@ calc = function () {
     for (n in c.put) { if (c.put.hasOwnProperty(n)) { c.ist[n] = c.put[n] + (out[n] || 0); } }
     c.sparquote = base ? (c.ist.Notgroschen + c.ist.Investieren) / base : 0;
   }
+  // spent without any plan for it is over the plan
+  ['Fixkosten', 'Alltag'].forEach(function (p) { if (c.basis > 0 && c.soll[p] === 0 && c.ist[p] > 0.004) { c.st[p] = c.ampel = 'ROT'; } });
+  // days are counted on the calendar: a week with the change to winter time has one hour more
+  c.abosWeek = 0; c.cancelSoon = 0;
+  state.abos.forEach(function (a) {
+    var next = dkey(aboNext(a, c.t)), today = dkey(c.t);
+    if (next > today && next <= moveDay(today, 7)) { c.abosWeek += a.amt; }
+    if (a.cancel && a.cancel >= today && a.cancel <= moveDay(today, 30)) { c.cancelSoon++; }
+  });
   return c;
 };
 
@@ -2142,7 +2200,7 @@ function wealthFacts() {   // segment 0
   return { lines: g.lines, scale: scale,
     balance: [item(T('Vermögen'), eur(w.verm, 0), '', { ratio: part(w.verm / max) }), item(T('Schulden'), eur(w.schulden, 0), w.schulden > 0 ? 'bad' : '', { ratio: part(w.schulden / max) })],
     facts: [item(T('Nettovermögen'), eur(w.netto, 0), w.netto < 0 ? 'bad' : 'ok'),
-      item(T('Freiheitszahl'), eur(w.freiheit, 0), '', { ratio: w.fort, detail: T('{0} geschafft', percent1(w.fort)) })] };
+      item(T('Freiheitszahl'), eur(w.freiheit, 0), '', { ratio: w.fort, detail: T('{0} geschafft', percent1(w.fort < 1 ? Math.min(0.999, w.fort) : 1)) })] };
 }
 var ASSET_COLORS = ['#779933', '#C3D49A', '#4F8A8B', '#B8995A', '#6F8FB5', '#8C7BA6', '#8A7458', '#A6A6A0'];   // calm on white and on black
 function wealthAssets() {   // segment 1: how it is divided, gain and loss
@@ -2287,7 +2345,7 @@ function wayStep() {
 function way(step) {
   var s = waySteps(), open = wayStep(), w = wealth(), c = calc(), extra = c.basis * 0.05, done = 0, r = { why: '', plan: [], gain: '' }, joyless = joyStats(moveDay(todayKey(), -89), todayKey()).joyless, i, d, v, n, list;
   function reserve(goal) {   // steps 1 and 3
-    var missing = Math.max(0, goal - w.ngStand), rate = c.soll.Notgroschen || 0;
+    var missing = Math.max(0, goal - w.ngStand), rate = fundRate();
     if (!(goal > 0)) { r.plan.push(state.income > 0 ? T('Setze dein Ziel unter ☰ Ziele, Notgroschen.') : T('Trage zuerst dein Netto ein: ☰ Pockets, „Netto und Plan“.')); return; }
     r.plan.push(rate > 0 ? T('Lege am Zahltag zuerst {0} zurück, dann erst ausgeben.', eur(rate, 0)) : T('Gib dem Notgroschen einen Anteil: ☰ Pockets, Notgroschen.'));
     r.plan.push(T('Es fehlen noch {0}. Lass das Geld getrennt vom Alltag liegen.', eur(missing, 0)));

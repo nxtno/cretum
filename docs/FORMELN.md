@@ -1,6 +1,6 @@
 # So rechnet Kakeibo
 
-Stand: Version 1.1.0. Alle Zahlen sind erfunden. `tools/test_overview.js` rechnet diese Formeln ein zweites Mal nach.
+Stand: Version 1.1.1. Alle Zahlen sind erfunden. `tools/test_overview.js` rechnet diese Formeln ein zweites Mal nach.
 
 ## 1. Plan des Monats
 
@@ -125,3 +125,39 @@ gestrichelt
 ```
 
 Grün heißt: Es ist mindestens so viel übrig wie geplant.
+
+## 6. Pockets
+
+```
+Prozent im Ring
+  = (eingezahlt - entnommen) / Plan
+```
+
+- Ring, Prozent und Beträge zeigen immer dasselbe. Beispiel: 86 € eingezahlt, 83 € entnommen, Plan 86 €. Der Ring zeigt 3 %, darunter steht „83 € entnommen“.
+- Der Plan für diesen Monat gilt trotzdem als erfüllt. Die App verlangt das Geld nicht ein zweites Mal.
+- 100 % steht nur da, wenn der Plan genau erreicht ist.
+- Ausgaben in Fixkosten oder Alltag ohne eigenen Anteil sind rot.
+
+## 7. Jahr, Ziele, Wohlstand
+
+```
+Ausgaben im Jahr
+  = Fixkosten + Alltag
+  + Einzahlungen in Jahreskosten,
+    Reisen und eigene Pockets
+
+Sparrate im Schnitt
+  = Einzahlungen der letzten 3 Monate
+  / Monate mit Einnahmen oder Einzahlungen
+  / Netto
+
+Notgroschen, noch ... Monate
+  = fehlender Betrag
+  / (Netto x Anteil Notgroschen)
+```
+
+- Eine Entnahme gilt als Zahlung. Das Geld zählte schon beim Zurücklegen als Ausgabe und zählt deshalb kein zweites Mal.
+- Ein Bonus zählt nicht zum Tempo des Notgroschens, er kommt nicht jeden Monat.
+- Ein Abo vom 31. wird in kürzeren Monaten am letzten Tag fällig.
+
+`tools/test_pages.js` rechnet diese Formeln ein zweites Mal nach.

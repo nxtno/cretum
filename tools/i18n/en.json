@@ -713,5 +713,6 @@
 "Sie kommt auch, wenn die App geschlossen ist. Ist die Routine schon fertig, bleibt es still.": "It also arrives when the app is closed. If the routine is already done, it stays quiet.",
 "Testnachricht senden": "Send a test message",
 "Gesendet. Schau in den Hub.": "Sent. Have a look at the Hub.",
-"Der Hub hat die Nachricht nicht angenommen.": "The Hub did not accept the message."
+"Der Hub hat die Nachricht nicht angenommen.": "The Hub did not accept the message.",
+"{0} entnommen": "{0} taken out"
 }

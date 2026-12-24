@@ -713,5 +713,6 @@
 "Sie kommt auch, wenn die App geschlossen ist. Ist die Routine schon fertig, bleibt es still.": "ส่งถึงแม้ปิดแอปอยู่ ถ้าทำกิจวัตรเสร็จแล้วจะไม่มีการเตือน",
 "Testnachricht senden": "ส่งข้อความทดสอบ",
 "Gesendet. Schau in den Hub.": "ส่งแล้ว ดูใน Hub ได้เลย",
-"Der Hub hat die Nachricht nicht angenommen.": "Hub ไม่รับข้อความ"
+"Der Hub hat die Nachricht nicht angenommen.": "Hub ไม่รับข้อความ",
+"{0} entnommen": "ถอนแล้ว {0}"
 }

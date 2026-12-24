@@ -713,5 +713,6 @@
 "Sie kommt auch, wenn die App geschlossen ist. Ist die Routine schon fertig, bleibt es still.": "Приходит и при закрытом приложении. Если обзор уже сделан, сообщения не будет.",
 "Testnachricht senden": "Отправить тестовое сообщение",
 "Gesendet. Schau in den Hub.": "Отправлено. Загляни в Hub.",
-"Der Hub hat die Nachricht nicht angenommen.": "Hub не принял сообщение."
+"Der Hub hat die Nachricht nicht angenommen.": "Hub не принял сообщение.",
+"{0} entnommen": "снято {0}"
 }

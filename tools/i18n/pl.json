@@ -713,5 +713,6 @@
 "Sie kommt auch, wenn die App geschlossen ist. Ist die Routine schon fertig, bleibt es still.": "Przychodzi także, gdy aplikacja jest zamknięta. Jeśli rutyna jest już zrobiona, jest cisza.",
 "Testnachricht senden": "Wyślij wiadomość testową",
 "Gesendet. Schau in den Hub.": "Wysłano. Zajrzyj do Huba.",
-"Der Hub hat die Nachricht nicht angenommen.": "Hub nie przyjął wiadomości."
+"Der Hub hat die Nachricht nicht angenommen.": "Hub nie przyjął wiadomości.",
+"{0} entnommen": "wypłacono {0}"
 }

@@ -713,5 +713,6 @@
 "Sie kommt auch, wenn die App geschlossen ist. Ist die Routine schon fertig, bleibt es still.": "تصل أيضًا عندما يكون التطبيق مغلقًا. إذا أُنجز الروتين فلن تصل رسالة.",
 "Testnachricht senden": "إرسال رسالة تجريبية",
 "Gesendet. Schau in den Hub.": "تم الإرسال. انظر في Hub.",
-"Der Hub hat die Nachricht nicht angenommen.": "لم يقبل Hub الرسالة."
+"Der Hub hat die Nachricht nicht angenommen.": "لم يقبل Hub الرسالة.",
+"{0} entnommen": "سُحب {0}"
 }

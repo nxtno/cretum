@@ -713,5 +713,6 @@
 "Sie kommt auch, wenn die App geschlossen ist. Ist die Routine schon fertig, bleibt es still.": "También llega con la app cerrada. Si la rutina ya está hecha, no suena nada.",
 "Testnachricht senden": "Enviar mensaje de prueba",
 "Gesendet. Schau in den Hub.": "Enviado. Mira en el Hub.",
-"Der Hub hat die Nachricht nicht angenommen.": "El Hub no ha aceptado el mensaje."
+"Der Hub hat die Nachricht nicht angenommen.": "El Hub no ha aceptado el mensaje.",
+"{0} entnommen": "{0} retirados"
 }
