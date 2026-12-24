@@ -23,5 +23,5 @@ Logic.closeMonth(monthPage.month, monthPage.goalText, "gut"); monthPage.changed(
 sundayPage.openMonth(Logic.thisMonth()); ok(monthPage.closed, "is closed"); monthPage.cancelled();
 storage.save("", "/b.json", Logic.stateJson()); backupPage.ask("/b.json"); backupPage.apply(); ok(backupPage.message == "Sicherung geladen.", backupPage.message);
 bookingsPage.moveMonth(-1); bookingsPage.moveMonth(1);
-ok(Application.cover === cover, "cover");
+ok(Application.cover === cover, "cover"); cover.refresh();
 return "OK";

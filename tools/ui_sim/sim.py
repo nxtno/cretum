@@ -25,7 +25,7 @@ T = {
  'TitleBar': 'property string title; property var dismissAction; property var acceptAction', 'ActionItem': 'property string title; property var imageSource; signal triggered()',
  'Label': 'property string text; property bool multiline', 'Button': 'property string text; property var color; signal clicked()',
  'TextField': 'property string text; property string hintText; signal textChanging(string text)', 'Header': 'property string title',
- 'Divider': '', 'ProgressIndicator': 'property real fromValue; property real toValue; property real value', 'ImageView': 'property int scalingMethod',
+ 'Divider': '', 'ProgressIndicator': 'property real fromValue; property real toValue; property real value', 'ImageView': 'property int scalingMethod; property var imageSource',
  'StackLayout': 'property int orientation', 'StackLayoutProperties': 'property real spaceQuota', 'DockLayout': '', 'TapHandler': 'signal tapped(var event)', 'Shortcut': 'property string key',
  'Sheet': 'property var content; property bool peekEnabled; property bool isOpen: false; signal opened(); function open() { isOpen = true; opened() } function close() { isOpen = false }',
  'ComponentDefinition': 'default property Component content; function createObject() { var o = content.createObject(null); if (!o) throw content.errorString(); return o }',
