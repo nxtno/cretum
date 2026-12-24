@@ -6,6 +6,7 @@ TabbedPane {
     id: root
     showTabsOnActionBar: false
     property bool locked: false    // the data is hidden until the PIN is right
+    property bool entered: false   // the PIN was right once since the start, or there is none
     property bool asking: false    // the lock is open
     property bool minimized: false
     property int buying: 0         // wish whose booking is open
@@ -20,6 +21,7 @@ TabbedPane {
             storage.save("private", "kakeibo-defekt.json", text);
         }
         locked = Logic.hasPin();
+        entered = !locked;
         refresh();
     }
 
@@ -77,7 +79,7 @@ TabbedPane {
     }
 
     function refresh() {
-        cover.refresh();   // the tile looks the same while locked
+        cover.refresh();   // after the first PIN the tile shows the numbers even while locked
         if (locked) {
             return;
         }
@@ -540,6 +542,7 @@ TabbedPane {
         LockScreen {
             id: lockScreen
             onUnlocked: {
+                root.entered = true;
                 root.locked = false;
                 root.asking = false;
                 root.activeTab.content.refresh();   // the other pages follow after the fade, so it stays smooth
@@ -549,7 +552,10 @@ TabbedPane {
                 root.focusContent();
             }
         },
-        Cover { id: cover },
+        Cover {
+            id: cover
+            locked: !root.entered
+        },
         SystemToast { id: toast }
     ]
 }

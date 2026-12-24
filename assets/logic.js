@@ -877,7 +877,8 @@ var TEXTS = {
 "fertig": ["done", "hecho", "fait", "fatto", "gotowe", "готово", "tayari", "完成", "เสร็จ", "تم"],
 "offen": ["open", "pendiente", "à faire", "aperto", "otwarte", "открыто", "bado", "未完成", "ค้างอยู่", "مفتوح"],
 "gekauft": ["bought", "comprado", "acheté", "comprato", "kupione", "куплено", "imenunuliwa", "已购买", "ซื้อแล้ว", "تم شراؤها"],
-"gestrichen": ["dropped", "descartado", "abandonné", "scartato", "skreślone", "отказ", "imeachwa", "已放弃", "ตัดออกแล้ว", "مستغنى عنها"]
+"gestrichen": ["dropped", "descartado", "abandonné", "scartato", "skreślone", "отказ", "imeachwa", "已放弃", "ตัดออกแล้ว", "مستغنى عنها"],
+"Gesperrt": ["Locked", "Bloqueado", "Verrouillé", "Bloccato", "Zablokowane", "Закрыто", "Imefungwa", "已锁定", "ล็อกอยู่", "مقفل"]
 };
 
 // ---- languages: the German text is the key, TEXTS comes from tools/i18n/texts.txt ----

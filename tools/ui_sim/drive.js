@@ -78,7 +78,10 @@ lock(); ok(!lockScreen.isOpen, "no lock without PIN"); settingsPage.choosePin();
 pinPage.first = "2468"; pinPage.save(); ok(pinSheet.isOpen, "PINs differ"); pinPage.second = "2468"; pinPage.save(); ok(!pinSheet.isOpen && Logic.hasPin() && !locked, "PIN set");
 openBooking(0, 0); Application.thumbnail(); Application.asleep(); ok(lockScreen.isOpen && locked, "locked " + [lockScreen.isOpen, locked, asking, bookSheet.isOpen]); store(); ok(locked, "still locked");
 ok(!lockScreen.attempt("1111") && lockScreen.isOpen, "wrong PIN"); lockScreen.attempt("2468"); ok(!lockScreen.isOpen && !locked && bookSheet.isOpen, "unlocked"); lock(); ok(lockScreen.content.opacity == 1, "covers again"); lockScreen.attempt("2468"); bookSheet.close();
-start(); ok(locked, "locked at start"); Application.sceneChanged(root); ok(lockScreen.isOpen, "asks at start"); lockScreen.attempt("2468"); settingsPage.removePin(); lock(); ok(!locked, "PIN removed");
+start(); ok(locked, "locked at start"); Application.sceneChanged(root); ok(lockScreen.isOpen, "asks at start");
+function hidden() { var c = cover.content; return !c.at(0).at(2).visible && !c.at(1).visible && c.at(0).at(0).at(0).text == Logic.T("Gesperrt"); }   // the tile
+Application.thumbnail(); ok(cover.locked && hidden(), "tile locked before the first PIN"); Application.fullscreen(); lockScreen.attempt("1111"); ok(hidden(), "wrong PIN keeps the tile locked");
+lockScreen.attempt("2468"); ok(!cover.locked && !hidden(), "tile open after the first PIN"); Application.thumbnail(); ok(locked && !hidden(), "tile stays open while locked"); Application.fullscreen(); lockScreen.attempt("2468"); settingsPage.removePin(); lock(); ok(!locked, "PIN removed");
 // when it locks: later, only at the start, not when the display goes off
 Logic.setPin("2468", "2468"); store();
 settingsPage.afterIndex = 1; Application.thumbnail(); Application.asleep(); Application.awake(); ok(!locked && leftAt > 0, "not yet"); Application.fullscreen(); ok(!locked && leftAt == 0, "back in time");

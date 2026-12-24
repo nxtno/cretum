@@ -5,8 +5,17 @@ import "logic.js" as Logic
 // one large number above a green line, two amounts below, and one open task at the bottom.
 SceneCover {
     id: cover
+    property bool locked: false    // no numbers before the first PIN after the start
 
     function refresh() {
+        details.visible = !locked;
+        task.visible = !locked;
+        if (locked) {
+            free.text = Logic.T("Gesperrt");
+            free.textStyle.color = Color.create(Logic.color("muted", device.dark));
+            status.visible = false;
+            return;
+        }
         var o = Logic.overview();
         free.text = o.hasPlan ? o.dayFree : "–";
         free.textStyle.color = Color.create(!o.hasPlan ? Logic.color("muted", device.dark) : o.dayBad ? Logic.color("bad", device.dark) : Logic.color("button", device.dark));
@@ -50,7 +59,7 @@ SceneCover {
                     topMargin: 0
                     layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
                     TextLabel {
-                        text: Logic.text("Heute frei", device.lang)
+                        text: cover.locked ? "Kakeibo" : Logic.text("Heute frei", device.lang)
                         verticalAlignment: VerticalAlignment.Center
                         layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                         textStyle.fontSize: FontSize.PointValue
@@ -90,6 +99,7 @@ SceneCover {
                 background: Color.create(Logic.color("button", device.dark))
             }
             Container {
+                id: details
                 horizontalAlignment: HorizontalAlignment.Fill
                 leftPadding: ui.du(2)
                 rightPadding: ui.du(2)
@@ -100,6 +110,7 @@ SceneCover {
             }
         }
         Container {
+            id: task
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Bottom
             leftPadding: ui.du(2)
