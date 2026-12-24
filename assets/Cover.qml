@@ -9,7 +9,7 @@ SceneCover {
     function refresh() {
         var o = Logic.overview();
         free.text = o.hasPlan ? o.dayFree : "–";
-        free.textStyle.color = Color.create(o.dayBad ? Logic.COLORS.bad : Logic.COLORS.button);
+        free.textStyle.color = Color.create(!o.hasPlan ? Logic.COLORS.muted : o.dayBad ? Logic.COLORS.bad : Logic.COLORS.button);
         week.value = o.hasPlan ? o.weekFree : "–";
         rest.value = o.hasPlan ? o.monthRest : "–";
         rest.title = "Alltag-Rest im " + o.month.split(" ")[0];
@@ -99,6 +99,7 @@ SceneCover {
             }
         }
         Container {
+            horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Bottom
             leftPadding: ui.du(2)
             rightPadding: ui.du(2)
