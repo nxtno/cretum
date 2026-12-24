@@ -1,4 +1,4 @@
-# nxtno-kakeibo 1.0.0
+# Kakeibo 1.0.0
 
 An offline household book for BlackBerry 10, after the Japanese Kakeibo method. Native, no account, no tracking, no internet permission. This is the first public release. *Made by nxtno.*
 
@@ -22,13 +22,13 @@ An offline household book for BlackBerry 10, after the Japanese Kakeibo method. 
 
 **Files**
 
-- `nxtno-kakeibo-1.0.0.bar`: the app
-- `nxtno-kakeibo-1.0.0-source.zip`: the source, MIT license
+- `kakeibo-1.0.0.bar`: the app
+- `kakeibo-1.0.0-source.zip`: the source, MIT license
 - `SHA256SUMS`: checksums of both
 
 **Please test on the device**
 
-- [ ] The app installs, starts, and shows "nxtno-kakeibo" on the home screen
+- [ ] The app installs, starts, and shows "Kakeibo" on the home screen
 - [ ] After an update all entries, settings and the PIN are still there
 - [ ] Add, change and delete an expense, also with a long press on an entry
 - [ ] Swipe through parts and pages, on the screen and on the keyboard
@@ -46,7 +46,7 @@ Please report what you find together with your phone model and system version. *
 
 ---
 
-# nxtno-kakeibo 1.0.0 (Deutsch)
+# Kakeibo 1.0.0 (Deutsch)
 
 Ein Haushaltsbuch für BlackBerry 10 nach der japanischen Kakeibo-Methode, ganz ohne Internet. Nativ, ohne Konto, ohne Tracking, ohne Berechtigung für das Internet. Das ist die erste öffentliche Version. *Made by nxtno.*
 
@@ -70,13 +70,13 @@ Ein Haushaltsbuch für BlackBerry 10 nach der japanischen Kakeibo-Methode, ganz 
 
 **Dateien**
 
-- `nxtno-kakeibo-1.0.0.bar`: die App
-- `nxtno-kakeibo-1.0.0-source.zip`: der Quelltext, MIT-Lizenz
+- `kakeibo-1.0.0.bar`: die App
+- `kakeibo-1.0.0-source.zip`: der Quelltext, MIT-Lizenz
 - `SHA256SUMS`: Prüfsummen von beiden
 
 ## Bitte auf dem Gerät testen
 
-- [ ] Die App lässt sich installieren, startet und heißt auf dem Startbildschirm „nxtno-kakeibo“
+- [ ] Die App lässt sich installieren, startet und heißt auf dem Startbildschirm „Kakeibo“
 - [ ] Nach einem Update sind alle Buchungen, Einstellungen und die PIN noch da
 - [ ] Ausgabe buchen, ändern und löschen, auch mit langem Druck auf eine Buchung
 - [ ] Durch Reiter und Seiten wischen, auf dem Display und auf der Tastatur

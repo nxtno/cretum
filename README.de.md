@@ -1,4 +1,4 @@
-# nxtno-kakeibo
+# Kakeibo
 
 Ein Haushaltsbuch für **BlackBerry 10**, ganz ohne Internet, nach **[Kakeibo](https://en.wikipedia.org/wiki/Kakeibo)**, der japanischen Art, Buch zu führen: aufschreiben, was du ausgibst, einmal pro Woche zurückschauen und bewusst entscheiden, wohin dein Geld geht.
 
@@ -15,7 +15,7 @@ Es ist eine echte native App (Cascades, QML und etwas C++), gemacht für den Bla
 - **Sonntags-Routine:** etwa zehn Minuten pro Woche: Buchungen prüfen, Kontostand eintragen, die vier Kakeibo-Fragen beantworten und sagen, was sein Geld wert war.
 - **Freude-Score:** Der Jahresrückblick zeigt, wo dein Geld Freude gebracht hat und wo nicht.
 - **Warteliste:** Größere Wünsche warten ein paar Tage als Haftnotizen. Was du doch nicht kaufst, füllt einen Balken.
-- **Wohlstand und Ziele:** Nettovermögen, Anlagen, Schulden, Reisen, der Notgroschen in Tagen und ein Diagramm auf dem Weg zur finanziellen Freiheit.
+- **Wohlstand und Ziele:** Nettovermögen, Anlagen, Schulden, Reisen, der Notgroschen und ein Diagramm auf dem Weg zur finanziellen Freiheit.
 - **Abos**, Suche und Filter, eigene Kategorien, CSV-Export.
 - **BlackBerry-Gefühl:** Wischen auf dem Display oder auf der Tastatur, Kachel, dunkles Design, Linkshänder-Modus, PIN auf Wunsch.
 - **Elf Sprachen:** Deutsch, Englisch, Spanisch, Französisch, Italienisch, Polnisch, Russisch, Kiswahili, Chinesisch, Thai und Arabisch (von rechts nach links).
@@ -37,7 +37,7 @@ Die PIN schützt nur vor neugierigen Blicken. Daten und Sicherungen sind **nicht
 
 Auf einem gerooteten Gerät:
 
-1. `nxtno-kakeibo-1.0.0.bar` laden und mit `SHA256SUMS` vergleichen: `sha256sum -c SHA256SUMS --ignore-missing`
+1. `kakeibo-1.0.0.bar` laden und mit `SHA256SUMS` vergleichen: `sha256sum -c SHA256SUMS --ignore-missing`
 2. Auf das Gerät kopieren, nach `/accounts/1000/shared/downloads/` (per USB, WLAN-Freigabe oder SSH).
 3. Eine Root-Shell auf dem Gerät öffnen, zum Beispiel per SSH, und die Datei mit dem Installationsskript für unsignierte `.bar`-Dateien installieren, das zu deinem Root gehört. So ein Skript ist nicht Teil dieses Projekts.
 
@@ -78,4 +78,4 @@ docker run --rm -v "$PWD:/src" ghcr.io/xiazy/blackberry10-toolchain:latest bb10-
 
 MIT, siehe [LICENSE](LICENSE). Die Symbole wurden für dieses Projekt gezeichnet, fremde Schriften oder Bibliotheken sind nicht enthalten.
 
-nxtno-kakeibo ist ein privates Hobbyprojekt. Es steht in keiner Verbindung zu BlackBerry oder einer Bank. Alle Namen und Marken gehören ihren Inhabern.
+Kakeibo ist ein privates Hobbyprojekt. Es steht in keiner Verbindung zu BlackBerry oder einer Bank. Alle Namen und Marken gehören ihren Inhabern.

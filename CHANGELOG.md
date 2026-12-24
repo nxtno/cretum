@@ -2,11 +2,10 @@
 
 ## 1.0.0
 
-The first public release, now called **nxtno-kakeibo**. The package id is still `de.kakeibo.nativ`, so an older version is updated and its data is meant to stay. New since 0.20.0:
+The first public release of **Kakeibo** (before: Kakeibo Nativ). The package id is still `de.kakeibo.nativ`, so an older version is updated and its data is meant to stay. New since 0.20.0:
 
 ### Overview
 - **Time travel:** choose a past day in the calendar and the whole page shows how things were at the end of that day. A green bar leads back to today.
-- **Overview 2:** how many days your emergency fund would last, the change since last month and the next step.
 - The month stands in the title bar, the resolution of the week in a row beside the traffic light.
 
 ### Joy score

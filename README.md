@@ -1,4 +1,4 @@
-# nxtno-kakeibo
+# Kakeibo
 
 An offline household book for **BlackBerry 10**, built after **[Kakeibo](https://en.wikipedia.org/wiki/Kakeibo)**, the Japanese way of keeping a budget: write down what you spend, look back once a week, and decide on purpose where your money goes.
 
@@ -27,7 +27,7 @@ These pictures are previews drawn on a PC from the real pages, with made-up numb
 - **Sunday routine:** about ten minutes a week: check the entries, enter your balance, answer the four Kakeibo questions and say which purchases were worth it.
 - **Joy score:** the year in review shows where your money brought joy and where it did not.
 - **Wish list:** bigger wishes wait a few days as sticky notes. What you decide not to buy fills a bar.
-- **Wealth and goals:** net worth, assets, debts, trips, the emergency fund counted in days, and a chart of the way to financial freedom.
+- **Wealth and goals:** net worth, assets, debts, trips, the emergency fund, and a chart of the way to financial freedom.
 - **Subscriptions**, search and filters, own categories, CSV export.
 - **BlackBerry style:** swipe on the screen or on the keyboard, live tile, dark design, left-handed layout, optional PIN.
 - **Eleven languages:** German, English, Spanish, French, Italian, Polish, Russian, Swahili, Chinese, Thai and Arabic (right to left).
@@ -49,7 +49,7 @@ The PIN only keeps curious eyes away. The data and the backups are **not encrypt
 
 On a rooted phone:
 
-1. Download `nxtno-kakeibo-1.0.0.bar` and compare it with `SHA256SUMS`: `sha256sum -c SHA256SUMS --ignore-missing`
+1. Download `kakeibo-1.0.0.bar` and compare it with `SHA256SUMS`: `sha256sum -c SHA256SUMS --ignore-missing`
 2. Copy it to the phone, into `/accounts/1000/shared/downloads/` (over USB, Wi-Fi sharing or SSH).
 3. Open a root shell on the phone, for example over SSH, and install the file with the install script for unsigned `.bar` files that belongs to your root setup. Such a script is not part of this project.
 
@@ -138,4 +138,4 @@ This puts the `.bar`, the source as a zip and `SHA256SUMS` into `release/`.
 
 MIT, see [LICENSE](LICENSE). The icons were drawn for this project; no fonts or libraries of others are included.
 
-nxtno-kakeibo is a private hobby project. It is not affiliated with or endorsed by BlackBerry or any bank. All names and trademarks belong to their owners.
+Kakeibo is a private hobby project. It is not affiliated with or endorsed by BlackBerry or any bank. All names and trademarks belong to their owners.

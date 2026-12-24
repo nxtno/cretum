@@ -1341,39 +1341,6 @@ function yearJoy(y) {   // fourth segment of the year
     tip: s.joyless ? joyText(s.joyless) : T('Dein Geld geht dorthin, wo es dir Freude macht. Weiter so!') };
 }
 
-// ---- second overview: how many days the emergency fund lasts ----
-// value of the emergency fund at the end of a month; null = not known, a value was typed later
-function fundAt(ym) {
-  var a = state.assets[0], best = 0, k;
-  if (!a) { return null; }
-  if (!hasStand(a)) { return moved(a.name, function (b) { return ymOf(b.d) <= ym; }); }
-  for (k in a.hist || {}) { if (a.hist.hasOwnProperty(k) && +k <= ym) { best = Math.max(best, +k); } }
-  return best ? a.hist[best] : null;
-}
-function daysOf(money, monthly) { return monthly > 0 ? Math.floor(Math.max(0, money) / monthly * 30 + 1e-6) : 0; }
-// the next step to more days
-function moreDays(w, c) {
-  var rate = c.soll.Notgroschen || 0, open = rate - (c.put || c.ist).Notgroschen, n;
-  if (w.ngZiel > 0 && w.ngStand >= w.ngZiel) { return item(T('Dein Notgroschen ist voll'), '✓', 'ok', { key: 1, detail: T('Ab jetzt kann dein Geld für dich arbeiten: ☰ Wohlstand.') }); }
-  if (!rate) { return item(T('Nächster Schritt'), T('>'), 'warn', { key: 1, detail: T('Gib dem Notgroschen einen Anteil: ☰ Pockets, Notgroschen.') }); }
-  if (open > 0) {
-    n = daysOf(w.ngStand + open, w.ngMonthly) - daysOf(w.ngStand, w.ngMonthly);
-    return item(T('Nächster Schritt'), n ? '+' + daysText(n) : T('>'), 'ok', { key: 1, detail: T('Lege diesen Monat noch {0} zurück.', eur(open, 0)) });
-  }
-  return item(T('Für diesen Monat geschafft'), '✓', 'ok', { key: 1, detail: T('Je {0} mehr sind ein weiterer Tag.', eur(Math.ceil(w.ngMonthly / 30), 0)) });
-}
-function daysPage() {
-  var c = calc(), w = wealth(), o = overview(), days = daysOf(w.ngStand, w.ngMonthly), before = fundAt(addMonths(thisMonth(), -1)), d = before === null ? 0 : days - daysOf(before, w.ngMonthly);
-  var has = w.ngMonthly > 0 ? w.ngStand / w.ngMonthly : 0, goal = w.ngMonthly > 0 ? w.ngZiel / w.ngMonthly : 0, all = Math.max(3, Math.ceil(Math.max(has, goal) - 0.02)), step = Math.ceil(all / 12), cells = [], scale = [], i;
-  var joy = joyStats(moveDay(todayKey(), -89), todayKey());
-  for (i = 1; i * step < all + step; i++) { cells.push({ ratio: 1, color: COLORS.green, full: part((has - (i - 1) * step) / step) }); scale.push(all > 6 ? String(i * step) : months(i)); }
-  return { hasPlan: w.ngMonthly > 0, days: daysText(days), cells: cells, scale: scale, next: [moreDays(w, c)], basis: T('Nur der Notgroschen zählt. Ein Monat kostet {0}.', eur(w.ngMonthly, 0)),
-    change: before === null ? T('Den Vergleich siehst du ab nächstem Monat.') : (d > 0 ? T('+{0} seit letztem Monat. Weiter so!', daysText(d)) : (d < 0 ? T('{0} weniger als letzten Monat. Dafür ist der Notgroschen da, jetzt wächst er wieder.', daysText(-d)) : T('So viel wie letzten Monat. Jeder kleine Betrag bringt dich weiter.'))),
-    changeColor: COLORS[d > 0 ? 'ok' : 'muted'], joy: joy.count ? String(joy.score) : '–', joyColor: COLORS[!joy.count ? 'muted' : (joy.score >= 50 ? 'ok' : 'warn')],
-    joyText: joy.count ? T('100 heißt: Alles war sein Geld wert.') + ' ' + N(joy.count, '{0} bewertete Ausgabe in 90 Tagen.', '{0} bewertete Ausgaben in 90 Tagen.') : T('Am Sonntag fragt dich die Routine: War es das wert? Daraus wird dein Score von 0 bis 100.'),
-    dayFree: o.dayFree, dayBad: o.dayBad, today: [item(T('Diese Woche noch'), o.weekFree), item(T('Status'), T(o.ampel), ampelClass(o.ampel))] };
-}
-
 // ---- year ----
 function thisYear() { return today0().getFullYear(); }
 function yearPage(y) {

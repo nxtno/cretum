@@ -8,7 +8,7 @@ bar=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 root=$(cd "$(dirname "$0")/.." && pwd)
 out=${2:-$root/release}
 version=$(sed -n 's/.*<versionNumber>\(.*\)<\/versionNumber>.*/\1/p' "$root/bar-descriptor.xml")
-name=nxtno-kakeibo-$version
+name=kakeibo-$version
 
 inside=$(unzip -p "$bar" META-INF/MANIFEST.MF 2>/dev/null | tr -d '\r' | sed -n 's/^Package-Version: //p') || true
 case "$inside" in
