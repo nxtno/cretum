@@ -19,3 +19,13 @@ void Device::setLeftHanded(bool leftHanded)
     QSettings().setValue(LEFT_HANDED, leftHanded);
     Q_EMIT leftHandedChanged();
 }
+
+int Device::option(const QString &name, int fallback) const
+{
+    return QSettings().value(name, fallback).toInt();
+}
+
+void Device::setOption(const QString &name, int value)
+{
+    QSettings().setValue(name, value);
+}

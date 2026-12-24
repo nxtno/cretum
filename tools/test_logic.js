@@ -104,4 +104,5 @@ var C = L.COLORS;
   assert.ok(contrast(C[p[0]], C[p[1]]) >= 4.5, p.join(' on ') + ' ' + contrast(C[p[0]], C[p[1]])); });
 assert.ok(contrast(C.onPanel, C.panel) >= 4.5 && contrast(C.onPanelGreen, C.panel) >= 4.5 && contrast(C.onPanelOff, C.panel) >= 3);
 assert.ok(contrast('#FFFFFF', C.button) >= 3);  // only bold text assert.ok(contrast('#FFFFFF', C.ok) >= 4.5);
+assert.ok(L.lockDue(0, 5, 5) && !L.lockDue(0, 0, 5) && !L.lockDue(1, 1000, 60999) && L.lockDue(1, 1000, 61000) && L.lockDue(2, 1000, 500) && !L.lockDue(3, 1, 1e12));
 console.log('logic.js: alle Tests OK');

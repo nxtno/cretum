@@ -1,17 +1,14 @@
 import bb.cascades 1.3
 import "logic.js" as Logic
 
-// Asks for the PIN, built like the SIM PIN page of BlackBerry 10: dark, red line for a wrong PIN,
-// everything above the number pad. It keeps curious eyes away, the data itself is not encrypted.
+// Asks for the PIN. It keeps curious eyes away, the data itself is not encrypted.
 Page {
     id: page
-    property string message
-    property string typed
+    property alias message: hint.text
     signal unlocked()
 
     function start() {
         message = "";
-        typed = "";
         pin.text = "";
     }
 
@@ -19,7 +16,7 @@ Page {
         pin.requestFocus();
     }
 
-    // Opens as soon as the PIN is right, without OK.
+    // Opens as soon as the PIN is right, without Enter.
     function attempt(text) {
         if (Logic.pinFits(text)) {
             start();
@@ -29,102 +26,47 @@ Page {
         return false;
     }
 
-    function confirm() {
-        if (!attempt(typed)) {
-            start();
-            message = "Falsche PIN";
-            focusPin();
-        }
-    }
-
     actionBarVisibility: ChromeVisibility.Hidden
 
     Container {
         horizontalAlignment: HorizontalAlignment.Fill
-        verticalAlignment: VerticalAlignment.Fill
-        background: Color.create("#1E1E1C")
-        layout: DockLayout {}
+        topPadding: ui.du(24)
+        leftPadding: ui.du(25)
+        rightPadding: ui.du(25)
 
-        ImageView {   // full screen height, also while the number pad is open
-            horizontalAlignment: HorizontalAlignment.Fill
-            verticalAlignment: VerticalAlignment.Top
-            preferredWidth: ui.du(120)
-            preferredHeight: ui.du(120)
-            scalingMethod: ScalingMethod.Fill
-            imageSource: "asset:///images/lock_back.png"
+        Label {
+            horizontalAlignment: HorizontalAlignment.Center
+            text: "Kakeibo"
+            textStyle.fontSize: FontSize.XLarge
         }
-
-        Container {
-            horizontalAlignment: HorizontalAlignment.Fill
-            verticalAlignment: VerticalAlignment.Top
-            topPadding: ui.du(36)
-            leftPadding: ui.du(9)
-            rightPadding: ui.du(9)
-
-            Label {
-                text: "Kakeibo entsperren"
-                bottomMargin: ui.du(2)
-                textStyle.fontSize: FontSize.XLarge
-                textStyle.color: Color.create("#FFFFFF")
-            }
-            Container {   // keeps its place, so nothing jumps after a wrong PIN
-                horizontalAlignment: HorizontalAlignment.Fill
-                preferredHeight: ui.du(5)
-                leftPadding: ui.du(1)
-                opacity: page.message != "" ? 1 : 0
-                background: Color.create(Logic.COLORS.alert)
-                layout: DockLayout {}
-                Label {
-                    text: page.message
-                    verticalAlignment: VerticalAlignment.Center
-                    textStyle.fontSize: FontSize.Small
-                    textStyle.fontWeight: FontWeight.W500
-                    textStyle.color: Color.create("#FFFFFF")
-                }
-            }
-            Container {
-                horizontalAlignment: HorizontalAlignment.Fill
-                preferredHeight: ui.du(9)
-                background: Color.create(1, 1, 1, 0.08)
-                layout: DockLayout {}
-                TextField {
-                    id: pin
-                    hintText: "PIN eingeben"
-                    verticalAlignment: VerticalAlignment.Center
-                    horizontalAlignment: HorizontalAlignment.Fill
-                    backgroundVisible: false
-                    inputMode: TextFieldInputMode.NumericPassword
-                    textStyle.fontSize: FontSize.Large
-                    textStyle.color: Color.create("#FFFFFF")
-                    input {
-                        submitKey: SubmitKey.Submit
-                        onSubmitted: page.confirm()
-                    }
-                    onTextChanging: {
-                        page.typed = text;
-                        if (text != "") {
-                            page.message = "";
-                            page.attempt(text);
-                        }
+        TextField {
+            id: pin
+            topMargin: ui.du(4)
+            hintText: "PIN eingeben"
+            inputMode: TextFieldInputMode.NumericPassword
+            textStyle.fontSize: FontSize.XLarge
+            input {
+                submitKey: SubmitKey.Done
+                onSubmitted: {
+                    if (!page.attempt(pin.text)) {
+                        pin.text = "";
+                        page.message = "Falsche PIN.";
+                        pin.requestFocus();
                     }
                 }
             }
-            Container {
-                horizontalAlignment: HorizontalAlignment.Fill
-                topMargin: ui.du(4)
-                layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                LockButton {
-                    text: "Abbrechen"
-                    raised: true
-                    rightMargin: ui.du(1.5)
-                    onClicked: Application.minimize()
-                }
-                LockButton {
-                    text: "OK"
-                    active: page.typed.length >= 4
-                    onClicked: page.confirm()
+            onTextChanging: {
+                if (text != "") {
+                    page.message = "";
+                    page.attempt(text);
                 }
             }
+        }
+        Label {
+            id: hint
+            horizontalAlignment: HorizontalAlignment.Center
+            textStyle.fontSize: FontSize.Medium
+            textStyle.color: Color.create(Logic.COLORS.bad)
         }
     }
 }

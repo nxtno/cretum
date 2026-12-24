@@ -6,14 +6,15 @@ import "logic.js" as Logic
 SceneCover {
     id: cover
 
-    property bool locked: false    // no amounts while the PIN is missing
+    property bool locked: false    // the PIN is missing
+    property bool discreet: false  // no amounts, see the settings
 
     function refresh() {
-        details.visible = !locked;
-        task.visible = !locked;
-        status.visible = !locked;
-        if (locked) {
-            free.text = "Gesperrt";
+        details.visible = !discreet;
+        task.visible = !discreet;
+        status.visible = !discreet;
+        if (discreet) {
+            free.text = locked ? "Gesperrt" : "Geschützt";
             free.textStyle.color = Color.create(Logic.COLORS.muted);
             caption.text = "Kakeibo";
             return;

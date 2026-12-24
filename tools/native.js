@@ -28,7 +28,7 @@ function row(b) { return { id: b.id, title: b.cat, detail: b.note || '', amount:
 // The only place with colours. green is measured from the BlackBerry calendar; the text colours are darker
 // and quieter relatives of it, readable on white and on tiles (checked in test_logic.js).
 var COLORS = { ok: '#4F6A20', warn: '#775C23', bad: '#944C46', muted: '#606060', '': '#262626',
-  green: '#779933', bar: '#E5E5E1', line: '#C9C9C3', alert: '#CF3A2B', panel: '#000000', onPanel: '#B0B0B0', onPanelOff: '#6A6A6A', onPanelGreen: '#A8CC5A', button: '#779933', tile: '#F1F1ED', selected: '#DFE7CE', onSelected: '#3C4F1B', track: '#E6E6E0',
+  green: '#779933', bar: '#E5E5E1', line: '#C9C9C3', panel: '#000000', onPanel: '#B0B0B0', onPanelOff: '#6A6A6A', onPanelGreen: '#A8CC5A', button: '#779933', tile: '#F1F1ED', selected: '#DFE7CE', onSelected: '#3C4F1B', track: '#E6E6E0',
   ringWarn: '#B8995A', ringBad: '#BD7A73' };
 function tile(units) { return units * 0.9; }   // one size for all tiles
 function ringColor(cls) { return cls === 'bad' ? COLORS.ringBad : (cls === 'warn' ? COLORS.ringWarn : COLORS.green); }
@@ -428,4 +428,12 @@ function deletePocket(name) {
   for (i = state.customCats.length - 1; i >= 0; i--) { if (state.customCats[i][1] === name) { state.customCats.splice(i, 1); } }
   syncPockets(); syncCats();
   return '';
+}
+
+// ---- when the PIN is asked again: minutes after leaving the app, -1 = only at the start ----
+var LOCK_MINUTES = [0, 1, 5, -1];
+// left, now = milliseconds; a clock that was set back locks too
+function lockDue(choice, left, now) {
+  var m = LOCK_MINUTES[choice];
+  return m >= 0 && left > 0 && (now < left || now - left >= m * 60000);
 }

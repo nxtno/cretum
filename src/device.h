@@ -2,6 +2,7 @@
 #define DEVICE_H
 
 #include <QtCore/QObject>
+#include <QtCore/QString>
 
 // Settings that belong to this phone. They are not part of the backups.
 class Device : public QObject
@@ -14,6 +15,9 @@ public:
 
     bool leftHanded() const { return m_leftHanded; }
     void setLeftHanded(bool leftHanded);
+
+    Q_INVOKABLE int option(const QString &name, int fallback) const;
+    Q_INVOKABLE void setOption(const QString &name, int value);
 
 Q_SIGNALS:
     void leftHandedChanged();

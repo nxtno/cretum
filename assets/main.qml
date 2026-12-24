@@ -7,7 +7,8 @@ TabbedPane {
     showTabsOnActionBar: false
     property bool locked: false    // the data is hidden until the PIN is right
     property bool asking: false    // the lock is open
-    property bool dark: false
+    property bool minimized: false
+    property double leftAt: 0      // when the app was left, 0 = it is in use
 
     // Reads the saved data. A damaged file is kept under another name, never overwritten.
     function start() {
@@ -16,23 +17,13 @@ TabbedPane {
             storage.save("private", "kakeibo-defekt.json", text);
         }
         locked = Logic.hasPin();
-        darken(locked);
         refresh();
-    }
-
-    // System controls and number pad are dark on the PIN page only. Changing the style is slow, so never twice.
-    function darken(on) {
-        if (on != dark) {
-            dark = on;
-            Application.themeSupport.setVisualStyle(on ? VisualStyle.Dark : VisualStyle.Bright);
-        }
     }
 
     // Nothing is shown before the PIN is right. What was open stays open below the lock.
     function lock() {
         if (Logic.hasPin()) {
             locked = true;
-            darken(true);
             refresh();
             if (!asking) {
                 asking = true;
@@ -42,8 +33,47 @@ TabbedPane {
         }
     }
 
+    // The app was minimized or the display went off.
+    function leave() {
+        if (leftAt == 0) {
+            leftAt = new Date().getTime();
+        }
+        checkLock();
+    }
+
+    function checkLock() {
+        if (Logic.lockDue(device.option("lockAfter", 0), leftAt, new Date().getTime())) {
+            lock();
+        }
+    }
+
+    function minimize() {
+        minimized = true;
+        leave();
+    }
+
+    function sleep() {
+        if (minimized || device.option("lockAsleep", 1)) {
+            leave();
+        }
+    }
+
+    function wake() {
+        checkLock();
+        if (!minimized) {
+            leftAt = 0;
+        }
+        refresh();
+    }
+
+    function comeBack() {
+        minimized = false;
+        wake();
+    }
+
     function refresh() {
         cover.locked = locked;
+        cover.discreet = Logic.hasPin() && !device.option("tileAmounts", 0);
         cover.refresh();
         if (locked) {
             return;
@@ -117,13 +147,13 @@ TabbedPane {
     onCreationCompleted: {
         start();
         Application.setCover(cover);
-        Application.awake.connect(refresh);
-        Application.fullscreen.connect(refresh);
+        Application.awake.connect(wake);
+        Application.fullscreen.connect(comeBack);
         Application.fullscreen.connect(focusContent);
         Application.sceneChanged.connect(lock);           // a sheet needs the scene
         Application.sceneChanged.connect(focusContent);   // before that a page cannot take the focus
-        Application.thumbnail.connect(lock);
-        Application.asleep.connect(lock);
+        Application.thumbnail.connect(minimize);
+        Application.asleep.connect(sleep);
     }
 
     onActivePaneTransitionEnded: focusContent()
@@ -215,6 +245,7 @@ TabbedPane {
                 pinPage.start();
                 pinSheet.open();
             }
+            onChanged: root.refresh()
             onRemovePin: {
                 Logic.removePin();
                 root.change(null);
@@ -314,7 +345,6 @@ TabbedPane {
                 onUnlocked: {
                     root.locked = false;
                     root.asking = false;
-                    root.darken(false);
                     root.refresh();
                     lockSheet.close();
                 }
