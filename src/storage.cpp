@@ -7,6 +7,7 @@
 #include <QtCore/QThreadPool>
 #include <QtCore/QtConcurrentRun>
 
+#include <errno.h>
 #include <stdio.h>
 #include <unistd.h>
 
@@ -42,6 +43,29 @@ bool Storage::ready(const QString &area) const
     return card.isDir() && card.isWritable();
 }
 
+// Some file systems of SD cards cannot do it at all, that is no failed backup.
+static bool onDisk(QFile &file)
+{
+    return fsync(file.handle()) == 0 || errno == EINVAL || errno == ENOSYS || errno == ENOTSUP;
+}
+
+// An SD card may refuse to rename over a file that is there: the old one steps aside and comes back if it
+// does not work either. Not for the app's own data, a crash in between would leave it without its file.
+static bool replaceByHand(const QByteArray &from, const QByteArray &to)
+{
+    const QByteArray aside = to + ".old";
+    ::unlink(aside.constData());
+    if (::rename(to.constData(), aside.constData()) != 0) {
+        return false;
+    }
+    if (::rename(from.constData(), to.constData()) != 0) {
+        ::rename(aside.constData(), to.constData());
+        return false;
+    }
+    ::unlink(aside.constData());
+    return true;
+}
+
 // Writes to a temporary file first, so a crash never leaves a half-written file.
 bool Storage::save(const QString &area, const QString &name, const QString &text)
 {
@@ -54,14 +78,14 @@ bool Storage::save(const QString &area, const QString &name, const QString &text
         return false;
     }
     const QByteArray data = text.toUtf8();
-    const bool written = file.write(data) == data.size() && file.flush() && fsync(file.handle()) == 0;
+    const bool written = file.write(data) == data.size() && file.flush() && onDisk(file);
     file.close();
     if (!written) {
         file.remove();
         return false;
     }
-    if (::rename(QFile::encodeName(path + ".tmp").constData(),
-                 QFile::encodeName(path).constData()) != 0) {
+    const QByteArray from = QFile::encodeName(path + ".tmp"), to = QFile::encodeName(path);
+    if (::rename(from.constData(), to.constData()) != 0 && (area != "sdcard" || !replaceByHand(from, to))) {
         file.remove();
         return false;
     }
@@ -73,11 +97,16 @@ void Storage::saveLater(const QString &area, const QString &name, const QString 
     QtConcurrent::run(this, &Storage::saveNow, area, name, text);
 }
 
-// In another thread, one after the other because two backups of a day have the same name. The signal goes back through the event loop, QML only runs in the main thread.
+// In another thread, one after the other because two backups of a day have the same name.
+// The signal goes back through the event loop, QML only runs in the main thread.
 void Storage::saveNow(const QString &area, const QString &name, const QString &text)
 {
     static QMutex mutex;
     QMutexLocker lock(&mutex);
+    // what is left of a backup that was cut off, when the card was pulled out or the app was stopped
+    foreach (const QString &rest, list(area, "kakeibo-nativ-auto-*.json.tmp")) {
+        remove(area, rest);
+    }
     const bool ok = save(area, name, text);
     QMetaObject::invokeMethod(this, "saved", Qt::QueuedConnection,
                               Q_ARG(QString, area), Q_ARG(QString, name), Q_ARG(bool, ok));
