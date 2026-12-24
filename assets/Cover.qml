@@ -13,7 +13,7 @@ SceneCover {
         day.text = Logic.dshort(Logic.todayKey());
         week.value = o.hasPlan ? o.weekFree : "–";
         rest.value = o.hasPlan ? o.monthRest : "–";
-        dot.imageSource = "asset:///images/dot_" + Logic.ampelClass(o.ampel) + ".png";
+        dot.textStyle.color = Color.create(Logic.ringColor(Logic.ampelClass(o.ampel)));
         month.text = o.month.split(" ")[0] + ": " + o.ampel;
         statusRow.visible = o.hasPlan;
         open.text = o.hint.length ? o.hint[0].title : "";
@@ -24,6 +24,7 @@ SceneCover {
         verticalAlignment: VerticalAlignment.Fill
         background: Color.create("#FAFAFA")
 
+        // point sizes: the frame ignores the font size chosen on the phone
         Container {
             id: band
             horizontalAlignment: HorizontalAlignment.Fill
@@ -39,19 +40,24 @@ SceneCover {
                 Label {
                     text: "Heute frei"
                     layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                    textStyle.fontSize: FontSize.Large
+                    textStyle.fontSize: FontSize.PointValue
+                    textStyle.fontSizeValue: 5
+                    textStyle.fontWeight: FontWeight.W500
                     textStyle.color: Color.create("#FFFFFF")
                 }
                 Label {
                     id: day
-                    textStyle.fontSize: FontSize.Large
+                    textStyle.fontSize: FontSize.PointValue
+                    textStyle.fontSizeValue: 5
+                    textStyle.fontWeight: FontWeight.W500
                     textStyle.color: Color.create("#FFFFFF")
                 }
             }
             Label {
                 id: free
                 topMargin: 0
-                textStyle.fontSize: FontSize.XXLarge
+                textStyle.fontSize: FontSize.PointValue
+                textStyle.fontSizeValue: 8
                 textStyle.fontWeight: FontWeight.W500
                 textStyle.color: Color.create("#FFFFFF")
             }
@@ -68,23 +74,28 @@ SceneCover {
                 id: statusRow
                 topMargin: ui.du(1)
                 layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                ImageView {
+                Label {
                     id: dot
+                    text: "•"
                     verticalAlignment: VerticalAlignment.Center
-                    preferredWidth: ui.du(1.8)
-                    preferredHeight: ui.du(1.8)
                     rightMargin: ui.du(1)
+                    textStyle.fontSize: FontSize.PointValue
+                    textStyle.fontSizeValue: 8
+                    textStyle.fontWeight: FontWeight.W900
                 }
                 Label {
                     id: month
-                    textStyle.fontSize: FontSize.Large
+                    verticalAlignment: VerticalAlignment.Center
+                    textStyle.fontSize: FontSize.PointValue
+                    textStyle.fontSizeValue: 5
                     textStyle.color: Color.create(Logic.COLORS[""])
                 }
             }
             Label {
                 id: open
                 visible: text != ""
-                textStyle.fontSize: FontSize.Medium
+                textStyle.fontSize: FontSize.PointValue
+                textStyle.fontSizeValue: 4.5
                 textStyle.fontWeight: FontWeight.W500
                 textStyle.color: Color.create(Logic.COLORS.warn)
             }

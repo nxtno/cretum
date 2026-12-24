@@ -17,7 +17,7 @@ Container {
     leftMargin: ui.du(0.5)
     rightMargin: ui.du(0.5)
     minHeight: ui.du(17)
-    background: Color.create(pressed || (summary && active) ? Logic.COLORS.selected : Logic.COLORS.tile)
+    background: Color.create(pressed || (summary && active) ? Logic.COLORS.selected : Logic.COLORS.dayTile)
     layout: DockLayout {}
 
     Container {
@@ -27,11 +27,11 @@ Container {
         Label {
             id: titleLabel
             bottomMargin: 0
-            textStyle.fontSize: FontSize.Large
+            textStyle.fontSize: FontSize.Medium
         }
         Label {
             id: valueLabel
-            textStyle.fontSize: FontSize.Large
+            textStyle.fontSize: FontSize.Small
             visible: text != ""
             topMargin: 0
             textStyle.color: Color.create(tile.summary ? Logic.COLORS.onSelected : tile.valueColor)

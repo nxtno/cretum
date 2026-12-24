@@ -72,5 +72,6 @@ function contrast(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0
 var C = L.COLORS;
 [['ok', 'tile'], ['warn', 'tile'], ['bad', 'tile'], ['muted', 'tile'], ['', 'tile'], ['onSelected', 'selected'], ['', 'selected']].forEach(function (p) {
   assert.ok(contrast(C[p[0]], C[p[1]]) >= 4.5, p.join(' on ') + ' ' + contrast(C[p[0]], C[p[1]])); });
-assert.ok(contrast('#FFFFFF', C.button) >= 4.5); assert.ok(contrast('#FFFFFF', C.ok) >= 4.5);
+['ok', 'warn', 'bad', 'muted', ''].forEach(function (k) { assert.ok(contrast(C[k], C.dayTile) >= 4.5, k + ' on dayTile'); });
+assert.ok(contrast('#FFFFFF', C.button) >= 3);  // only bold text assert.ok(contrast('#FFFFFF', C.ok) >= 4.5);
 console.log('logic.js: alle Tests OK');

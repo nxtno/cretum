@@ -25,8 +25,8 @@ function dayLabel(k) {
 function row(b) { return { id: b.id, title: b.cat, detail: b.note || '', amount: eur(b.amt), day: dshort(b.d) }; }
 // The only place with colours. green is measured from the BlackBerry calendar; the text colours are darker
 // and quieter relatives of it, readable on white and on tiles (checked in test_logic.js).
-var COLORS = { ok: '#587426', warn: '#7D6228', bad: '#98504A', muted: '#646464', '': '#262626',
-  green: '#779933', button: '#637F2C', tile: '#F1F1ED', selected: '#DFE7CE', onSelected: '#3C4F1B', track: '#E6E6E0',
+var COLORS = { ok: '#4F6A20', warn: '#775C23', bad: '#944C46', muted: '#606060', '': '#262626',
+  green: '#779933', button: '#779933', tile: '#F1F1ED', dayTile: '#E7E8E1', selected: '#DFE7CE', onSelected: '#3C4F1B', track: '#E6E6E0',
   ringWarn: '#B8995A', ringBad: '#BD7A73' };
 function ringColor(cls) { return cls === 'bad' ? COLORS.ringBad : (cls === 'warn' ? COLORS.ringWarn : COLORS.green); }
 // one line for RowList.qml; key makes it tappable, ratio adds a bar
@@ -115,9 +115,9 @@ function pocketItem(n, c) {
 function pockets() {
   var c = calc(), list = [], i;
   for (i = 0; i < POCKETS.length; i++) { list.push(pocketItem(POCKETS[i][0], c)); }
-  return { ampel: c.ampel, ampelColor: COLORS[ampelClass(c.ampel)], list: list,
+  return { month: ymName(thisMonth()), list: list,
     hint: 'Strich am Alltag-Ring = heute (Tag ' + c.day + ' von ' + c.daysInMonth + ')',
-    facts: [item('Sparquote', pct(c.sparquote)), item('Abos noch offen', eur(c.abosOpen, 0)), item('Konto verfügbar', c.hasBal ? eur(c.verf, 0) : '–')] };
+    facts: [item('Status', c.ampel, ampelClass(c.ampel)), item('Sparquote', pct(c.sparquote)), item('Abos noch offen', eur(c.abosOpen, 0)), item('Konto verfügbar', c.hasBal ? eur(c.verf, 0) : '–')] };
 }
 function pocketSum(n, ym) {
   var s = 0, i, ci;
@@ -132,7 +132,9 @@ function pocketDetail(n) {
   }
   for (k in per) { if (per.hasOwnProperty(k)) { list.push([k, per[k]]); } }
   list.sort(function (a, b) { return b[1] - a[1]; });
-  for (i = 0; i < list.length; i++) { v = c.ist[n] ? list[i][1] / c.ist[n] : 0; cats.push(item(list[i][0], eur(list[i][1]), '', { detail: pct(v), ratio: v })); }
+  // the page has room for 9 rows, the smallest categories are added up in the last one
+  if (list.length > 9) { v = list.splice(8); m = 0; for (i = 0; i < v.length; i++) { m += v[i][1]; } list.push(['Weitere ' + v.length, m]); }
+  for (i = 0; i < list.length; i++) { v = c.ist[n] ? list[i][1] / c.ist[n] : 0; cats.push(item(list[i][0] + ' · ' + pct(v), eur(list[i][1]), '', { ratio: v })); }
   if (n === 'Investieren' && invMonth(ym)) { cats.push(item('Einzahlungen (Wohlstand)', eur(invMonth(ym)))); }
   for (i = 0; i < 6; i++) { m = addMonths(ym, -i); v = pocketSum(n, m); months.push([m, v]); mx = Math.max(mx, v); }
   p.months = [];

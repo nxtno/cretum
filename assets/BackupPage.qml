@@ -46,7 +46,7 @@ Page {
             topPadding: ui.du(3)
 
             Label {
-                textStyle.fontSize: FontSize.Large
+                textStyle.fontSize: FontSize.Medium
                 multiline: true
                 text: "Öffne die bisherige Kakeibo-App, speichere dort eine Sicherung und lade sie hier."
             }
@@ -67,7 +67,7 @@ Page {
             }
             Label {
                 id: result
-                textStyle.fontSize: FontSize.Large
+                textStyle.fontSize: FontSize.Medium
                 multiline: true
                 textStyle.fontWeight: FontWeight.W500
             }

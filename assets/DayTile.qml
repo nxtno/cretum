@@ -22,7 +22,7 @@ Container {
         id: nameLabel
         horizontalAlignment: HorizontalAlignment.Center
         bottomMargin: 0
-        textStyle.fontSize: FontSize.Medium
+        textStyle.fontSize: FontSize.Small
         textStyle.fontWeight: FontWeight.W500
         textStyle.color: Color.create(tile.textColor)
     }
@@ -31,7 +31,7 @@ Container {
         horizontalAlignment: HorizontalAlignment.Center
         topMargin: 0
         bottomMargin: 0
-        textStyle.fontSize: FontSize.XLarge
+        textStyle.fontSize: FontSize.Large
         textStyle.fontWeight: FontWeight.W300
         textStyle.color: Color.create(tile.textColor)
     }
@@ -39,7 +39,7 @@ Container {
         id: amountLabel
         horizontalAlignment: HorizontalAlignment.Center
         topMargin: 0
-        textStyle.fontSize: FontSize.Medium
+        textStyle.fontSize: FontSize.Small
         textStyle.color: Color.create(tile.textColor)
     }
 

@@ -40,10 +40,10 @@ Page {
                 topPadding: ui.du(2)
                 bottomPadding: ui.du(2)
 
-                Label { id: weekLabel; textStyle.fontSize: FontSize.Large; textStyle.color: Color.create(Logic.COLORS.muted); bottomMargin: 0 }
+                Label { id: weekLabel; textStyle.fontSize: FontSize.Medium; textStyle.color: Color.create(Logic.COLORS.muted); bottomMargin: 0 }
                 Label { id: statusLabel; topMargin: 0; bottomMargin: 0; textStyle.base: SystemDefaults.TextStyles.BigText }
-                Label { id: detailLabel; textStyle.fontSize: FontSize.Large; topMargin: 0; textStyle.color: Color.create(Logic.COLORS.muted) }
-                Label { id: serieLabel; topMargin: ui.du(3); textStyle.fontSize: FontSize.Large; textStyle.fontWeight: FontWeight.W500 }
+                Label { id: detailLabel; textStyle.fontSize: FontSize.Medium; topMargin: 0; textStyle.color: Color.create(Logic.COLORS.muted) }
+                Label { id: serieLabel; topMargin: ui.du(3); textStyle.fontSize: FontSize.Medium; textStyle.fontWeight: FontWeight.W500 }
                 Container {
                     id: strip
                     horizontalAlignment: HorizontalAlignment.Fill
@@ -63,10 +63,10 @@ Page {
                 }
                 Label {
                     text: "Letzte 12 Wochen, grün = erledigt"
-                    textStyle.fontSize: FontSize.Medium
+                    textStyle.fontSize: FontSize.Small
                     textStyle.color: Color.create(Logic.COLORS.muted)
                 }
-                Label { id: vorsatzLabel; textStyle.fontSize: FontSize.Large; visible: text != ""; multiline: true }
+                Label { id: vorsatzLabel; textStyle.fontSize: FontSize.Medium; visible: text != ""; multiline: true }
                 FlatButton {
                     id: startButton
                     topMargin: ui.du(3)
@@ -77,7 +77,7 @@ Page {
                     id: backupLabel
                     topMargin: ui.du(2)
                     multiline: true
-                    textStyle.fontSize: FontSize.Medium
+                    textStyle.fontSize: FontSize.Small
                     textStyle.color: Color.create(Logic.COLORS.muted)
                 }
             }
@@ -93,7 +93,7 @@ Page {
                 }
                 Label {
                     id: noMonths
-                    textStyle.fontSize: FontSize.Large
+                    textStyle.fontSize: FontSize.Medium
                     multiline: true
                     text: "Noch kein Monat abgeschlossen."
                     textStyle.color: Color.create(Logic.COLORS.muted)

@@ -12,12 +12,14 @@ Container {
     Label {
         id: titleLabel
         layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-        textStyle.fontSize: FontSize.Large
+        textStyle.fontSize: FontSize.PointValue
+        textStyle.fontSizeValue: 5
         textStyle.color: Color.create(Logic.COLORS.muted)
     }
     Label {
         id: valueLabel
-        textStyle.fontSize: FontSize.Large
+        textStyle.fontSize: FontSize.PointValue
+        textStyle.fontSizeValue: 5
         textStyle.fontWeight: FontWeight.W500
         textStyle.color: Color.create(Logic.COLORS[""])
     }

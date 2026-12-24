@@ -6,6 +6,7 @@ Container {
     id: tile
     property string name
     property bool large: false
+    property real ringSize: 18   // in design units, set by PocketGrid
     signal tapped(string pocket)
 
     function show(p) {
@@ -18,30 +19,31 @@ Container {
     }
 
     layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-    topPadding: ui.du(2)
-    bottomPadding: ui.du(2)
+    topPadding: ui.du(1)
+    bottomPadding: ui.du(1)
 
     Container {
         horizontalAlignment: HorizontalAlignment.Center
         layout: DockLayout {}
         ImageView {
             id: ring
-            preferredWidth: ui.du(24)
-            preferredHeight: ui.du(24)
+            preferredWidth: ui.du(tile.ringSize)
+            preferredHeight: ui.du(tile.ringSize)
             scalingMethod: ScalingMethod.AspectFit
         }
         Label {
             id: percentLabel
-            textStyle.fontSize: FontSize.Large
+            textStyle.fontSize: tile.ringSize < 14 ? FontSize.XSmall : FontSize.Medium
             horizontalAlignment: HorizontalAlignment.Center
             verticalAlignment: VerticalAlignment.Center
             textStyle.fontWeight: FontWeight.W500
         }
     }
     Label {
-        textStyle.fontSize: FontSize.Large
+        textStyle.fontSize: FontSize.Medium
         visible: !tile.large
         text: tile.name
+        topMargin: ui.du(0.5)
         horizontalAlignment: HorizontalAlignment.Center
         bottomMargin: 0
     }
@@ -50,14 +52,14 @@ Container {
         horizontalAlignment: HorizontalAlignment.Center
         topMargin: 0
         bottomMargin: 0
-        textStyle.fontSize: FontSize.Medium
+        textStyle.fontSize: FontSize.Small
     }
     Label {
         id: amountLabel
         visible: !tile.large
         horizontalAlignment: HorizontalAlignment.Center
         topMargin: 0
-        textStyle.fontSize: FontSize.Medium
+        textStyle.fontSize: FontSize.Small
         textStyle.color: Color.create(Logic.COLORS.muted)
     }
 

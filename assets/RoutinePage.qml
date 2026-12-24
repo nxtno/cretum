@@ -1,5 +1,4 @@
 import bb.cascades 1.3
-import bb.system 1.2
 import "logic.js" as Logic
 
 // The Sunday routine: five steps in one sheet.
@@ -7,6 +6,7 @@ Page {
     id: page
     property int step: 1
     property int emptyDay: 0
+    property alias dialog: dayDialog
     property string balanceText
     property string goalText
     property string suggestedGoal
@@ -93,10 +93,7 @@ Page {
             return;
         }
         emptyDay = day;
-        dayDialog.title = Logic.dayLabel(day);
-        dayDialog.confirmButton.label = "Buchen";
-        dayDialog.customButton.label = Logic.state.noSpend[day] ? "Markierung löschen" : "Nichts ausgegeben";
-        dayDialog.show();
+        dayDialog.ask(Logic.dayLabel(day), Logic.state.noSpend[day] === 1);
     }
 
     titleBar: TitleBar {
@@ -128,12 +125,12 @@ Page {
 
             Label {
                 text: Logic.STEPS[page.step - 1]
-                textStyle.fontSize: FontSize.XXLarge
-                textStyle.fontWeight: FontWeight.W300
+                textStyle.fontSize: FontSize.Large
+                textStyle.fontWeight: FontWeight.W500
             }
             Label {
                 id: hint
-                textStyle.fontSize: FontSize.Large
+                textStyle.fontSize: FontSize.Medium
                 visible: text != ""
                 multiline: true
                 textStyle.color: Color.create(Logic.COLORS.bad)
@@ -142,7 +139,7 @@ Page {
             Container {
                 visible: page.step == 1
                 horizontalAlignment: HorizontalAlignment.Fill
-                Label { id: daysText; textStyle.fontSize: FontSize.Large; multiline: true }
+                Label { id: daysText; textStyle.fontSize: FontSize.Medium; multiline: true }
                 WeekGrid {
                     id: days
                     onTapped: page.openDay(key)
@@ -157,13 +154,13 @@ Page {
                 visible: page.step == 2
                 horizontalAlignment: HorizontalAlignment.Fill
                 Label {
-                    textStyle.fontSize: FontSize.Large
+                    textStyle.fontSize: FontSize.Medium
                     multiline: true
                     text: "Ist das Gehalt da? Gab es Extras wie Bonus, Erstattung oder Verkauf?"
                     textStyle.color: Color.create(Logic.COLORS.muted)
                 }
                 RowList { id: incomeHead }
-                Label { id: incomeText; textStyle.fontSize: FontSize.Large; visible: text != ""; multiline: true; textStyle.color: Color.create(Logic.COLORS.muted) }
+                Label { id: incomeText; textStyle.fontSize: FontSize.Medium; visible: text != ""; multiline: true; textStyle.color: Color.create(Logic.COLORS.muted) }
                 FlatButton {
                     text: "Einnahme eintragen"
                     onClicked: page.editIncome(0)
@@ -175,12 +172,12 @@ Page {
                 visible: page.step == 3
                 horizontalAlignment: HorizontalAlignment.Fill
                 Label {
-                    textStyle.fontSize: FontSize.Large
+                    textStyle.fontSize: FontSize.Medium
                     multiline: true
                     text: "Schau in die Bank-App und tippe den Kontostand des Hauptkontos ein."
                     textStyle.color: Color.create(Logic.COLORS.muted)
                 }
-                Label { id: balanceLast; textStyle.fontSize: FontSize.Large; multiline: true }
+                Label { id: balanceLast; textStyle.fontSize: FontSize.Medium; multiline: true }
                 TextField {
                     id: balance
                     hintText: "Kontostand, z. B. 512,30"
@@ -190,7 +187,7 @@ Page {
                 }
                 Label {
                     text: "Wird mit „Weiter“ gespeichert."
-                    textStyle.fontSize: FontSize.Medium
+                    textStyle.fontSize: FontSize.Small
                     textStyle.color: Color.create(Logic.COLORS.muted)
                 }
                 RowList { id: available }
@@ -214,7 +211,7 @@ Page {
                 SectionTitle { title: "2. Wie viel möchte ich sparen?" }
                 TextField {
                     id: goal
-                    textStyle.fontSize: FontSize.Large
+                    textStyle.fontSize: FontSize.Medium
                     hintText: "Sparziel im Monat"
                     input.submitKey: SubmitKey.Done
                     onTextChanging: page.goalText = text
@@ -226,7 +223,7 @@ Page {
                 RowList { id: better }
                 TextField {
                     id: vorsatz
-                    textStyle.fontSize: FontSize.Large
+                    textStyle.fontSize: FontSize.Medium
                     topMargin: ui.du(1)
                     hintText: "Vorsatz für die nächste Woche"
                     input.submitKey: SubmitKey.Done
@@ -237,17 +234,12 @@ Page {
     }
 
     attachedObjects: [
-        SystemDialog {
+        DayDialog {
             id: dayDialog
-            body: "An diesem Tag ist noch nichts gebucht."
-            cancelButton.label: "Abbrechen"
-            onFinished: {
-                if (value == SystemUiResult.ConfirmButtonSelection) {
-                    page.bookDay(page.emptyDay);
-                } else if (value == SystemUiResult.CustomButtonSelection) {
-                    Logic.toggleNoSpend(page.emptyDay);
-                    page.changed();
-                }
+            onBook: page.bookDay(page.emptyDay)
+            onNothing: {
+                Logic.toggleNoSpend(page.emptyDay);
+                page.changed();
             }
         }
     ]

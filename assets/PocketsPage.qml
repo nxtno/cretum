@@ -1,18 +1,17 @@
 import bb.cascades 1.3
 import "logic.js" as Logic
 
+// One page without scrolling: the Pockets on the left, the month on the right.
 NavigationPane {
     id: nav
+    property alias grid: pocketGrid
 
     function refresh() {
         var p = Logic.pockets();
-        ampelLabel.text = p.ampel;
-        ampelLabel.textStyle.color = Color.create(p.ampelColor);
-        for (var i = 0; i < 6; i++) {
-            (i < 3 ? firstRow.at(i) : secondRow.at(i - 3)).show(p.list[i]);
-        }
-        hintLabel.text = p.hint;
+        pocketGrid.fill(p.list);
+        monthTitle.title = p.month;
         facts.fill(p.facts);
+        hintLabel.text = p.hint;
     }
 
     function openPocket(name) {
@@ -29,40 +28,31 @@ NavigationPane {
         ScrollView {
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
-                leftPadding: ui.du(3)
-                rightPadding: ui.du(3)
-                topPadding: ui.du(1)
-                bottomPadding: ui.du(3)
+                topPadding: ui.du(2)
+                rightPadding: ui.du(2)
+                layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
 
-                Label {
-                    id: ampelLabel
-                    textStyle.fontSize: FontSize.Large
-                    horizontalAlignment: HorizontalAlignment.Right
-                    textStyle.fontWeight: FontWeight.W500
+                PocketGrid {
+                    id: pocketGrid
+                    layoutProperties: StackLayoutProperties { spaceQuota: 1.2 }
+                    onTapped: nav.openPocket(pocket)
                 }
                 Container {
-                    id: firstRow
-                    horizontalAlignment: HorizontalAlignment.Fill
-                    layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                    DonutTile { onTapped: nav.openPocket(pocket) }
-                    DonutTile { onTapped: nav.openPocket(pocket) }
-                    DonutTile { onTapped: nav.openPocket(pocket) }
+                    layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                    preferredHeight: ui.du(90)
+                    leftPadding: ui.du(2.5)
+                    rightPadding: ui.du(2.5)
+                    background: Color.create(Logic.COLORS.tile)
+                    SectionTitle { id: monthTitle; topPadding: ui.du(2.5) }
+                    RowList { id: facts }
+                    Label {
+                        id: hintLabel
+                        topMargin: ui.du(3)
+                        multiline: true
+                        textStyle.fontSize: FontSize.Small
+                        textStyle.color: Color.create(Logic.COLORS.muted)
+                    }
                 }
-                Container {
-                    id: secondRow
-                    horizontalAlignment: HorizontalAlignment.Fill
-                    layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                    DonutTile { onTapped: nav.openPocket(pocket) }
-                    DonutTile { onTapped: nav.openPocket(pocket) }
-                    DonutTile { onTapped: nav.openPocket(pocket) }
-                }
-                Label {
-                    id: hintLabel
-                    multiline: true
-                    textStyle.fontSize: FontSize.Medium
-                    textStyle.color: Color.create(Logic.COLORS.muted)
-                }
-                RowList { id: facts }
             }
         }
     }

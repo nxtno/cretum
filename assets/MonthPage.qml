@@ -62,17 +62,17 @@ Page {
                 visible: !page.closed
                 horizontalAlignment: HorizontalAlignment.Fill
                 topMargin: ui.du(2)
-                Label { textStyle.fontSize: FontSize.Large; text: "Sparziel" }
+                Label { textStyle.fontSize: FontSize.Medium; text: "Sparziel" }
                 TextField {
                     id: goal
-                    textStyle.fontSize: FontSize.Large
+                    textStyle.fontSize: FontSize.Medium
                     input.submitKey: SubmitKey.Done
                     onTextChanging: page.goalText = text
                 }
-                Label { textStyle.fontSize: FontSize.Large; text: "Rückblick" }
+                Label { textStyle.fontSize: FontSize.Medium; text: "Rückblick" }
                 TextField {
                     id: review
-                    textStyle.fontSize: FontSize.Large
+                    textStyle.fontSize: FontSize.Medium
                     hintText: "Was lief gut, was änderst du?"
                     input.submitKey: SubmitKey.Done
                     onTextChanging: page.reviewText = text
@@ -80,13 +80,13 @@ Page {
                 Label {
                     multiline: true
                     text: "Nach dem Abschluss sind die Buchungen des Monats gesperrt. Du kannst ihn wieder öffnen."
-                    textStyle.fontSize: FontSize.Medium
+                    textStyle.fontSize: FontSize.Small
                     textStyle.color: Color.create(Logic.COLORS.muted)
                 }
             }
             Label {
                 id: reviewShown
-                textStyle.fontSize: FontSize.Large
+                textStyle.fontSize: FontSize.Medium
                 visible: page.closed && text != ""
                 multiline: true
             }

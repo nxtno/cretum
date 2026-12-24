@@ -9,7 +9,7 @@ startPage.edit(Logic.state.bookings[0].id); ok(bookPage.amountText == "12,50", "
 pocketsPage.openPocket("Alltag"); ok(pocketsPage.pushed, "pocket"); pocketsPage.openPocket("Investieren");
 startPage.openSunday(); ok(activeTab === sundayTab, "tab");
 sundayPage.startRoutine(); ok(routineSheet.isOpen && routinePage.step == 1, "routine");
-var d = Logic.stepReceipts().rows[0].key; routinePage.openDay(d);
+var d = Logic.stepReceipts().rows[0].key; routinePage.openDay(d); ok(routinePage.dialog.opened, "day dialog"); routinePage.dialog.nothing(); ok(Logic.state.noSpend[d], "marked"); routinePage.openDay(d); routinePage.dialog.nothing(); ok(!Logic.state.noSpend[d], "unmarked");
 routinePage.bookDay(d); ok(bookPage.day == d, "day"); bookPage.amountText = "5"; bookPage.pick("Kino"); bookPage.save(); ok(routineSheet.isOpen, "still open");
 routinePage.next(); ok(routinePage.step == 2, "2"); routinePage.editIncome(0); incomePage.amountText = "2000";
 incomePage.finish(Logic.saveIncome(0, "2000", incomePage.kind, "", incomePage.day)); ok(!incomeSheet.isOpen, "income");
@@ -24,4 +24,6 @@ sundayPage.openMonth(Logic.thisMonth()); ok(monthPage.closed, "is closed"); mont
 storage.save("", "/b.json", Logic.stateJson()); backupPage.ask("/b.json"); backupPage.apply(); ok(backupPage.message == "Sicherung geladen.", backupPage.message);
 bookingsPage.moveMonth(-1); bookingsPage.moveMonth(1);
 ok(Application.cover === cover, "cover"); cover.refresh();
+var g = pocketsPage.grid, all = Logic.pockets().list, n, list, i;
+[1, 2, 3, 6, 7, 9, 12, 13, 16, 6].forEach(function (n) { list = []; for (i = 0; i < n; i++) { list.push(all[i % 6]); } g.fill(list); ok(g.shown == n && g.count() * g.columns >= n, "grid " + n); });
 return "OK";

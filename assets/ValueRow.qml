@@ -13,28 +13,28 @@ Container {
     signal tapped()
 
     horizontalAlignment: HorizontalAlignment.Fill
-    topPadding: ui.du(2)
+    topPadding: ui.du(1.5)
 
     Container {
         horizontalAlignment: HorizontalAlignment.Fill
-        bottomPadding: ui.du(2)
+        bottomPadding: ui.du(1.5)
         layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
         Container {
             verticalAlignment: VerticalAlignment.Center
             layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-            Label { id: titleLabel; textStyle.fontSize: FontSize.XLarge; bottomMargin: 0 }
+            Label { id: titleLabel; textStyle.fontSize: FontSize.Medium; bottomMargin: 0 }
             Label {
                 visible: row.detail != ""
                 text: row.detail
                 topMargin: 0
                 multiline: true
-                textStyle.fontSize: FontSize.Medium
+                textStyle.fontSize: FontSize.Small
                 textStyle.color: Color.create(Logic.COLORS.muted)
             }
         }
         Label {
             id: valueLabel
-            textStyle.fontSize: FontSize.XLarge
+            textStyle.fontSize: FontSize.Medium
             verticalAlignment: VerticalAlignment.Center
             textStyle.fontWeight: FontWeight.W500
             textStyle.color: Color.create(row.valueColor)

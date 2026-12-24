@@ -59,7 +59,7 @@ Page {
 
                 Label {
                     id: planHint
-                    textStyle.fontSize: FontSize.Large
+                    textStyle.fontSize: FontSize.Medium
                     visible: false
                     multiline: true
                     text: "Noch keine Daten: Lade deine Sicherung unter ☰ Sicherung."
@@ -75,18 +75,18 @@ Page {
                     layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                     Label {
                         id: monthLabel
-                        textStyle.fontSize: FontSize.Large
+                        textStyle.fontSize: FontSize.Medium
                         textStyle.color: Color.create(Logic.COLORS.muted)
                         layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                     }
                     Label {
                         id: ampelLabel
-                        textStyle.fontSize: FontSize.Large
+                        textStyle.fontSize: FontSize.Medium
                         textStyle.fontWeight: FontWeight.W500
                     }
                 }
                 Label {
-                    textStyle.fontSize: FontSize.Large
+                    textStyle.fontSize: FontSize.Medium
                     topMargin: ui.du(3)
                     text: "Heute frei"
                     bottomMargin: 0
@@ -106,7 +106,7 @@ Page {
                 }
                 Label {
                     id: dayCount
-                    textStyle.fontSize: FontSize.Medium
+                    textStyle.fontSize: FontSize.Small
                     textStyle.color: Color.create(Logic.COLORS.muted)
                 }
                 ValueRow { id: weekRow; title: "Diese Woche noch" }
@@ -137,7 +137,7 @@ Page {
                 rightPadding: ui.du(3)
                 Label {
                     id: nothingToday
-                    textStyle.fontSize: FontSize.Large
+                    textStyle.fontSize: FontSize.Medium
                     text: "Heute noch nichts gebucht."
                     textStyle.color: Color.create(Logic.COLORS.muted)
                 }

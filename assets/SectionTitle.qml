@@ -11,7 +11,7 @@ Container {
 
     Label {
         id: label
-        textStyle.fontSize: FontSize.Large
+        textStyle.fontSize: FontSize.Medium
         multiline: true
         textStyle.color: Color.create(Logic.COLORS.ok)
         textStyle.fontWeight: FontWeight.W500
