@@ -102,6 +102,17 @@ assert.ok(/Unter deiner/.test(L.wishInfoText(20270113, '20'))); assert.strictEqu
 L.saveWish(wa, 'Alt', '120', 20270108, 1); assert.ok(L.wishForm(wa).canBuy); L.wishBought(wa); assert.strictEqual(L.state.wishes[1].status, 'gekauft'); assert.strictEqual(L.wishCounts().decide, 0);
 assert.ok(L.saveWaitRules('x', '5')); assert.ok(L.saveWaitRules('3', '')); assert.strictEqual(L.saveWaitRules('3', '99,5'), ''); assert.strictEqual(L.state.cfg.waitLimit, 99.5); assert.strictEqual(L.wishCounts().decide, 1);
 L.deleteWish(wa); assert.strictEqual(L.state.wishes.length, 2); L.state.wishes = WS; L.state.cfg.waitDays = WC[0]; L.state.cfg.waitLimit = WC[1];
+// goals; net 1000, one month costs 77 %, today is 13.01.2027
+var G0 = JSON.stringify([L.state.trips, L.state.debts, L.state.cfg]), AS = L.state.assets; L.state.assets = [{ name: 'Notgroschen', type: 'Tagesgeld/Pocket' }]; L.state.trips = []; L.state.debts = []; L.state.cfg.ngMonths = 3;
+var GF = L.goals().fund[0]; assert.strictEqual(L.wealth().ngZiel, 2310); assert.ok(GF.ratio > 0 && GF.ratio < 1); assert.strictEqual(GF.title, 'Im Aufbau');
+assert.ok(L.saveFundMonths('0')); assert.ok(L.saveFundMonths('x')); assert.strictEqual(L.saveFundMonths('0,1'), ''); assert.strictEqual(L.goals().fund[0].title, 'Voll'); assert.strictEqual(L.goals().trips.length + L.goals().debts.length, 0);
+assert.ok(L.saveTrip(0, '', '5', '', 0)); assert.ok(L.saveTrip(0, 'A', '', '', 0)); assert.ok(L.saveTrip(0, 'A', '5', 'x', 0)); assert.strictEqual(L.saveTrip(0, 'A', '800', '200', 20270401), ''); assert.strictEqual(L.saveTrip(0, 'B', '100', '', 0), '');
+var GT = L.goals().trips; assert.strictEqual(GT.length, 3); assert.strictEqual(GT[0].detail, 'bis 01.04.2027 · ' + L.eur(200, 0) + ' pro Monat'); assert.strictEqual(GT[0].ratio, 0.25); assert.strictEqual(GT[1].detail, 'kein Datum'); assert.strictEqual(L.tripInfo('800', '200', 20270401), 'Es fehlen ' + L.eur(600, 0) + ', das sind ' + L.eur(200, 0) + ' pro Monat.');
+var ti = L.state.trips[0].id; assert.strictEqual(L.tripForm(ti).cost, '800,00'); L.saveTrip(ti, 'A', '800', '800', 20270401); assert.ok(/geschafft/.test(L.goals().trips[0].detail)); L.deleteTrip(ti); assert.strictEqual(L.state.trips.length, 1);
+assert.ok(L.saveDebt(0, 'X', '', '', '')); assert.ok(L.saveDebt(0, 'X', '5', 'x', '')); L.saveDebt(0, 'Gross', '300', '', '60'); L.saveDebt(0, 'Klein', '100', '', '40'); L.saveDebt(0, 'Weg', '0', '', '');
+var GD = L.goals().debts; assert.strictEqual(GD.map(function (r) { return r.title; }).join(), '1. Klein,2. Gross,Weg,Summe,Schuldenfrei in'); assert.ok(/weg ab Februar 2027/.test(GD[0].detail)); assert.ok(/weg ab Mai 2027/.test(GD[1].detail)); assert.strictEqual(GD[4].value, '4 Monate'); assert.strictEqual(GD[2].value, 'abbezahlt');
+L.saveDebt(0, 'Teuer', '10000', '12', '50'); GD = L.goals().debts; assert.ok(GD.some(function (r) { return /deckt die Zinsen nicht/.test(r.detail); })); assert.ok(!GD.some(function (r) { return /Schuldenfrei|weg ab/.test(r.title + r.detail); })); assert.strictEqual(L.debtForm(L.state.debts[3].id).interest, '12'); assert.ok(/7 Monaten/.test(L.debtInfo('100', '12', '15')) && /nicht/.test(L.debtInfo('10000', '12', '50')));
+L.state.trips = JSON.parse(G0)[0]; L.state.debts = JSON.parse(G0)[1]; L.state.cfg = JSON.parse(G0)[2]; L.state.assets = AS;
 // month close
 L.closeMonth(202701, '100', 'gut'); assert.ok(L.monthView(202701).closed); assert.strictEqual(L.state.months[202701].snap.ok, true);
 assert.ok(/wieder öffnen/.test(L.saveBooking(0, '5', 'Kino', '', 20270113)));

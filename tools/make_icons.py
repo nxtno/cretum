@@ -20,6 +20,7 @@ def settings(d):
 def menu(d):
     for y in (92, 162, 232): d.rectangle((62, y - 9, 262, y + 9), fill=W)
 def abos(d): d.arc((62, 62, 262, 262), 200, 340, fill=W, width=26); d.arc((62, 62, 262, 262), 20, 160, fill=W, width=26); d.polygon([(214, 136), (284, 136), (270, 70)], fill=W); d.polygon([(110, 188), (40, 188), (54, 254)], fill=W)
+def goals(d): d.line([(92, 48), (92, 280)], fill=W, width=24); d.polygon([(92, 60), (256, 108), (92, 168)], fill=W)
 def wait(d): d.ellipse((50, 50, 274, 274), outline=W, width=24); d.line([(162, 96), (162, 166), (212, 196)], fill=W, width=22)
 def edit(d): d.polygon([(70, 254), (84, 196), (212, 68), (256, 112), (128, 240)], fill=W)
 def dark(name, draw):   # for BottomBar.qml, the system tints only its own icons
@@ -31,4 +32,4 @@ dark('bar_menu.png', menu); dark('bar_date.png', date)
 icon('ic_date.png', date); icon('ic_settings.png', settings)
 icon('ic_pockets.png', pockets); icon('ic_sunday.png', sunday); icon('ic_add.png', add); icon('ic_home.png', home); icon('ic_list.png', lst); icon('ic_backup.png', backup)
 
-icon('ic_abos.png', abos); icon('ic_edit.png', edit); icon('ic_wait.png', wait)
+icon('ic_abos.png', abos); icon('ic_edit.png', edit); icon('ic_wait.png', wait); icon('ic_goals.png', goals)

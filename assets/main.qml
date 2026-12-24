@@ -84,6 +84,7 @@ TabbedPane {
         sundayPage.refresh();
         bookingsPage.refresh();
         waitPage.refresh();
+        goalsPage.refresh();
         abosPage.refresh();
         backupPage.refresh();
         settingsPage.refresh();
@@ -229,6 +230,26 @@ TabbedPane {
         }
     }
     Tab {
+        title: "Ziele"
+        imageSource: "asset:///images/ic_goals.png"
+        GoalsPage {
+            id: goalsPage
+            onSwiped: root.moveTab(step)
+            onEditFund: {
+                fundPage.start();
+                fundSheet.open();
+            }
+            onEditTrip: {
+                tripPage.start(tripId);
+                tripSheet.open();
+            }
+            onEditDebt: {
+                debtPage.start(debtId);
+                debtSheet.open();
+            }
+        }
+    }
+    Tab {
         title: "Abos"
         imageSource: "asset:///images/ic_abos.png"
         AbosPage {
@@ -318,6 +339,38 @@ TabbedPane {
                 id: waitRules
                 onCancelled: rulesSheet.close()
                 onChanged: root.change(rulesSheet)
+            }
+        },
+        Sheet {
+            id: tripSheet
+            peekEnabled: false
+            onClosed: root.focusContent()
+            content: TripPage {
+                id: tripPage
+                onCancelled: tripSheet.close()
+                onChanged: root.change(tripSheet)
+            }
+            onOpened: tripPage.focusName()
+        },
+        Sheet {
+            id: debtSheet
+            peekEnabled: false
+            onClosed: root.focusContent()
+            content: DebtPage {
+                id: debtPage
+                onCancelled: debtSheet.close()
+                onChanged: root.change(debtSheet)
+            }
+            onOpened: debtPage.focusName()
+        },
+        Sheet {
+            id: fundSheet
+            peekEnabled: false
+            onClosed: root.focusContent()
+            content: FundPage {
+                id: fundPage
+                onCancelled: fundSheet.close()
+                onChanged: root.change(fundSheet)
             }
         },
         Sheet {

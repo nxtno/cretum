@@ -281,6 +281,67 @@ var BUILTIN_N = CATS.length;
   }
   function pinHash(p) { var h = 2166136261, t = 'kakeibo:' + p, i; for (i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = (h * 16777619) >>> 0; } return h.toString(16); }
   function intervalName(n) { for (var i = 0; i < INTERVALS.length; i++) { if (INTERVALS[i][0] === n) { return INTERVALS[i][1]; } } return n + ' Monate'; }
+  function incomeMonth(ym) {
+    var s = 0, i;
+    for (i = 0; i < state.incomes.length; i++) { if (ymOf(state.incomes[i].d) === ym) { s += state.incomes[i].amt; } }
+    return s;
+  }
+  function round1(x) { return Math.round(x * 10) / 10; }
+  function debtMonths(d) {
+    if (!d.rest || !d.rate || d.rate <= 0) { return ''; }
+    var z = (d.zins || 0) / 100;
+    if (z === 0) { return Math.ceil(d.rest / d.rate); }
+    if (z / 12 * d.rest >= d.rate) { return 'Rate zu klein'; }
+    return Math.ceil(-Math.log(1 - z / 12 * d.rest / d.rate) / Math.log(1 + z / 12));
+  }
+  function debtRank(d) {
+    if (!d.rest) { return ''; }
+    var r = 1, i;
+    for (i = 0; i < state.debts.length; i++) { var o = state.debts[i]; if (o !== d && o.rest > 0 && o.rest < d.rest) { r++; } }
+    return r;
+  }
+  function yearsFree(N, F, r, S) {
+    if (F <= 0) { return 0; }
+    if (N >= F) { return 0; }
+    if (S <= 0) { return 'nie'; }
+    return round1((N < 0 ? -N / S : 0) + (r === 0 ? (F - Math.max(0, N)) / S : Math.log((F * r + S) / (Math.max(0, N) * r + S)) / Math.log(1 + r)));
+  }
+  function wealth() {
+    var c = calc(), t = c.t, ym = ymOf(dkey(t)), cfg = state.cfg, sh = state.shares, i, j;
+    var assets = [], verm = 0, inv = 0, einz = 0;
+    for (i = 0; i < state.assets.length; i++) {
+      var a = state.assets[i], e = 0;
+      for (j = 0; j < state.deposits.length; j++) { if (state.deposits[j].asset === a.name) { e += state.deposits[j].amt; } }
+      var apk = { 'Notgroschen': 'Notgroschen', 'Reise-Pocket': 'Reisen', 'Jahreskosten': 'Jahreskosten' }[a.name];
+      if (apk) {   // pocket assets also get the bookings of their pocket (Cockpit Wohlstand B40/B41/B47)
+        for (j = 0; j < state.bookings.length; j++) { var ci = catInfo(state.bookings[j].cat); if (ci && ci[1] === apk) { e += state.bookings[j].amt; } }
+      }
+      var wert = a.stand !== null && a.stand !== undefined ? a.stand : e;
+      assets.push({ name: a.name, type: a.type, einz: e, stand: a.stand, wert: wert });
+      verm += wert; einz += e;
+      if (a.type !== 'Tagesgeld/Pocket') { inv += e; }
+    }
+    var schulden = 0, rateSum = 0;
+    for (i = 0; i < state.debts.length; i++) { schulden += state.debts[i].rest || 0; rateSum += state.debts[i].rate || 0; }
+    var netto = verm - schulden;
+    var jahres = cfg.jahresManual > 0 ? cfg.jahresManual : state.income * (sh.Fixkosten + sh.Jahreskosten + sh.Reisen + sh.Alltag) / 100 * 12;
+    var entn = cfg.entnahme / 100, rend = cfg.rendite / 100, freiheit = entn === 0 ? 0 : jahres / entn;
+    var fort = freiheit <= 0 ? 0 : Math.max(0, Math.min(1, netto / freiheit));
+    // Sparrate: Soll = share Investieren, Ist = this month, Schnitt = last 3 months / months with income
+    var soll = (sh.Investieren || 0) / 100, ist = c.basis ? c.ist.Investieren / c.basis : 0, sum3 = 0, mInc = 0;
+    for (i = 0; i < 3; i++) { var mm = addMonths(ym, -i); sum3 += invMonth(mm); if (incomeMonth(mm) > 0) { mInc++; } }
+    var schnitt = c.basis ? sum3 / Math.max(1, mInc) / c.basis : 0, sparJahr = schnitt * c.basis * 12;
+    var years = yearsFree(netto, freiheit, rend, sparJahr), sc = [], pcts = [0.03, 0.1, 0.2];
+    for (i = 0; i < pcts.length; i++) { sc.push({ p: pcts[i], m: pcts[i] * c.basis, y: yearsFree(netto, freiheit, rend, pcts[i] * c.basis * 12) }); }
+    // Notgroschen goal (Ziele B4:B8)
+    var ngMonthly = state.income * (sh.Fixkosten + sh.Jahreskosten + sh.Alltag) / 100, ngZiel = Math.round(ngMonthly * cfg.ngMonths), ngStand = assets[0] ? assets[0].wert : 0;
+    var ngStatus = ngZiel === 0 ? 'Ziel fehlt' : (ngStand >= ngZiel ? 'VOLL' : 'AUFBAU');
+    var miles = [[ngStatus === 'VOLL', 'Notgroschen voll'], [schulden === 0 && verm > 0, 'Schuldenfrei'], [inv >= 1000, '1.000 € investiert'], [inv >= 10000, '10.000 € investiert'],
+      [netto >= 50000, '50.000 € Nettovermögen'], [freiheit > 0 && fort >= 0.25, '25 % der Freiheitszahl'], [freiheit > 0 && fort >= 0.5, '50 % der Freiheitszahl'], [freiheit > 0 && fort >= 1, 'FINANZIELL FREI']];
+    return { assets: assets, verm: verm, schulden: schulden, rateSum: rateSum, netto: netto, jahres: jahres, freiheit: freiheit, fort: fort, inv: inv, einz: einz,
+      soll: soll, ist: ist, schnitt: schnitt, sparJahr: sparJahr, years: years, sc: sc, rend: rend, entn: entn,
+      ngMonthly: ngMonthly, ngZiel: ngZiel, ngStand: ngStand, ngStatus: ngStatus, ngFehlt: Math.max(0, ngZiel - ngStand), miles: miles };
+  }
 
 // ---- native part (tools/native.js), works on the same state as the HTML app ----
 function loadState(text) {
@@ -778,6 +839,103 @@ function saveWaitRules(days, limit) {
   if (!/^\d{1,3}$/.test(days)) { return 'Die Wartezeit ist eine ganze Zahl, z. B. 5.'; }
   if (!/^\d+(\.\d+)?$/.test(limit)) { return 'Der Preis fehlt, z. B. 50.'; }
   state.cfg.waitDays = +days; state.cfg.waitLimit = +limit;
+  return '';
+}
+
+// ---- goals: emergency fund, trips, debts (smallest first) ----
+function findIn(list, id) { for (var i = 0; i < list.length; i++) { if (list[i].id === id) { return list[i]; } } return null; }
+function removeIn(list, id) { var x = findIn(list, id); if (x) { list.splice(list.indexOf(x), 1); } return ''; }
+// -1 = not a number; empty = 0
+function numberOf(text) {
+  text = String(text).replace(/\s/g, '').replace(',', '.');
+  if (text === '') { return 0; }
+  return /^\d+(\.\d+)?$/.test(text) ? Math.round(text * 100) / 100 : -1;
+}
+function tripRate(tr) {
+  var t = today0(), u;
+  if (!tr.until) { return 0; }
+  u = kdate(tr.until);
+  return Math.max(0, tr.cost - (tr.saved || 0)) / Math.max(1, (u.getFullYear() - t.getFullYear()) * 12 + u.getMonth() - t.getMonth());
+}
+function months(n) { return n + (n === 1 ? ' Monat' : ' Monate'); }
+function goals() {
+  var w = wealth(), t = today0(), full = w.ngStatus === 'VOLL', trips = [], debts = [], sum = 0, cum = 0, slow = false, i, x, r, list, gone, info;
+  for (i = 0; i < state.trips.length; i++) {
+    x = state.trips[i]; r = tripRate(x); sum += r;
+    trips.push(item(x.name, eur(x.saved || 0, 0) + ' / ' + eur(x.cost, 0), (x.saved || 0) >= x.cost ? 'ok' : '', { key: x.id, ratio: (x.saved || 0) / x.cost,
+      detail: x.until ? 'bis ' + dfull(x.until) + (r > 0 ? ' · ' + eur(r, 0) + ' pro Monat' : ' · geschafft') : 'kein Datum' }));
+  }
+  if (sum > 0) { trips.push(item('Zusammen pro Monat', eur(sum, 0))); }
+  // smallest first, paid ones last
+  list = state.debts.slice();
+  list.sort(function (a, b) { return (debtRank(a) || 99) - (debtRank(b) || 99); });
+  for (i = 0; i < list.length; i++) { if (debtMonths(list[i]) === 'Rate zu klein') { slow = true; } }
+  for (i = 0; i < list.length; i++) {
+    x = list[i];
+    if (!x.rest) { debts.push(item(x.name, 'abbezahlt', 'ok', { key: x.id })); continue; }
+    cum += x.rest;
+    info = (x.rate ? 'Rate ' + eur(x.rate, 0) : 'keine Rate') + ' · ' + (x.zins ? percentText(x.zins) + ' % Zins' : 'ohne Zins');
+    if (debtMonths(x) === 'Rate zu klein') { info += ' · Die Rate deckt die Zinsen nicht.'; }
+    else if (w.rateSum > 0 && !slow) { gone = new Date(t.getFullYear(), t.getMonth() + Math.ceil(cum / w.rateSum), 1); info += ' · weg ab ' + MONTHS[gone.getMonth()] + ' ' + gone.getFullYear(); }
+    debts.push(item(debtRank(x) + '. ' + x.name, eur(x.rest), debtMonths(x) === 'Rate zu klein' ? 'bad' : '', { key: x.id, detail: info }));
+  }
+  if (w.schulden > 0) {
+    debts.push(item('Summe', eur(w.schulden), '', { detail: w.rateSum > 0 ? 'Raten zusammen ' + eur(w.rateSum, 0) + ' pro Monat' : '' }));
+    if (w.rateSum > 0 && !slow) { debts.push(item('Schuldenfrei in', months(Math.ceil(w.schulden / w.rateSum)), 'ok')); }
+  }
+  return { trips: trips, debts: debts,
+    fund: [item(full ? 'Voll' : (w.ngZiel ? 'Im Aufbau' : 'Ziel fehlt'), eur(w.ngStand, 0) + ' / ' + eur(w.ngZiel, 0), full ? 'ok' : '', { key: 1, ratio: w.ngZiel ? w.ngStand / w.ngZiel : 0,
+      detail: 'Ziel: ' + percentText(state.cfg.ngMonths) + (state.cfg.ngMonths === 1 ? ' Monatsausgabe' : ' Monatsausgaben') + (w.ngFehlt ? ' · es fehlen ' + eur(w.ngFehlt, 0) : '') })],
+    rule: w.schulden > 0 ? 'Die kleinste Schuld zuerst. Ist sie weg, geht ihre Rate an die nächste. Zinsen sind in den Monaten nicht eingerechnet.' : '' };
+}
+function tripForm(id) {
+  var x = id ? findIn(state.trips, id) : null;
+  return { id: x ? id : 0, name: x ? x.name : '', cost: x ? amountText(x.cost) : '', saved: x && x.saved ? amountText(x.saved) : '', until: x ? x.until || 0 : 0 };
+}
+function tripInfo(costText, savedText, until) {
+  var cost = numberOf(costText), saved = numberOf(savedText), r;
+  if (cost <= 0 || saved < 0) { return ''; }
+  if (saved >= cost) { return 'Geschafft, alles gespart.'; }
+  r = tripRate({ cost: cost, saved: saved, until: until });
+  return 'Es fehlen ' + eur(cost - saved, 0) + (until ? ', das sind ' + eur(r, 0) + ' pro Monat.' : '.');
+}
+function saveTrip(id, name, costText, savedText, until) {
+  var x = id ? findIn(state.trips, id) : null, cost = numberOf(costText), saved = numberOf(savedText);
+  name = trimmed(name);
+  if (!name) { return 'Name der Reise fehlt.'; }
+  if (cost <= 0) { return 'Kosten fehlen, z. B. 800.'; }
+  if (saved < 0) { return '„Schon gespart“ ist keine Zahl.'; }
+  if (!x) { x = { id: nextId() }; state.trips.push(x); }
+  x.name = name; x.cost = cost; x.saved = saved; x.until = until;
+  return '';
+}
+function deleteTrip(id) { return removeIn(state.trips, id); }
+function debtForm(id) {
+  var x = id ? findIn(state.debts, id) : null;
+  return { id: x ? id : 0, name: x ? x.name : '', rest: x ? (x.rest ? amountText(x.rest) : '0') : '', interest: x && x.zins ? percentText(x.zins) : '', rate: x && x.rate ? amountText(x.rate) : '' };
+}
+function debtInfo(restText, interestText, rateText) {
+  var d = { rest: numberOf(restText), zins: numberOf(interestText), rate: numberOf(rateText) }, m;
+  if (d.rest <= 0 || d.zins < 0 || d.rate <= 0) { return ''; }
+  m = debtMonths(d);
+  return m === 'Rate zu klein' ? 'Die Rate deckt die Zinsen nicht.' : 'Mit dieser Rate allein in ' + (m === 1 ? 'einem Monat' : m + ' Monaten') + ' abbezahlt, Zinsen eingerechnet.';
+}
+function saveDebt(id, name, restText, interestText, rateText) {
+  var x = id ? findIn(state.debts, id) : null, rest = numberOf(restText), zins = numberOf(interestText), rate = numberOf(rateText);
+  name = trimmed(name);
+  if (!name) { return 'Name fehlt, z. B. die Bank.'; }
+  if (rest < 0 || trimmed(restText) === '') { return 'Restschuld fehlt. Ist alles bezahlt, trage 0 ein.'; }
+  if (zins < 0) { return 'Der Zins ist keine Zahl, z. B. 4,5.'; }
+  if (rate < 0) { return 'Die Rate ist keine Zahl, z. B. 40.'; }
+  if (!x) { x = { id: nextId() }; state.debts.push(x); }
+  x.name = name; x.rest = rest; x.zins = zins; x.rate = rate;
+  return '';
+}
+function deleteDebt(id) { return removeIn(state.debts, id); }
+function saveFundMonths(text) {
+  var n = numberOf(text);
+  if (n <= 0 || n > 60) { return 'Bitte eine Zahl von 1 bis 60, z. B. 3.'; }
+  state.cfg.ngMonths = n;
   return '';
 }
 

@@ -1,0 +1,151 @@
+import bb.cascades 1.3
+import "logic.js" as Logic
+
+// One debt. The rest is typed in by hand, bookings do not change it.
+Page {
+    id: page
+    property int debtId: 0
+    property string nameText
+    property string restText
+    property string interestText
+    property string rateText
+    property alias message: hint.text
+    signal cancelled()
+    signal changed()
+
+    // id 0 = new
+    function start(id) {
+        var d = Logic.debtForm(id);
+        debtId = d.id;
+        nameText = d.name;
+        restText = d.rest;
+        interestText = d.interest;
+        rateText = d.rate;
+        name.text = d.name;
+        rest.text = d.rest;
+        interest.text = d.interest;
+        rate.text = d.rate;
+        message = "";
+        update();
+    }
+
+    function focusName() {
+        if (!debtId) {
+            name.requestFocus();
+        }
+    }
+
+    function update() {
+        info.text = Logic.debtInfo(restText, interestText, rateText);
+    }
+
+    function save() {
+        finish(Logic.saveDebt(debtId, nameText, restText, interestText, rateText));
+    }
+
+    function finish(error) {
+        if (error) {
+            message = error;
+        } else {
+            changed();
+        }
+    }
+
+    titleBar: TitleBar {
+        title: page.debtId ? "Schuld ändern" : "Neue Schuld"
+        dismissAction: ActionItem {
+            title: "Abbrechen"
+            onTriggered: page.cancelled()
+        }
+        acceptAction: ActionItem {
+            title: "Speichern"
+            onTriggered: page.save()
+        }
+    }
+
+    ScrollView {
+        Container {
+            horizontalAlignment: HorizontalAlignment.Fill
+            leftPadding: ui.du(3)
+            rightPadding: ui.du(3)
+            topPadding: ui.du(2)
+            bottomPadding: ui.du(3)
+
+            Label {
+                id: hint
+                textStyle.fontSize: FontSize.Large
+                visible: text != ""
+                multiline: true
+                textStyle.color: Color.create(Logic.COLORS.bad)
+            }
+            TextField {
+                id: name
+                hintText: "Bei wem, z. B. Bank"
+                textStyle.fontSize: FontSize.Large
+                input {
+                    submitKey: SubmitKey.Next
+                    onSubmitted: rest.requestFocus()
+                }
+                onTextChanging: {
+                    page.nameText = text;
+                    page.update();
+                }
+            }
+            SectionTitle { title: "Noch offen" }
+            TextField {
+                id: rest
+                hintText: "z. B. 500"
+                inputMode: TextFieldInputMode.NumbersAndPunctuation
+                textStyle.fontSize: FontSize.Large
+                input {
+                    submitKey: SubmitKey.Next
+                    onSubmitted: rate.requestFocus()
+                }
+                onTextChanging: {
+                    page.restText = text;
+                    page.update();
+                }
+            }
+            SectionTitle { title: "Rate pro Monat" }
+            TextField {
+                id: rate
+                hintText: "z. B. 40"
+                inputMode: TextFieldInputMode.NumbersAndPunctuation
+                textStyle.fontSize: FontSize.Large
+                input {
+                    submitKey: SubmitKey.Next
+                    onSubmitted: interest.requestFocus()
+                }
+                onTextChanging: {
+                    page.rateText = text;
+                    page.update();
+                }
+            }
+            SectionTitle { title: "Zins pro Jahr in Prozent" }
+            TextField {
+                id: interest
+                hintText: "leer = ohne Zins"
+                inputMode: TextFieldInputMode.NumbersAndPunctuation
+                textStyle.fontSize: FontSize.Large
+                input.submitKey: SubmitKey.Done
+                onTextChanging: {
+                    page.interestText = text;
+                    page.update();
+                }
+            }
+            Label {
+                id: info
+                multiline: true
+                textStyle.fontSize: FontSize.Small
+                textStyle.color: Color.create(Logic.COLORS.muted)
+            }
+            FlatButton {
+                visible: page.debtId !== 0
+                topMargin: ui.du(3)
+                text: "Löschen"
+                danger: true
+                onClicked: page.finish(Logic.deleteDebt(page.debtId))
+            }
+        }
+    }
+}

@@ -497,3 +497,100 @@ function saveWaitRules(days, limit) {
   state.cfg.waitDays = +days; state.cfg.waitLimit = +limit;
   return '';
 }
+
+// ---- goals: emergency fund, trips, debts (smallest first) ----
+function findIn(list, id) { for (var i = 0; i < list.length; i++) { if (list[i].id === id) { return list[i]; } } return null; }
+function removeIn(list, id) { var x = findIn(list, id); if (x) { list.splice(list.indexOf(x), 1); } return ''; }
+// -1 = not a number; empty = 0
+function numberOf(text) {
+  text = String(text).replace(/\s/g, '').replace(',', '.');
+  if (text === '') { return 0; }
+  return /^\d+(\.\d+)?$/.test(text) ? Math.round(text * 100) / 100 : -1;
+}
+function tripRate(tr) {
+  var t = today0(), u;
+  if (!tr.until) { return 0; }
+  u = kdate(tr.until);
+  return Math.max(0, tr.cost - (tr.saved || 0)) / Math.max(1, (u.getFullYear() - t.getFullYear()) * 12 + u.getMonth() - t.getMonth());
+}
+function months(n) { return n + (n === 1 ? ' Monat' : ' Monate'); }
+function goals() {
+  var w = wealth(), t = today0(), full = w.ngStatus === 'VOLL', trips = [], debts = [], sum = 0, cum = 0, slow = false, i, x, r, list, gone, info;
+  for (i = 0; i < state.trips.length; i++) {
+    x = state.trips[i]; r = tripRate(x); sum += r;
+    trips.push(item(x.name, eur(x.saved || 0, 0) + ' / ' + eur(x.cost, 0), (x.saved || 0) >= x.cost ? 'ok' : '', { key: x.id, ratio: (x.saved || 0) / x.cost,
+      detail: x.until ? 'bis ' + dfull(x.until) + (r > 0 ? ' · ' + eur(r, 0) + ' pro Monat' : ' · geschafft') : 'kein Datum' }));
+  }
+  if (sum > 0) { trips.push(item('Zusammen pro Monat', eur(sum, 0))); }
+  // smallest first, paid ones last
+  list = state.debts.slice();
+  list.sort(function (a, b) { return (debtRank(a) || 99) - (debtRank(b) || 99); });
+  for (i = 0; i < list.length; i++) { if (debtMonths(list[i]) === 'Rate zu klein') { slow = true; } }
+  for (i = 0; i < list.length; i++) {
+    x = list[i];
+    if (!x.rest) { debts.push(item(x.name, 'abbezahlt', 'ok', { key: x.id })); continue; }
+    cum += x.rest;
+    info = (x.rate ? 'Rate ' + eur(x.rate, 0) : 'keine Rate') + ' · ' + (x.zins ? percentText(x.zins) + ' % Zins' : 'ohne Zins');
+    if (debtMonths(x) === 'Rate zu klein') { info += ' · Die Rate deckt die Zinsen nicht.'; }
+    else if (w.rateSum > 0 && !slow) { gone = new Date(t.getFullYear(), t.getMonth() + Math.ceil(cum / w.rateSum), 1); info += ' · weg ab ' + MONTHS[gone.getMonth()] + ' ' + gone.getFullYear(); }
+    debts.push(item(debtRank(x) + '. ' + x.name, eur(x.rest), debtMonths(x) === 'Rate zu klein' ? 'bad' : '', { key: x.id, detail: info }));
+  }
+  if (w.schulden > 0) {
+    debts.push(item('Summe', eur(w.schulden), '', { detail: w.rateSum > 0 ? 'Raten zusammen ' + eur(w.rateSum, 0) + ' pro Monat' : '' }));
+    if (w.rateSum > 0 && !slow) { debts.push(item('Schuldenfrei in', months(Math.ceil(w.schulden / w.rateSum)), 'ok')); }
+  }
+  return { trips: trips, debts: debts,
+    fund: [item(full ? 'Voll' : (w.ngZiel ? 'Im Aufbau' : 'Ziel fehlt'), eur(w.ngStand, 0) + ' / ' + eur(w.ngZiel, 0), full ? 'ok' : '', { key: 1, ratio: w.ngZiel ? w.ngStand / w.ngZiel : 0,
+      detail: 'Ziel: ' + percentText(state.cfg.ngMonths) + (state.cfg.ngMonths === 1 ? ' Monatsausgabe' : ' Monatsausgaben') + (w.ngFehlt ? ' · es fehlen ' + eur(w.ngFehlt, 0) : '') })],
+    rule: w.schulden > 0 ? 'Die kleinste Schuld zuerst. Ist sie weg, geht ihre Rate an die nächste. Zinsen sind in den Monaten nicht eingerechnet.' : '' };
+}
+function tripForm(id) {
+  var x = id ? findIn(state.trips, id) : null;
+  return { id: x ? id : 0, name: x ? x.name : '', cost: x ? amountText(x.cost) : '', saved: x && x.saved ? amountText(x.saved) : '', until: x ? x.until || 0 : 0 };
+}
+function tripInfo(costText, savedText, until) {
+  var cost = numberOf(costText), saved = numberOf(savedText), r;
+  if (cost <= 0 || saved < 0) { return ''; }
+  if (saved >= cost) { return 'Geschafft, alles gespart.'; }
+  r = tripRate({ cost: cost, saved: saved, until: until });
+  return 'Es fehlen ' + eur(cost - saved, 0) + (until ? ', das sind ' + eur(r, 0) + ' pro Monat.' : '.');
+}
+function saveTrip(id, name, costText, savedText, until) {
+  var x = id ? findIn(state.trips, id) : null, cost = numberOf(costText), saved = numberOf(savedText);
+  name = trimmed(name);
+  if (!name) { return 'Name der Reise fehlt.'; }
+  if (cost <= 0) { return 'Kosten fehlen, z. B. 800.'; }
+  if (saved < 0) { return '„Schon gespart“ ist keine Zahl.'; }
+  if (!x) { x = { id: nextId() }; state.trips.push(x); }
+  x.name = name; x.cost = cost; x.saved = saved; x.until = until;
+  return '';
+}
+function deleteTrip(id) { return removeIn(state.trips, id); }
+function debtForm(id) {
+  var x = id ? findIn(state.debts, id) : null;
+  return { id: x ? id : 0, name: x ? x.name : '', rest: x ? (x.rest ? amountText(x.rest) : '0') : '', interest: x && x.zins ? percentText(x.zins) : '', rate: x && x.rate ? amountText(x.rate) : '' };
+}
+function debtInfo(restText, interestText, rateText) {
+  var d = { rest: numberOf(restText), zins: numberOf(interestText), rate: numberOf(rateText) }, m;
+  if (d.rest <= 0 || d.zins < 0 || d.rate <= 0) { return ''; }
+  m = debtMonths(d);
+  return m === 'Rate zu klein' ? 'Die Rate deckt die Zinsen nicht.' : 'Mit dieser Rate allein in ' + (m === 1 ? 'einem Monat' : m + ' Monaten') + ' abbezahlt, Zinsen eingerechnet.';
+}
+function saveDebt(id, name, restText, interestText, rateText) {
+  var x = id ? findIn(state.debts, id) : null, rest = numberOf(restText), zins = numberOf(interestText), rate = numberOf(rateText);
+  name = trimmed(name);
+  if (!name) { return 'Name fehlt, z. B. die Bank.'; }
+  if (rest < 0 || trimmed(restText) === '') { return 'Restschuld fehlt. Ist alles bezahlt, trage 0 ein.'; }
+  if (zins < 0) { return 'Der Zins ist keine Zahl, z. B. 4,5.'; }
+  if (rate < 0) { return 'Die Rate ist keine Zahl, z. B. 40.'; }
+  if (!x) { x = { id: nextId() }; state.debts.push(x); }
+  x.name = name; x.rest = rest; x.zins = zins; x.rate = rate;
+  return '';
+}
+function deleteDebt(id) { return removeIn(state.debts, id); }
+function saveFundMonths(text) {
+  var n = numberOf(text);
+  if (n <= 0 || n > 60) { return 'Bitte eine Zahl von 1 bis 60, z. B. 3.'; }
+  state.cfg.ngMonths = n;
+  return '';
+}
