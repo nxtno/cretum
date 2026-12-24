@@ -1,0 +1,47 @@
+// Checks assets/logic.js with made-up data. Reference:  the ORIGINAL calc() running inside the HTML app's own script text.
+var fs = require('fs'), vm = require('vm');
+var html = fs.readFileSync(process.argv[2], 'utf8');
+var S = { income: 1000, shares: { Fixkosten: 50, Notgroschen: 10, Jahreskosten: 5, Reisen: 7, Investieren: 6, Alltag: 22 },
+  extra: { Fixkosten: 0, Notgroschen: 50, Jahreskosten: 0, Reisen: 0, Investieren: 30, Alltag: 20 },
+  incomes: [{ d: 20270101, art: 'Gehalt', amt: 1000 }, { d: 20270105, art: 'Bonus', amt: 100 }],
+  bookings: [{ d: 20270101, cat: 'Miete', amt: 400 }, { d: 20270103, cat: 'Lebensmittel', amt: 33.35 }, { d: 20270104, cat: 'Notgroschen', amt: 100 }, { d: 20270113, cat: 'Kino', amt: 11.5 }],
+  abos: [{ name: 'Test', amt: 24, every: 1, first: 20261115, cancel: 0 }, { name: 'Jahr', amt: 60, every: 12, first: 20260201, cancel: 0 }],
+  balance: { d: 20270112, amt: 700 }, assets: [{ name: 'ETF', type: 'ETF' }, { name: 'Notgroschen', type: 'Tagesgeld/Pocket' }], deposits: [{ d: 20270102, asset: 'ETF', amt: 30 }] };
+// whole app script up to and including calc, closed early: no DOM needed because nothing is rendered
+var i = html.indexOf("(function () {\n  var KEY = 'kk_proto_v3'"), j = html.indexOf('window.KK_calc = calc;', i);
+var ymOf = html.match(/  function ymOf\(k\).*\n/)[0], k = html.indexOf('  function assetType('), inv = html.slice(k, html.indexOf('  function incomeMonth(', k));
+var ctx = { window: { KK_TODAY: '2027-01-13' } }; vm.createContext(ctx);
+vm.runInContext(html.slice(i, j) + ymOf + inv + '\nwindow.go=function(s){state=s;return calc();};})();', ctx);
+var c = ctx.window.go(S);
+var L = {}; vm.createContext(L); vm.runInContext(fs.readFileSync(process.argv[3], 'utf8').replace('.pragma library', ''), L);
+var assert = require('assert');
+L.window.KK_TODAY = '2027-01-13';
+function same(label) {   // every value of calc() must match the HTML app for the same state
+  var a = JSON.parse(JSON.stringify(ctx.window.go(JSON.parse(L.stateJson())))), b = JSON.parse(JSON.stringify(L.calc()));
+  assert.deepStrictEqual(b, a, label);
+}
+S.nextId = 10; S.chips = ['Lebensmittel', 'Kino']; S.customCats = []; S.noSpend = { 20270112: 1 };
+S.months = { 202612: { closed: 1 } };
+S.bookings.forEach(function (b, i) { b.id = i + 1; });
+assert.ok(L.loadState(JSON.stringify(S))); same('loaded');
+assert.strictEqual(L.saveBooking(0, '', 'Kino', '', 20270113), 'Betrag fehlt, z. B. 12,50.');
+assert.strictEqual(L.saveBooking(0, '5', '', '', 20270113), 'Tippe eine Kategorie an.');
+assert.ok(/abgeschlossen/.test(L.saveBooking(0, '5', 'Kino', '', 20261230)));
+var after = L.afterText(0, '12,50', 'Tanken', 20270113);
+assert.strictEqual(L.saveBooking(0, '12,50', 'Tanken', 'Test äöü', 20270113), ''); same('new');
+var id = L.state.bookings[4].id; assert.strictEqual(id, 10); assert.strictEqual(L.state.nextId, 11);
+assert.strictEqual(L.findBooking(id).amt, 12.5);
+assert.strictEqual(L.overview().today.length, 2);
+assert.strictEqual(L.eur(L.calc().dayFree), after, 'preview equals result');
+assert.strictEqual(L.saveBooking(id, '20.00', 'Lebensmittel', '', 20270112), ''); same('edited');
+assert.strictEqual(L.state.noSpend[20270112], undefined);
+assert.strictEqual(L.monthBookings(202701).rows.length, 5);
+assert.strictEqual(L.deleteBooking(id), ''); same('deleted'); assert.strictEqual(L.state.bookings.length, 4);
+assert.strictEqual(L.catNames(false, 'Sport').join(), 'Lebensmittel,Kino,Sport');
+assert.strictEqual(L.catNames(true, '').length, L.CATS.length);
+assert.strictEqual(L.shiftDay(20270113, 1), 20270113); assert.strictEqual(L.shiftDay(20270101, -1), 20261231);
+assert.strictEqual(L.overview().days.map(function (d) { return d.day; }).join(), '11,12,13,14,15,16,17');
+assert.strictEqual(L.backupInfo('x'), -1); assert.strictEqual(L.backupInfo('{}'), -1); assert.strictEqual(L.backupInfo(L.stateJson()), 4);
+assert.strictEqual(L.loadState('kaputt'), false); assert.strictEqual(L.state.bookings.length, 0); assert.ok(!L.overview().hasPlan);
+assert.ok(L.loadState(''));
+console.log('logic.js: alle Tests OK');

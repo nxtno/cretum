@@ -1,10 +1,23 @@
 #include <bb/cascades/AbstractPane>
 #include <bb/cascades/Application>
+#include <bb/cascades/Label>
+#include <bb/cascades/Page>
 #include <bb/cascades/QmlDocument>
+#include <QtDeclarative/QDeclarativeError>
 
 #include "storage.h"
 
 using namespace bb::cascades;
+
+// Shows why the QML did not load, instead of an app that closes at once.
+static AbstractPane *errorPage(QmlDocument *document)
+{
+    QString text = "Die App konnte nicht starten.\n";
+    foreach (const QDeclarativeError &error, document->errors()) {
+        text += error.toString() + "\n";
+    }
+    return Page::create().content(Label::create(text).multiline(true));
+}
 
 Q_DECL_EXPORT int main(int argc, char **argv)
 {
@@ -12,14 +25,11 @@ Q_DECL_EXPORT int main(int argc, char **argv)
     Storage storage;
 
     QmlDocument *document = QmlDocument::create("asset:///main.qml").parent(&app);
-    if (document->hasErrors()) {
-        return 1;
-    }
     document->documentContext()->setContextProperty("storage", &storage);
 
-    AbstractPane *root = document->createRootObject<AbstractPane>();
+    AbstractPane *root = document->hasErrors() ? 0 : document->createRootObject<AbstractPane>();
     if (!root) {
-        return 1;
+        root = errorPage(document);
     }
     app.setScene(root);
     return Application::exec();

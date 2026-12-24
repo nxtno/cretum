@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <qnx xmlns="http://www.qnx.com/schemas/application/1.0">
     <id>de.kakeibo.nativ</id>
-    <name>Kakeibo Test</name>
-    <versionNumber>0.1.0</versionNumber>
+    <name>Kakeibo Nativ</name>
+    <versionNumber>0.2.0</versionNumber>
     <buildId>1</buildId>
-    <description>Native Kakeibo app for BlackBerry 10 (technical test).</description>
+    <description>Native Kakeibo app for BlackBerry 10.</description>
     <author>Kakeibo contributors</author>
 
     <icon>
@@ -25,5 +25,6 @@
 
     <permission system="true">run_native</permission>
     <permission>access_shared</permission>
+    <env var="CASCADES_THEME" value="bright?primaryColor=0x5E9A12&amp;primaryBase=0x4A7A0E"/>
     <env var="LD_LIBRARY_PATH" value="app/native/lib:/usr/lib/qt4/lib"/>
 </qnx>

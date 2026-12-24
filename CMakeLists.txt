@@ -9,5 +9,5 @@ qt4_wrap_cpp(MOC_SOURCES src/storage.h)
 add_executable(kakeibo src/main.cpp src/storage.cpp ${MOC_SOURCES})
 target_include_directories(kakeibo PRIVATE src)
 target_link_libraries(kakeibo PRIVATE
-    bbcascades QtDeclarative QtScript QtSvg QtSql sqlite3 z
+    bbcascades bbcascadespickers bbsystem QtDeclarative QtScript QtSvg QtSql sqlite3 z
     QtXmlPatterns QtGui QtNetwork socket QtCore)

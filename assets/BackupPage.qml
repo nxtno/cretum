@@ -1,0 +1,97 @@
+import bb.cascades 1.3
+import bb.cascades.pickers 1.0
+import bb.system 1.2
+import "logic.js" as Logic
+
+Page {
+    id: page
+    property string pending
+    property alias message: result.text
+    signal imported()
+
+    function refresh() {
+        saveButton.enabled = Logic.state != null;
+    }
+
+    function ask(path) {
+        var text = storage.loadFile(path), count = Logic.backupInfo(text);
+        if (count < 0) {
+            message = "Das ist keine Kakeibo-Sicherung.";
+            return;
+        }
+        pending = text;
+        dialog.body = "Gefunden: " + count + " Buchungen. Die Daten in dieser App werden ersetzt.";
+        dialog.show();
+    }
+
+    function apply() {
+        // the old data stays available in the app's own folder
+        if (!storage.save("private", "vor-import.json", Logic.stateJson())) {
+            message = "Speichern ging nicht. Es wurde nichts geändert.";
+            return;
+        }
+        Logic.loadState(pending);
+        pending = "";
+        message = "Sicherung geladen.";
+        imported();
+    }
+
+    titleBar: TitleBar { title: "Sicherung" }
+
+    ScrollView {
+        Container {
+            horizontalAlignment: HorizontalAlignment.Fill
+            leftPadding: ui.du(3)
+            rightPadding: ui.du(3)
+            topPadding: ui.du(3)
+
+            Label {
+                multiline: true
+                text: "Öffne die bisherige Kakeibo-App, speichere dort eine Sicherung und lade sie hier."
+            }
+            Button {
+                text: "Sicherung laden"
+                horizontalAlignment: HorizontalAlignment.Fill
+                onClicked: picker.open()
+            }
+            Button {
+                id: saveButton
+                text: "Jetzt sichern"
+                horizontalAlignment: HorizontalAlignment.Fill
+                onClicked: {
+                    var name = "kakeibo-nativ-" + Logic.fileDate() + ".json";
+                    var ok = storage.save("shared", name, Logic.stateJson());
+                    page.message = ok ? "Gespeichert: documents/Kakeibo-Kompass/" + name : "Speichern ging nicht.";
+                }
+            }
+            Label {
+                id: result
+                multiline: true
+                textStyle.fontWeight: FontWeight.Bold
+            }
+        }
+    }
+
+    attachedObjects: [
+        FilePicker {
+            id: picker
+            title: "Sicherung wählen"
+            type: FileType.Other
+            mode: FilePickerMode.Picker
+            filter: ["*.json"]
+            directories: ["/accounts/1000/shared/documents/Kakeibo-Kompass", "/accounts/1000/shared/documents", "/accounts/1000/shared/downloads"]
+            onFileSelected: page.ask(selectedFiles[0])
+        },
+        SystemDialog {
+            id: dialog
+            title: "Sicherung laden?"
+            confirmButton.label: "Ersetzen"
+            cancelButton.label: "Abbrechen"
+            onFinished: {
+                if (value == SystemUiResult.ConfirmButtonSelection) {
+                    page.apply();
+                }
+            }
+        }
+    ]
+}

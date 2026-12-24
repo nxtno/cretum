@@ -43,19 +43,14 @@ bool Storage::save(const QString &area, const QString &name, const QString &text
 
 QString Storage::load(const QString &area, const QString &name) const
 {
-    QFile file(folder(area) + "/" + name);
-    if (!validName(name) || !file.open(QIODevice::ReadOnly)) {
+    return validName(name) ? loadFile(folder(area) + "/" + name) : QString();
+}
+
+QString Storage::loadFile(const QString &path) const
+{
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) {
         return QString();
     }
     return QString::fromUtf8(file.readAll());
-}
-
-bool Storage::remove(const QString &area, const QString &name)
-{
-    return validName(name) && QFile::remove(folder(area) + "/" + name);
-}
-
-QStringList Storage::backups() const
-{
-    return QDir(folder("shared")).entryList(QStringList("*.json"), QDir::Files, QDir::Name);
 }
