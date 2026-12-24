@@ -1,9 +1,0 @@
-<script>window.KK_TODAY="2026-12-21";try{localStorage.clear()}catch(e){}</script>
-@@BODY@@
-<script>window.onerror=function(m,u,l){document.body.setAttribute("data-err",m+" @"+l)};setTimeout(function(){try{
-var $=function(i){return document.getElementById(i)};
-var a0=KK_calc().ist.Alltag, d0=KK_calc().dayFree;
-KK_go('chips'); $('chipNew').click(); $('f-name').value='Haustier'; $('fSave').click();
-$('abPlus').click(); $('bAmt').value='20'; document.querySelector('[data-pick=Haustier]').click(); $('bSave').click();
-var c=KK_calc(); document.body.setAttribute('data-log','alltag +'+(c.ist.Alltag-a0)+' dayFree '+(d0-c.dayFree).toFixed(2));
-}catch(e){document.body.setAttribute("data-err",e.message)}},300)</script><style>.drawer{transition:none!important;-webkit-transition:none!important}</style>
