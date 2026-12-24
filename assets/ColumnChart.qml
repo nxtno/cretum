@@ -8,7 +8,7 @@ Container {
     property int chosen: -1
     property alias caption: captionLabel.text
 
-    // columns from yearColumns() in logic.js; they are made once and only change after that
+    // columns from yearPage() in logic.js; they are made once and only change after that
     function fill(columns, index) {
         var list = [], i, c;
         for (i = 0; i < columns.length; i++) {

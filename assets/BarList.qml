@@ -1,0 +1,25 @@
+import bb.cascades 1.3
+
+// Bars below each other. The rows get lower when there are many, the list never gets higher than its space.
+Container {
+    id: list
+    property real space: 64      // height in design units
+
+    function fill(items) {
+        removeAll();
+        for (var i = 0; i < items.length; i++) {
+            var row = rowDefinition.createObject();
+            row.show(items[i], Math.min(9, space / items.length));
+            add(row);
+        }
+    }
+
+    horizontalAlignment: HorizontalAlignment.Fill
+
+    attachedObjects: [
+        ComponentDefinition {
+            id: rowDefinition
+            BarRow { topMargin: 0; bottomMargin: 0 }
+        }
+    ]
+}

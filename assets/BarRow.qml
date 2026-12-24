@@ -1,0 +1,67 @@
+import bb.cascades 1.3
+import "logic.js" as Logic
+
+// Name, bar and amount in one line, so that many of them fit on a page.
+Container {
+    id: row
+
+    function show(r, units) {
+        minHeight = ui.du(units);
+        nameLabel.text = r.title;
+        valueLabel.text = r.value;
+        detailLabel.text = r.detail;
+        full.visible = r.ratio > 0;
+        fullPart.spaceQuota = Math.max(0.01, r.ratio);
+        empty.visible = r.ratio < 1;
+        emptyPart.spaceQuota = Math.max(0.01, 1 - r.ratio);
+    }
+
+    horizontalAlignment: HorizontalAlignment.Fill
+    layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+
+    Container {
+        verticalAlignment: VerticalAlignment.Center
+        preferredWidth: ui.du(32)
+        Label { id: nameLabel; textStyle.fontSize: FontSize.Medium }
+    }
+    Container {
+        verticalAlignment: VerticalAlignment.Center
+        layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+        layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+        Container {
+            id: full
+            layoutProperties: StackLayoutProperties { id: fullPart; spaceQuota: 1 }
+            rightMargin: 0
+            preferredHeight: ui.du(2)
+            background: Color.create(Logic.COLORS.green)
+        }
+        Container {
+            id: empty
+            layoutProperties: StackLayoutProperties { id: emptyPart; spaceQuota: 1 }
+            leftMargin: 0
+            preferredHeight: ui.du(2)
+            background: Color.create(Logic.COLORS.track)
+        }
+    }
+    Container {
+        verticalAlignment: VerticalAlignment.Center
+        preferredWidth: ui.du(18)
+        Label {
+            id: valueLabel
+            horizontalAlignment: HorizontalAlignment.Right
+            textStyle.fontSize: FontSize.Medium
+            textStyle.fontWeight: FontWeight.W500
+        }
+    }
+    Container {
+        visible: detailLabel.text != ""
+        verticalAlignment: VerticalAlignment.Center
+        preferredWidth: ui.du(18)
+        Label {
+            id: detailLabel
+            horizontalAlignment: HorizontalAlignment.Right
+            textStyle.fontSize: FontSize.Small
+            textStyle.color: Color.create(Logic.COLORS.muted)
+        }
+    }
+}

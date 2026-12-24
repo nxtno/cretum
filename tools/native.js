@@ -35,7 +35,7 @@ function row(b) { return { id: b.id, title: b.cat, detail: b.note || '', amount:
 // The only place with colours. green is measured from the BlackBerry calendar; the text colours are darker
 // and quieter relatives of it, readable on white and on tiles (checked in test_logic.js).
 var COLORS = { ok: '#4F6A20', warn: '#775C23', bad: '#944C46', muted: '#606060', '': '#262626',
-  green: '#779933', bar: '#E5E5E1', line: '#C9C9C3', panel: '#000000', onPanel: '#B0B0B0', onPanelOff: '#6A6A6A', onPanelGreen: '#A8CC5A', button: '#779933', tile: '#F1F1ED', selected: '#DFE7CE', onSelected: '#3C4F1B', track: '#E6E6E0',
+  green: '#779933', saved: '#C3D49A', bar: '#E5E5E1', line: '#C9C9C3', panel: '#000000', onPanel: '#B0B0B0', onPanelOff: '#6A6A6A', onPanelGreen: '#A8CC5A', button: '#779933', tile: '#F1F1ED', selected: '#DFE7CE', onSelected: '#3C4F1B', track: '#E6E6E0',
   ringWarn: '#B8995A', ringBad: '#BD7A73' };
 function tile(units) { return units * 0.9; }   // one size for all tiles
 function ringColor(cls) { return cls === 'bad' ? COLORS.ringBad : (cls === 'warn' ? COLORS.ringWarn : COLORS.green); }
@@ -685,26 +685,19 @@ function savePlan(profitText, payoutText, yearText) {
 // ---- year ----
 function thisYear() { return today0().getFullYear(); }
 function yearPage(y) {
-  var d = yearData(y), t = d.tot, now = y === thisYear(), spending = [], saving = [], pockets = [], cats = [], max = 1, most = 0.2, i, m, n, q, any = false;
-  function average(x) { return t.months > 1 ? 'im Schnitt ' + eur(x / t.months, 0) + ' pro Monat' : ''; }
+  var d = yearData(y), t = d.tot, now = y === thisYear(), columns = [], pockets = [], cats = [], max = 1, over = false, i, m, n, q, bad;
+  for (i = 0; i < 12; i++) { m = d.mo[i]; max = Math.max(max, m.spend + m.saved, m.inc); }
   for (i = 0; i < 12; i++) {
-    m = d.mo[i]; max = Math.max(max, m.spend, m.inc);
-    if (m.inc > 0) { most = Math.max(most, m.saved / m.inc); }
-    if (m.n || m.inc || m.saved) { any = true; }
+    m = d.mo[i]; bad = m.inc > 0 && m.spend > m.inc; over = over || bad;
+    columns.push({ label: MONTHS[i].charAt(0), ratio: Math.max(0, m.spend / max), more: Math.max(0, m.saved / max), mark: m.inc / max, color: bad ? COLORS.ringBad : COLORS.green,
+      text: MONTHS[i] + (m.n || m.inc || m.saved ? ': ' + eur(m.spend, 0) + ' ausgegeben, ' + eur(m.saved, 0) + ' gespart\n' + (m.inc > 0 ? 'von ' + eur(m.inc, 0) + ' Einnahmen, Sparquote ' + pct(m.saved / m.inc) : 'keine Einnahmen') : ': keine Daten\n ') });
   }
-  for (i = 0; i < 12; i++) {
-    m = d.mo[i]; n = MONTHS[i] + ': '; q = m.inc > 0 ? m.saved / m.inc : 0;
-    spending.push({ label: MONTHS[i].charAt(0), ratio: Math.max(0, m.spend / max), mark: m.inc / max, color: m.inc > 0 && m.spend > m.inc ? COLORS.ringBad : COLORS.green,
-      text: n + (m.n || m.inc ? eur(m.spend, 0) + ' ausgegeben, ' + eur(m.inc, 0) + ' eingenommen' : 'keine Daten') });
-    saving.push({ label: MONTHS[i].charAt(0), ratio: Math.max(0, q / most), mark: 0, color: COLORS.green,
-      text: n + (m.inc > 0 ? pct(q) + ', das sind ' + eur(m.saved, 0) : 'keine Einnahmen') });
-  }
-  max = 1;
-  for (i = 0; i < POCKETS.length; i++) { max = Math.max(max, d.pk[POCKETS[i][0]] || 0); }
-  for (i = 0; i < POCKETS.length; i++) { n = POCKETS[i][0]; q = d.pk[n] || 0; pockets.push(item(n, eur(q, 0), '', { ratio: q / max, detail: q ? average(q) : '' })); }
-  for (i = 0; i < d.cats.length; i++) { cats.push(item((i + 1) + '. ' + d.cats[i][0], eur(d.cats[i][1], 0), '', { ratio: d.cats[i][1] / d.cats[0][1] })); }
-  return { any: any, month: now ? today0().getMonth() : 11, spending: spending, saving: saving, pockets: pockets, categories: cats,
+  m = 1;
+  for (i = 0; i < POCKETS.length; i++) { m = Math.max(m, d.pk[POCKETS[i][0]] || 0); }
+  for (i = 0; i < POCKETS.length; i++) { n = POCKETS[i][0]; q = d.pk[n] || 0; pockets.push(item(n, eur(q, 0), '', { ratio: Math.max(0, q / m), detail: 'Ø ' + eur(t.months ? q / t.months : 0, 0) })); }
+  for (i = 0; i < d.cats.length; i++) { cats.push(item(d.cats[i][0], eur(d.cats[i][1], 0), '', { ratio: Math.max(0, d.cats[i][1] / d.cats[0][1]), detail: t.spend ? pct(d.cats[i][1] / t.spend) : '' })); }
+  return { month: now ? today0().getMonth() : 11, months: columns, tooMuch: over, pockets: pockets, categories: cats,
     info: t.months ? (t.months === 1 ? '1 Monat' : t.months + ' Monate') + ' mit Daten' : 'Keine Daten',
-    facts: !any ? [] : [item('Einnahmen', eur(t.inc, 0)), item('Ausgaben ohne Sparen', eur(t.spend, 0), t.inc > 0 && t.spend > t.inc ? 'bad' : '', { detail: average(t.spend) }),
-      item('Gespart und investiert', eur(t.saved, 0), 'ok'), item('Sparquote', t.inc ? pct(t.saved / t.inc) : '–')] };
+    facts: [item('Einnahmen', eur(t.inc, 0)), item('Ausgaben ohne Sparen', eur(t.spend, 0), t.inc > 0 && t.spend > t.inc ? 'bad' : ''),
+      item('Gespart und investiert' + (t.inc ? ' (' + pct(t.saved / t.inc) + ')' : ''), eur(t.saved, 0), 'ok')] };
 }
