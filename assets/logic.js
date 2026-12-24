@@ -730,16 +730,14 @@ function alltagAfter(map, name, value) {
 }
 // a loaded backup may add up to something else
 function fillAlltag(map) { var rest = alltagAfter(map, '', 0); if (rest >= 0) { map.Alltag = rest; } }
-function shareLine(label, map, name, value) {
-  var rest = alltagAfter(map, name, value);
-  if (rest < 0) { return label + ': zu viel, höchstens ' + percentText(Math.max(0, Math.round((rest + value) * 10) / 10)) + ' % sind möglich.'; }
-  return label + ': dieses Pocket ' + percentText(value) + ' % + Alltag ' + percentText(rest) + ' % + andere ' + percentText(Math.round((100 - value - rest) * 10) / 10) + ' % = 100 %';
+// one line below the form; red when the share is not possible
+function shareLine(label, map, name, text) {
+  var value = parsePercent(text), rest = alltagAfter(map, name, value);
+  if (value < 0) { return { text: label + ': bitte eine Zahl von 0 bis 100.', color: COLORS.bad }; }
+  if (rest < 0) { return { text: label + ': zu viel, höchstens ' + percentText(Math.max(0, Math.round((rest + value) * 10) / 10)) + ' % sind möglich.', color: COLORS.bad }; }
+  return { text: label + ': dieses Pocket ' + percentText(value) + ' % + Alltag ' + percentText(rest) + ' % + andere ' + percentText(Math.round((100 - value - rest) * 10) / 10) + ' % = 100 %', color: COLORS.muted };
 }
-function alltagText(name, shareText, extraText) {
-  var s = parsePercent(shareText), x = parsePercent(extraText);
-  if (s < 0 || x < 0) { return 'Bitte nur Zahlen von 0 bis 100.'; }
-  return 'Der Anteil kommt aus dem Pocket Alltag.\n' + shareLine('Netto', state.shares, name, s) + '\n' + shareLine('Extras', state.extra || {}, name, x);
-}
+function shareLines(name, shareText, extraText) { return [shareLine('Netto', state.shares, name, shareText), shareLine('Extras', state.extra || {}, name, extraText)]; }
 function savePocket(old, name, shareText, extraText) {
   var s = parsePercent(shareText), x = parsePercent(extraText), p = old ? ownPocket(old) : null, i, as, ax, cat;
   if (!state.extra) { state.extra = {}; }

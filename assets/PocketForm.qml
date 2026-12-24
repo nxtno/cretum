@@ -35,7 +35,11 @@ Page {
     }
 
     function update() {
-        rest.text = Logic.alltagText(pocket, shareText, extraText);
+        var lines = Logic.shareLines(pocket, shareText, extraText);
+        netLine.text = lines[0].text;
+        netLine.textStyle.color = Color.create(lines[0].color);
+        extraLine.text = lines[1].text;
+        extraLine.textStyle.color = Color.create(lines[1].color);
     }
 
     function save() {
@@ -118,11 +122,21 @@ Page {
                 }
             }
             Label {
-                id: rest
                 topMargin: ui.du(3)
                 multiline: true
+                text: "Der Anteil kommt aus dem Pocket Alltag."
                 textStyle.fontSize: FontSize.Medium
                 textStyle.color: Color.create(Logic.COLORS.muted)
+            }
+            Label {
+                id: netLine
+                multiline: true
+                textStyle.fontSize: FontSize.Medium
+            }
+            Label {
+                id: extraLine
+                multiline: true
+                textStyle.fontSize: FontSize.Medium
             }
             FlatButton {
                 visible: page.own && page.pocket != ""
