@@ -1,96 +1,105 @@
 import bb.cascades 1.3
 import "logic.js" as Logic
 
-// The tile BlackBerry 10 shows while the app is minimized (active frame):
-// what is free today on a coloured band, the rest of the month below.
+// The tile BlackBerry 10 shows while the app is minimized (active frame). Built like the calendar's:
+// one large number above a green line, two amounts below, and one open task at the bottom.
 SceneCover {
     id: cover
 
     function refresh() {
         var o = Logic.overview();
-        band.background = Color.create(o.dayBad ? Logic.COLORS.bad : Logic.COLORS.button);
         free.text = o.hasPlan ? o.dayFree : "–";
-        day.text = Logic.dshort(Logic.todayKey());
+        free.textStyle.color = Color.create(o.dayBad ? Logic.COLORS.bad : Logic.COLORS.button);
         week.value = o.hasPlan ? o.weekFree : "–";
         rest.value = o.hasPlan ? o.monthRest : "–";
+        rest.title = "Alltag-Rest im " + o.month.split(" ")[0];
+        state.visible = o.hasPlan;
         dot.textStyle.color = Color.create(Logic.ringColor(Logic.ampelClass(o.ampel)));
-        month.text = o.month.split(" ")[0] + ": " + o.ampel;
-        statusRow.visible = o.hasPlan;
+        ampel.text = o.ampel;
         open.text = o.hint.length ? o.hint[0].title : "";
     }
 
+    // point sizes: the frame ignores the font size chosen on the phone
     content: Container {
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Fill
         background: Color.create("#FAFAFA")
+        layout: DockLayout {}
 
-        // point sizes: the frame ignores the font size chosen on the phone
         Container {
-            id: band
             horizontalAlignment: HorizontalAlignment.Fill
-            leftPadding: ui.du(2)
-            rightPadding: ui.du(2)
-            topPadding: ui.du(1.5)
-            bottomPadding: ui.du(1.5)
 
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
-                bottomMargin: 0
-                layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                leftPadding: ui.du(2)
+                rightPadding: ui.du(2)
+                topPadding: ui.du(1)
+                bottomPadding: ui.du(1)
+
                 Label {
-                    text: "Heute frei"
-                    layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                    id: free
+                    bottomMargin: 0
                     textStyle.fontSize: FontSize.PointValue
-                    textStyle.fontSizeValue: 5
+                    textStyle.fontSizeValue: 10
                     textStyle.fontWeight: FontWeight.W500
-                    textStyle.color: Color.create("#FFFFFF")
                 }
-                Label {
-                    id: day
-                    textStyle.fontSize: FontSize.PointValue
-                    textStyle.fontSizeValue: 5
-                    textStyle.fontWeight: FontWeight.W500
-                    textStyle.color: Color.create("#FFFFFF")
+                Container {
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    topMargin: 0
+                    layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                    Label {
+                        text: "Heute frei"
+                        verticalAlignment: VerticalAlignment.Center
+                        layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                        textStyle.fontSize: FontSize.PointValue
+                        textStyle.fontSizeValue: 5
+                        textStyle.fontWeight: FontWeight.W500
+                        textStyle.color: Color.create(Logic.COLORS[""])
+                    }
+                    Container {
+                        id: state
+                        verticalAlignment: VerticalAlignment.Center
+                        layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                        Label {
+                            id: dot
+                            text: "•"
+                            verticalAlignment: VerticalAlignment.Center
+                            rightMargin: ui.du(0.5)
+                            textStyle.fontSize: FontSize.PointValue
+                            textStyle.fontSizeValue: 7
+                            textStyle.fontWeight: FontWeight.W900
+                        }
+                        Label {
+                            id: ampel
+                            verticalAlignment: VerticalAlignment.Center
+                            leftMargin: ui.du(0.5)
+                            textStyle.fontSize: FontSize.PointValue
+                            textStyle.fontSizeValue: 4.5
+                            textStyle.color: Color.create(Logic.COLORS.muted)
+                        }
+                    }
                 }
             }
-            Label {
-                id: free
-                topMargin: 0
-                textStyle.fontSize: FontSize.PointValue
-                textStyle.fontSizeValue: 8
-                textStyle.fontWeight: FontWeight.W500
-                textStyle.color: Color.create("#FFFFFF")
+            Container {
+                horizontalAlignment: HorizontalAlignment.Fill
+                preferredHeight: 4
+                background: Color.create(Logic.COLORS.button)
+            }
+            Container {
+                horizontalAlignment: HorizontalAlignment.Fill
+                leftPadding: ui.du(2)
+                rightPadding: ui.du(2)
+                topPadding: ui.du(1)
+
+                CoverRow { id: week; title: "Diese Woche noch" }
+                CoverRow { id: rest }
             }
         }
         Container {
-            horizontalAlignment: HorizontalAlignment.Fill
+            verticalAlignment: VerticalAlignment.Bottom
             leftPadding: ui.du(2)
             rightPadding: ui.du(2)
-            topPadding: ui.du(1.5)
-
-            CoverRow { id: week; title: "Woche noch" }
-            CoverRow { id: rest; title: "Alltag-Rest" }
-            Container {
-                id: statusRow
-                topMargin: ui.du(1)
-                layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                Label {
-                    id: dot
-                    text: "•"
-                    verticalAlignment: VerticalAlignment.Center
-                    rightMargin: ui.du(1)
-                    textStyle.fontSize: FontSize.PointValue
-                    textStyle.fontSizeValue: 8
-                    textStyle.fontWeight: FontWeight.W900
-                }
-                Label {
-                    id: month
-                    verticalAlignment: VerticalAlignment.Center
-                    textStyle.fontSize: FontSize.PointValue
-                    textStyle.fontSizeValue: 5
-                    textStyle.color: Color.create(Logic.COLORS[""])
-                }
-            }
+            bottomPadding: ui.du(1)
             Label {
                 id: open
                 visible: text != ""

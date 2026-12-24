@@ -1,26 +1,26 @@
 import bb.cascades 1.3
 import "logic.js" as Logic
 
-// Name on the left, amount on the right, for Cover.qml.
+// Large amount with its name below, for Cover.qml.
 Container {
     property alias title: titleLabel.text
     property alias value: valueLabel.text
 
     horizontalAlignment: HorizontalAlignment.Fill
-    layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+    topMargin: ui.du(1.5)
 
     Label {
-        id: titleLabel
-        layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+        id: valueLabel
+        bottomMargin: 0
         textStyle.fontSize: FontSize.PointValue
-        textStyle.fontSizeValue: 5
-        textStyle.color: Color.create(Logic.COLORS.muted)
+        textStyle.fontSizeValue: 7
+        textStyle.color: Color.create(Logic.COLORS[""])
     }
     Label {
-        id: valueLabel
+        id: titleLabel
+        topMargin: 0
         textStyle.fontSize: FontSize.PointValue
-        textStyle.fontSizeValue: 5
-        textStyle.fontWeight: FontWeight.W500
-        textStyle.color: Color.create(Logic.COLORS[""])
+        textStyle.fontSizeValue: 4.5
+        textStyle.color: Color.create(Logic.COLORS.muted)
     }
 }
