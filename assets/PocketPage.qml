@@ -23,7 +23,6 @@ Page {
         ActionItem {
             title: Logic.text("Anteil ändern", device.lang)
             imageSource: "asset:///images/ic_edit.png"
-            enabled: page.pocket != "Alltag"    // Alltag is what the others leave
             ActionBar.placement: ActionBarPlacement.OnBar
             onTriggered: page.edit(page.pocket)
         }

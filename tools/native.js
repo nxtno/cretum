@@ -469,7 +469,7 @@ function saveAbo(id, name, amtText, interval, first, cancel) {
 }
 function deleteAbo(id) { var a = findAbo(id); if (a) { state.abos.splice(state.abos.indexOf(a), 1); } return ''; }
 
-// ---- own Pockets: state.customPockets = [{ name, cat }], calculated like Reisen (put money aside every month) ----
+// ---- own Pockets: state.customPockets = [{ name, cat, source }], calculated like Reisen (put money aside every month) ----
 var FIXED_POCKETS = POCKETS.slice(), MAX_POCKETS = 16;
 function ownPocket(name) {
   var list = state.customPockets || [], i;
@@ -494,32 +494,44 @@ function parsePercent(text) {
 function pocketForm(name) {
   return { own: !name || !!ownPocket(name), share: name ? percentText(state.shares[name]) : '', extra: name ? percentText((state.extra || {})[name]) : '' };
 }
-// what is left of 100 % for Alltag when this Pocket gets the value
-function alltagAfter(map, name, value) {
+// A share always moves between two Pockets, like a transfer at a bank: what the source has left of 100 % when
+// this Pocket gets the value. More for the Pocket = less for the source and the other way round.
+function sourceAfter(map, name, value, source) {
   var rest = 100 - value, i, n;
-  for (i = 0; i < POCKETS.length; i++) { n = POCKETS[i][0]; if (n !== 'Alltag' && n !== name) { rest -= map[n] || 0; } }
+  for (i = 0; i < POCKETS.length; i++) { n = POCKETS[i][0]; if (n !== source && n !== name) { rest -= map[n] || 0; } }
   return Math.round(rest * 10) / 10;
 }
 // a loaded backup may add up to something else
-function fillAlltag(map) { var rest = alltagAfter(map, '', 0); if (rest >= 0) { map.Alltag = rest; } }
-// one line below the form; red when the share is not possible
-function shareLine(label, map, name, text) {
-  var value = parsePercent(text), rest = alltagAfter(map, name, value);
-  if (value < 0) { return { text: label + ': ' + T('bitte eine Zahl von 0 bis 100.'), color: COLORS.bad }; }
-  if (rest < 0) { return { text: label + ': ' + T('zu viel, höchstens {0} % sind möglich.', percentText(Math.max(0, Math.round((rest + value) * 10) / 10))), color: COLORS.bad }; }
-  return { text: label + ': ' + T('dieses Pocket {0} % + Alltag {1} % + andere {2} % = 100 %', percentText(value), percentText(rest), percentText(Math.round((100 - value - rest) * 10) / 10)), color: COLORS.muted };
+function fillAlltag(map) { var rest = sourceAfter(map, '', 0, 'Alltag'); if (rest >= 0) { map.Alltag = rest; } }
+function sourceNames(name) { return POCKETS.map(function (p) { return p[0]; }).filter(function (n) { return n !== name; }).reverse(); }   // Alltag first
+// the source that is chosen at first: the last one of an own Pocket, otherwise Alltag
+function pocketSource(name) {
+  var p = ownPocket(name), names = sourceNames(name);
+  return p && names.indexOf(p.source) >= 0 ? p.source : (name === 'Alltag' ? 'Fixkosten' : 'Alltag');
 }
-function shareLines(name, shareText, extraText) { return [shareLine(T('Netto'), state.shares, name, shareText), shareLine(T('Extras'), state.extra || {}, name, extraText)]; }
-function savePocket(old, name, shareText, extraText) {
+// one row of the transfer: percent of both Pockets before and after; way 1 = to this Pocket, -1 = back to the source
+function transferRow(label, map, name, text, source) {
+  var value = parsePercent(text), old = name ? map[name] || 0 : 0, from = map[source] || 0, after = sourceAfter(map, name, value, source), error = '';
+  if (value < 0) { error = T('Bitte nur Zahlen von 0 bis 100.'); }
+  else if (after < 0) { error = tooMuch(source, map); }
+  return { label: label, from: percentText(from) + ' %', fromAfter: value < 0 ? '–' : percentText(after) + ' %', to: percentText(old) + ' %', toAfter: value < 0 ? '–' : percentText(value) + ' %',
+    way: error || value === old ? 0 : (value > old ? 1 : -1), error: error };
+}
+function tooMuch(source, map) { return T('Zu viel: {0} hat nur {1} %.', T(source), percentText(map[source])); }
+function transfer(name, shareText, extraText, source) { return [transferRow(T('Netto'), state.shares, name, shareText, source), transferRow(T('Extras'), state.extra || {}, name, extraText, source)]; }
+// source = the Pocket that gives or gets the difference
+function savePocket(old, name, shareText, extraText, source) {
   var s = parsePercent(shareText), x = parsePercent(extraText), p = old ? ownPocket(old) : null, i, as, ax, cat;
+  source = source || pocketSource(old);
   if (!state.extra) { state.extra = {}; }
   name = old && !p ? old : trimmed(name);
   if (!name) { return T('Name fehlt.'); }
   for (i = 0; i < POCKETS.length; i++) { if (POCKETS[i][0] !== old && POCKETS[i][0].toLowerCase() === name.toLowerCase()) { return T('Dieses Pocket gibt es schon.'); } }
   if (!old && POCKETS.length >= MAX_POCKETS) { return T('Mehr als {0} Pockets passen nicht auf die Seite.', MAX_POCKETS); }
   if (s < 0 || x < 0) { return T('Bitte nur Zahlen von 0 bis 100.'); }
-  as = alltagAfter(state.shares, old, s); ax = alltagAfter(state.extra, old, x);
-  if (as < 0 || ax < 0) { return T('So viel ist in Alltag nicht mehr übrig.'); }
+  as = sourceAfter(state.shares, old, s, source); ax = sourceAfter(state.extra, old, x, source);
+  if (as < 0) { return tooMuch(source, state.shares); }
+  if (ax < 0) { return tooMuch(source, state.extra); }
   if (name !== old) {
     // a category with the same name, so money can be booked to the Pocket
     cat = catInfo(name) && !(p && p.cat.toLowerCase() === name.toLowerCase()) ? T('{0} sparen', name) : name;
@@ -529,7 +541,8 @@ function savePocket(old, name, shareText, extraText) {
     else { state.customPockets.push({ name: name, cat: cat }); state.customCats.push([cat, name, 'Sparen']); }
     syncPockets(); syncCats();
   }
-  state.shares[name] = s; state.extra[name] = x; state.shares.Alltag = as; state.extra.Alltag = ax;
+  state.shares[name] = s; state.extra[name] = x; state.shares[source] = as; state.extra[source] = ax;
+  if (ownPocket(name)) { ownPocket(name).source = source; }
   return '';
 }
 function renamePocket(p, name, cat) {
@@ -540,17 +553,27 @@ function renamePocket(p, name, cat) {
     if (c[0] === p.cat) { c[0] = cat; }
   }
   for (i = 0; i < state.bookings.length; i++) { if (state.bookings[i].cat === p.cat) { state.bookings[i].cat = cat; } }
+  for (i = 0; i < state.customPockets.length; i++) { if (state.customPockets[i].source === p.name) { state.customPockets[i].source = name; } }
   delete state.shares[p.name]; delete state.extra[p.name];
   p.name = name; p.cat = cat;
 }
-// only without bookings, they would lose their Pocket in old months
-function deletePocket(name) {
-  var p = ownPocket(name), i, ci, n = 0;
-  if (!p) { return T('Dieses Pocket gehört fest dazu.'); }
+// '' = it may be deleted; only without bookings, they would lose their Pocket in old months
+function pocketInUse(name) {
+  var i, ci, n = 0;
+  if (!ownPocket(name)) { return T('Dieses Pocket gehört fest dazu.'); }
   for (i = 0; i < state.bookings.length; i++) { ci = catInfo(state.bookings[i].cat); if (ci && ci[1] === name) { n++; } }
-  if (n) { return N(n, '{0} Buchung gehört zu diesem Pocket. Setze stattdessen den Anteil auf 0.', '{0} Buchungen gehören zu diesem Pocket. Setze stattdessen den Anteil auf 0.'); }
-  delete state.shares[name]; delete state.extra[name];
-  fillAlltag(state.shares); fillAlltag(state.extra);
+  return n ? N(n, '{0} Buchung gehört zu diesem Pocket. Setze stattdessen den Anteil auf 0.', '{0} Buchungen gehören zu diesem Pocket. Setze stattdessen den Anteil auf 0.') : '';
+}
+// its shares go back to the source
+function deletePocket(name, source) {
+  var p = ownPocket(name), error = pocketInUse(name), i;
+  if (error) { return error; }
+  source = source || pocketSource(name);
+  [state.shares, state.extra].forEach(function (map) {
+    var rest = sourceAfter(map, name, 0, source);
+    delete map[name];
+    if (rest >= 0) { map[source] = rest; }
+  });
   state.customPockets.splice(state.customPockets.indexOf(p), 1);
   for (i = state.customCats.length - 1; i >= 0; i--) { if (state.customCats[i][1] === name) { state.customCats.splice(i, 1); } }
   syncPockets(); syncCats();
@@ -741,9 +764,15 @@ function deleteDebt(id) { return removeIn(state.debts, id); }
 function fundMode() { return state.cfg.ngAmount > 0 ? 2 : (state.cfg.ngNets > 0 ? 1 : 0); }
 var wealthOld = wealth;
 function wealthPlain() {
-  var assets = state.assets, w;
+  var assets = state.assets, cfg = state.cfg, sh = state.shares, own = 0, k, w;
+  (state.customPockets || []).forEach(function (p) { own += sh[p.name] || 0; });
+  if (own > 0 && !(cfg.jahresManual > 0)) {   // own Pockets are money for later spending like Reisen, the HTML app does not know them
+    state.cfg = {};
+    for (k in cfg) { if (cfg.hasOwnProperty(k)) { state.cfg[k] = cfg[k]; } }
+    state.cfg.jahresManual = state.income * (sh.Fixkosten + sh.Jahreskosten + sh.Reisen + sh.Alltag + own) / 100 * 12;
+  }
   state.assets = assets.map(function (a) { return { name: a.name, type: a.type, stand: hasStand(a) ? standNow(a) : a.stand }; });
-  try { w = wealthOld(); } finally { state.assets = assets; }
+  try { w = wealthOld(); } finally { state.assets = assets; state.cfg = cfg; }
   return w;
 }
 wealth = function () {
@@ -1234,11 +1263,14 @@ var PLANS = [null,   // 0 = the own shares stay
   [{ Fixkosten: 50, Notgroschen: 10, Jahreskosten: 5, Reisen: 7, Investieren: 6 }, { Fixkosten: 0, Notgroschen: 50, Jahreskosten: 0, Reisen: 0, Investieren: 30 }],
   [{ Fixkosten: 50, Notgroschen: 10, Jahreskosten: 0, Reisen: 0, Investieren: 10 }, { Fixkosten: 0, Notgroschen: 50, Jahreskosten: 0, Reisen: 0, Investieren: 30 }],
   [{ Fixkosten: 60, Notgroschen: 10, Jahreskosten: 5, Reisen: 0, Investieren: 10 }, { Fixkosten: 0, Notgroschen: 50, Jahreskosten: 0, Reisen: 0, Investieren: 40 }]];
-// shares after choosing a template; own Pockets keep theirs, Alltag is the rest
+// shares after choosing a template; own Pockets keep theirs and take it from their source, Alltag is the rest
 function planShares(index, part) {
   var from = part ? state.extra || {} : state.shares, map = {}, i, n;
   for (i = 0; i < POCKETS.length; i++) { n = POCKETS[i][0]; map[n] = index && PLANS[index][part].hasOwnProperty(n) ? PLANS[index][part][n] : from[n] || 0; }
-  if (index) { map.Alltag = alltagAfter(map, '', 0); }
+  (index ? state.customPockets || [] : []).forEach(function (p) {
+    if (p.source !== 'Alltag' && PLANS[index][part].hasOwnProperty(p.source)) { map[p.source] = Math.max(0, Math.round((map[p.source] - map[p.name]) * 10) / 10); }
+  });
+  if (index) { map.Alltag = sourceAfter(map, '', 0, 'Alltag'); }
   return map;
 }
 function planText(index) {
@@ -1298,7 +1330,7 @@ function tour(n) {
     function () { return [T('Pockets'), [
       ['○', T('Fixkosten') + ', ' + T('Alltag'), T('Der Ring zeigt, wie viel schon verbraucht ist.')],
       ['●', T('Sparen'), T('Bei den anderen Pockets zeigt der Ring, wie viel schon gespart ist.')],
-      ['%', T('Anteil ändern'), T('Tippe ein Pocket an. Was du ihm gibst, geht von Alltag ab, so bleiben es immer 100 %.')],
+      ['%', T('Anteil ändern'), T('Tippe ein Pocket an und wähle, von welchem anderen das Geld kommt. Es bleiben immer 100 %.')],
       ['+', T('Kategorien'), T('Unten in der Leiste: neue anlegen, umbenennen oder ausblenden.')]]]; },
     function () { return [T('Menü und Sicherung'), [
       ['image:menu', T('Alle Seiten'), T('Du kannst auch von Seite zu Seite wischen, auf dem Display und auf der Tastatur.')],
