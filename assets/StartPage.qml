@@ -4,8 +4,7 @@ import "logic.js" as Logic
 Page {
     id: page
     property bool stale: true   // see refresh() in main.qml
-    property int weeksBack: 0
-    property int chosenDay: 0
+    property int chosenDay: 0    // a past day, 0 = today; see asOf() in logic.js
     signal book(int day)
     signal edit(int bookingId)
     signal openTask(int key)     // see hint() in logic.js
@@ -18,59 +17,67 @@ Page {
     property alias monthTitle: head.month
     property alias monthProgress: head.progress
     property alias dayHeading: dayTitle.title
+    property alias freeHeading: freeTitle.text
+    property alias freeText: freeLabel.text
+    property alias past: pastBar
+    property alias account: accountRow
+    property alias weekTiles: week
+    property alias tasks: hintList
 
     function focusContent() {
         area.takeFocus();
     }
 
+    // the whole page shows the chosen day, 0 = today
     function refresh() {
-        var o = Logic.overview();
+        var o = Logic.overviewOf(chosenDay), i, item;
         head.month = o.month;
+        head.week = o.week.week;
+        head.progress = o.progress;
+        pastBar.visible = o.past;
+        pastBar.text = o.past ? o.pastText : "";
+        planHint.visible = !o.hasPlan && !o.past;
+        hintList.fill(o.hint);
         planRow.title = o.vorsatz ? Logic.T("Vorsatz: {0}", o.vorsatz) : Logic.T("Status");
         planRow.value = Logic.T(o.ampel);
         planRow.valueColor = o.ampel == "ROT" ? Logic.color("bad", device.dark) : (o.ampel == "GELB" ? Logic.color("warn", device.dark) : Logic.color("ok", device.dark));
+        freeTitle.text = o.freeTitle;
         freeLabel.text = o.dayFree;
         freeLabel.textStyle.color = Color.create(o.dayBad ? Logic.color("bad", device.dark) : Logic.color("", device.dark));
+        dayCount.text = o.dayCount;
+        chart.show(o.lines, []);
+        weekRow.title = o.weekTitle;
         weekRow.value = o.weekFree;
         restRow.value = o.monthRest;
         accountRow.value = o.account;
-        head.progress = o.progress;
-        dayCount.text = o.dayCount;
-        chart.show(Logic.burnLines(), []);
-        planHint.visible = !o.hasPlan;
-        showWeek();
-        hintList.fill(o.hint);
-    }
-
-    function showWeek() {
-        var w = Logic.weekView(weeksBack), i, item;
-        stepper.show(w.title, w.info, weeksBack > 0, Math.min(chosenDay || w.days[6].key, Logic.todayKey()));
-        head.week = w.week;
+        accountRow.visible = !o.past || o.hasBalance;
+        stepper.show(o.week.title, o.week.info, o.past, o.day);
         for (i = 0; i < 7; i++) {
             item = week.at(i);
-            item.dayKey = w.days[i].key;
-            item.name = w.days[i].name;
-            item.day = w.days[i].day;
-            item.amount = w.days[i].amount;
-            item.today = w.days[i].today;
-            item.future = w.days[i].future;
-            item.chosen = w.days[i].key == chosenDay;
+            item.dayKey = o.week.days[i].key;
+            item.name = o.week.days[i].name;
+            item.day = o.week.days[i].day;
+            item.amount = o.week.days[i].amount;
+            item.today = o.week.days[i].today && !o.past;
+            item.future = o.week.days[i].future;
+            item.chosen = o.week.days[i].today && o.past;
         }
-        showDay();
+        dayTitle.title = o.dayTitle;
+        dayList.fill(o.rows);
+        nothing.visible = o.rows.length == 0;
     }
 
-    // bookings below the week: the chosen day, otherwise today
-    function showDay() {
-        var day = chosenDay || Logic.todayKey(), rows = Logic.dayRows(day);
-        dayTitle.title = day == Logic.todayKey() ? Logic.text("Heute", device.lang) : Logic.dayLabel(day);
-        dayList.fill(rows);
-        nothing.visible = rows.length == 0;
+    function show(day) {
+        chosenDay = day < Logic.todayKey() ? day : 0;
+        refresh();
     }
 
-    function moveWeek(n) {
-        weeksBack = Math.max(0, weeksBack + n);
-        chosenDay = 0;
-        showWeek();
+    // The next look at the page is about today again, so nothing is booked on an old day by mistake.
+    function forgetDay() {
+        if (chosenDay) {
+            chosenDay = 0;
+            stale = true;
+        }
     }
 
     actionBarVisibility: ChromeVisibility.Hidden    // see BottomBar.qml and HeadBar.qml
@@ -103,6 +110,11 @@ Page {
                         rightPadding: ui.du(3)
                         topPadding: ui.du(2)
 
+                        PastBar {
+                            id: pastBar
+                            visible: false
+                            onBack: page.show(0)
+                        }
                         TextLabel {
                             id: planHint
                             textStyle.fontSize: FontSize.Medium
@@ -123,8 +135,8 @@ Page {
                             Container {
                                 layoutProperties: StackLayoutProperties { spaceQuota: 2 }
                                 TextLabel {
+                                    id: freeTitle
                                     textStyle.fontSize: FontSize.Medium
-                                    text: Logic.text("Heute frei", device.lang)
                                     bottomMargin: 0
                                 }
                                 TextLabel {
@@ -148,7 +160,7 @@ Page {
                                 layoutProperties: StackLayoutProperties { spaceQuota: 3 }
                             }
                         }
-                        ValueRow { id: weekRow; title: Logic.text("Diese Woche noch", device.lang) }
+                        ValueRow { id: weekRow }
                         ValueRow { id: restRow; title: Logic.text("Alltag-Rest im Monat", device.lang) }
                         ValueRow { id: accountRow; title: Logic.text("Konto verfügbar", device.lang) }
                     }
@@ -162,12 +174,8 @@ Page {
                         DateStepper {
                             id: stepper
                             onClosed: page.focusContent()
-                            onMoved: page.moveWeek(-step)
-                            onPicked: {
-                                page.weeksBack = Logic.weeksBackTo(day);
-                                page.chosenDay = day;
-                                page.showWeek();
-                            }
+                            onMoved: page.show(Logic.weekStep(page.chosenDay, step))
+                            onPicked: page.show(day)
                         }
                     }
                     Container {
@@ -208,7 +216,7 @@ Page {
         BottomBar {
             canBook: true
             onMenu: page.menu()
-            onBook: page.book(0)
+            onBook: page.book(page.chosenDay)
             onCornerTapped: stepper.choose()
         }
     }

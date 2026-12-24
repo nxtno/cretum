@@ -114,8 +114,54 @@ function overview() {
   return { month: ymName(thisMonth()), ampel: c.ampel, hasPlan: c.basis > 0, dayFree: eur(c.dayFree), dayBad: c.dayFree < 0,
     weekFree: eur(c.weekFree, 0), monthRest: eur(c.aRest, 0), progress: c.monthDone,
     dayCount: T('Tag {0} von {1}', c.day, c.daysInMonth) + ' · ' + N(c.daysInMonth - c.day, 'noch {0} Tag', 'noch {0} Tage'),
-    account: c.hasBal ? eur(c.verf, 0) : T('Kontostand fehlt'), monthName: MONTHS[c.t.getMonth()], vorsatz: currentVorsatz(), hint: hint(c) };
+    hasBalance: c.hasBal, account: c.hasBal ? eur(c.verf, 0) : T('Kontostand fehlt'), monthName: MONTHS[c.t.getMonth()], vorsatz: currentVorsatz(), hint: hint(c) };
 }
+
+// ---- time travel: the overview as it was at the end of a past day ----
+// The state as of a day: only what was entered up to it. The lists are new, everything else is shared with the
+// real state, so nothing in it may be changed and it is never saved.
+function stateOf(day) {
+  var s = {}, ym = ymOf(day), mo = state.months[ym], k;
+  function known(x) { return x.d <= day; }
+  for (k in state) { if (state.hasOwnProperty(k)) { s[k] = state[k]; } }
+  s.bookings = state.bookings.filter(known); s.incomes = state.incomes.filter(known); s.deposits = state.deposits.filter(known);
+  s.weeks = {};
+  for (k in state.weeks) { if (state.weeks.hasOwnProperty(k) && (state.weeks[k].at || +k) <= day) { s.weeks[k] = state.weeks[k]; } }
+  s.balance = balanceOf(day);
+  // the planned net income may have changed since; a closed month without other income still knows it
+  if (mo && mo.closed && mo.snap && incomeMonth(ym) === 0) { s.income = mo.snap.einnahmen; }
+  return s;
+}
+// the last balance entered up to that day, null = not known any more
+function balanceOf(day) {
+  var hist = state.balanceHist || {}, best = 0, k;
+  if (state.balance && state.balance.d <= day) { return state.balance; }
+  for (k in hist) { if (hist.hasOwnProperty(k) && +k <= day && +k > best) { best = +k; } }
+  return best ? { d: best, amt: hist[best] } : null;
+}
+// Runs work() as if the day was today. The real state and the real date always come back, also after an error.
+function asOf(day, work) {
+  var real = state, date = window.KK_TODAY, kept = held;
+  if (!day || day >= todayKey()) { return work(); }
+  try {
+    state = stateOf(day); held = {};
+    window.KK_TODAY = Math.floor(day / 10000) + '-' + Math.floor(day / 100) % 100 + '-' + day % 100;
+    return work();
+  } finally { state = real; held = kept; window.KK_TODAY = date; }
+}
+// Everything on the overview, day 0 = today. In the past there are no tasks, and the account only shows if it is known.
+function overviewOf(day) {
+  var now = todayKey(), past = day > 0 && day < now, o;
+  day = past ? day : now;
+  o = asOf(day, function () { var r = overview(); r.lines = burnLines(); r.week = weekView(0); r.rows = dayRows(day); return r; });
+  o.past = past; o.day = day; o.dayTitle = past ? dayLabel(day) : T('Heute');
+  o.freeTitle = past ? T('Frei am {0}', dfull(day).substr(0, Math.floor(day / 10000) === thisYear() ? 6 : 10)) : T('Heute frei');
+  o.weekTitle = past ? T('In der Woche noch') : T('Diese Woche noch');
+  if (past) { o.hint = []; o.week.title = weekTitle(weeksBackTo(day)); o.pastText = T('Stand am Abend des {0}', dfull(day)); }
+  return o;
+}
+// The arrows of the overview keep the weekday: a week earlier or later, 0 = today again.
+function weekStep(day, weeks) { var k = moveDay(day || todayKey(), 7 * weeks); return k < todayKey() ? k : 0; }
 
 // the week strip of the overview, back = how many weeks ago; amounts are Alltag only, like the daily budget
 function weekView(back) {
@@ -130,10 +176,11 @@ function weekView(back) {
     if (i === 6) { w.sun = d; }
     sum += per[k] || 0;
     days.push({ key: k, name: WD[i], day: '' + d.getDate(), future: d > t, today: k === dkey(t),
-      amount: per[k] ? '' + Math.round(per[k]) : (state.noSpend[k] ? '0' : (d > t ? '' : '–')) });
+      amount: per[k] ? '' + Math.round(per[k]) : (d > t ? '' : (state.noSpend[k] ? '0' : '–')) });
   }
-  return { title: back === 0 ? T('Diese Woche') : (back === 1 ? T('Letzte Woche') : N(back, 'Vor {0} Woche', 'Vor {0} Wochen')), info: weekLabel(w) + ' · ' + T('Alltag') + ' ' + eur(sum, 0), days: days, week: T('KW {0}', weekNumber(w.mon)) };
+  return { title: weekTitle(back), info: weekLabel(w) + ' · ' + T('Alltag') + ' ' + eur(sum, 0), days: days, week: T('KW {0}', weekNumber(w.mon)) };
 }
+function weekTitle(back) { return back === 0 ? T('Diese Woche') : (back === 1 ? T('Letzte Woche') : N(back, 'Vor {0} Woche', 'Vor {0} Wochen')); }
 // ISO week: the week of the year that holds its Thursday
 function weekNumber(monday) {
   var thu = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 3), jan = new Date(thu.getFullYear(), 0, 1);
@@ -331,7 +378,10 @@ function stepBalance() {
 function saveBalance(text) {
   var v = parseAmount(text);
   if (!v) { return T('Bitte den Kontostand eintippen, z. B. 512,30.'); }
-  state.balance = { d: todayKey(), amt: v };
+  // the old ones are kept for the overview of past days
+  if (!state.balanceHist) { state.balanceHist = {}; }
+  if (state.balance && state.balance.amt) { state.balanceHist[state.balance.d] = state.balance.amt; }
+  state.balance = { d: todayKey(), amt: v }; state.balanceHist[todayKey()] = v;
   return '';
 }
 function pillarRows(p) {
@@ -1212,7 +1262,7 @@ function tour(n) {
       ['5', T('Sonntag'), T('Woche prüfen und vier Fragen beantworten, etwa 10 Minuten.')]]]; },
     function () { return [T('Übersicht'), [
       ['image:add', T('Buchen'), T('Betrag tippen, Kategorie antippen, speichern.')],
-      ['image:date', T('Datum'), T('Springt zu einem anderen Tag. Die Leiste kannst du auch vom rechten Rand hereinziehen.')],
+      ['image:date', T('Datum'), T('Zeigt die ganze Seite so, wie sie an einem früheren Tag war. Die Leiste kannst du auch vom rechten Rand hereinziehen.')],
       [String(kdate(todayKey()).getDate()), T('Diese Woche'), T('Tippe einen Tag an, um nachzutragen oder „nichts ausgegeben“ zu setzen.')],
       ['●', T('Status'), T('Grün, Gelb oder Rot zeigt, ob der Monat im Plan ist.')]]]; },
     function () { return [T('Pockets'), [

@@ -31,12 +31,18 @@ visit(); sundayPage.openMonth(Logic.thisMonth()); ok(monthSheet.isOpen && !month
 Logic.closeMonth(monthPage.month, monthPage.goalText, "gut"); monthPage.changed(); ok(!monthSheet.isOpen, "closed");
 sundayPage.openMonth(Logic.thisMonth()); ok(monthPage.closed, "is closed"); monthPage.cancelled();
 storage.save("", "/b.json", Logic.stateJson()); backupPage.ask("/b.json"); backupPage.apply(); ok(backupPage.message == "Sicherung geladen.", backupPage.message);
-startPage.moveWeek(1); startPage.moveWeek(1); ok(startPage.weeksBack == 2, "week"); startPage.moveWeek(-1); startPage.moveWeek(-1); startPage.moveWeek(-1); ok(startPage.weeksBack == 0, "this week");
+activeTab = at(0); var arrows = startPage.dates; arrows.moved(-1); arrows.moved(-1); ok(startPage.chosenDay == Logic.shiftDay(y, -14), "two weeks back"); arrows.moved(1); arrows.moved(1); ok(startPage.chosenDay == 0, "today again"); arrows.moved(1); ok(startPage.chosenDay == 0, "no future");
 bookingsPage.moveMonth(-1); bookingsPage.moveMonth(1);
 function goTo(page, day) { page.dates.choose(); page.dates.panel.pick(day); ok(!page.dates.panel.isOpen, "panel closed"); }
 visit();
 // dates: every page uses the same control
-goTo(startPage, Logic.shiftDay(y, -7)); ok(startPage.weeksBack == 1 && startPage.chosenDay == Logic.shiftDay(y, -7), "go to week"); ok(startPage.dayHeading == Logic.dayLabel(Logic.shiftDay(y, -7)), "bookings of that day"); startPage.moveWeek(-1); ok(startPage.dayHeading == "Heute", "today again"); ok(startPage.chosenDay == 0, "mark gone"); goTo(startPage, Logic.shiftDay(y, -7)); goTo(startPage, y); ok(startPage.weeksBack == 0, "back to this week");
+goTo(startPage, Logic.shiftDay(y, -7)); ok(startPage.chosenDay == Logic.shiftDay(y, -7), "go to week"); ok(startPage.dayHeading == Logic.dayLabel(Logic.shiftDay(y, -7)), "bookings of that day"); startPage.dates.moved(1); ok(startPage.dayHeading == "Heute", "today again"); ok(startPage.chosenDay == 0, "mark gone"); goTo(startPage, Logic.shiftDay(y, -7)); goTo(startPage, y); ok(startPage.chosenDay == 0, "back to this week");
+// time travel: the whole page shows the past day, the tile stays on today, and leaving the page ends it
+activeTab = at(0); var td = Logic.shiftDay(y, -7), realState = Logic.stateJson(), freeNow = startPage.freeText; goTo(startPage, td); ok(startPage.past.visible && startPage.freeHeading.indexOf("Frei am") == 0 && startPage.tasks.count() == 0 && !startPage.account.visible, "past day " + startPage.freeHeading);
+cover.refresh(); ok(cover.content.at(0).at(0).at(0).text == Logic.overview().dayFree && Logic.todayKey() == y && Logic.stateJson() == realState, "tile and state stay on today"); startPage.content.at(2).book(); ok(bookPage.day == td, "plus books on the past day"); bookPage.cancelled();
+for (i = 0; i < 7; i++) { var dt = startPage.weekTiles.at(i); ok(!dt.today && dt.chosen == (dt.dayKey == td) && dt.future == (dt.dayKey > td), "tile " + dt.dayKey); if (dt.chosen) { dt.gestureHandlers[0].tapped(null); ok(bookPage.day == td, "tile books on its day"); bookPage.cancelled(); } }
+startPage.past.back(); ok(!startPage.past.visible && startPage.freeHeading == "Heute frei" && startPage.freeText == freeNow && startPage.chosenDay == 0, "back to today");
+goTo(startPage, td); activeTab = at(1); activeTab = at(0); ok(startPage.chosenDay == 0 && !startPage.past.visible, "today after another page"); goTo(startPage, td); store(); ok(startPage.past.visible, "a change keeps the day"); Application.thumbnail(); ok(!startPage.past.visible, "today after minimizing"); Application.fullscreen();
 goTo(bookingsPage, 20260203); ok(bookingsPage.month == 202602, "go to month"); goTo(bookingsPage, y); ok(bookingsPage.month == Logic.thisMonth() && bookingsPage.shownRow == 0, "go to day in list");
 openBooking(0, 0); goTo(bookPage, Logic.shiftDay(y, -3)); ok(bookPage.day == Logic.shiftDay(y, -3), "go to day"); bookPage.cancelled();
 // the page below takes the focus again after every sheet, otherwise keyboard swipes stop working

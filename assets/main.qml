@@ -33,6 +33,7 @@ TabbedPane {
     function lock() {
         if (Logic.hasPin()) {
             locked = true;
+            startPage.forgetDay();
             refresh();
             if (!asking) {
                 asking = true;
@@ -57,6 +58,8 @@ TabbedPane {
 
     function minimize() {
         minimized = true;
+        startPage.forgetDay();
+        showTab();
         leave();
     }
 
@@ -204,7 +207,10 @@ TabbedPane {
         Application.asleep.connect(sleep);
     }
 
-    onActiveTabChanged: showTab()
+    onActiveTabChanged: {
+        startPage.forgetDay();
+        showTab();
+    }
     onActivePaneTransitionEnded: focusContent()
 
     Tab {

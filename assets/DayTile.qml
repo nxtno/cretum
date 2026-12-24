@@ -12,7 +12,7 @@ Container {
     property bool today: false
     property bool future: false
     property bool first: false     // no line at the left edge of the strip
-    property bool chosen: false    // picked with "Gehe zu Datum"
+    property bool chosen: false    // the past day that the overview shows
     property string textColor: today ? "#FFFFFF" : (future ? Logic.color("off", device.dark) : Logic.color("", device.dark))
     signal tapped(int key)
 

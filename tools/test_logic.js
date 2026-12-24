@@ -202,6 +202,27 @@ L.saveBooking(0, '400', 'Kino', '', L.todayKey()); assert.strictEqual(L.wayStep(
 L.state.assets[0].stand = 800; assert.strictEqual(L.wayStep(), 3); L.saveDebt(0, 'Karte', '600', '15', '30'); assert.strictEqual(L.wayStep(), 2); WY = L.way(2); assert.ok(/Karte kostet dich 15 % Zinsen/.test(WY.why) && /früher fertig/.test(WY.gain));
 L.state.debts[0].rate = 5; assert.ok(/wächst/.test(L.way(2).plan[0])); L.state.debts[0].zins = 2; L.state.debts[0].rate = 30; assert.strictEqual(L.wayStep(), 3); L.state.assets[0].stand = 9000; assert.strictEqual(L.wayStep(), 4); assert.ok(/Karte/.test(L.way(4).plan[0]));
 L.state.debts[0].rest = 0; assert.strictEqual(L.wayStep(), 5); L.saveDeposit(0, '60', 'ETF Welt', L.todayKey(), ''); assert.strictEqual(L.wayStep(), 6); for (var wi = 0; wi < 7; wi++) { WY = L.way(wi); assert.ok(WY.title && WY.why && WY.plan.length && !/undefined|NaN/.test(JSON.stringify(WY)), JSON.stringify(WY)); }
+// time travel: a past day equals a state that only knows the things up to that day
+var TS = JSON.parse(JSON.stringify(S)); TS.balance = { d: 20270112, amt: 700 }; TS.noSpend = { 20270106: 1, 20270112: 1 }; TS.weeks = { 20261228: { done: 1, at: 20270103, vorsatz: 'alt' }, 20270104: { done: 1, at: 20270111, vorsatz: 'neu' } };
+TS.incomes.push({ id: 90, d: 20270112, art: 'Bonus', amt: 50 }); TS.bookings.push({ id: 91, d: 20270110, cat: 'Kino', amt: 7 }, { id: 92, d: 20261215, cat: 'Lebensmittel', amt: 60 }); TS.months = {};
+[20261215, 20261231, 20270101, 20270104, 20270110, 20270111, 20270112].forEach(function (day) {
+  var P = JSON.parse(JSON.stringify(TS)), then, now, before, keep = L.window.KK_TODAY, back;
+  function known(x) { return x.d <= day; }
+  P.bookings = P.bookings.filter(known); P.incomes = P.incomes.filter(known); P.deposits = P.deposits.filter(known); if (P.balance.d > day) { P.balance = null; }
+  Object.keys(P.weeks).forEach(function (k) { if (P.weeks[k].at > day) { delete P.weeks[k]; } });
+  assert.ok(L.loadState(JSON.stringify(P))); L.window.KK_TODAY = [Math.floor(day / 10000), Math.floor(day / 100) % 100, day % 100].join('-');
+  then = JSON.stringify([L.overview().month, L.overview().ampel, L.overview().dayFree, L.overview().weekFree, L.overview().monthRest, L.overview().account, L.overview().progress, L.overview().dayCount, L.overview().vorsatz, L.burnLines(), L.weekView(0).days, L.weekView(0).info, L.weekView(0).week, L.dayRows(day)]);
+  L.window.KK_TODAY = keep; assert.ok(L.loadState(JSON.stringify(TS))); before = JSON.stringify(L.state); back = L.state; L.hold(); L.calc(); now = L.overviewOf(day);
+  assert.strictEqual(L.calc().day, 13); L.release(); assert.strictEqual(JSON.stringify([now.month, now.ampel, now.dayFree, now.weekFree, now.monthRest, now.account, now.progress, now.dayCount, now.vorsatz, now.lines, now.week.days, now.week.info, now.week.week, now.rows]), then, 'past day ' + day);
+  assert.ok(now.past && !now.hint.length && now.hasBalance === (day >= 20270112)); assert.ok(L.state === back && JSON.stringify(L.state) === before, 'state untouched'); assert.strictEqual(L.window.KK_TODAY, keep);
+});
+assert.strictEqual(L.overviewOf(20261215).freeTitle, 'Frei am 15.12.2026'); assert.strictEqual(L.overviewOf(20270110).freeTitle, 'Frei am 10.01.'); assert.strictEqual(L.overviewOf(20270110).week.title, 'Letzte Woche'); [0, 20270113, 20270120].forEach(function (day) { var n = L.overviewOf(day); assert.ok(!n.past && n.dayTitle === 'Heute' && n.dayFree === L.overview().dayFree && n.freeTitle === 'Heute frei'); });
+var TK = L.state; L.hold(); var TC = L.calc(); assert.throws(function () { L.asOf(20270105, function () { assert.strictEqual(L.todayKey(), 20270105); throw new Error('x'); }); }, /x/); assert.ok(L.state === TK && L.window.KK_TODAY === '2027-01-13' && L.calc() === TC); L.release();
+L.window.KK_TODAY = ''; assert.throws(function () { L.asOf(20260105, function () { throw new Error('x'); }); }, /x/); assert.strictEqual(L.window.KK_TODAY, ''); L.window.KK_TODAY = '2027-01-13';
+assert.strictEqual(L.weekStep(0, -1), 20270106); assert.strictEqual(L.weekStep(20270106, 1), 0); assert.strictEqual(L.weekStep(20270108, 1), 0); assert.strictEqual(L.weekStep(20261230, 1), 20270106);
+// old balances are kept from now on, a closed month without income knows its planned net income
+L.saveBalance('800'); assert.strictEqual(L.balanceOf(20270112).amt, 700); assert.strictEqual(L.balanceOf(20270111), null); assert.strictEqual(L.balanceOf(20270113).amt, 800); assert.ok(L.overviewOf(20270112).hasBalance);
+L.state.incomes = []; L.closeMonth(202612, '100', ''); L.state.income = 5000; assert.strictEqual(L.asOf(20261215, function () { return L.calc().basis; }), 1000); assert.strictEqual(L.calc().basis, 5000); L.loadState('');
 // columns and lines of the other pages
 assert.ok(L.abos().lines.length === 0);
 // debits of the month: full dots until today, rings (a dot in the colour of the page on top) after it, away from the edges
