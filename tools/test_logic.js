@@ -31,7 +31,7 @@ var after = L.afterText(0, '12,50', 'Tanken', 20270113);
 assert.strictEqual(L.saveBooking(0, '12,50', 'Tanken', 'Test äöü', 20270113), ''); same('new');
 var id = L.state.bookings[4].id; assert.strictEqual(id, 10); assert.strictEqual(L.state.nextId, 11);
 assert.strictEqual(L.findBooking(id).amt, 12.5);
-assert.strictEqual(L.overview().today.length, 2);
+assert.strictEqual(L.dayRows(20270113).length, 2); assert.strictEqual(L.dayRows(20270102).length, 0);
 assert.strictEqual(L.eur(L.calc().dayFree), after, 'preview equals result');
 assert.strictEqual(L.saveBooking(id, '20.00', 'Lebensmittel', '', 20270112), ''); same('edited');
 assert.strictEqual(L.state.noSpend[20270112], undefined);

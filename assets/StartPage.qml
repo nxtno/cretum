@@ -4,11 +4,13 @@ import "logic.js" as Logic
 Page {
     id: page
     property int weeksBack: 0
+    property int chosenDay: 0
     signal book(int day)
     signal edit(int bookingId)
     signal openSunday()
     signal swiped(int step)
     property alias dates: stepper
+    property alias dayHeading: dayTitle.title
 
     function focusContent() {
         area.takeFocus();
@@ -29,13 +31,11 @@ Page {
         planHint.visible = !o.hasPlan;
         showWeek();
         hintList.fill(o.hint);
-        todayList.fill(o.today);
-        nothingToday.visible = o.today.length == 0;
     }
 
     function showWeek() {
         var w = Logic.weekView(weeksBack), i, item;
-        stepper.show(w.title, w.info, weeksBack > 0, Math.min(w.days[6].key, Logic.todayKey()));
+        stepper.show(w.title, w.info, weeksBack > 0, Math.min(chosenDay || w.days[6].key, Logic.todayKey()));
         weekNumber.text = w.week;
         for (i = 0; i < 7; i++) {
             item = week.at(i);
@@ -45,11 +45,22 @@ Page {
             item.amount = w.days[i].amount;
             item.today = w.days[i].today;
             item.future = w.days[i].future;
+            item.chosen = w.days[i].key == chosenDay;
         }
+        showDay();
+    }
+
+    // bookings below the week: the chosen day, otherwise today
+    function showDay() {
+        var day = chosenDay || Logic.todayKey(), rows = Logic.dayRows(day);
+        dayTitle.title = day == Logic.todayKey() ? "Heute" : Logic.dayLabel(day);
+        dayList.fill(rows);
+        nothing.visible = rows.length == 0;
     }
 
     function moveWeek(n) {
         weeksBack = Math.max(0, weeksBack + n);
+        chosenDay = 0;
         showWeek();
     }
 
@@ -66,7 +77,7 @@ Page {
                 Label {
                     text: "Übersicht"
                     verticalAlignment: VerticalAlignment.Center
-                    textStyle.base: SystemDefaults.TextStyles.TitleText
+                    textStyle.fontSize: FontSize.XLarge
                 }
                 Label {
                     id: weekNumber
@@ -168,7 +179,7 @@ Page {
                 horizontalAlignment: HorizontalAlignment.Fill
                 leftPadding: ui.du(3)
                 rightPadding: ui.du(3)
-                topPadding: ui.du(4)
+                topPadding: ui.du(3)
                 bottomPadding: ui.du(1)
                 DateStepper {
                     id: stepper
@@ -176,6 +187,7 @@ Page {
                     onMoved: page.moveWeek(-step)
                     onPicked: {
                         page.weeksBack = Logic.weeksBackTo(day);
+                        page.chosenDay = day;
                         page.showWeek();
                     }
                 }
@@ -186,7 +198,7 @@ Page {
                 leftPadding: ui.du(3)
                 rightPadding: ui.du(3)
                 layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                DayTile { onTapped: page.book(key) }
+                DayTile { first: true; onTapped: page.book(key) }
                 DayTile { onTapped: page.book(key) }
                 DayTile { onTapped: page.book(key) }
                 DayTile { onTapped: page.book(key) }
@@ -195,19 +207,19 @@ Page {
                 DayTile { onTapped: page.book(key) }
             }
 
-            SectionTitle { title: "Heute"; leftPadding: ui.du(3); rightPadding: ui.du(3) }
+            SectionTitle { id: dayTitle; leftPadding: ui.du(3); rightPadding: ui.du(3) }
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
                 leftPadding: ui.du(3)
                 rightPadding: ui.du(3)
                 Label {
-                    id: nothingToday
+                    id: nothing
                     textStyle.fontSize: FontSize.Medium
-                    text: "Heute noch nichts gebucht."
+                    text: "Noch nichts gebucht."
                     textStyle.color: Color.create(Logic.COLORS.muted)
                 }
                 RowList {
-                    id: todayList
+                    id: dayList
                     onTapped: page.edit(key)
                 }
             }

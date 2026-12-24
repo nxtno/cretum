@@ -11,6 +11,8 @@ Container {
     property alias amount: amountLabel.text
     property bool today: false
     property bool future: false
+    property bool first: false     // no line at the left edge of the strip
+    property bool chosen: false    // picked with "Gehe zu Datum"
     property string textColor: today ? "#FFFFFF" : (future ? "#9A9A96" : Logic.COLORS[""])
     signal tapped(int key)
 
@@ -27,7 +29,7 @@ Container {
         horizontalAlignment: HorizontalAlignment.Fill
         topMargin: ui.du(0.5)
         minHeight: ui.du(Logic.tile(11))
-        background: Color.create(tile.today ? Logic.COLORS.green : Logic.COLORS.tile)
+        background: Color.create(tile.today ? Logic.COLORS.green : (tile.chosen ? Logic.COLORS.selected : Logic.COLORS.tile))
         layout: DockLayout {}
 
         Container {   // thin line between the days
@@ -35,7 +37,8 @@ Container {
             verticalAlignment: VerticalAlignment.Center
             preferredWidth: 2
             preferredHeight: ui.du(6)
-            background: Color.create(tile.today ? Logic.COLORS.green : Logic.COLORS.track)
+            visible: !tile.today && !tile.first
+            background: Color.create(Logic.COLORS.track)
         }
         Container {
             horizontalAlignment: HorizontalAlignment.Center

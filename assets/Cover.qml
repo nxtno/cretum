@@ -13,10 +13,13 @@ SceneCover {
         week.value = o.hasPlan ? o.weekFree : "–";
         rest.value = o.hasPlan ? o.monthRest : "–";
         rest.title = "Alltag-Rest im " + o.month.split(" ")[0];
-        state.visible = o.hasPlan;
+        status.visible = o.hasPlan;
         dot.textStyle.color = Color.create(Logic.ringColor(Logic.ampelClass(o.ampel)));
         ampel.text = o.ampel;
-        open.text = o.hint.length ? o.hint[0].title : "";
+        // an open task in ochre, otherwise the resolution for this week in grey
+        var task = o.hint.length ? o.hint[0] : null, isOpen = task && task.color == Logic.COLORS.warn;
+        open.text = task ? (isOpen ? task.title : task.detail) : "";
+        open.textStyle.color = Color.create(isOpen ? Logic.COLORS.warn : Logic.COLORS.muted);
     }
 
     // point sizes: the frame ignores the font size chosen on the phone
@@ -57,7 +60,7 @@ SceneCover {
                         textStyle.color: Color.create(Logic.COLORS[""])
                     }
                     Container {
-                        id: state
+                        id: status
                         verticalAlignment: VerticalAlignment.Center
                         layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                         Label {
@@ -106,7 +109,6 @@ SceneCover {
                 textStyle.fontSize: FontSize.PointValue
                 textStyle.fontSizeValue: 4.5
                 textStyle.fontWeight: FontWeight.W500
-                textStyle.color: Color.create(Logic.COLORS.warn)
             }
         }
     }

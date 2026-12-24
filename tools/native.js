@@ -37,13 +37,17 @@ function item(title, value, cls, more) {
   return r;
 }
 
+function dayRows(k) {
+  var out = [], s = sorted(), i;
+  for (i = 0; i < s.length; i++) { if (s[i].d === k) { out.push(item(s[i].cat, eur(s[i].amt), '', { key: s[i].id, detail: s[i].note || '' })); } }
+  return out;
+}
 function overview() {
-  var c = calc(), today = [], s = sorted(), i;
-  for (i = 0; i < s.length; i++) { if (s[i].d === dkey(c.t)) { today.push(item(s[i].cat, eur(s[i].amt), '', { key: s[i].id, detail: s[i].note || '' })); } }
+  var c = calc();
   return { month: ymName(thisMonth()), ampel: c.ampel, hasPlan: c.basis > 0, dayFree: eur(c.dayFree), dayBad: c.dayFree < 0,
     weekFree: eur(c.weekFree, 0), monthRest: eur(c.aRest, 0), progress: c.monthDone,
     dayCount: 'Tag ' + c.day + ' von ' + c.daysInMonth + ' · noch ' + (c.daysInMonth - c.day) + ' Tage',
-    account: c.hasBal ? eur(c.verf, 0) : 'Kontostand fehlt', today: today, hint: hint(c) };
+    account: c.hasBal ? eur(c.verf, 0) : 'Kontostand fehlt', hint: hint(c) };
 }
 
 // the week strip of the overview, back = how many weeks ago; amounts are Alltag only, like the daily budget
