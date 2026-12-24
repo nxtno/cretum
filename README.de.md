@@ -1,0 +1,81 @@
+# nxtno-kakeibo
+
+Ein Haushaltsbuch für **BlackBerry 10**, ganz ohne Internet, nach **[Kakeibo](https://en.wikipedia.org/wiki/Kakeibo)**, der japanischen Art, Buch zu führen: aufschreiben, was du ausgibst, einmal pro Woche zurückschauen und bewusst entscheiden, wohin dein Geld geht.
+
+Es ist eine echte native App (Cascades, QML und etwas C++), gemacht für den BlackBerry Passport.
+
+*Made by nxtno. [English version](README.md), dort sind auch die Bilder.*
+
+> **Bitte beachten:** Version 1.0.0 wurde noch nicht auf einem Gerät getestet. Eine frühe Version (etwa 0.9) lief auf einem BlackBerry Passport, alles danach wurde nur mit einem Simulator am PC geprüft. Rückmeldungen von echten Geräten sind sehr willkommen.
+
+## Was die App kann
+
+- **Übersicht:** was heute, diese Woche und diesen Monat noch frei ist, mit einer Ampel. Wähle einen früheren Tag und die ganze Seite reist zu diesem Abend zurück.
+- **Pockets:** Dein Netto wird auf Pockets verteilt, zum Beispiel Fixkosten, Notgroschen, Reisen, Investieren und Alltag. Die Anteile ergeben immer 100 %. Eigene Pockets sind möglich.
+- **Sonntags-Routine:** etwa zehn Minuten pro Woche: Buchungen prüfen, Kontostand eintragen, die vier Kakeibo-Fragen beantworten und sagen, was sein Geld wert war.
+- **Freude-Score:** Der Jahresrückblick zeigt, wo dein Geld Freude gebracht hat und wo nicht.
+- **Warteliste:** Größere Wünsche warten ein paar Tage als Haftnotizen. Was du doch nicht kaufst, füllt einen Balken.
+- **Wohlstand und Ziele:** Nettovermögen, Anlagen, Schulden, Reisen, der Notgroschen in Tagen und ein Diagramm auf dem Weg zur finanziellen Freiheit.
+- **Abos**, Suche und Filter, eigene Kategorien, CSV-Export.
+- **BlackBerry-Gefühl:** Wischen auf dem Display oder auf der Tastatur, Kachel, dunkles Design, Linkshänder-Modus, PIN auf Wunsch.
+- **Elf Sprachen:** Deutsch, Englisch, Spanisch, Französisch, Italienisch, Polnisch, Russisch, Kiswahili, Chinesisch, Thai und Arabisch (von rechts nach links).
+
+## Datenschutz
+
+Kein Konto, kein Server, kein Tracking, keine Werbung. Die App verlangt keine Berechtigung für das Internet. Deine Daten bleiben auf dem Gerät und auf deiner SD-Karte.
+
+Die PIN schützt nur vor neugierigen Blicken. Daten und Sicherungen sind **nicht verschlüsselt**.
+
+## Installieren
+
+**Gerät:** BlackBerry Passport mit BlackBerry 10.3 (Display 1440 x 1440). Andere Geräte und Displaygrößen sind nicht getestet.
+
+**Das Paket ist nicht signiert.** BlackBerry hat seine Dienste für BlackBerry 10 am [4. Januar 2022](https://www.blackberry.com/us/en/support/devices/end-of-life) beendet, [auch der Dienst zum Signieren ist weg](https://pocketjs.dev/blog/blackberry-classic/). Ein normales Gerät lehnt die Datei ab. Du brauchst eines davon:
+
+- **Ein gerootetes Gerät.** So ließen sich frühere Versionen dieser App installieren. Hintergrund: [bb10.root.sx](https://bb10.root.sx/). Rooten geschieht auf eigene Gefahr.
+- **Ein Gerät im Entwicklungsmodus** und dazu Werkzeuge, die unsignierte Dateien annehmen. Normalerweise verlangt dieser Modus auch ein Debug-Token, und die Server von BlackBerry stellen keine mehr aus. Diesen Weg haben wir nicht ausprobiert.
+
+Auf einem gerooteten Gerät:
+
+1. `nxtno-kakeibo-1.0.0.bar` laden und mit `SHA256SUMS` vergleichen: `sha256sum -c SHA256SUMS --ignore-missing`
+2. Auf das Gerät kopieren, nach `/accounts/1000/shared/downloads/` (per USB, WLAN-Freigabe oder SSH).
+3. Eine Root-Shell auf dem Gerät öffnen, zum Beispiel per SSH, und die Datei mit dem Installationsskript für unsignierte `.bar`-Dateien installieren, das zu deinem Root gehört. So ein Skript ist nicht Teil dieses Projekts.
+
+**Update von einer älteren Version:** Speichere zuerst eine Sicherung (Einstellungen, Sicherung) und installiere über die alte App. Lösche die alte App nicht, sonst sind ihre Daten weg. Die Paket-ID ist weiterhin `de.kakeibo.nativ`, die Daten sollen also bleiben.
+
+## Erste Schritte
+
+1. Trage unter **☰ Pockets** dein monatliches Netto ein und wähle eine Vorlage oder eigene Anteile.
+2. Tippe auf das grüne **+** und buche deine erste Ausgabe: Betrag, Kategorie, speichern.
+3. Öffne am Sonntag **☰ Sonntag** und starte die Routine.
+
+Die Sprache änderst du unter **☰ Einstellungen** mit der Weltkugel unten rechts.
+
+## Sichern und wiederherstellen
+
+- Bei der ersten Änderung am Tag und nach der Sonntags-Routine sichert die App von selbst, in den Ordner `backup` auf der **SD-Karte**. Ohne Karte landet die Sicherung in `documents/Kakeibo-Kompass` auf dem Gerät. Die neuesten acht bleiben.
+- Von Hand: **☰ Einstellungen, Sicherung, Jetzt sichern**. Die Datei liegt dann in `documents/Kakeibo-Kompass`.
+- Wiederherstellen: auf derselben Seite eine Sicherung aus der Liste antippen oder eine andere Datei wählen. Das ersetzt die Daten in der App.
+- Kopiere ab und zu eine Sicherung auf deinen Computer. Geräte in diesem Alter können ausfallen.
+
+## Selbst bauen, testen, mitmachen
+
+Die Befehle und der Aufbau des Projekts stehen in der [englischen Fassung](README.md#build-it-yourself). Kurz: Docker genügt.
+
+```sh
+docker run --rm -v "$PWD:/src" ghcr.io/xiazy/blackberry10-toolchain:latest bb10-build /src
+```
+
+## Grenzen
+
+- 1.0.0 muss noch auf dem Gerät getestet werden. Eine [Checkliste](docs/RELEASE_NOTES_1.0.0.md#bitte-auf-dem-gerät-testen) steht in den Release Notes.
+- Gestaltet nur für das quadratische Display mit 1440 x 1440.
+- **Die Übersetzungen sind maschinell erstellt** und nicht von Muttersprachlern geprüft. Korrekturen sind sehr willkommen, am besten in `tools/i18n/<sprache>.json`. Ob das Gerät passende Schriftzeichen für Chinesisch, Thai und Arabisch hat, ist nicht bestätigt.
+- Eine Währung zur selben Zeit, keine Umrechnung, keine Verbindung zu einer Bank.
+- Die Diagramme und „Dein Weg“ sind einfache Rechnungen ohne Steuern und Inflation. **Das ist keine Finanzberatung.**
+
+## Lizenz
+
+MIT, siehe [LICENSE](LICENSE). Die Symbole wurden für dieses Projekt gezeichnet, fremde Schriften oder Bibliotheken sind nicht enthalten.
+
+nxtno-kakeibo ist ein privates Hobbyprojekt. Es steht in keiner Verbindung zu BlackBerry oder einer Bank. Alle Namen und Marken gehören ihren Inhabern.

@@ -1,6 +1,7 @@
-// Checks assets/logic.js with made-up data. Reference:  the ORIGINAL calc() running inside the HTML app's own script text.
+// Checks assets/logic.js with made-up data. Reference: the ORIGINAL calc() of the HTML app, kept in tools/core.js.
+//   node tools/test_logic.js [core.js or the HTML app] [logic.js]
 var fs = require('fs'), vm = require('vm');
-var html = fs.readFileSync(process.argv[2], 'utf8');
+var html = fs.readFileSync(process.argv[2] || __dirname + '/core.js', 'utf8');
 var S = { income: 1000, shares: { Fixkosten: 50, Notgroschen: 10, Jahreskosten: 5, Reisen: 7, Investieren: 6, Alltag: 22 },
   extra: { Fixkosten: 0, Notgroschen: 50, Jahreskosten: 0, Reisen: 0, Investieren: 30, Alltag: 20 },
   incomes: [{ d: 20270101, art: 'Gehalt', amt: 1000 }, { d: 20270105, art: 'Bonus', amt: 100 }],
@@ -13,7 +14,7 @@ var ymOf = html.match(/  function ymOf\(k\).*\n/)[0], k = html.indexOf('  functi
 var ctx = { window: { KK_TODAY: '2027-01-13' } }; vm.createContext(ctx);
 vm.runInContext(html.slice(i, j) + ymOf + inv + '\nvar BUILTIN=CATS.length;window.go=function(s){var i,c=s.customCats||[];state=s;CATS.length=BUILTIN;for(i=0;i<c.length;i++){CATS.push(c[i]);}return calc();};})();', ctx);
 var c = ctx.window.go(S);
-var L = {}; vm.createContext(L); vm.runInContext(fs.readFileSync(process.argv[3], 'utf8').replace('.pragma library', ''), L);
+var L = {}; vm.createContext(L); vm.runInContext(fs.readFileSync(process.argv[3] || __dirname + '/../assets/logic.js', 'utf8').replace('.pragma library', ''), L);
 var assert = require('assert');
 L.window.KK_TODAY = '2027-01-13';
 function same(label) {   // every value of calc() must match the HTML app for the same state
