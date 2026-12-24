@@ -203,5 +203,11 @@ L.state.assets[0].stand = 800; assert.strictEqual(L.wayStep(), 3); L.saveDebt(0,
 L.state.debts[0].rate = 5; assert.ok(/wächst/.test(L.way(2).plan[0])); L.state.debts[0].zins = 2; L.state.debts[0].rate = 30; assert.strictEqual(L.wayStep(), 3); L.state.assets[0].stand = 9000; assert.strictEqual(L.wayStep(), 4); assert.ok(/Karte/.test(L.way(4).plan[0]));
 L.state.debts[0].rest = 0; assert.strictEqual(L.wayStep(), 5); L.saveDeposit(0, '60', 'ETF Welt', L.todayKey(), ''); assert.strictEqual(L.wayStep(), 6); for (var wi = 0; wi < 7; wi++) { WY = L.way(wi); assert.ok(WY.title && WY.why && WY.plan.length && !/undefined|NaN/.test(JSON.stringify(WY)), JSON.stringify(WY)); }
 // columns and lines of the other pages
-assert.ok(L.abos().lines.length === 0); assert.strictEqual(L.sunday().weeks.length, 8);
+assert.ok(L.abos().lines.length === 0);
+// debits of the month: full dots until today, rings (a dot in the colour of the page on top) after it, away from the edges
+L.loadState(JSON.stringify(S)); L.state.abos = []; [[20270101, 0], [20270101, 0], [20270113, 0], [20261231, 0], [20260114, 3], [20261214, 1], [20270201, 0]].forEach(function (x) { L.saveAbo(0, 'Test', '5', x[1], x[0], 0); });
+var AL = L.abos(), dots = AL.lines.filter(function (x) { return x[0] === x[2] && x[1] === x[3]; }), full = dots.filter(function (x) { return x[4] === L.COLORS.green; }), holes = dots.filter(function (x) { return x[4] === L.COLORS.page; });
+assert.strictEqual(full.length, 5); assert.strictEqual(holes.length, 2); assert.ok(holes.every(function (x) { return x[0] > full[2][0] && x[5] < full[0][5]; })); assert.ok(full[0][0] === full[1][0] && (full[0][1] - full[1][1]) * (AL.space * 12 - 20) >= full[0][5]);
+assert.ok(AL.lines.every(function (x) { return x[0] > 0.03 && x[2] < 0.97 && x[1] <= 1 && x[1] >= 0; })); assert.strictEqual(AL.scale.join(), '1.,6.,11.,16.,21.,26.,31.');
+for (var am = 0; am < 9; am++) { L.saveAbo(0, 'Test', '5', 0, 20270101, 0); } assert.ok(L.abos().lines.every(function (x) { return x[1] >= 0; })); L.window.KK_TODAY = '2027-02-13'; assert.strictEqual(L.abos().scale.length, 7); L.window.KK_TODAY = '2027-01-13'; L.loadState(''); assert.strictEqual(L.sunday().weeks.length, 8);
 console.log('logic.js: alle Tests OK');

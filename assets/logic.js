@@ -1440,19 +1440,38 @@ function importState(text) {
 
 // ---- subscriptions: they count for "Verfügbar", the debit itself is booked like any other expense ----
 function findAbo(id) { for (var i = 0; i < state.abos.length; i++) { if (state.abos[i].id === id) { return state.abos[i]; } } return null; }
+// The debits of this month over their days, several on one day stand on each other: a full dot was debited, a ring
+// comes later. The seven parts of the scale stand for five days each, so day 1 and day 31 stay away from the edges.
+// 0.256 days = the border of paintLines() at the full width of the page.
+function debitLine(c) {
+  var g, days = {}, most = 1, size, high, i, k, a, f, d, y;
+  for (i = 0; i < state.abos.length; i++) {
+    a = state.abos[i]; f = kdate(a.first); k = (c.t.getFullYear() - f.getFullYear()) * 12 + c.t.getMonth() - f.getMonth();
+    if (k < 0 || k % a.every) { continue; }
+    d = Math.min(c.daysInMonth, f.getDate()); days[d] = (days[d] || 0) + 1; most = Math.max(most, days[d]);
+  }
+  // y in pixels: the line lies 8 above the border, so that the dots on it are not cut off
+  high = Math.min(144, 60 + 30 * most) - 28; size = Math.min(28, high / (most - 0.2) - 2);
+  g = plot(-1.5 + 0.256, 33.5 - 0.256, -8, high); g.space = (high + 28) / 12;
+  g.add([0, 0], [c.daysInMonth + 1, 0], COLORS.line, 5);
+  g.add([c.day, 0], [c.day, high], COLORS.muted, 4);
+  for (d = 1; d <= c.daysInMonth; d++) {
+    for (i = 0; i < (days[d] || 0); i++) {
+      y = i * (size + 2); g.add([d, y], [d, y], COLORS.green, size);
+      if (d > c.day) { g.add([d, y], [d, y], COLORS.page, size * 0.62); }
+    }
+  }
+  return g;
+}
 function abos() {
-  var c = calc(), t = c.t, list = [], rows = [], facts, i, a, days, late, max = 1, n = c.daysInMonth, g = plot(0, n, -1, 1), scale = [], f, k;
+  var c = calc(), t = c.t, list = [], rows = [], facts, i, a, days, late, max = 1, g = { lines: [] }, scale = [];
   for (i = 0; i < state.abos.length; i++) { list.push([state.abos[i], aboNext(state.abos[i], t)]); }
   list.sort(function (x, y) { return x[1] - y[1]; });
   for (i = 0; i < state.abos.length; i++) { max = Math.max(max, state.abos[i].amt * 12 / state.abos[i].every); }
   if (state.abos.length) {
-    g.add([0, 0], [n, 0], COLORS.track, 5); g.add([c.day - 0.5, -1], [c.day - 0.5, 1], COLORS.muted, 3);
-    for (i = 0; i < state.abos.length; i++) {
-      a = state.abos[i]; f = kdate(a.first); k = (t.getFullYear() - f.getFullYear()) * 12 + t.getMonth() - f.getMonth();
-      if (k < 0 || k % a.every) { continue; }
-      k = Math.min(n, f.getDate()) - 0.5; g.add([k, 0], [k, 0], k < c.day ? COLORS.green : COLORS.ringWarn, 30);
-    }
-    for (i = 0; i < 5; i++) { scale.push(Math.round(1 + n * i / 5) + '.'); }
+    g = debitLine(c);
+    for (i = 1; i <= c.daysInMonth; i += 5) { scale.push(i + '.'); }
+    while (scale.length < 7) { scale.push(''); }
   }
   for (i = 0; i < list.length; i++) {
     a = list[i][0]; days = Math.round((list[i][1] - t) / DAY);
@@ -1462,7 +1481,7 @@ function abos() {
   }
   facts = [item(T('Pro Monat'), eur(c.abosMonth)), item(T('Diesen Monat noch fällig'), eur(c.abosOpen)), item(T('In den nächsten 7 Tagen'), eur(c.abosWeek))];
   if (c.cancelSoon) { facts.push(item(T('Kündigungsfrist in 30 Tagen'), c.cancelSoon + 'x', 'warn')); }
-  return { facts: facts, rows: rows, lines: g.lines, scale: scale };
+  return { facts: facts, rows: rows, lines: g.lines, scale: scale, space: g.space || 0 };
 }
 function aboForm(id) {
   var a = id ? findAbo(id) : null, i, n = 0;

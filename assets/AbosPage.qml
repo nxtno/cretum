@@ -16,7 +16,8 @@ Page {
         var a = Logic.abos();
         facts.fill(a.facts);
         rows.fill(a.rows);
-        days.show(a.lines, a.scale, false);
+        days.space = a.space;
+        days.show(a.lines, a.scale, true);
         shareText.visible = a.rows.length > 1;
         empty.visible = a.rows.length == 0;
     }
@@ -40,13 +41,12 @@ Page {
             rightPadding: ui.du(3)
             bottomPadding: ui.du(3)
 
-            LineChart {
-                id: days
-                topMargin: ui.du(2)
-                space: 8
-                caption: Logic.text("Dieser Monat: grün = abgebucht, ocker = kommt noch", device.lang)
-            }
             RowList { id: facts }
+            LineChart {   // separates the sums from the list
+                id: days
+                topMargin: ui.du(3)
+                caption: Logic.text("Dieser Monat: ● abgebucht, ○ kommt noch, Strich = heute", device.lang)
+            }
             SectionTitle { title: Logic.text("Nach Fälligkeit", device.lang) }
             TextLabel {
                 id: shareText
