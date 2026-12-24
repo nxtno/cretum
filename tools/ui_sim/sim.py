@@ -30,6 +30,7 @@ T = {
  'StackLayout': 'property int orientation', 'StackLayoutProperties': 'property real spaceQuota', 'DockLayout': '', 'TapHandler': 'signal tapped(var event)', 'Shortcut': 'property string key; signal triggered()',
  'Dialog': 'default property var content; property bool isOpen: false; signal opened(); signal closed(); function open() { if (!isOpen) { isOpen = true; opened() } } function close() { if (isOpen) { isOpen = false; closed() } }',
  'ImplicitAnimationController': 'property string propertyName', 'TranslateTransition': 'property var target; property real toX; property int duration; signal ended(); function stop() {} function play() { target.translationX = toX; ended() }',
+ 'FadeTransition': 'property var target; property real toOpacity; property int duration; signal ended(); function stop() {} function play() { target.opacity = toOpacity; ended() }',
  'Sheet': 'property var content; property bool peekEnabled; property bool isOpen: false; signal opened(); signal closed(); function open() { isOpen = true; opened() } function close() { isOpen = false; closed() }',
  'ComponentDefinition': 'default property Component content; function createObject(p) { var o = content.createObject(p || null); if (!o) throw content.errorString(); return o }',
  'ListView': 'property var dataModel; property list<QtObject> listItemComponents; property int scrollRole; property int shownRow: -1; function scrollToItem(p, a) { if (a === undefined) throw "enum"; shownRow = p[0] } signal triggered(var indexPath)',

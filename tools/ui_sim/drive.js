@@ -50,17 +50,17 @@ pocketsPage.edit(""); ok(pocketSheet.isOpen, "pocket form"); pocketForm.nameText
 pocketsPage.openPocket("Boot"); pocketsPage.pushed.edit("Boot"); ok(pocketForm.shareText == "5" && pocketForm.own, "pocket edit"); pocketForm.nameText = "Schiff"; pocketForm.save(); ok(pocketsPage.pushed.pocket == "Schiff", "renamed");
 pocketsPage.pushed.edit("Schiff"); pocketForm.finish(Logic.deletePocket("Schiff"), ""); ok(!pocketsPage.pushed && Logic.pockets().list.length == 6, "pocket deleted"); pocketsPage.edit("Reisen"); ok(!pocketForm.own, "standard Pocket"); pocketForm.cancelled();
 // PIN: locks at every minimize, shows no amounts, keeps what was open
-lock(); ok(!lockSheet.isOpen, "no lock without PIN"); settingsPage.choosePin(); pinPage.first = "12"; pinPage.second = "12"; pinPage.save(); ok(pinSheet.isOpen && pinPage.message != "", "short PIN");
+lock(); ok(!lockScreen.isOpen, "no lock without PIN"); settingsPage.choosePin(); pinPage.first = "12"; pinPage.second = "12"; pinPage.save(); ok(pinSheet.isOpen && pinPage.message != "", "short PIN");
 pinPage.first = "2468"; pinPage.save(); ok(pinSheet.isOpen, "PINs differ"); pinPage.second = "2468"; pinPage.save(); ok(!pinSheet.isOpen && Logic.hasPin() && !locked, "PIN set");
-openBooking(0, 0); Application.thumbnail(); Application.asleep(); ok(lockSheet.isOpen && locked && cover.locked, "locked " + [lockSheet.isOpen, locked, cover.locked, asking, bookSheet.isOpen]); store(); ok(locked, "still locked");
-ok(!lockPage.attempt("1111") && lockSheet.isOpen, "wrong PIN"); lockPage.attempt("2468"); ok(!lockSheet.isOpen && !locked && !cover.locked && bookSheet.isOpen, "unlocked"); bookSheet.close();
-start(); ok(locked, "locked at start"); Application.sceneChanged(root); ok(lockSheet.isOpen, "asks at start"); lockPage.attempt("2468"); settingsPage.removePin(); lock(); ok(!locked, "PIN removed");
+openBooking(0, 0); Application.thumbnail(); Application.asleep(); ok(lockScreen.isOpen && locked, "locked " + [lockScreen.isOpen, locked, asking, bookSheet.isOpen]); store(); ok(locked, "still locked");
+ok(!lockScreen.attempt("1111") && lockScreen.isOpen, "wrong PIN"); lockScreen.attempt("2468"); ok(!lockScreen.isOpen && !locked && bookSheet.isOpen, "unlocked"); lock(); ok(lockScreen.content.opacity == 1, "covers again"); lockScreen.attempt("2468"); bookSheet.close();
+start(); ok(locked, "locked at start"); Application.sceneChanged(root); ok(lockScreen.isOpen, "asks at start"); lockScreen.attempt("2468"); settingsPage.removePin(); lock(); ok(!locked, "PIN removed");
 // when it locks: later, only at the start, not when the display goes off
-Logic.setPin("2468", "2468"); store(); ok(cover.discreet && !locked, "tile hides amounts"); settingsPage.tileOn = true; ok(!cover.discreet, "tile shows amounts"); settingsPage.tileOn = false; ok(cover.discreet, "hidden again");
+Logic.setPin("2468", "2468"); store();
 settingsPage.afterIndex = 1; Application.thumbnail(); Application.asleep(); Application.awake(); ok(!locked && leftAt > 0, "not yet"); Application.fullscreen(); ok(!locked && leftAt == 0, "back in time");
-Application.thumbnail(); leftAt -= 61000; Application.fullscreen(); ok(locked && asking && leftAt == 0, "one minute"); lockPage.attempt("2468"); Application.asleep(); leftAt -= 61000; Application.awake(); ok(locked, "display was off"); lockPage.attempt("2468");
+Application.thumbnail(); leftAt -= 61000; Application.fullscreen(); ok(locked && asking && leftAt == 0, "one minute"); lockScreen.attempt("2468"); Application.asleep(); leftAt -= 61000; Application.awake(); ok(locked, "display was off"); lockScreen.attempt("2468");
 settingsPage.asleepOn = false; Application.asleep(); ok(leftAt == 0, "display does not count"); Application.awake(); settingsPage.asleepOn = true; settingsPage.afterIndex = 3; Application.thumbnail(); leftAt -= 1e9; Application.fullscreen(); ok(!locked, "only at the start");
-start(); ok(locked, "start"); Application.sceneChanged(root); lockPage.attempt("2468"); settingsPage.afterIndex = 0; Application.thumbnail(); ok(locked, "at once"); Application.fullscreen(); ok(locked, "stays locked"); lockPage.attempt("2468"); ok(!locked, "open"); Logic.removePin(); store();
+start(); ok(locked, "start"); Application.sceneChanged(root); lockScreen.attempt("2468"); settingsPage.afterIndex = 0; Application.thumbnail(); ok(locked, "at once"); Application.fullscreen(); ok(locked, "stays locked"); lockScreen.attempt("2468"); ok(!locked, "open"); Logic.removePin(); store();
 // date panel: pulled in from the right edge, follows the finger, months up and down
 var dp = startPage.dates.panel, D = TouchType.Down, M = TouchType.Move, U = TouchType.Up; activeTab = at(0);
 area.followScreen(D, 1435, 700); area.followScreen(M, 1200, 700); ok(dp.isOpen && dp.pulled && dp.offset == 1200 - 744, "follows " + dp.offset); area.followScreen(M, 900, 710); area.followScreen(U, 900, 710); ok(dp.isOpen && dp.offset == 0 && indexOf(activeTab) == 0, "pulled open");

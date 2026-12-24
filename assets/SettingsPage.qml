@@ -7,16 +7,13 @@ Page {
     property alias handIndex: hand.selectedIndex
     property alias afterIndex: after.selectedIndex
     property alias asleepOn: asleep.checked
-    property alias tileOn: tile.checked
     signal swiped(int step)
     signal choosePin()
     signal removePin()
-    signal changed()
 
     function keep(name, value) {
         if (ready) {
             device.setOption(name, value);
-            changed();
         }
     }
 
@@ -35,7 +32,6 @@ Page {
     onCreationCompleted: {
         after.selectedIndex = device.option("lockAfter", 0);
         asleep.checked = device.option("lockAsleep", 1) == 1;
-        tile.checked = device.option("tileAmounts", 0) == 1;
         hand.selectedIndex = device.leftHanded ? 0 : 1;
         ready = true;
     }
@@ -81,11 +77,6 @@ Page {
                     id: asleep
                     text: "Auch sperren, wenn das Display ausgeht"
                     onCheckedChanged: page.keep("lockAsleep", checked ? 1 : 0)
-                }
-                ToggleRow {
-                    id: tile
-                    text: "Beträge auf der minimierten Kachel zeigen"
-                    onCheckedChanged: page.keep("tileAmounts", checked ? 1 : 0)
                 }
             }
         }

@@ -27,8 +27,7 @@ TabbedPane {
             refresh();
             if (!asking) {
                 asking = true;
-                lockPage.start();
-                lockSheet.open();
+                lockScreen.show();
             }
         }
     }
@@ -69,12 +68,13 @@ TabbedPane {
     function comeBack() {
         minimized = false;
         wake();
+        if (asking) {
+            lockScreen.focusPin();
+        }
     }
 
     function refresh() {
-        cover.locked = locked;
-        cover.discreet = Logic.hasPin() && !device.option("tileAmounts", 0);
-        cover.refresh();
+        cover.refresh();   // the tile looks the same while locked
         if (locked) {
             return;
         }
@@ -150,7 +150,7 @@ TabbedPane {
         Application.awake.connect(wake);
         Application.fullscreen.connect(comeBack);
         Application.fullscreen.connect(focusContent);
-        Application.sceneChanged.connect(lock);           // a sheet needs the scene
+        Application.sceneChanged.connect(lock);           // a dialog needs the scene
         Application.sceneChanged.connect(focusContent);   // before that a page cannot take the focus
         Application.thumbnail.connect(minimize);
         Application.asleep.connect(sleep);
@@ -245,7 +245,6 @@ TabbedPane {
                 pinPage.start();
                 pinSheet.open();
             }
-            onChanged: root.refresh()
             onRemovePin: {
                 Logic.removePin();
                 root.change(null);
@@ -337,20 +336,17 @@ TabbedPane {
             }
             onOpened: pinPage.focusPin()
         },
-        Sheet {
-            id: lockSheet
-            peekEnabled: false
-            content: LockPage {
-                id: lockPage
-                onUnlocked: {
-                    root.locked = false;
-                    root.asking = false;
-                    root.refresh();
-                    lockSheet.close();
-                }
+        LockScreen {
+            id: lockScreen
+            onUnlocked: {
+                root.locked = false;
+                root.asking = false;
+                root.activeTab.content.refresh();   // the other pages follow after the fade, so it stays smooth
             }
-            onOpened: lockPage.focusPin()
-            onClosed: root.focusContent()
+            onClosed: {
+                root.refresh();
+                root.focusContent();
+            }
         },
         Cover { id: cover },
         SystemToast { id: toast }
