@@ -48,7 +48,7 @@ Container {
     Container {
         horizontalAlignment: HorizontalAlignment.Fill
         topMargin: ui.du(1.5)
-        layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+        layout: StackLayout { orientation: device.leftHanded ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
         WeekTile { onTapped: grid.tapped(key) }
         WeekTile { summary: true; onTapped: grid.fillEmpty() }
     }

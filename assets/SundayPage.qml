@@ -7,6 +7,12 @@ Page {
     signal startRoutine()
     signal openMonth(int month)
 
+    signal swiped(int step)
+
+    function focusContent() {
+        area.takeFocus();
+    }
+
     function refresh() {
         var s = Logic.sunday();
         weekLabel.text = s.week;
@@ -29,8 +35,9 @@ Page {
     titleBar: TitleBar { title: "Sonntag" }
 
     ScrollView {
-        Container {
-            horizontalAlignment: HorizontalAlignment.Fill
+        SwipeArea {
+            id: area
+            onSwiped: page.swiped(step)
             bottomPadding: ui.du(3)
 
             Container {

@@ -31,6 +31,21 @@ TabbedPane {
         return ok;
     }
 
+    // Swipe to the page beside the current one, without going around at the ends.
+    function moveTab(step) {
+        var i = indexOf(activeTab) + step;
+        if (i >= 0 && i < count()) {
+            activeTab = at(i);
+        }
+    }
+
+    // Keyboard swipes need a focused page.
+    function focusContent() {
+        if (activeTab && activeTab.content) {
+            activeTab.content.focusContent();
+        }
+    }
+
     function openBooking(id, day) {
         bookPage.start(id, day);
         bookSheet.open();
@@ -71,13 +86,18 @@ TabbedPane {
         Application.setCover(cover);
         Application.awake.connect(refresh);
         Application.fullscreen.connect(refresh);
+        Application.fullscreen.connect(focusContent);
+        focusContent();
     }
+
+    onActivePaneTransitionEnded: focusContent()
 
     Tab {
         title: "Übersicht"
         imageSource: "asset:///images/ic_home.png"
         StartPage {
             id: startPage
+            onSwiped: root.moveTab(step)
             onBook: root.openBooking(0, day)
             onEdit: root.openBooking(bookingId, 0)
             onOpenSunday: root.activeTab = sundayTab
@@ -86,7 +106,10 @@ TabbedPane {
     Tab {
         title: "Pockets"
         imageSource: "asset:///images/ic_pockets.png"
-        PocketsPage { id: pocketsPage }
+        PocketsPage {
+            id: pocketsPage
+            onSwiped: root.moveTab(step)
+        }
     }
     Tab {
         id: sundayTab
@@ -94,6 +117,7 @@ TabbedPane {
         imageSource: "asset:///images/ic_sunday.png"
         SundayPage {
             id: sundayPage
+            onSwiped: root.moveTab(step)
             onStartRoutine: {
                 routinePage.start();
                 routineSheet.open();
@@ -109,6 +133,7 @@ TabbedPane {
         imageSource: "asset:///images/ic_list.png"
         BookingsPage {
             id: bookingsPage
+            onSwiped: root.moveTab(step)
             onEdit: root.openBooking(bookingId, 0)
         }
     }
@@ -117,11 +142,21 @@ TabbedPane {
         imageSource: "asset:///images/ic_backup.png"
         BackupPage {
             id: backupPage
+            onSwiped: root.moveTab(step)
             onImported: {
                 if (!root.store()) {
                     backupPage.message = "Speichern ging nicht.";
                 }
             }
+        }
+    }
+
+    Tab {
+        title: "Einstellungen"
+        imageSource: "asset:///images/ic_settings.png"
+        SettingsPage {
+            id: settingsPage
+            onSwiped: root.moveTab(step)
         }
     }
 

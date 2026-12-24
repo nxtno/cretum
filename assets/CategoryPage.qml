@@ -15,6 +15,14 @@ Page {
         fill();
     }
 
+    function moveGroup(step) {
+        group = Math.max(0, Math.min(Logic.GROUPS.length - 1, group + step));
+    }
+
+    function focusContent() {
+        area.takeFocus();
+    }
+
     function fill() {
         grid.fill(Logic.groupNames(group), category);
     }
@@ -28,10 +36,12 @@ Page {
     }
 
     ScrollView {
-        Container {
-            horizontalAlignment: HorizontalAlignment.Fill
+        SwipeArea {
+            id: area
+            onSwiped: page.moveGroup(step)
             topPadding: ui.du(2)
             bottomPadding: ui.du(2)
+            minHeight: ui.du(100)
 
             SegmentedControl {
                 id: segments

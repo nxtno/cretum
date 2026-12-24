@@ -1,10 +1,16 @@
 import bb.cascades 1.3
 import "logic.js" as Logic
 
-// One page without scrolling: the Pockets on the left, the month on the right.
+// One page without scrolling: the Pockets on the side of the thumb, the month beside them.
 NavigationPane {
     id: nav
     property alias grid: pocketGrid
+
+    signal swiped(int step)
+
+    function focusContent() {
+        area.takeFocus();
+    }
 
     function refresh() {
         var p = Logic.pockets();
@@ -26,11 +32,13 @@ NavigationPane {
         titleBar: TitleBar { title: "Pockets" }
 
         ScrollView {
-            Container {
-                horizontalAlignment: HorizontalAlignment.Fill
+            SwipeArea {
+                id: area
+                onSwiped: nav.swiped(step)
                 topPadding: ui.du(2)
+                leftPadding: ui.du(2)
                 rightPadding: ui.du(2)
-                layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                layout: StackLayout { orientation: device.leftHanded ? LayoutOrientation.LeftToRight : LayoutOrientation.RightToLeft }
 
                 PocketGrid {
                     id: pocketGrid

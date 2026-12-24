@@ -44,6 +44,8 @@ assert.ok(W0.days.some(function (d) { return d.today; }) && !W1.days.some(functi
 W0.days.forEach(function (d) { if (perDay[d.key]) { assert.strictEqual(d.amount, '' + Math.round(perDay[d.key])); } });
 assert.strictEqual(L.shiftDay(20270113, 1), 20270113); assert.strictEqual(L.shiftDay(20270101, -1), 20261231);
 assert.strictEqual(L.weekView(0).days.map(function (d) { return d.day; }).join(), '11,12,13,14,15,16,17');
+[[20261224, 52], [20261228, 53], [20270103, 53], [20270104, 1], [20250101, 1]].forEach(function (x) { var d = L.kdate(x[0]); assert.strictEqual(L.weekNumber(new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7)), x[1]); });
+for (var wb = 0; wb < 60; wb++) { assert.strictEqual(L.weeksBackTo(L.weekView(wb).days[0].key), wb); assert.strictEqual(L.weeksBackTo(L.weekView(wb).days[6].key), wb); }
 // Pockets
 var P = L.pockets(); assert.strictEqual(P.list.length, 6); assert.strictEqual(P.list[0].percent, '80 %');
 var D = L.pocketDetail('Alltag'); assert.strictEqual(D.cats.length, 2); assert.strictEqual(D.months.length, 6);

@@ -308,6 +308,7 @@ function row(b) { return { id: b.id, title: b.cat, detail: b.note || '', amount:
 var COLORS = { ok: '#4F6A20', warn: '#775C23', bad: '#944C46', muted: '#606060', '': '#262626',
   green: '#779933', button: '#779933', tile: '#F1F1ED', selected: '#DFE7CE', onSelected: '#3C4F1B', track: '#E6E6E0',
   ringWarn: '#B8995A', ringBad: '#BD7A73' };
+function tile(units) { return units * 0.9; }   // one size for all tiles
 function ringColor(cls) { return cls === 'bad' ? COLORS.ringBad : (cls === 'warn' ? COLORS.ringWarn : COLORS.green); }
 // one line for RowList.qml; key makes it tappable, ratio adds a bar
 function item(title, value, cls, more) {
@@ -340,7 +341,16 @@ function weekView(back) {
     days.push({ key: k, name: WD[i], day: '' + d.getDate(), future: d > t, today: k === dkey(t),
       amount: per[k] ? '' + Math.round(per[k]) : (state.noSpend[k] ? '0' : (d > t ? '' : '–')) });
   }
-  return { title: back === 0 ? 'Diese Woche' : (back === 1 ? 'Letzte Woche' : 'Vor ' + back + ' Wochen'), info: weekLabel(w) + ' · Alltag ' + eur(sum, 0), days: days };
+  return { title: back === 0 ? 'Diese Woche' : (back === 1 ? 'Letzte Woche' : 'Vor ' + back + ' Wochen'), info: weekLabel(w) + ' · Alltag ' + eur(sum, 0), days: days, week: 'KW ' + weekNumber(w.mon) };
+}
+// ISO week: the week of the year that holds its Thursday
+function weekNumber(monday) {
+  var thu = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 3), jan = new Date(thu.getFullYear(), 0, 1);
+  return 1 + Math.floor(Math.round((thu - jan) / DAY) / 7);
+}
+function weeksBackTo(k) {
+  var t = today0(), d = kdate(k);
+  return Math.max(0, Math.round((new Date(t.getFullYear(), t.getMonth(), t.getDate() - (t.getDay() + 6) % 7) - new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7)) / DAY / 7));
 }
 
 // favourites for the booking form, plus the chosen category if it is not one of them

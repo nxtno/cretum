@@ -34,7 +34,7 @@ Page {
     }
 
     function update() {
-        picker.show(Logic.dayLabel(day), day < Logic.todayKey());
+        stepper.show(Logic.dayLabel(day), "", day < Logic.todayKey(), day);
     }
 
     function finish(error) {
@@ -83,10 +83,15 @@ Page {
                 id: grid
                 onPicked: page.kind = value
             }
-            DayPicker {
-                id: picker
+            DateStepper {
+                id: stepper
+                topMargin: ui.du(3)
                 onMoved: {
-                    page.day = Logic.shiftDay(page.day, days);
+                    page.day = Logic.shiftDay(page.day, step);
+                    page.update();
+                }
+                onPicked: {
+                    page.day = day;
                     page.update();
                 }
             }

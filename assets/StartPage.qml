@@ -7,6 +7,12 @@ Page {
     signal book(int day)
     signal edit(int bookingId)
     signal openSunday()
+    signal swiped(int step)
+    property alias dates: stepper
+
+    function focusContent() {
+        area.takeFocus();
+    }
 
     function refresh() {
         var o = Logic.overview();
@@ -29,9 +35,8 @@ Page {
 
     function showWeek() {
         var w = Logic.weekView(weeksBack), i, item;
-        weekTitle.text = w.title;
-        weekInfo.text = w.info;
-        nextWeek.enabled = weeksBack > 0;
+        stepper.show(w.title, w.info, weeksBack > 0, Math.min(w.days[6].key, Logic.todayKey()));
+        weekNumber.text = w.week;
         for (i = 0; i < 7; i++) {
             item = week.at(i);
             item.dayKey = w.days[i].key;
@@ -48,7 +53,31 @@ Page {
         showWeek();
     }
 
-    titleBar: TitleBar { title: "Übersicht" }
+    // like the calendar: page on the left, week number in the corner
+    titleBar: TitleBar {
+        kind: TitleBarKind.FreeForm
+        kindProperties: FreeFormTitleBarKindProperties {
+            Container {
+                leftPadding: ui.du(2)
+                rightPadding: ui.du(2)
+                horizontalAlignment: HorizontalAlignment.Fill
+                verticalAlignment: VerticalAlignment.Fill
+                layout: DockLayout {}
+                Label {
+                    text: "Übersicht"
+                    verticalAlignment: VerticalAlignment.Center
+                    textStyle.base: SystemDefaults.TextStyles.TitleText
+                }
+                Label {
+                    id: weekNumber
+                    horizontalAlignment: HorizontalAlignment.Right
+                    verticalAlignment: VerticalAlignment.Center
+                    textStyle.fontSize: FontSize.Small
+                    textStyle.color: Color.create(Logic.COLORS.muted)
+                }
+            }
+        }
+    }
 
     actions: [
         ActionItem {
@@ -57,12 +86,19 @@ Page {
             ActionBar.placement: ActionBarPlacement.Signature
             onTriggered: page.book(0)
             shortcuts: Shortcut { key: "b" }
+        },
+        ActionItem {
+            title: "Gehe zu Datum"
+            imageSource: "asset:///images/ic_date.png"
+            ActionBar.placement: ActionBarPlacement.OnBar
+            onTriggered: stepper.choose()
         }
     ]
 
     ScrollView {
-        Container {
-            horizontalAlignment: HorizontalAlignment.Fill
+        SwipeArea {
+            id: area
+            onSwiped: page.swiped(step)
             bottomPadding: ui.du(3)
 
             Container {
@@ -134,34 +170,13 @@ Page {
                 rightPadding: ui.du(3)
                 topPadding: ui.du(4)
                 bottomPadding: ui.du(1)
-                layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                Container {
-                    verticalAlignment: VerticalAlignment.Center
-                    layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                    Label {
-                        id: weekTitle
-                        bottomMargin: 0
-                        textStyle.fontSize: FontSize.Medium
-                        textStyle.fontWeight: FontWeight.W500
-                        textStyle.color: Color.create(Logic.COLORS.ok)
+                DateStepper {
+                    id: stepper
+                    onMoved: page.moveWeek(-step)
+                    onPicked: {
+                        page.weeksBack = Logic.weeksBackTo(day);
+                        page.showWeek();
                     }
-                    Label {
-                        id: weekInfo
-                        topMargin: 0
-                        textStyle.fontSize: FontSize.Small
-                        textStyle.color: Color.create(Logic.COLORS.muted)
-                    }
-                }
-                Button {
-                    text: "<"
-                    preferredWidth: ui.du(12)
-                    onClicked: page.moveWeek(1)
-                }
-                Button {
-                    id: nextWeek
-                    text: ">"
-                    preferredWidth: ui.du(12)
-                    onClicked: page.moveWeek(-1)
                 }
             }
             Container {

@@ -8,7 +8,7 @@ base = '''property var ui: ({du: function(x){return x*12}})
  property real leftMargin; property real rightMargin; property real topMargin; property real bottomMargin
  property real leftPadding; property real rightPadding; property real topPadding; property real bottomPadding
  property int horizontalAlignment; property int verticalAlignment; property var layoutProperties; property var layout
- property list<QtObject> gestureHandlers; property list<QtObject> attachedObjects; property list<QtObject> actions; property var shortcuts
+ property list<QtObject> gestureHandlers; property list<QtObject> eventHandlers; property int focusPolicy; property int focusAutoShow; property list<QtObject> attachedObjects; property list<QtObject> actions; property var shortcuts
  property real preferredWidth; property real preferredHeight; property real minHeight; property var background
  signal touch(var event); property bool visible: true; property bool enabled: true; property real opacity: 1; property var textStyle_color; property var parentC: null
  property XTs textStyle: XTs {}
@@ -21,8 +21,9 @@ T = {
  'Container': kids, 'ScrollView': 'default property var content; function scrollToPoint(x,y,a) { if (a===undefined) throw "enum" }',
  'Page': 'default property var content; property var titleBar', 'Tab': 'default property var content; property string title; property var imageSource',
  'NavigationPane': 'default property var content; property var pushed: null; signal popTransitionEnded(var page); function push(p) { if (!p) throw "null"; pushed = p }',
- 'TabbedPane': 'default property list<QtObject> tabs; property bool showTabsOnActionBar; property var activeTab',
- 'TitleBar': 'property string title; property var dismissAction; property var acceptAction', 'ActionItem': 'property string title; property var imageSource; signal triggered()',
+ 'TabbedPane': 'default property list<QtObject> tabs; property bool showTabsOnActionBar; property var activeTab: tabs[0]; signal activePaneTransitionEnded(var p); function count() { return tabs.length } function at(i) { return tabs[i] } function indexOf(t) { for (var i = 0; i < tabs.length; i++) if (tabs[i] === t) return i; return -1 }',
+ 'FreeFormTitleBarKindProperties': 'default property var content', 'TouchKeyboardHandler': '', 'DateTimePicker': 'property string title; property int mode; property bool expanded; property var value; property var maximum',
+ 'TitleBar': 'property int kind; property var kindProperties; property string title; property var dismissAction; property var acceptAction', 'ActionItem': 'property string title; property var imageSource; signal triggered()',
  'Label': 'property string text; property bool multiline', 'Button': 'property string text; property var color; signal clicked()',
  'TextField': 'property string text; property string hintText; signal textChanging(string text)', 'Header': 'property string title',
  'Divider': '', 'ProgressIndicator': 'property real fromValue; property real toValue; property real value', 'ImageView': 'property int scalingMethod; property var imageSource',
@@ -43,7 +44,7 @@ def put(name, text, single=False):
     mod[m].append(('singleton ' if single else '') + f'{name} 1.0 {name}.qml')
 for n, b in {'XTs': 'property var color; property var fontWeight; property var fontSize; property var fontSizeValue; property var textAlign', 'XIn': 'property var submitKey', 'SystemXB': 'property string label'}.items(): put(n, b)
 for n, b in T.items(): put(n, b if n[:4] in ('Syst', 'File') else base + '\n' + b)
-for e in 'FontSize FontWeight HorizontalAlignment VerticalAlignment LayoutOrientation SubmitKey TextAlign ScalingMethod ScrollAnimation ScrollRole SystemUiResult FileType FilePickerMode'.split():
+for e in 'FontSize FontWeight HorizontalAlignment VerticalAlignment LayoutOrientation SubmitKey TextAlign ScalingMethod ScrollAnimation ScrollRole SystemUiResult FileType FilePickerMode TouchType FocusPolicy FocusAutoShow TitleBarKind DateTimePickerMode'.split():
     b = re.search(r'name: "bb::(?:cascades|system|cascades::pickers)::%s"(.*?)\n    }' % e, q, re.S).group(1)
     put(e, 'enum T { ' + ', '.join(sorted(set(re.findall(r'"(\w+)": -?\d+', b)))) + ' }')
 put('Color', 'function create(s, g, b, a) { if (a !== undefined) return "#80000000"; if (!/^#[0-9A-F]{6}$/i.test(s)) throw "color " + s; return s }', True)
@@ -54,7 +55,7 @@ for f in os.listdir(APP):
         s = open(f'{APP}/{f}').read(); s = re.sub(r'(import bb[\w.]*) [\d.]+', r'\1', s)
         s = re.sub(r'\n[^\n]*(ActionBar\.placement|textStyle\.base)[^\n]*', lambda m: '\n' + ('    Label {}'*0), s) if '; textStyle.base' not in s else re.sub(r';? ?(ActionBar\.placement: [\w.]+|textStyle\.base: SystemDefaults\.TextStyles\.\w+)', '', s)
         s = s.replace('onCreationCompleted', 'Component.onCompleted').replace('import bb.cascades\n', 'import bb.cascades\nimport QtQml\n', 1); s = re.sub(r'\n( *Container \{\n)', r'\n\1', s); open(f'{OUT}/app/{f}', 'w').write(s)
-from PySide6.QtCore import QObject, Slot, QUrl, QCoreApplication, qInstallMessageHandler
+from PySide6.QtCore import QObject, Slot, Signal, Property, QUrl, QCoreApplication, qInstallMessageHandler
 from PySide6.QtQml import QQmlEngine, QQmlComponent
 bad = []
 def log(t, c, m): 
@@ -73,6 +74,11 @@ class Storage(QObject):
     def list(self, a, p): return sorted(k[len(a):] for k in self.f if k.startswith(a + p.split('*')[0]))
     @Slot(str, str, result=bool)
     def remove(self, a, n): return self.f.pop(a + n, None) is not None
+class Device(QObject):
+    changed = Signal(); left = False
+    def get(self): return self.left
+    def put(self, v): self.left = v; self.changed.emit()
+    leftHanded = Property(bool, get, put, notify=changed)
 class Donut(QObject):
     n = 0
     @Slot(QObject, int, float, str, float)
@@ -80,7 +86,7 @@ class Donut(QObject):
 app = QCoreApplication([]); e = QQmlEngine(); e.addImportPath(OUT); st, dn = Storage(), Donut()
 for i in range(10): st.f['sharedkakeibo-nativ-auto-2026-01-%02d.json' % (i + 1)] = 'x'
 st.f['sharedkakeibo-auto-2026-01-01.json'] = 'old app'
-e.rootContext().setContextProperty('storage', st); e.rootContext().setContextProperty('donut', dn)
+e.rootContext().setContextProperty('storage', st); e.rootContext().setContextProperty('donut', dn); dev = Device(); e.rootContext().setContextProperty('device', dev)
 c = QQmlComponent(e, QUrl.fromLocalFile(OUT + '/app/main.qml')); r = c.create()
 if not r: print(c.errorString()); sys.exit(1)
 drv = open(HERE + '/drive.js').read()

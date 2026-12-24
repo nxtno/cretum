@@ -9,6 +9,12 @@ Page {
     property alias message: result.text
     signal imported()
 
+    signal swiped(int step)
+
+    function focusContent() {
+        area.takeFocus();
+    }
+
     function refresh() {
         saveButton.enabled = Logic.state != null;
     }
@@ -39,8 +45,9 @@ Page {
     titleBar: TitleBar { title: "Sicherung" }
 
     ScrollView {
-        Container {
-            horizontalAlignment: HorizontalAlignment.Fill
+        SwipeArea {
+            id: area
+            onSwiped: page.swiped(step)
             leftPadding: ui.du(3)
             rightPadding: ui.du(3)
             topPadding: ui.du(3)

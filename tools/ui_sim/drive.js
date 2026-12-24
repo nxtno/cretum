@@ -25,6 +25,18 @@ sundayPage.openMonth(Logic.thisMonth()); ok(monthPage.closed, "is closed"); mont
 storage.save("", "/b.json", Logic.stateJson()); backupPage.ask("/b.json"); backupPage.apply(); ok(backupPage.message == "Sicherung geladen.", backupPage.message);
 startPage.moveWeek(1); startPage.moveWeek(1); ok(startPage.weeksBack == 2, "week"); startPage.moveWeek(-1); startPage.moveWeek(-1); startPage.moveWeek(-1); ok(startPage.weeksBack == 0, "this week");
 bookingsPage.moveMonth(-1); bookingsPage.moveMonth(1);
+// dates: every page uses the same control
+startPage.dates.choose(); startPage.dates.dates.finish(Logic.kdate(Logic.shiftDay(y, -7))); ok(startPage.weeksBack == 1, "go to week"); startPage.dates.dates.finish(new Date(2099, 0, 1)); ok(startPage.weeksBack == 0, "no future");
+bookingsPage.dates.dates.finish(new Date(2026, 1, 3)); ok(bookingsPage.month == 202602, "go to month"); bookingsPage.dates.dates.finish(new Date());
+openBooking(0, 0); bookPage.dates.choose(); bookPage.dates.dates.finish(Logic.kdate(Logic.shiftDay(y, -3))); ok(bookPage.day == Logic.shiftDay(y, -3), "go to day"); bookPage.cancelled();
+// swipes: one step for each finger movement, none while scrolling
+activeTab = at(0); focusContent(); var area = startPage.content.content;
+function swipe(a, dx, dy) { a.follow(TouchType.Down, 700, 700); a.follow(TouchType.Move, 700 + dx / 2, 700 + dy / 2); a.follow(TouchType.Move, 700 + dx, 700 + dy); a.follow(TouchType.Up, 700 + 2 * dx, 700 + dy); }
+swipe(area, 300, 0); ok(indexOf(activeTab) == 0, "first page"); swipe(area, -300, 40); ok(indexOf(activeTab) == 1, "next page"); swipe(area, 300, 0); ok(indexOf(activeTab) == 0, "back");
+swipe(area, -300, 400); swipe(area, -60, 0); ok(indexOf(activeTab) == 0, "scrolling is no swipe");
+for (var t = 0; t < 9; t++) { at(indexOf(activeTab)).content.swiped(1); focusContent(); } ok(indexOf(activeTab) == count() - 1, "last page"); activeTab = at(0);
+var cp = bookPage.categories; cp.start("Tanken"); swipe(cp.content.content, -300, 0); ok(cp.group == 1, "next group"); swipe(cp.content.content, -300, 0); swipe(cp.content.content, -300, 0); ok(cp.group == 2, "last group");
+ok(!device.leftHanded && settingsPage.handIndex == 1, "right"); settingsPage.handIndex = 0; ok(device.leftHanded, "left"); settingsPage.handIndex = 1; ok(!device.leftHanded, "right again");
 ok(Application.cover === cover, "cover"); cover.refresh();
 var g = pocketsPage.grid, all = Logic.pockets().list, n, list, i;
 [1, 2, 3, 6, 7, 9, 12, 13, 16, 6].forEach(function (n) { list = []; for (i = 0; i < n; i++) { list.push(all[i % 6]); } g.fill(list); ok(g.shown == n && g.count() * g.columns >= n, "grid " + n); });

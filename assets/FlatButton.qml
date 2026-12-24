@@ -11,7 +11,7 @@ Container {
     signal clicked()
 
     horizontalAlignment: HorizontalAlignment.Fill
-    minHeight: ui.du(12)
+    minHeight: ui.du(Logic.tile(12))
     background: Color.create(primary ? (pressed ? Logic.COLORS.ok : Logic.COLORS.button) : (pressed ? Logic.COLORS.selected : Logic.COLORS.tile))
     layout: DockLayout {}
 

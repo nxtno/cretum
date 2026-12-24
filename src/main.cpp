@@ -5,6 +5,7 @@
 #include <bb/cascades/QmlDocument>
 #include <QtDeclarative/QDeclarativeError>
 
+#include "device.h"
 #include "donut.h"
 #include "storage.h"
 
@@ -23,11 +24,15 @@ static AbstractPane *errorPage(QmlDocument *document)
 Q_DECL_EXPORT int main(int argc, char **argv)
 {
     Application app(argc, argv);
+    app.setOrganizationName("Kakeibo");
+    app.setApplicationName("Kakeibo Nativ");
+    Device device;
     Storage storage;
     Donut donut;
 
     QmlDocument *document = QmlDocument::create("asset:///main.qml").parent(&app);
     document->documentContext()->setContextProperty("storage", &storage);
+    document->documentContext()->setContextProperty("device", &device);
     document->documentContext()->setContextProperty("donut", &donut);
 
     AbstractPane *root = document->hasErrors() ? 0 : document->createRootObject<AbstractPane>();

@@ -11,6 +11,7 @@ Page {
     property string noteText
     property alias message: hint.text
     property alias categories: categoryPage
+    property alias dates: stepper
     signal cancelled()
     signal changed()
 
@@ -51,7 +52,7 @@ Page {
     }
 
     function update() {
-        picker.show(Logic.dayLabel(day), day < Logic.todayKey());
+        stepper.show(Logic.dayLabel(day), "", day < Logic.todayKey(), day);
         after.text = "Danach heute frei: " + Logic.afterText(bookingId, amountText, category, day);
     }
 
@@ -128,9 +129,14 @@ Page {
                     categorySheet.open();
                 }
             }
-            DayPicker {
-                id: picker
-                onMoved: page.moveDay(days)
+            DateStepper {
+                id: stepper
+                topMargin: ui.du(3)
+                onMoved: page.moveDay(step)
+                onPicked: {
+                    page.day = day;
+                    page.update();
+                }
             }
             TextField {
                 id: note
@@ -154,6 +160,7 @@ Page {
         Sheet {
             id: categorySheet
             peekEnabled: false
+            onOpened: categoryPage.focusContent()
             content: CategoryPage {
                 id: categoryPage
                 onCancelled: categorySheet.close()

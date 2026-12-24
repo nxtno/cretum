@@ -16,7 +16,7 @@ Container {
     layoutProperties: StackLayoutProperties { spaceQuota: 1 }
     leftMargin: ui.du(1.5)
     rightMargin: ui.du(1.5)
-    minHeight: ui.du(17)
+    minHeight: ui.du(Logic.tile(17))
     background: Color.create(pressed || (summary && active) ? Logic.COLORS.selected : Logic.COLORS.tile)
     layout: DockLayout {}
 
