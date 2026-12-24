@@ -93,7 +93,7 @@ Page {
             TextField {
                 id: note
                 textStyle.fontSize: FontSize.Large
-                topMargin: ui.du(2)
+                topMargin: ui.du(3)
                 hintText: "Notiz (optional)"
                 input.submitKey: SubmitKey.Done
                 onTextChanging: page.noteText = text

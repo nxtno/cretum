@@ -11,7 +11,7 @@ Container {
     }
 
     horizontalAlignment: HorizontalAlignment.Fill
-    topMargin: ui.du(2)
+    topMargin: ui.du(3)
     layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
 
     Button {
