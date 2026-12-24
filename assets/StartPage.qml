@@ -142,6 +142,7 @@ Page {
                         }
                         Label {
                             id: dayCount
+                        bottomMargin: ui.du(2)
                             textStyle.fontSize: FontSize.Small
                             textStyle.color: Color.create(Logic.COLORS.muted)
                         }

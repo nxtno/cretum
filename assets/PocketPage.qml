@@ -4,8 +4,11 @@ import "logic.js" as Logic
 // One Pocket on one page: ring and last months on the left, this month's categories on the right.
 Page {
     id: page
+    property string pocket
+    signal edit(string pocket)
 
     function show(p) {
+        pocket = p.name;
         bar.title = p.name;
         tile.show(p);
         spent.text = p.spent;
@@ -16,6 +19,15 @@ Page {
     }
 
     titleBar: TitleBar { id: bar }
+    actions: [
+        ActionItem {
+            title: "Anteil ändern"
+            imageSource: "asset:///images/ic_edit.png"
+            enabled: page.pocket != "Alltag"    // Alltag is what the others leave
+            ActionBar.placement: ActionBarPlacement.OnBar
+            onTriggered: page.edit(page.pocket)
+        }
+    ]
 
     ScrollView {
         Container {

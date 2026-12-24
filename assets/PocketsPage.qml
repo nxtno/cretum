@@ -6,7 +6,9 @@ NavigationPane {
     id: nav
     property alias grid: pocketGrid
 
+    property variant detail: null   // the open page of one Pocket
     signal swiped(int step)
+    signal edit(string pocket)      // "" = new
 
     function focusContent() {
         if (!top || top == overview) {   // not while the page of one Pocket is open
@@ -25,10 +27,24 @@ NavigationPane {
     function openPocket(name) {
         var page = detailDefinition.createObject();
         page.show(Logic.pocketDetail(name));
+        page.edit.connect(edit);
+        detail = page;
         push(page);
     }
 
+    // after the form of a Pocket: "" = it was deleted
+    function edited(name) {
+        if (detail) {
+            if (name == "") {
+                pop();
+            } else {
+                detail.show(Logic.pocketDetail(name));
+            }
+        }
+    }
+
     onPopTransitionEnded: {
+        detail = null;
         page.destroy();
         focusContent();
     }
@@ -36,6 +52,14 @@ NavigationPane {
     Page {
         id: overview
         titleBar: TitleBar { title: "Pockets" }
+        actions: [
+            ActionItem {
+                title: "Neues Pocket"
+                imageSource: "asset:///images/ic_add.png"
+                ActionBar.placement: ActionBarPlacement.OnBar
+                onTriggered: nav.edit("")
+            }
+        ]
 
         SwipeArea {
             id: area

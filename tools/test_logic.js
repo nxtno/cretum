@@ -11,7 +11,7 @@ var S = { income: 1000, shares: { Fixkosten: 50, Notgroschen: 10, Jahreskosten: 
 var i = html.indexOf("(function () {\n  var KEY = 'kk_proto_v3'"), j = html.indexOf('window.KK_calc = calc;', i);
 var ymOf = html.match(/  function ymOf\(k\).*\n/)[0], k = html.indexOf('  function assetType('), inv = html.slice(k, html.indexOf('  function incomeMonth(', k));
 var ctx = { window: { KK_TODAY: '2027-01-13' } }; vm.createContext(ctx);
-vm.runInContext(html.slice(i, j) + ymOf + inv + '\nwindow.go=function(s){state=s;return calc();};})();', ctx);
+vm.runInContext(html.slice(i, j) + ymOf + inv + '\nvar BUILTIN=CATS.length;window.go=function(s){var i,c=s.customCats||[];state=s;CATS.length=BUILTIN;for(i=0;i<c.length;i++){CATS.push(c[i]);}return calc();};})();', ctx);
 var c = ctx.window.go(S);
 var L = {}; vm.createContext(L); vm.runInContext(fs.readFileSync(process.argv[3], 'utf8').replace('.pragma library', ''), L);
 var assert = require('assert');
@@ -76,6 +76,17 @@ var an = L.state.abos.length; assert.ok(L.saveAbo(0, ' ', '5', 0, 20270101, 0));
 assert.strictEqual(L.saveAbo(0, ' Musik  Test ', '30', 1, 20261115, 20270120), ''); same('abo'); var ab = L.state.abos[an]; assert.strictEqual(ab.name, 'Musik Test'); assert.strictEqual(ab.every, 3);
 var AR = L.abos().rows.filter(function (r) { return r.key === ab.id; })[0]; assert.ok(/vierteljährlich · Mo 15.02. \(in 33 Tagen\) · kündbar bis 20.01.2027/.test(AR.detail), AR.detail); assert.strictEqual(L.abos().facts.length, 4);
 assert.strictEqual(L.aboForm(ab.id).interval, 1); L.saveAbo(ab.id, 'Musik', '10', 3, 20270201, 0); same('abo changed'); assert.strictEqual(L.state.abos.length, an + 1); L.deleteAbo(ab.id); assert.strictEqual(L.state.abos.length, an); same('abo deleted');
+// own Pockets: Alltag pays for the share, the sum stays 100
+function sum(m) { var n = 0, k; for (k in m) { n += m[k]; } return Math.round(n * 10) / 10; }
+var S0 = JSON.stringify([L.state.shares, L.state.extra, L.state.customCats]), S1 = sum(L.state.shares), X1 = sum(L.state.extra), before = L.calc();
+assert.ok(L.savePocket('', ' ', '5', '')); assert.ok(L.savePocket('', 'reisen', '5', '')); assert.ok(L.savePocket('', 'Boot', '99', '')); assert.ok(L.savePocket('', 'Boot', '5x', '')); assert.strictEqual(L.POCKETS.length, 6);
+assert.strictEqual(L.savePocket('', 'Boot', '2,5', '5'), ''); assert.strictEqual(sum(L.state.shares), S1); assert.strictEqual(sum(L.state.extra), X1); assert.strictEqual(L.pockets().list.length, 7); assert.strictEqual(L.POCKETS[6][0], 'Alltag');
+assert.strictEqual(L.calc().st.Boot, 'OFFEN'); assert.ok(L.calc().soll.Boot > 0 && L.calc().soll.Alltag < before.soll.Alltag); assert.strictEqual(L.groupOf('Boot'), 2);
+var nb = L.state.bookings.length; assert.strictEqual(L.saveBooking(0, '500', 'Boot', '', 20270113), ''); assert.strictEqual(L.calc().st.Boot, 'ERLEDIGT'); assert.strictEqual(L.calc().ist.Alltag, before.ist.Alltag); assert.ok(/Eine Buchung/.test(L.deletePocket('Boot')));
+assert.strictEqual(L.savePocket('Boot', 'Auto', '3', '5'), ''); assert.ok(L.ownPocket('Auto') && !L.ownPocket('Boot')); assert.strictEqual(L.state.bookings[nb].cat, 'Auto sparen'); assert.strictEqual(L.calc().ist.Auto, 500); assert.strictEqual(L.state.shares.Boot, undefined); assert.strictEqual(sum(L.state.shares), S1);
+L.loadState(L.stateJson()); assert.strictEqual(L.POCKETS.length, 7); assert.strictEqual(L.calc().ist.Auto, 500);
+var HA = ctx.window.go(JSON.parse(L.stateJson())), HC = L.calc(); ['dayFree', 'verf', 'sparquote', 'aRest', 'ampel'].forEach(function (k) { assert.strictEqual(HA[k], HC[k], 'HTML app with an own Pocket: ' + k); }); L.deleteBooking(L.state.bookings[nb].id); assert.strictEqual(L.deletePocket('Auto'), ''); assert.strictEqual(JSON.stringify([L.state.shares, L.state.extra, L.state.customCats]), S0); same('Pocket deleted');
+assert.ok(L.deletePocket('Reisen')); assert.strictEqual(L.savePocket('Reisen', 'x', '8', '0'), ''); assert.strictEqual(L.state.shares.Reisen, 8); assert.strictEqual(sum(L.state.shares), S1); L.state.shares = JSON.parse(S0)[0]; L.state.extra = JSON.parse(S0)[1];
 // month close
 L.closeMonth(202701, '100', 'gut'); assert.ok(L.monthView(202701).closed); assert.strictEqual(L.state.months[202701].snap.ok, true);
 assert.ok(/wieder öffnen/.test(L.saveBooking(0, '5', 'Kino', '', 20270113)));

@@ -287,6 +287,7 @@ function loadState(text) {
   var s = null, ok = true;
   if (text) { try { s = JSON.parse(text); } catch (e) { s = null; } ok = !!(s && s.bookings && s.shares); }
   state = ok && s ? s : emptyState(null);
+  syncPockets();
   migrateLoaded();
   CUR = state.cfg.cur || '€';
   return ok;
@@ -632,4 +633,83 @@ function saveAbo(id, name, amtText, interval, first, cancel) {
   return '';
 }
 function deleteAbo(id) { var a = findAbo(id); if (a) { state.abos.splice(state.abos.indexOf(a), 1); } return ''; }
+
+// ---- own Pockets: state.customPockets = [{ name, cat }], calculated like Reisen (put money aside every month) ----
+var FIXED_POCKETS = POCKETS.slice(), MAX_POCKETS = 16;
+function ownPocket(name) {
+  var list = state.customPockets || [], i;
+  for (i = 0; i < list.length; i++) { if (list[i].name === name) { return list[i]; } }
+  return null;
+}
+// POCKETS belongs to calc(): the standard ones, the own ones before Alltag
+function syncPockets() {
+  var list = state.customPockets || [], i;
+  POCKETS.length = 0;
+  for (i = 0; i < FIXED_POCKETS.length - 1; i++) { POCKETS.push(FIXED_POCKETS[i]); }
+  for (i = 0; i < list.length; i++) { POCKETS.push([list[i].name, 'Ruecklage']); }
+  POCKETS.push(FIXED_POCKETS[FIXED_POCKETS.length - 1]);
+}
+function percentText(n) { return String(n || 0).replace('.', ','); }
+// -1 = not a percentage; empty = 0
+function parsePercent(text) {
+  text = String(text).replace(/[\s%]/g, '').replace(',', '.');
+  if (text === '') { return 0; }
+  return /^\d+(\.\d+)?$/.test(text) && +text <= 100 ? Math.round(text * 10) / 10 : -1;
+}
+function pocketForm(name) {
+  return { own: !name || !!ownPocket(name), share: name ? percentText(state.shares[name]) : '', extra: name ? percentText((state.extra || {})[name]) : '' };
+}
+// what stays for Alltag after the change
+function alltagAfter(map, name, value) { return Math.round(((map.Alltag || 0) + ((name && map[name]) || 0) - value) * 10) / 10; }
+function alltagText(name, shareText, extraText) {
+  var s = parsePercent(shareText), x = parsePercent(extraText);
+  if (s < 0 || x < 0) { return 'Bitte nur Zahlen von 0 bis 100.'; }
+  return 'Der Anteil kommt aus dem Pocket Alltag. Dort bleiben ' + percentText(alltagAfter(state.shares, name, s)) + ' % vom Netto und ' + percentText(alltagAfter(state.extra || {}, name, x)) + ' % der Extras.';
+}
+function savePocket(old, name, shareText, extraText) {
+  var s = parsePercent(shareText), x = parsePercent(extraText), p = old ? ownPocket(old) : null, i, as, ax, cat;
+  if (!state.extra) { state.extra = {}; }
+  name = old && !p ? old : trimmed(name);
+  if (!name) { return 'Name fehlt.'; }
+  for (i = 0; i < POCKETS.length; i++) { if (POCKETS[i][0] !== old && POCKETS[i][0].toLowerCase() === name.toLowerCase()) { return 'Dieses Pocket gibt es schon.'; } }
+  if (!old && POCKETS.length >= MAX_POCKETS) { return 'Mehr als ' + MAX_POCKETS + ' Pockets passen nicht auf die Seite.'; }
+  if (s < 0 || x < 0) { return 'Bitte nur Zahlen von 0 bis 100.'; }
+  as = alltagAfter(state.shares, old, s); ax = alltagAfter(state.extra, old, x);
+  if (as < 0 || ax < 0) { return 'So viel ist in Alltag nicht mehr übrig.'; }
+  if (name !== old) {
+    // a category with the same name, so money can be booked to the Pocket
+    cat = catInfo(name) && !(p && p.cat.toLowerCase() === name.toLowerCase()) ? name + ' sparen' : name;
+    if (catInfo(cat) && !(p && p.cat.toLowerCase() === cat.toLowerCase())) { return 'Eine Kategorie „' + cat + '“ gibt es schon. Nimm einen anderen Namen.'; }
+    if (!state.customPockets) { state.customPockets = []; }
+    if (p) { renamePocket(p, name, cat); }
+    else { state.customPockets.push({ name: name, cat: cat }); state.customCats.push([cat, name, 'Sparen']); }
+    syncPockets(); syncCats();
+  }
+  state.shares[name] = s; state.extra[name] = x; state.shares.Alltag = as; state.extra.Alltag = ax;
+  return '';
+}
+function renamePocket(p, name, cat) {
+  var i, c;
+  for (i = 0; i < state.customCats.length; i++) {
+    c = state.customCats[i];
+    if (c[1] === p.name) { c[1] = name; }
+    if (c[0] === p.cat) { c[0] = cat; }
+  }
+  for (i = 0; i < state.bookings.length; i++) { if (state.bookings[i].cat === p.cat) { state.bookings[i].cat = cat; } }
+  delete state.shares[p.name]; delete state.extra[p.name];
+  p.name = name; p.cat = cat;
+}
+// only without bookings, they would lose their Pocket in old months
+function deletePocket(name) {
+  var p = ownPocket(name), i, ci, n = 0;
+  if (!p) { return 'Dieses Pocket gehört fest dazu.'; }
+  for (i = 0; i < state.bookings.length; i++) { ci = catInfo(state.bookings[i].cat); if (ci && ci[1] === name) { n++; } }
+  if (n) { return (n === 1 ? 'Eine Buchung gehört' : n + ' Buchungen gehören') + ' zu diesem Pocket. Setze stattdessen den Anteil auf 0.'; }
+  state.shares.Alltag = alltagAfter(state.shares, name, 0); state.extra.Alltag = alltagAfter(state.extra, name, 0);
+  delete state.shares[name]; delete state.extra[name];
+  state.customPockets.splice(state.customPockets.indexOf(p), 1);
+  for (i = state.customCats.length - 1; i >= 0; i--) { if (state.customCats[i][1] === name) { state.customCats.splice(i, 1); } }
+  syncPockets(); syncCats();
+  return '';
+}
 

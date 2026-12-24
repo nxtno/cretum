@@ -45,6 +45,10 @@ for (var t = 0; t < 9; t++) { at(indexOf(activeTab)).content.swiped(1); focusCon
 // subscriptions, their dates may lie in the future
 abosPage.edit(0); ok(aboSheet.isOpen, "abo"); aboPage.save(); ok(aboPage.message == "Name fehlt.", "abo name"); aboPage.nameText = "Test"; aboPage.amountText = "9,99"; aboPage.interval = 3; aboPage.setCancel(Logic.moveDay(y, 20)); aboPage.setCancel(0); aboPage.save();
 ok(!aboSheet.isOpen && Logic.state.abos.length == 1 && Logic.state.abos[0].every == 12, "abo saved"); abosPage.edit(Logic.state.abos[0].id); ok(aboPage.amountText == "9,99", "abo edit"); aboPage.finish(Logic.deleteAbo(aboPage.aboId)); ok(Logic.state.abos.length == 0, "abo deleted");
+// own Pockets
+pocketsPage.edit(""); ok(pocketSheet.isOpen, "pocket form"); pocketForm.nameText = "Boot"; pocketForm.shareText = "x"; pocketForm.save(); ok(pocketSheet.isOpen, "bad share"); pocketForm.shareText = "5"; pocketForm.update(); pocketForm.save(); ok(!pocketSheet.isOpen && Logic.pockets().list.length == 7, "pocket saved");
+pocketsPage.openPocket("Boot"); pocketsPage.pushed.edit("Boot"); ok(pocketForm.shareText == "5" && pocketForm.own, "pocket edit"); pocketForm.nameText = "Schiff"; pocketForm.save(); ok(pocketsPage.pushed.pocket == "Schiff", "renamed");
+pocketsPage.pushed.edit("Schiff"); pocketForm.finish(Logic.deletePocket("Schiff"), ""); ok(!pocketsPage.pushed && Logic.pockets().list.length == 6, "pocket deleted"); pocketsPage.edit("Reisen"); ok(!pocketForm.own, "standard Pocket"); pocketForm.cancelled();
 // PIN: locks at every minimize, shows no amounts, keeps what was open
 lock(); ok(!lockSheet.isOpen, "no lock without PIN"); settingsPage.choosePin(); pinPage.first = "12"; pinPage.second = "12"; pinPage.save(); ok(pinSheet.isOpen && pinPage.message != "", "short PIN");
 pinPage.first = "2468"; pinPage.save(); ok(pinSheet.isOpen, "PINs differ"); pinPage.second = "2468"; pinPage.save(); ok(!pinSheet.isOpen && Logic.hasPin() && !locked, "PIN set");

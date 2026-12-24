@@ -130,7 +130,11 @@ Dialog {
     }
 
     // it would lie above the PIN lock
-    onCreationCompleted: Application.thumbnail.connect(dialog.close)
+    onCreationCompleted: Application.thumbnail.connect(hide)
+
+    function hide() {
+        close();
+    }
 
     onOpened: {
         area.requestFocus();   // keyboard swipes

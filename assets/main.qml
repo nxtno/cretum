@@ -135,6 +135,10 @@ TabbedPane {
         PocketsPage {
             id: pocketsPage
             onSwiped: root.moveTab(step)
+            onEdit: {
+                pocketForm.start(pocket);
+                pocketSheet.open();
+            }
         }
     }
     Tab {
@@ -265,6 +269,20 @@ TabbedPane {
                 onChanged: root.change(aboSheet)
             }
             onOpened: aboPage.focusName()
+        },
+        Sheet {
+            id: pocketSheet
+            peekEnabled: false
+            onClosed: root.focusContent()
+            content: PocketForm {
+                id: pocketForm
+                onCancelled: pocketSheet.close()
+                onChanged: {
+                    root.change(pocketSheet);
+                    pocketsPage.edited(result);
+                }
+            }
+            onOpened: pocketForm.focusName()
         },
         Sheet {
             id: pinSheet
