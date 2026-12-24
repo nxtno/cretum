@@ -1,7 +1,7 @@
 import bb.cascades 1.3
 import "logic.js" as Logic
 
-// Money that went into an asset. It counts for the savings rate, except for Pockets and old holdings.
+// Money that went into an asset, with a minus out of it. It counts for the savings rate, except for Pockets and old holdings.
 Page {
     id: page
     property int depositId: 0
@@ -26,6 +26,11 @@ Page {
         tiles.fill(Logic.assetNames(), asset);
         message = "";
         update();
+        showInfo();
+    }
+
+    function showInfo() {
+        info.text = Logic.moveInfo(asset, amountText);
     }
 
     function focusAmount() {
@@ -84,14 +89,26 @@ Page {
                 inputMode: TextFieldInputMode.NumbersAndPunctuation
                 textStyle.fontSize: FontSize.Large
                 input.submitKey: SubmitKey.Done
-                onTextChanging: page.amountText = text
+                onTextChanging: {
+                    page.amountText = text;
+                    page.showInfo();
+                }
+            }
+            TextLabel {
+                id: info
+                multiline: true
+                textStyle.fontSize: FontSize.Small
+                textStyle.color: Color.create(Logic.color("muted", device.dark))
             }
             TileGrid {
                 id: tiles
                 topMargin: ui.du(1.5)
                 compact: true
                 columns: 3
-                onPicked: page.asset = value
+                onPicked: {
+                    page.asset = value;
+                    page.showInfo();
+                }
             }
             DateStepper {
                 id: stepper

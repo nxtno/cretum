@@ -170,7 +170,7 @@ Page {
                     onPicked: page.showMonth(Math.min(Math.floor(page.month / 100) * 100 + index + 1, Logic.thisMonth()))
                 }
                 TextLabel {
-                    text: Logic.text("Strich = dein Ziel im Monat", device.lang)
+                    text: Logic.text("Strich = dein Ziel im Monat, rot = mehr herausgenommen als eingezahlt", device.lang)
                     textStyle.fontSize: FontSize.Small
                     textStyle.color: Color.create(Logic.color("muted", device.dark))
                 }

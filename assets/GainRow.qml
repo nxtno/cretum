@@ -14,6 +14,8 @@ Container {
         gainLabel.text = r.gainText;
         gainLabel.textStyle.color = Color.create(r.color);
         sign.background = Color.create(r.swatch);
+        hintLabel.text = r.hint;
+        lossSide.visible = axis.visible = gainSide.visible = r.hint == "";
         loss.visible = r.gain < 0;
         lossPart.spaceQuota = Math.max(0.01, -r.gain);
         lossRest.spaceQuota = Math.max(0.01, 1 + Math.min(0, r.gain));
@@ -43,7 +45,15 @@ Container {
         verticalAlignment: VerticalAlignment.Center
         layoutProperties: StackLayoutProperties { spaceQuota: 1 }
         layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
+        TextLabel {
+            id: hintLabel
+            visible: text != ""
+            textStyle.fontSize: FontSize.Small
+            textStyle.color: Color.create(Logic.color("muted", device.dark))
+        }
         Container {
+            id: lossSide
+            verticalAlignment: VerticalAlignment.Center
             leftMargin: 0
             rightMargin: 0
             layoutProperties: StackLayoutProperties { spaceQuota: 1 }
@@ -52,13 +62,16 @@ Container {
             Container { id: loss; preferredHeight: ui.du(2); leftMargin: 0; rightMargin: 0; background: Color.create(Logic.color("ringBad", device.dark)); layoutProperties: StackLayoutProperties { id: lossPart; spaceQuota: 1 } }
         }
         Container {
+            id: axis
             leftMargin: 0
             rightMargin: 0
-            preferredWidth: 3
+            preferredWidth: 4
             preferredHeight: ui.du(5)
-            background: Color.create(Logic.color("line", device.dark))
+            background: Color.create(Logic.color("muted", device.dark))
         }
         Container {
+            id: gainSide
+            verticalAlignment: VerticalAlignment.Center
             leftMargin: 0
             rightMargin: 0
             layoutProperties: StackLayoutProperties { spaceQuota: 1 }
