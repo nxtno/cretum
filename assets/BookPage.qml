@@ -30,8 +30,17 @@ Page {
         update();
     }
 
+    // after start(), for a wish that is bought now
+    function prefill(amt, text) {
+        amountText = amt;
+        noteText = text;
+        amount.text = amt;
+        note.text = text;
+        update();
+    }
+
     function focusAmount() {
-        if (!bookingId) {
+        if (!bookingId && amountText == "") {
             amount.requestFocus();
         }
     }

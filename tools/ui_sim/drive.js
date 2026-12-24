@@ -9,7 +9,7 @@ bookPage.categories.start("Bahn"); ok(bookPage.categories.group == 1, "group of 
 ok(!bookSheet.isOpen && Logic.state.bookings.length == 1, "saved");
 startPage.edit(Logic.state.bookings[0].id); ok(bookPage.amountText == "12,50", "edit"); bookPage.cancelled(); ok(!bookSheet.isOpen, "cancel");
 pocketsPage.openPocket("Alltag"); ok(pocketsPage.pushed, "pocket"); pocketsPage.openPocket("Investieren");
-startPage.openSunday(); ok(activeTab === sundayTab, "tab");
+startPage.openTask(2); ok(activeTab === waitTab, "wish tab"); startPage.openTask(1); ok(activeTab === sundayTab, "tab");
 sundayPage.startRoutine(); ok(routineSheet.isOpen && routinePage.step == 1, "routine");
 var d = Logic.stepReceipts().rows[0].key; routinePage.openDay(d); ok(routinePage.dialog.shown > 0, "day dialog"); routinePage.dialog.finished(SystemUiResult.CustomButtonSelection); ok(Logic.state.noSpend[d], "marked"); routinePage.openDay(d); routinePage.dialog.finished(SystemUiResult.CustomButtonSelection); ok(!Logic.state.noSpend[d], "unmarked");
 routinePage.bookDay(d); ok(bookPage.day == d, "day"); bookPage.amountText = "5"; bookPage.pick("Kino"); bookPage.save(); ok(routineSheet.isOpen, "still open");
@@ -49,6 +49,12 @@ ok(!aboSheet.isOpen && Logic.state.abos.length == 1 && Logic.state.abos[0].every
 pocketsPage.edit(""); ok(pocketSheet.isOpen, "pocket form"); pocketForm.nameText = "Boot"; pocketForm.shareText = "x"; pocketForm.save(); ok(pocketSheet.isOpen, "bad share"); pocketForm.shareText = "5"; pocketForm.update(); pocketForm.save(); ok(!pocketSheet.isOpen && Logic.pockets().list.length == 7, "pocket saved");
 pocketsPage.openPocket("Boot"); pocketsPage.pushed.edit("Boot"); ok(pocketForm.shareText == "5" && pocketForm.own, "pocket edit"); pocketForm.nameText = "Schiff"; pocketForm.save(); ok(pocketsPage.pushed.pocket == "Schiff", "renamed");
 pocketsPage.pushed.edit("Schiff"); pocketForm.finish(Logic.deletePocket("Schiff"), ""); ok(!pocketsPage.pushed && Logic.pockets().list.length == 6, "pocket deleted"); pocketsPage.edit("Reisen"); ok(!pocketForm.own, "standard Pocket"); pocketForm.cancelled();
+// wish list: a bought wish opens the booking, cancelling it changes nothing
+Logic.reopenMonth(Logic.thisMonth()); waitPage.edit(0); wishPage.nameText = "Lampe"; wishPage.save(); ok(wishSheet.isOpen && wishPage.message != "", "price missing"); wishPage.priceText = "80"; wishPage.day = Logic.shiftDay(y, -9); wishPage.update(); wishPage.save(); ok(!wishSheet.isOpen && Logic.wishCounts().decide == 1, "wish saved");
+var wi = Logic.state.wishes[0].id, nb = Logic.state.bookings.length; waitPage.edit(wi); ok(wishPage.canBuy, "can buy"); wishPage.startBuying(); ok(bookSheet.isOpen && bookPage.amountText == "80,00" && bookPage.noteText == "Lampe" && buying == wi, "booking of the wish");
+bookPage.cancelled(); ok(wishSheet.isOpen && !buying && Logic.state.wishes[0].status == "wartet", "still a wish"); wishPage.startBuying(); bookPage.pick("Kino"); bookPage.save(); ok(!bookSheet.isOpen && !wishSheet.isOpen && Logic.state.wishes[0].status == "gekauft" && Logic.state.bookings.length == nb + 1, "bought");
+openBooking(0, 0); ok(bookPage.amountText == "" && bookPage.noteText == "", "empty again"); bookPage.cancelled(); waitPage.edit(wi); wishPage.finish(Logic.deleteWish(wi)); Logic.deleteBooking(Logic.state.bookings[nb].id); store();
+waitPage.rules(); waitRules.daysText = "3"; waitRules.save(); ok(!rulesSheet.isOpen && Logic.state.cfg.waitDays == 3, "rules");
 // PIN: locks at every minimize, shows no amounts, keeps what was open
 lock(); ok(!lockScreen.isOpen, "no lock without PIN"); settingsPage.choosePin(); pinPage.first = "12"; pinPage.second = "12"; pinPage.save(); ok(pinSheet.isOpen && pinPage.message != "", "short PIN");
 pinPage.first = "2468"; pinPage.save(); ok(pinSheet.isOpen, "PINs differ"); pinPage.second = "2468"; pinPage.save(); ok(!pinSheet.isOpen && Logic.hasPin() && !locked, "PIN set");

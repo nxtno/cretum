@@ -8,6 +8,7 @@ TabbedPane {
     property bool locked: false    // the data is hidden until the PIN is right
     property bool asking: false    // the lock is open
     property bool minimized: false
+    property int buying: 0         // wish whose booking is open
     property double leftAt: 0      // when the app was left, 0 = it is in use
 
     // Reads the saved data. A damaged file is kept under another name, never overwritten.
@@ -82,6 +83,7 @@ TabbedPane {
         pocketsPage.refresh();
         sundayPage.refresh();
         bookingsPage.refresh();
+        waitPage.refresh();
         abosPage.refresh();
         backupPage.refresh();
         settingsPage.refresh();
@@ -167,7 +169,7 @@ TabbedPane {
             onMenu: root.sidebarState = SidebarState.VisibleFull
             onBook: root.openBooking(0, day)
             onEdit: root.openBooking(bookingId, 0)
-            onOpenSunday: root.activeTab = sundayTab
+            onOpenTask: root.activeTab = key == 2 ? waitTab : sundayTab
         }
     }
     Tab {
@@ -207,6 +209,23 @@ TabbedPane {
             onSwiped: root.moveTab(step)
             onMenu: root.sidebarState = SidebarState.VisibleFull
             onEdit: root.openBooking(bookingId, 0)
+        }
+    }
+    Tab {
+        id: waitTab
+        title: "Warteliste"
+        imageSource: "asset:///images/ic_wait.png"
+        WaitPage {
+            id: waitPage
+            onSwiped: root.moveTab(step)
+            onEdit: {
+                wishPage.start(wishId);
+                wishSheet.open();
+            }
+            onRules: {
+                waitRules.start();
+                rulesSheet.open();
+            }
         }
     }
     Tab {
@@ -259,10 +278,47 @@ TabbedPane {
             onClosed: root.focusContent()
             content: BookPage {
                 id: bookPage
-                onCancelled: bookSheet.close()
-                onChanged: root.change(bookSheet)
+                onCancelled: {
+                    root.buying = 0;
+                    bookSheet.close();
+                }
+                onChanged: {
+                    if (root.buying) {
+                        Logic.wishBought(root.buying);
+                        root.buying = 0;
+                        wishSheet.close();
+                    }
+                    root.change(bookSheet);
+                }
             }
             onOpened: bookPage.focusAmount()
+        },
+        Sheet {
+            id: wishSheet
+            peekEnabled: false
+            onClosed: root.focusContent()
+            content: WishPage {
+                id: wishPage
+                onCancelled: wishSheet.close()
+                onChanged: root.change(wishSheet)
+                onBuy: {
+                    root.change(null);
+                    root.openBooking(0, 0);
+                    bookPage.prefill(priceText, nameText);
+                    root.buying = wishId;
+                }
+            }
+            onOpened: wishPage.focusName()
+        },
+        Sheet {
+            id: rulesSheet
+            peekEnabled: false
+            onClosed: root.focusContent()
+            content: WaitRules {
+                id: waitRules
+                onCancelled: rulesSheet.close()
+                onChanged: root.change(rulesSheet)
+            }
         },
         Sheet {
             id: routineSheet

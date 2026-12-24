@@ -7,7 +7,7 @@ Page {
     property int chosenDay: 0
     signal book(int day)
     signal edit(int bookingId)
-    signal openSunday()
+    signal openTask(int key)     // see hint() in logic.js
     signal swiped(int step)
     signal menu()
     property alias dates: stepper
@@ -109,7 +109,7 @@ Page {
                         }
                         RowList {
                             id: hintList
-                            onTapped: page.openSunday()
+                            onTapped: page.openTask(key)
                         }
                         Container {
                             horizontalAlignment: HorizontalAlignment.Fill

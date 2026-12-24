@@ -142,12 +142,12 @@ function rowOfDay(rows, k) {
   return rows.length - 1;
 }
 
-// most important open task for the overview, same order as in the HTML app; go = 1 opens the Sunday page
+// most important open task for the overview, same order as in the HTML app; key 1 opens the Sunday page, 2 the wish list
 function hint(c) {
   var w = routineWeek(), n = wishCounts().decide, mc = monthToClose();
   if (!c.basis) { return []; }
   if (!weekDone(w.key)) { return [item('Sonntags-Routine offen', '>', 'warn', { key: 1, detail: 'Woche ' + weekLabel(w) })]; }
-  if (n) { return [item('Warteliste: ' + n + ' zu entscheiden', '', 'warn')]; }
+  if (n) { return [item('Warteliste: ' + n + ' zu entscheiden', '>', 'warn', { key: 2, detail: 'Wartezeit ist um' })]; }
   if (mc) { return [item('Monatsabschluss offen', '>', 'warn', { key: 1, detail: ymName(mc) })]; }
   return [];
 }
@@ -436,4 +436,51 @@ var LOCK_MINUTES = [0, 1, 5, -1];
 function lockDue(choice, left, now) {
   var m = LOCK_MINUTES[choice];
   return m >= 0 && left > 0 && (now < left || now - left >= m * 60000);
+}
+
+// ---- wish list ----
+var WISH_STATES = ['wartet', 'kaufen', 'gekauft', 'gestrichen'];
+function findWish(id) { for (var i = 0; i < state.wishes.length; i++) { if (state.wishes[i].id === id) { return state.wishes[i]; } } return null; }
+function daysText(n) { return n + (n === 1 ? ' Tag' : ' Tage'); }
+function wishes() {
+  var t = today0(), wc = wishCounts(), list = [], rows = [], i, w, inf;
+  // to decide, waiting, done; the newest first in each group
+  function rank(x) { return x.inf.decide ? 0 : (x.w.status === 'gekauft' || x.w.status === 'gestrichen' ? 2 : 1); }
+  for (i = 0; i < state.wishes.length; i++) { list.push({ w: state.wishes[i], inf: wishInfo(state.wishes[i], t) }); }
+  list.sort(function (a, b) { return rank(a) - rank(b) || b.w.d - a.w.d; });
+  for (i = 0; i < list.length; i++) {
+    w = list[i].w; inf = list[i].inf;
+    rows.push(item(w.name, eur(w.price, 0), inf.decide ? 'warn' : (rank(list[i]) === 2 ? 'muted' : ''), { key: w.id,
+      detail: inf.decide ? 'Jetzt entscheiden' : (inf.wait ? 'noch ' + daysText(Math.round((inf.ab - t) / DAY)) + ', bis ' + dshort(dkey(inf.ab)) : inf.text) }));
+  }
+  return { rows: rows, facts: [item('Zu entscheiden', String(wc.decide), wc.decide ? 'warn' : ''), item('Wartet noch', String(wc.wait)), item('Gespart durch Verzicht', eur(wc.saved, 0), 'ok')],
+    rule: 'Ab ' + eur(state.cfg.waitLimit, 0) + ' wartet ein Wunsch ' + daysText(state.cfg.waitDays) + '.' };
+}
+function wishForm(id) {
+  var w = id ? findWish(id) : null, inf = w ? wishInfo(w, today0()) : null, st = w ? Math.max(0, WISH_STATES.indexOf(w.status)) : 0, open = w && st < 2;
+  return { id: w ? id : 0, name: w ? w.name : '', price: w ? amountText(w.price) : '', day: w ? w.d : todayKey(), status: st, canBuy: !!open && !inf.wait,
+    question: !open ? '' : (inf.wait ? 'Wartet noch ' + daysText(Math.round((inf.ab - today0()) / DAY)) + '. Schon jetzt verzichten?' : (st === 1 ? 'Du hast dich fürs Kaufen entschieden.' : 'Die Wartezeit ist um. Brauchst du es noch?')) };
+}
+function wishInfoText(day, priceText) {
+  var p = parseAmount(priceText);
+  if (p && p < state.cfg.waitLimit) { return 'Unter deiner Grenze von ' + eur(state.cfg.waitLimit, 0) + ', du müsstest nicht warten.'; }
+  return 'Entscheiden ab ' + dshort(moveDay(day, state.cfg.waitDays));
+}
+function saveWish(id, name, priceText, day, status) {
+  var w = id ? findWish(id) : null, price = parseAmount(priceText);
+  name = trimmed(name);
+  if (!name) { return 'Bitte den Wunsch eintragen.'; }
+  if (!price) { return 'Preis fehlt, z. B. 80.'; }
+  if (!w) { w = { id: nextId() }; state.wishes.push(w); }
+  w.name = name; w.price = price; w.d = day; w.status = WISH_STATES[status];
+  return '';
+}
+function wishBought(id) { var w = findWish(id); if (w) { w.status = 'gekauft'; } }
+function deleteWish(id) { var w = findWish(id); if (w) { state.wishes.splice(state.wishes.indexOf(w), 1); } return ''; }
+function saveWaitRules(days, limit) {
+  days = trimmed(days); limit = trimmed(limit).replace(',', '.');
+  if (!/^\d{1,3}$/.test(days)) { return 'Die Wartezeit ist eine ganze Zahl, z. B. 5.'; }
+  if (!/^\d+(\.\d+)?$/.test(limit)) { return 'Der Preis fehlt, z. B. 50.'; }
+  state.cfg.waitDays = +days; state.cfg.waitLimit = +limit;
+  return '';
 }

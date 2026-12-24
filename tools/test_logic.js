@@ -87,6 +87,17 @@ assert.strictEqual(L.savePocket('Boot', 'Auto', '3', '5'), ''); assert.ok(L.ownP
 L.loadState(L.stateJson()); assert.strictEqual(L.POCKETS.length, 7); assert.strictEqual(L.calc().ist.Auto, 500);
 var HA = ctx.window.go(JSON.parse(L.stateJson())), HC = L.calc(); ['dayFree', 'verf', 'sparquote', 'aRest', 'ampel'].forEach(function (k) { assert.strictEqual(HA[k], HC[k], 'HTML app with an own Pocket: ' + k); }); L.deleteBooking(L.state.bookings[nb].id); assert.strictEqual(L.deletePocket('Auto'), ''); assert.strictEqual(JSON.stringify([L.state.shares, L.state.extra, L.state.customCats]), S0); same('Pocket deleted');
 assert.ok(L.deletePocket('Reisen')); assert.strictEqual(L.savePocket('Reisen', 'x', '8', '0'), ''); assert.strictEqual(L.state.shares.Reisen, 8); assert.strictEqual(sum(L.state.shares), S1); L.state.shares = JSON.parse(S0)[0]; L.state.extra = JSON.parse(S0)[1];
+// wish list: 5 days to wait, today is 13.01.2027
+var WS = L.state.wishes, WC = [L.state.cfg.waitDays, L.state.cfg.waitLimit]; L.state.wishes = [];
+assert.ok(L.saveWish(0, '', '80', 20270113, 0)); assert.ok(L.saveWish(0, 'Lampe', 'x', 20270113, 0)); assert.strictEqual(L.state.wishes.length, 0);
+L.saveWish(0, 'Neu', '80', 20270109, 0); L.saveWish(0, 'Alt', '120,50', 20270108, 0); L.saveWish(0, 'Weg', '60', 20270113, 3);
+var WL = L.wishes(); assert.strictEqual(WL.rows.map(function (r) { return r.title; }).join(), 'Alt,Neu,Weg'); assert.strictEqual(WL.rows[0].detail, 'Jetzt entscheiden'); assert.strictEqual(WL.rows[1].detail, 'noch 1 Tag, bis Do 14.01.');
+assert.strictEqual(WL.facts[0].value + WL.facts[1].value, '11'); assert.strictEqual(WL.facts[2].value, L.eur(60, 0));
+var wa = L.state.wishes[1].id, wf = L.wishForm(wa); assert.ok(wf.canBuy && wf.question); assert.strictEqual(wf.price, '120,50'); assert.ok(!L.wishForm(L.state.wishes[0].id).canBuy); assert.strictEqual(L.wishForm(L.state.wishes[2].id).question, ''); assert.strictEqual(L.wishForm(0).question, '');
+assert.ok(/Unter deiner/.test(L.wishInfoText(20270113, '20'))); assert.strictEqual(L.wishInfoText(20270113, '80'), 'Entscheiden ab Mo 18.01.');
+L.saveWish(wa, 'Alt', '120', 20270108, 1); assert.ok(L.wishForm(wa).canBuy); L.wishBought(wa); assert.strictEqual(L.state.wishes[1].status, 'gekauft'); assert.strictEqual(L.wishCounts().decide, 0);
+assert.ok(L.saveWaitRules('x', '5')); assert.ok(L.saveWaitRules('3', '')); assert.strictEqual(L.saveWaitRules('3', '99,5'), ''); assert.strictEqual(L.state.cfg.waitLimit, 99.5); assert.strictEqual(L.wishCounts().decide, 1);
+L.deleteWish(wa); assert.strictEqual(L.state.wishes.length, 2); L.state.wishes = WS; L.state.cfg.waitDays = WC[0]; L.state.cfg.waitLimit = WC[1];
 // month close
 L.closeMonth(202701, '100', 'gut'); assert.ok(L.monthView(202701).closed); assert.strictEqual(L.state.months[202701].snap.ok, true);
 assert.ok(/wieder öffnen/.test(L.saveBooking(0, '5', 'Kino', '', 20270113)));
