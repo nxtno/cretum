@@ -1195,11 +1195,12 @@ function amountOf(text) {
 parseAmount = function (text) { return Math.max(0, amountOf(text) || 0); };   // only above 0, everything else is 0
 function amountText(n) { return n.toFixed(2).replace('.', NUMFMT[LANG][1]); }
 function closedText(k) { return monthClosed(ymOf(k)) ? T('{0} ist abgeschlossen. Unter Sonntag wieder öffnen.', ymName(ymOf(k))) : ''; }
-// what is left today after this booking; same rule as updateAfter() in the HTML app
+// what is left today after this booking: calculated as if it were saved, so it is right for every day and every Pocket
 function afterText(id, amtText, cat, k) {
-  var c = calc(), amt = parseAmount(amtText), ci = catInfo(cat), v = c.dayFree, old = id ? findBooking(id) : null, oc = old ? catInfo(old.cat) : null;
-  if (old && old.d === dkey(c.t) && (!oc || oc[1] === 'Alltag')) { v += old.amt; }
-  if (amt && (!ci || ci[1] === 'Alltag') && k === dkey(c.t)) { v -= amt; }
+  var amt = amountOf(amtText), old = id ? findBooking(id) : null, books = state.bookings, v;
+  state.bookings = books.filter(function (b) { return b !== old; });
+  if (amt) { state.bookings.push({ d: k, cat: cat, amt: amt }); }
+  try { v = calc().dayFree; } finally { state.bookings = books; }
   return eur(v);
 }
 // returns an error text, or '' when the booking was stored in state

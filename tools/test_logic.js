@@ -250,4 +250,70 @@ assert.strictEqual(L.savePocket('Garten', 'Garten', '1', '0', 'Reisen'), ''); as
 L.closeMonth(202612, '100', ''); var CM = JSON.stringify(L.monthView(202612)); assert.strictEqual(L.deletePocket('Kanu', 'Investieren'), ''); assert.ok(L.state.shares.Investieren === 10.5 && L.state.extra.Investieren === 40); hundred('deleted'); assert.strictEqual(L.pocketSource('Garten'), 'Reisen'); assert.strictEqual(L.deletePocket('Garten'), ''); assert.strictEqual(L.state.shares.Reisen, 9.5); hundred('deleted, remembered source'); assert.strictEqual(JSON.stringify(L.monthView(202612)), CM, 'closed month');
 // a template: the own Pocket still takes its share from its source, what is missing there comes from Alltag
 L.saveNet('1000', 1); L.savePocket('', 'Boot', '4', '0', 'Reisen'); assert.strictEqual(L.saveNet('1000', 1), ''); assert.ok(L.state.shares.Reisen === 3 && L.state.shares.Alltag === 22); hundred('template 1'); assert.strictEqual(L.saveNet('1000', 2), ''); assert.ok(L.state.shares.Reisen === 0 && L.state.shares.Boot === 4 && L.state.shares.Alltag === 26, JSON.stringify(L.state.shares)); hundred('template 2'); assert.ok(/Boot 4 %/.test(L.planText(1)) && /Reisen 3 %/.test(L.planText(1)));
+// ---- the whole app: after every operation all pages show the same numbers ----
+// what every page shows, for one state
+function allPages() {
+  var ym = L.thisMonth(), y = L.thisYear(), out = {};
+  function pages(list) { list.forEach(function (n) { out[n] = L[n](); }); }
+  pages(['overview', 'pockets', 'sunday', 'stepReceipts', 'stepIncome', 'stepBalance', 'stepWeek', 'stepQuestions', 'abos', 'wishes', 'goals', 'wealthFacts', 'wealthAssets', 'wealthPlan', 'freedom', 'waySteps', 'burnLines', 'fundForm', 'planForm', 'csvText', 'netText']);
+  out.week = [L.weekView(0), L.weekView(1)]; out.lists = [L.monthBookings(ym), L.bookingList(ym, L.makeFilter('', '', 0, 1, 2)), L.bookingList(ym, L.makeFilter('', '', 0, 2, 0))]; out.year = [L.yearPage(y), L.yearPage(y - 1)];
+  out.detail = L.POCKETS.map(function (p) { return L.pocketDetail(p[0]); }); out.way = [0, 1, 2, 3, 4, 5, 6].map(L.way); out.deposits = [L.wealthDeposits(ym), L.wealthDeposits(L.addMonths(ym, -1)), L.depositYear(ym)]; out.months = [L.monthView(ym), L.monthView(L.addMonths(ym, -1))];
+  out.assets = L.state.assets.map(function (a, i) { return [L.assetHistory(i), L.assetForm(i)]; }); out.days = L.dayRows(L.todayKey()); out.plans = [0, 1, 2, 3].map(L.planText);
+  return out;
+}
+// nothing broken in any text or number, and no line or bar outside its chart
+function clean(x, path) {
+  if (typeof x === 'number') { assert.ok(isFinite(x), path + ' = ' + x); return; }
+  if (typeof x === 'string') { assert.ok(!/NaN|undefined|null|Infinity|\{\d\}|\[object/.test(x), path + ' = ' + x); return; }
+  assert.ok(x !== undefined && typeof x !== 'function', path);
+  if (x && typeof x === 'object') { Object.keys(x).forEach(function (k) { if (k === 'lines') { x[k].forEach(function (l) { assert.ok(l.slice(0, 4).every(function (v) { return v > -1e-9 && v < 1 + 1e-9; }), path + ' line ' + l); }); } if (k === 'mark' || k === 'more') { assert.ok(x[k] >= 0 && x[k] <= 1 + 1e-9, path + '.' + k + ' ' + x[k]); } clean(x[k], path + '.' + k); }); }
+}
+function near(a, b, label) { assert.ok(Math.abs(a - b) < 0.006, label + ': ' + a + ' and ' + b); }
+function total(list, test) { return list.reduce(function (n, x) { return n + (test(x) ? x.amt : 0); }, 0); }
+function check(label) {
+  var ym = L.thisMonth(), y = L.thisYear(), c = L.calc(), w = L.wealth(), yd = L.yearData(y), ms = L.monthStats(ym), pages, json, spent = 0, put = 0, one, days;
+  function month(b) { return L.ymOf(b.d) === ym; }
+  function year(b) { return Math.floor(b.d / 10000) === y; }
+  hundred(label);
+  L.POCKETS.forEach(function (p) {
+    var n = p[0]; spent += c.ist[n]; near(L.pocketSum(n, ym), c.ist[n], label + ' month of ' + n); near(ms.ist[n], c.ist[n], label + ' routine ' + n); assert.strictEqual(L.pocketDetail(n).spent, L.eur(c.ist[n]), label);
+    put = 0; for (one = 1; one <= 12; one++) { put += L.pocketSum(n, y * 100 + one); } near(put, yd.pk[n], label + ' year of ' + n);
+  });
+  near(spent, total(L.state.bookings, month) + L.invMonth(ym), label + ' all Pockets and all bookings'); assert.strictEqual(L.monthBookings(ym).sum, L.eur(total(L.state.bookings, month)), label + ' list of bookings'); assert.strictEqual(L.monthBookings(ym).rows.length, L.state.bookings.filter(month).length);
+  near(yd.tot.spend + yd.tot.saved, total(L.state.bookings, year) + total(L.state.deposits, function (d) { return year(d) && L.isInvest(d); }), label + ' year'); near(yd.tot.inc, total(L.state.incomes, year), label + ' income of the year'); near(c.salary + c.extras, total(L.state.incomes, month), label + ' income');
+  days = L.weekView(0).days; near(days.reduce(function (n, d) { return n + (c.perDay[d.key] || 0); }, 0), total(L.state.bookings, function (b) { return b.d >= days[0].key && b.d <= days[6].key && L.groupOf(b.cat) === 0; }), label + ' week');
+  assert.strictEqual(L.overview().dayFree, L.eur(c.dayFree)); assert.strictEqual(L.overview().monthRest, L.eur(c.soll.Alltag - c.ist.Alltag, 0)); near(w.verm, w.assets.reduce(function (n, a) { return n + a.wert; }, 0), label + ' assets'); near(w.netto, w.verm - L.state.debts.reduce(function (n, d) { return n + d.rest; }, 0), label + ' net worth'); near(w.ngMonthly, L.state.income * (L.state.shares.Fixkosten + L.state.shares.Jahreskosten + L.state.shares.Alltag) / 100, label + ' month of the emergency fund');
+  w.assets.forEach(function (a) { if (a.stand === null) { near(a.wert, a.einz, label + ' ' + a.name); } });
+  assert.strictEqual(L.abos().facts[0].value, L.eur(c.abosMonth)); assert.strictEqual(new Set(['bookings', 'incomes', 'abos', 'deposits', 'wishes', 'trips', 'debts'].reduce(function (n, k) { return n.concat(L.state[k].map(function (x) { return x.id; })); }, [])).size, ['bookings', 'incomes', 'abos', 'deposits', 'wishes', 'trips', 'debts'].reduce(function (n, k) { return n + L.state[k].length; }, 0), label + ' ids');
+  L.state.bookings.concat(L.state.deposits).forEach(function (b) { assert.ok(b.amt && L.kdate(b.d).getTime() && b.id < L.state.nextId, label + JSON.stringify(b)); }); L.state.bookings.forEach(function (b) { assert.ok(L.catInfo(b.cat), label + ' ' + b.cat); });
+  // held numbers are the same, and saving and loading changes nothing
+  pages = JSON.stringify(allPages()); clean(JSON.parse(pages), label); clean(L.calc(), label + ' calc'); L.hold(); assert.strictEqual(JSON.stringify(allPages()), pages, label + ' held'); L.release();
+  json = L.stateJson(); assert.ok(L.importState(json), label); assert.strictEqual(L.stateJson(), json, label + ' saved again'); assert.strictEqual(JSON.stringify(allPages()), pages, label + ' loaded');
+}
+function done(result, label) { assert.strictEqual(result, '', label); check(label); }
+function last(list) { return list[list.length - 1]; }
+// a household with everything in it, January 2027
+L.window.KK_TODAY = '2027-01-13'; L.loadState(''); check('empty'); done(L.saveNet('2000', 1), 'net');
+L.state.assets.push({ name: 'Jahreskosten', type: 'Tagesgeld/Pocket', stand: null });
+[202608, 202609, 202610, 202611, 202612].forEach(function (m, i) { var d = m * 100; L.saveIncome(0, '2000', 'Gehalt', '', d + 1); [['700', 'Miete', 2], ['240,55', 'Lebensmittel', 6], ['60', 'Restaurant', 20], ['200', 'Notgroschen', 3], ['100', 'Jahreskosten', 3], ['80', 'Reisekasse', 4]].forEach(function (b) { L.saveBooking(0, b[0], b[1], '', d + b[2]); }); L.saveDeposit(0, String(100 + i), 'ETF Welt', d + 5, 'Sparplan'); }); check('five months');
+L.closeMonth(202612, '300', 'gut'); var DEC = JSON.stringify(L.monthView(202612)); check('December closed');
+done(L.saveBooking(0, '700', 'Miete', '', 20270102), 'rent'); done(L.saveBooking(0, '34,20', 'Lebensmittel', 'Markt', 20270112), 'booking'); var GB = last(L.state.bookings).id; done(L.saveBooking(GB, '44,20', 'Restaurant', 'Pizza', 20270113), 'booking changed'); done(L.saveBooking(GB, '44,20', 'Handy', '', 20270113), 'booking to another Pocket'); done(L.deleteBooking(GB), 'booking deleted'); done(L.saveBooking(0, '900', 'Kino', '', 20270113), 'far too much'); done(L.deleteBooking(last(L.state.bookings).id), 'too much deleted');
+done(L.saveIncome(0, '2100', 'Gehalt', '', 20270101), 'salary'); done(L.saveIncome(0, '150', 'Bonus', '', 20270110), 'extras'); var GI = last(L.state.incomes).id; done(L.saveIncome(GI, '1.150,50', 'Verkauf', '', 20270111), 'extras changed'); done(L.deleteIncome(GI), 'extras deleted'); done(L.saveIncome(0, '150', 'Bonus', '', 20270110), 'extras again'); done(L.saveBalance('1.400,50'), 'balance');
+done(L.saveAbo(0, 'Musik', '9,99', 0, 20261220, 0), 'subscription'); done(L.saveAbo(last(L.state.abos).id, 'Musik', '30', 1, 20261115, 20270120), 'subscription changed'); done(L.saveAbo(0, 'Verein', '120', 3, 20260301, 0), 'yearly'); done(L.deleteAbo(L.state.abos[0].id), 'subscription deleted');
+done(L.savePocket('', 'Werkstatt', '4', '0', 'Reisen'), 'new Pocket'); done(L.saveBooking(0, '55', 'Werkstatt', '', 20270113), 'into the new Pocket'); done(L.saveBooking(0, '-20', 'Werkstatt', '', 20270113), 'out of the new Pocket'); done(L.savePocket('Werkstatt', 'Garage', '6', '5', 'Alltag'), 'Pocket renamed'); assert.ok(/2 Buchungen/.test(L.deletePocket('Garage'))); done(L.savePocket('Garage', 'Garage', '0', '0', 'Alltag'), 'Pocket without a share'); done(L.savePocket('', 'Kamera', '2', '0', 'Garage') ? '' : 'no error', 'source is empty'); done(L.savePocket('', 'Kamera', '2', '0', 'Notgroschen'), 'second Pocket'); done(L.deletePocket('Kamera', 'Fixkosten'), 'Pocket deleted');
+done(L.saveCategory('Lebensmittel', 'Essen', 'Alltag', 0, true), 'category renamed'); done(L.saveCategory('', 'Haustier', 'Alltag', 0, true), 'new category'); done(L.saveBooking(0, '25', 'Haustier', '', 20270108), 'pet'); done(L.saveCategory('Haustier', 'Hund', 'Reisen', 0, true), 'category in another Pocket'); assert.strictEqual(L.catInfo('Hund')[1], 'Reisen'); done(L.saveCategory('Hund', 'Hund', 'Alltag', 1, false), 'category hidden');
+done(L.saveDeposit(0, '110', 'ETF Welt', 20270105, ''), 'deposit'); done(L.saveAsset(2, 'Welt ETF', '700'), 'value of an asset'); done(L.saveDeposit(0, '-250', 'Welt ETF', 20270113, ''), 'withdrawal'); assert.strictEqual(worth('Welt ETF').wert, 450); done(L.saveDeposit(last(L.state.deposits).id, '-50', 'Aktien', 20270113, ''), 'withdrawal elsewhere'); done(L.deleteDeposit(last(L.state.deposits).id), 'withdrawal deleted'); assert.strictEqual(worth('Welt ETF').wert, 700); done(L.saveAsset(8, '', '-3.999'), 'out of a Pocket'); done(L.deleteBooking(last(L.state.bookings).id), 'back into the Pocket'); done(L.saveAsset(0, '', '900'), 'value of the emergency fund'); done(L.saveAsset(0, '', '-1200'), 'more than there is'); assert.ok(/0 Monate/.test(L.goals().reach)); done(L.deleteBooking(last(L.state.bookings).id), 'emergency fund back');
+done(L.saveDebt(0, 'Bank', '900', '4,5', '60'), 'debt'); done(L.saveDebt(last(L.state.debts).id, 'Bank', '400', '4,5', '60'), 'debt payment'); done(L.saveDebt(0, 'Karte', '1.500', '14', '10'), 'dear debt'); done(L.deleteDebt(last(L.state.debts).id), 'debt deleted'); done(L.saveDebt(L.state.debts[0].id, 'Bank', '0', '4,5', '60'), 'debt paid');
+done(L.saveTrip(0, 'Wien', '800', '100', 20270701, 20270101), 'trip'); done(L.saveTrip(last(L.state.trips).id, 'Wien', '800', '1.000', 20270701, 20270101), 'more than the trip costs'); done(L.saveTrip(0, 'Rom', '500', '', 20260101, 20250101), 'trip in the past'); done(L.deleteTrip(last(L.state.trips).id), 'trip deleted');
+done(L.saveWish(0, 'Lampe', '80', 20270101, 0), 'wish'); done(L.saveBooking(0, '80', 'Elektronik', 'Lampe', 20270113), 'wish booked'); L.wishBought(last(L.state.wishes).id); check('wish bought'); done(L.saveWish(0, 'Uhr', '200', 20270101, 3), 'wish struck'); done(L.deleteWish(last(L.state.wishes).id), 'wish deleted');
+done(L.saveFund('', '2', ''), 'fund in net incomes'); done(L.saveFund('', '', '5000'), 'fund as an amount'); done(L.saveFund('3', '', ''), 'fund in months'); done(L.savePlan('6', '3,5', ''), 'plan'); done(L.savePlan('5', '4', '20.000'), 'own yearly spending'); done(L.savePlan('5', '4', ''), 'plan again'); L.finishRoutine('350', 'weniger', 'x.json'); check('routine'); L.fillNoSpend(); check('days without spending');
+[0, 1, 2, 3].forEach(function (i) { done(L.saveNet('2000', i), 'template ' + i); }); assert.strictEqual(JSON.stringify(L.monthView(202612)), DEC, 'a closed month never changes');
+L.reopenMonth(202612); check('December open again'); done(L.saveBooking(0, '10', 'Kino', '', 20261230), 'late booking'); L.closeMonth(202612, '', ''); check('December closed again'); L.closeMonth(202701, '', ''); check('this month closed'); L.reopenMonth(202701);
+L.setCurrency(3); check('francs'); L.setCurrency(0); L.LANGUAGES.forEach(function (lang) { L.setLang(lang); clean(JSON.parse(JSON.stringify(allPages())), lang); }); L.setLang('de');
+['2027-02-28', '2028-02-29', '2027-12-31', '2027-01-01', '2027-01-31'].forEach(function (d) { L.window.KK_TODAY = d; check(d); }); L.window.KK_TODAY = '2027-01-13'; L.state.incomes = []; L.state.income = 0; check('no income');
+// the number below the amount is the one on the overview after saving, for every day and every Pocket
+L.loadState(''); L.saveNet('2000', 1); L.saveBalance('900'); L.saveBooking(0, '30', 'Kino', '', 20270112); var PV = L.state.bookings[0].id;
+[['12', 'Kino', 20270113], ['12', 'Kino', 20270110], ['12', 'Kino', 20261230], ['700', 'Miete', 20270113], ['50', 'Notgroschen', 20270113], ['-50', 'Notgroschen', 20270113], ['300', 'Reisekasse', 20270102]].forEach(function (x) {
+  [0, PV].forEach(function (id) { var keep = L.stateJson(), text = L.afterText(id, x[0], x[1], x[2]); assert.strictEqual(L.stateJson(), keep); assert.strictEqual(L.saveBooking(id, x[0], x[1], '', x[2]), ''); assert.strictEqual(L.overview().dayFree, text, x.join()); L.loadState(keep); });
+});
 console.log('logic.js: alle Tests OK');
