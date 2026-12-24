@@ -7,6 +7,7 @@
 
 #include "device.h"
 #include "donut.h"
+#include "reminder.h"
 #include "storage.h"
 
 using namespace bb::cascades;
@@ -30,11 +31,13 @@ Q_DECL_EXPORT int main(int argc, char **argv)
     Device device;
     Storage storage;
     Donut donut;
+    Reminder reminder;
 
     QmlDocument *document = QmlDocument::create("asset:///main.qml").parent(&app);
     document->documentContext()->setContextProperty("storage", &storage);
     document->documentContext()->setContextProperty("device", &device);
     document->documentContext()->setContextProperty("donut", &donut);
+    document->documentContext()->setContextProperty("reminder", &reminder);
 
     AbstractPane *root = document->hasErrors() ? 0 : document->createRootObject<AbstractPane>();
     if (!root) {

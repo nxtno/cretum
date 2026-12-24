@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+- **Sunday reminder:** a message in the BlackBerry Hub every Sunday, also when the app is closed. Switch it on or off and choose the time under Settings, Sunday reminder. It is on at 18:00 at first, and it stays quiet if the routine is already done. A tap on it opens the Sunday page.
+- A button there sends a test message at once.
+- New permissions: `post_notification` for the message, `_sys_run_headless` for the small program that posts it.
+- The structure of the code is described in [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md) (German). `tools/make_pdf.py` turns all documents into PDFs with square pages for the Passport.
+
 ## 1.0.1
 
 Corrected numbers on the overview. The formulas are in [docs/FORMELN.md](docs/FORMELN.md) (German).

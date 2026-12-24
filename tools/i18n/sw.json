@@ -532,8 +532,6 @@
 "Notiz": "Maelezo",
 "{0} Buchung gehört zu dieser Kategorie. Blende sie stattdessen aus.": "Ingizo {0} ni la kundi hili. Lifiche badala yake.",
 "{0} Buchungen gehören zu dieser Kategorie. Blende sie stattdessen aus.": "Maingizo {0} ni ya kundi hili. Lifiche badala yake.",
-"Pfeile und Pockets liegen links, nah am linken Daumen.": "Mishale na pockets ziko kushoto, karibu na kidole gumba cha kushoto.",
-"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": "Mishale na pockets ziko kulia, karibu na kidole gumba cha kulia.",
 "Nur eine Angabe gilt. Leere das Feld, um eine andere zu wählen.": "Thamani moja tu hutumika. Futa sehemu ili kuchagua nyingine.",
 "Ziel als Betrag": "Lengo kama kiasi",
 "Ziel in Monatsgehältern (Netto)": "Lengo kwa mishahara halisi ya mwezi",
@@ -703,5 +701,17 @@
 "War es das wert?": "Ilistahili?",
 "Ja": "Ndiyo",
 "Geht so": "Wastani",
-"Nein": "Hapana"
+"Nein": "Hapana",
+"Jeden Sonntag um {0}": "Kila Jumapili saa {0}",
+"Aus": "Imezimwa",
+"Sonntags-Erinnerung": "Kikumbusho cha Jumapili",
+"BB10 hat die Uhrzeit nicht angenommen.": "BB10 haikukubali saa hiyo.",
+"Zeit für deine Sonntags-Routine": "Ni wakati wa utaratibu wako wa Jumapili",
+"Fünf kurze Schritte, dann startest du mit klarem Kopf in die Woche.": "Hatua tano fupi, kisha unaanza wiki ukiwa na akili tulivu.",
+"Jeden Sonntag eine Nachricht im Hub": "Ujumbe kwenye Hub kila Jumapili",
+"Uhrzeit": "Saa",
+"Sie kommt auch, wenn die App geschlossen ist. Ist die Routine schon fertig, bleibt es still.": "Unafika hata programu ikiwa imefungwa. Utaratibu ukiwa umekamilika, hakuna ujumbe.",
+"Testnachricht senden": "Tuma ujumbe wa majaribio",
+"Gesendet. Schau in den Hub.": "Umetumwa. Angalia kwenye Hub.",
+"Der Hub hat die Nachricht nicht angenommen.": "Hub haikukubali ujumbe."
 }

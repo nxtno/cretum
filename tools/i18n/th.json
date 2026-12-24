@@ -532,8 +532,6 @@
 "Notiz": "หมายเหตุ",
 "{0} Buchung gehört zu dieser Kategorie. Blende sie stattdessen aus.": "มี {0} รายการอยู่ในหมวดนี้ ให้ซ่อนแทน",
 "{0} Buchungen gehören zu dieser Kategorie. Blende sie stattdessen aus.": "มี {0} รายการอยู่ในหมวดนี้ ให้ซ่อนแทน",
-"Pfeile und Pockets liegen links, nah am linken Daumen.": "ลูกศรและ Pockets อยู่ด้านซ้าย ใกล้นิ้วโป้งซ้าย",
-"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": "ลูกศรและ Pockets อยู่ด้านขวา ใกล้นิ้วโป้งขวา",
 "Nur eine Angabe gilt. Leere das Feld, um eine andere zu wählen.": "ใช้ได้เพียงค่าเดียว ล้างช่องเพื่อเลือกค่าอื่น",
 "Ziel als Betrag": "เป้าหมายเป็นจำนวนเงิน",
 "Ziel in Monatsgehältern (Netto)": "เป้าหมายเป็นเงินเดือนสุทธิ (เดือน)",
@@ -703,5 +701,17 @@
 "War es das wert?": "คุ้มไหม",
 "Ja": "คุ้ม",
 "Geht so": "เฉย ๆ",
-"Nein": "ไม่คุ้ม"
+"Nein": "ไม่คุ้ม",
+"Jeden Sonntag um {0}": "ทุกวันอาทิตย์ เวลา {0}",
+"Aus": "ปิด",
+"Sonntags-Erinnerung": "เตือนวันอาทิตย์",
+"BB10 hat die Uhrzeit nicht angenommen.": "BB10 ไม่รับเวลานี้",
+"Zeit für deine Sonntags-Routine": "ถึงเวลากิจวัตรวันอาทิตย์ของคุณแล้ว",
+"Fünf kurze Schritte, dann startest du mit klarem Kopf in die Woche.": "ห้าขั้นตอนสั้น ๆ แล้วเริ่มสัปดาห์ใหม่ด้วยใจที่ปลอดโปร่ง",
+"Jeden Sonntag eine Nachricht im Hub": "ข้อความใน Hub ทุกวันอาทิตย์",
+"Uhrzeit": "เวลา",
+"Sie kommt auch, wenn die App geschlossen ist. Ist die Routine schon fertig, bleibt es still.": "ส่งถึงแม้ปิดแอปอยู่ ถ้าทำกิจวัตรเสร็จแล้วจะไม่มีการเตือน",
+"Testnachricht senden": "ส่งข้อความทดสอบ",
+"Gesendet. Schau in den Hub.": "ส่งแล้ว ดูใน Hub ได้เลย",
+"Der Hub hat die Nachricht nicht angenommen.": "Hub ไม่รับข้อความ"
 }

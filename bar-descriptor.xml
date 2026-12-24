@@ -2,7 +2,7 @@
 <qnx xmlns="http://www.qnx.com/schemas/application/1.0">
     <id>de.kakeibo.nativ</id>
     <name>Kakeibo</name>
-    <versionNumber>1.0.1</versionNumber>
+    <versionNumber>1.1.0</versionNumber>
     <buildId>1</buildId>
     <description>Made by nxtno. Offline household book after the Kakeibo method: Pockets, a Sunday routine and no tracking.</description>
     <author>Kakeibo contributors</author>
@@ -18,13 +18,45 @@
 
     <configuration name="Device-Debug">
         <platformArchitecture>armle-v7</platformArchitecture>
-        <asset path="build/cmake/arm/o.le-v7-g/kakeibo" entry="true" type="Qnx/Elf">kakeibo</asset>
+        <asset entryPointId="e1" path="build/cmake/arm/o.le-v7-g/kakeibo" entry="true" type="Qnx/Elf">kakeibo</asset>
+        <asset entryPointId="sunday" path="build/cmake/arm/o.le-v7-g/sunday" type="Qnx/Elf">sunday</asset>
     </configuration>
 
     <asset path="assets">assets</asset>
 
+    <entryPoint id="e1">
+        <name>Kakeibo</name>
+        <icon><image>assets/icon.png</image></icon>
+    </entryPoint>
+    <!-- started by BB10 on Sundays, posts the message in the Hub (src/sunday.cpp) -->
+    <entryPoint id="sunday">
+        <name>Kakeibo Sunday</name>
+        <entryPointType>Qnx/Elf</entryPointType>
+    </entryPoint>
+    <invoke-target id="de.kakeibo.nativ.sunday">
+        <invoke-target-type>application.headless</invoke-target-type>
+        <invoke-target-name>Kakeibo Sunday</invoke-target-name>
+        <entry-point-id>sunday</entry-point-id>
+        <filter>
+            <action>bb.action.system.TIMER_FIRED</action>
+            <mime-type>application/vnd.blackberry.system.event.TIMER_FIRED</mime-type>
+        </filter>
+    </invoke-target>
+    <!-- a tap on the message -->
+    <invoke-target id="de.kakeibo.nativ.open">
+        <invoke-target-type>application</invoke-target-type>
+        <invoke-target-name>Kakeibo</invoke-target-name>
+        <entry-point-id>e1</entry-point-id>
+        <filter>
+            <action>bb.action.OPEN</action>
+            <mime-type>application/vnd.kakeibo.sunday</mime-type>
+        </filter>
+    </invoke-target>
+
     <permission system="true">run_native</permission>
     <permission>access_shared</permission>
+    <permission>post_notification</permission>
+    <permission system="true">_sys_run_headless</permission>
     <env var="CASCADES_THEME" value="bright?primaryColor=0x779933&amp;primaryBase=0x5C7829"/>
     <env var="LD_LIBRARY_PATH" value="app/native/lib:/usr/lib/qt4/lib"/>
 </qnx>

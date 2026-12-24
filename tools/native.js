@@ -91,6 +91,9 @@ function backupFiles(card, phone) {
   return out.sort(function (a, b) { return b.day - a.day || (a.area === b.area ? (a.name < b.name ? -1 : 1) : (a.area === 'sdcard' ? -1 : 1)); });
 }
 function backupRows(files) { return files.map(function (f, i) { return item(f.day ? dayLabel(f.day) : f.name, areaName(f.area), '', { key: i + 1, detail: f.day ? f.name : '' }); }); }
+// Sunday of the week whose routine is done, 0 = still open; no message in the Hub on that day
+function doneSunday() { var w = routineWeek(); return weekDone(w.key) ? w.to : 0; }
+function reminderLine(on, minutes) { return on ? T('Jeden Sonntag um {0}', pad(Math.floor(minutes / 60)) + ':' + pad(minutes % 60)) : T('Aus'); }
 // where and when the last automatic backup was written
 function lastBackup(card, phone, ready) {
   var f = backupFiles(autoFiles(card), autoFiles(phone))[0];

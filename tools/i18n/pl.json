@@ -532,8 +532,6 @@
 "Notiz": "Notatka",
 "{0} Buchung gehört zu dieser Kategorie. Blende sie stattdessen aus.": "{0} wpis należy do tej kategorii. Możesz ją ukryć.",
 "{0} Buchungen gehören zu dieser Kategorie. Blende sie stattdessen aus.": "{0} wpisy należą do tej kategorii. Możesz ją ukryć.|{0} wpisów należy do tej kategorii. Możesz ją ukryć.",
-"Pfeile und Pockets liegen links, nah am linken Daumen.": "Strzałki i pockety są po lewej, blisko lewego kciuka.",
-"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": "Strzałki i pockety są po prawej, blisko prawego kciuka.",
 "Nur eine Angabe gilt. Leere das Feld, um eine andere zu wählen.": "Liczy się tylko jedna wartość. Wyczyść pole, aby wybrać inną.",
 "Ziel als Betrag": "Cel jako kwota",
 "Ziel in Monatsgehältern (Netto)": "Cel w pensjach netto",
@@ -703,5 +701,17 @@
 "War es das wert?": "Czy było warto?",
 "Ja": "Tak",
 "Geht so": "Tak sobie",
-"Nein": "Nie"
+"Nein": "Nie",
+"Jeden Sonntag um {0}": "W każdą niedzielę o {0}",
+"Aus": "Wyłączone",
+"Sonntags-Erinnerung": "Niedzielne przypomnienie",
+"BB10 hat die Uhrzeit nicht angenommen.": "BB10 nie przyjął godziny.",
+"Zeit für deine Sonntags-Routine": "Czas na twoją niedzielną rutynę",
+"Fünf kurze Schritte, dann startest du mit klarem Kopf in die Woche.": "Pięć krótkich kroków i zaczynasz tydzień z jasną głową.",
+"Jeden Sonntag eine Nachricht im Hub": "Wiadomość w Hubie w każdą niedzielę",
+"Uhrzeit": "Godzina",
+"Sie kommt auch, wenn die App geschlossen ist. Ist die Routine schon fertig, bleibt es still.": "Przychodzi także, gdy aplikacja jest zamknięta. Jeśli rutyna jest już zrobiona, jest cisza.",
+"Testnachricht senden": "Wyślij wiadomość testową",
+"Gesendet. Schau in den Hub.": "Wysłano. Zajrzyj do Huba.",
+"Der Hub hat die Nachricht nicht angenommen.": "Hub nie przyjął wiadomości."
 }

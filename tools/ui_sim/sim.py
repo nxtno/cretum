@@ -39,6 +39,7 @@ T = {
  'ArrayDataModel': 'property var d: []; function clear() { d = [] } function append(x) { d.push(x) } function data(i) { return d[i[0]] } function size() { return d.length }',
  'ListItemComponent': 'default property Component content', 'StandardListItem': 'property string title; property string description; property string status',
  'SystemDialog': 'property string title; property string body; property int shown: 0; property SystemXB confirmButton: SystemXB {} property SystemXB cancelButton: SystemXB {} property SystemXB customButton: SystemXB {} signal finished(int value); function show() { shown++ }',
+ 'DateTimePicker': 'property string title; property int mode; property var value; property int minuteInterval; property bool expanded',
  'SceneCover': 'property var content', 'ToggleButton': 'property bool checked: false',
  'SegmentedControl': 'default property list<QtObject> options; property int selectedIndex: 0; function count() { return options.length } function at(i) { return options[i] }', 'Option': 'property string text', 'SystemToast': 'property string body; function show() { console.log("TOAST " + body) }',
  'FilePicker': 'property string title; property int type; property int mode; property var filter; property var directories; signal fileSelected(var selectedFiles); function open() {}',
@@ -50,7 +51,7 @@ def put(name, text, single=False):
     mod[m].append(('singleton ' if single else '') + f'{name} 1.0 {name}.qml')
 for n, b in {'XTs': 'property var color; property var fontWeight; property var fontSize; property var fontSizeValue; property var textAlign', 'XAs': 'property int maxLineCount', 'XIn': 'property var submitKey; signal submitted()', 'SystemXB': 'property string label'}.items(): put(n, b)
 for n, b in T.items(): put(n, b if n[:4] in ('Syst', 'File') else base + '\n' + b)
-for e in 'FontSize FontWeight TextFieldInputMode VisualStyle HorizontalAlignment VerticalAlignment LayoutOrientation SubmitKey TextAlign ScalingMethod ScrollAnimation ScrollRole SystemUiResult FileType FilePickerMode TouchType FocusPolicy FocusAutoShow TitleBarKind SidebarState ChromeVisibility TouchPropagationMode'.split():
+for e in 'DateTimePickerMode FontSize FontWeight TextFieldInputMode VisualStyle HorizontalAlignment VerticalAlignment LayoutOrientation SubmitKey TextAlign ScalingMethod ScrollAnimation ScrollRole SystemUiResult FileType FilePickerMode TouchType FocusPolicy FocusAutoShow TitleBarKind SidebarState ChromeVisibility TouchPropagationMode'.split():
     b = re.search(r'name: "bb::(?:cascades|system|cascades::pickers)::%s"(.*?)\n    }' % e, q, re.S).group(1)
     put(e, 'enum T { ' + ', '.join(sorted(set(re.findall(r'"(\w+)": -?\d+', b)))) + ' }')
 put('Color', 'function create(s, g, b, a) { if (a !== undefined) return "rgba(" + s * 255 + "," + g * 255 + "," + b * 255 + "," + a + ")"; if (!/^#[0-9A-F]{6}$/i.test(s)) throw "color " + s; return s }', True)
@@ -116,10 +117,24 @@ class Donut(QObject):
     @Slot(QObject, int, int, 'QVariantList')
     def paintLines(self, v, w, h, lines):
         assert v is not None and lines and all(len(x) == 7 and x[4].startswith('#') for x in lines); Donut.lines = lines
+class Reminder(QObject):
+    scheduled = Signal(bool); opened = Signal(); calls = []; texts = []; day = -1; accept = True
+    @Slot(bool, int)
+    def schedule(self, on, minutes): self.calls.append([on, minutes]); self.scheduled.emit(self.accept or not on)
+    @Slot(str, str)
+    def setTexts(self, t, b): assert t and b; Reminder.texts = [t, b]
+    @Slot(int)
+    def setDone(self, day): Reminder.day = day
+    @Slot(result=bool)
+    def postNow(self): return self.accept
+    @Slot(bool)
+    def answer(self, ok): Reminder.accept = ok   # what BB10 says
+    @Slot(result='QVariantList')
+    def last(self): return self.calls[-1] + self.texts + [self.day]
 app = QCoreApplication([]); e = QQmlEngine(); e.addImportPath(OUT); st, dn = Storage(), Donut()
 for i in range(10): st.f['sharedkakeibo-nativ-auto-2026-01-%02d.json' % (i + 1)] = 'x'
 st.f['sharedkakeibo-auto-2026-01-01.json'] = 'old app'
-e.rootContext().setContextProperty('storage', st); e.rootContext().setContextProperty('donut', dn); dev = Device(); e.rootContext().setContextProperty('device', dev)
+e.rootContext().setContextProperty('storage', st); e.rootContext().setContextProperty('donut', dn); dev = Device(); rem = Reminder(); e.rootContext().setContextProperty('reminder', rem); e.rootContext().setContextProperty('device', dev)
 c = QQmlComponent(e, QUrl.fromLocalFile(OUT + '/app/main.qml')); r = c.create()
 if not r: print(c.errorString()); sys.exit(1)
 drv = open(HERE + '/drive.js').read() if len(sys.argv) < 3 else open(HERE + '/drive_language.js').read().replace('LANG_TO_TEST', sys.argv[2])

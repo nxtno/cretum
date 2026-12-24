@@ -532,8 +532,6 @@
 "Notiz": "备注",
 "{0} Buchung gehört zu dieser Kategorie. Blende sie stattdessen aus.": "有 {0} 笔记录属于该类别，可以将其隐藏。",
 "{0} Buchungen gehören zu dieser Kategorie. Blende sie stattdessen aus.": "有 {0} 笔记录属于该类别，可以将其隐藏。",
-"Pfeile und Pockets liegen links, nah am linken Daumen.": "箭头和 Pockets 在左侧，靠近左手拇指。",
-"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": "箭头和 Pockets 在右侧，靠近右手拇指。",
 "Nur eine Angabe gilt. Leere das Feld, um eine andere zu wählen.": "只有一项有效。清空该栏即可选择另一项。",
 "Ziel als Betrag": "目标金额",
 "Ziel in Monatsgehältern (Netto)": "目标（按月净工资计）",
@@ -703,5 +701,17 @@
 "War es das wert?": "值得吗?",
 "Ja": "值得",
 "Geht so": "一般",
-"Nein": "不值得"
+"Nein": "不值得",
+"Jeden Sonntag um {0}": "每周日 {0}",
+"Aus": "关闭",
+"Sonntags-Erinnerung": "周日提醒",
+"BB10 hat die Uhrzeit nicht angenommen.": "BB10 未接受该时间。",
+"Zeit für deine Sonntags-Routine": "该做周日例行整理了",
+"Fünf kurze Schritte, dann startest du mit klarem Kopf in die Woche.": "五个小步骤，让你头脑清醒地开始新的一周。",
+"Jeden Sonntag eine Nachricht im Hub": "每周日在 Hub 中收到一条消息",
+"Uhrzeit": "时间",
+"Sie kommt auch, wenn die App geschlossen ist. Ist die Routine schon fertig, bleibt es still.": "应用关闭时也会收到。如果已完成周日例行整理，则不会提醒。",
+"Testnachricht senden": "发送测试消息",
+"Gesendet. Schau in den Hub.": "已发送。请查看 Hub。",
+"Der Hub hat die Nachricht nicht angenommen.": "Hub 未接受该消息。"
 }

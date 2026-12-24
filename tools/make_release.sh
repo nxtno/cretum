@@ -15,6 +15,7 @@ case "$inside" in
     "$version".*) ;;
     *) echo "error: $bar is version '$inside', bar-descriptor.xml says $version" >&2; exit 1 ;;
 esac
+python3 "$root/tools/finish_bar.py" "$bar"   # second program and invoke targets, no harm if they are there
 python3 "$root/tools/make_logic.py"
 if [ -n "$(git -C "$root" status --porcelain)" ]; then
     echo "error: there are changes that are not committed (assets/logic.js may be out of date)" >&2; exit 1

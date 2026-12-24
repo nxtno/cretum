@@ -18,13 +18,13 @@ An Arabic page, mirrored from right to left: [Pockets in Arabic](docs/screenshot
 
 These pictures are previews drawn on a PC from the real pages, with made-up numbers. They are not photos of a phone: fonts and system controls look a little different there, and the action bar at the bottom of some pages is left out.
 
-> **Please note:** version 1.0.1 has not been tested on a phone yet. An early version (about 0.9) ran on a BlackBerry Passport; everything after that was only checked with a simulator on a PC. Reports from real devices are very welcome.
+> **Please note:** version 1.1.0 has not been tested on a phone yet. An early version (about 0.9) ran on a BlackBerry Passport; everything after that was only checked with a simulator on a PC. Reports from real devices are very welcome.
 
 ## What it does
 
 - **Overview:** what you can still spend today, this week and this month, with a traffic light. Pick a past day and the whole page travels back to that evening.
 - **Pockets:** your net income is divided into Pockets such as fixed costs, emergency fund, travel, investing and everyday. The shares always add up to 100 %. You can add your own.
-- **Sunday routine:** about ten minutes a week: check the entries, enter your balance, answer the four Kakeibo questions and say which purchases were worth it.
+- **Sunday routine:** about ten minutes a week: check the entries, enter your balance, answer the four Kakeibo questions and say which purchases were worth it. If you like, a message in the BlackBerry Hub reminds you, at the time you choose.
 - **Joy score:** the year in review shows where your money brought joy and where it did not.
 - **Wish list:** bigger wishes wait a few days as sticky notes. What you decide not to buy fills a bar.
 - **Wealth and goals:** net worth, assets, debts, trips, the emergency fund, and a chart of the way to financial freedom.
@@ -49,7 +49,7 @@ The PIN only keeps curious eyes away. The data and the backups are **not encrypt
 
 On a rooted phone:
 
-1. Download `kakeibo-1.0.1.bar` and compare it with `SHA256SUMS`: `sha256sum -c SHA256SUMS --ignore-missing`
+1. Download `kakeibo-1.1.0.bar` and compare it with `SHA256SUMS`: `sha256sum -c SHA256SUMS --ignore-missing`
 2. Copy it to the phone, into `/accounts/1000/shared/downloads/` (over USB, Wi-Fi sharing or SSH).
 3. Open a root shell on the phone, for example over SSH, and install the file with the install script for unsigned `.bar` files that belongs to your root setup. Such a script is not part of this project.
 
@@ -75,6 +75,7 @@ You need Docker. The image [blackberry10-toolchain](https://github.com/XIAZY/bla
 
 ```sh
 docker run --rm -v "$PWD:/src" ghcr.io/xiazy/blackberry10-toolchain:latest bb10-build /src
+python3 tools/finish_bar.py build/de.kakeibo.nativ.bar   # adds what the old packager leaves out
 ```
 
 The result is `build/de.kakeibo.nativ.bar`, unsigned.
@@ -111,9 +112,11 @@ It has passed when it prints `driver: ('OK', ...)` and `Probleme: []`.
 sh tools/make_release.sh build/de.kakeibo.nativ.bar
 ```
 
-This puts the `.bar`, the source as a zip and `SHA256SUMS` into `release/`.
+This puts the `.bar`, the source as a zip and `SHA256SUMS` into `release/`. `python3 tools/make_pdf.py` makes PDFs of all documents with square pages for the Passport (needs pandoc and Chrome).
 
 ## How it is organised
+
+More about the structure, in German: [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md). The formulas: [docs/FORMELN.md](docs/FORMELN.md).
 
 | Path | What it is |
 |---|---|
@@ -125,11 +128,11 @@ This puts the `.bar`, the source as a zip and `SHA256SUMS` into `release/`.
 | `src/` | C++: files and backups (`storage`), settings of the phone (`device`), rings and line charts (`donut`) |
 | `tools/ui_sim/` | the simulator for the pages |
 | `tools/make_icons.py` | draws the icons (needs `pip install Pillow`) |
-| `bar-descriptor.xml` | name, version, permissions |
+| `bar-descriptor.xml` | name, version, permissions, second program for the Sunday message |
 
 ## Limits and known issues
 
-- 1.0.1 still has to be tested on the device, see above. The release notes have a [checklist](docs/RELEASE_NOTES_1.0.1.md).
+- 1.1.0 still has to be tested on the device, see above. The release notes have a [checklist](docs/RELEASE_NOTES_1.1.0.md).
 - Laid out for the square 1440 x 1440 screen only.
 - **The translations are machine-made** and have not been checked by native speakers. Corrections are very welcome: change the text in `tools/i18n/<language>.json` or open an issue. Whether the phone has fitting letters for Chinese, Thai and Arabic is not confirmed.
 - One currency at a time, no conversion, no connection to a bank.

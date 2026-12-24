@@ -532,8 +532,6 @@
 "Notiz": "Note",
 "{0} Buchung gehört zu dieser Kategorie. Blende sie stattdessen aus.": "{0} entry belongs to this category. Hide it instead.",
 "{0} Buchungen gehören zu dieser Kategorie. Blende sie stattdessen aus.": "{0} entries belong to this category. Hide it instead.",
-"Pfeile und Pockets liegen links, nah am linken Daumen.": "Arrows and pockets are on the left, close to your left thumb.",
-"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": "Arrows and pockets are on the right, close to your right thumb.",
 "Nur eine Angabe gilt. Leere das Feld, um eine andere zu wählen.": "Only one entry counts. Clear the field to choose another.",
 "Ziel als Betrag": "Goal as an amount",
 "Ziel in Monatsgehältern (Netto)": "Goal in monthly net salaries",
@@ -703,5 +701,17 @@
 "War es das wert?": "Was it worth it?",
 "Ja": "Yes",
 "Geht so": "So-so",
-"Nein": "No"
+"Nein": "No",
+"Jeden Sonntag um {0}": "Every Sunday at {0}",
+"Aus": "Off",
+"Sonntags-Erinnerung": "Sunday reminder",
+"BB10 hat die Uhrzeit nicht angenommen.": "BB10 did not accept the time.",
+"Zeit für deine Sonntags-Routine": "Time for your Sunday routine",
+"Fünf kurze Schritte, dann startest du mit klarem Kopf in die Woche.": "Five short steps, then you start the week with a clear head.",
+"Jeden Sonntag eine Nachricht im Hub": "A message in the Hub every Sunday",
+"Uhrzeit": "Time",
+"Sie kommt auch, wenn die App geschlossen ist. Ist die Routine schon fertig, bleibt es still.": "It also arrives when the app is closed. If the routine is already done, it stays quiet.",
+"Testnachricht senden": "Send a test message",
+"Gesendet. Schau in den Hub.": "Sent. Have a look at the Hub.",
+"Der Hub hat die Nachricht nicht angenommen.": "The Hub did not accept the message."
 }

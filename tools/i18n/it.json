@@ -532,8 +532,6 @@
 "Notiz": "Nota",
 "{0} Buchung gehört zu dieser Kategorie. Blende sie stattdessen aus.": "{0} movimento appartiene a questa categoria. Nascondila invece.",
 "{0} Buchungen gehören zu dieser Kategorie. Blende sie stattdessen aus.": "{0} movimenti appartengono a questa categoria. Nascondila invece.",
-"Pfeile und Pockets liegen links, nah am linken Daumen.": "Frecce e pocket a sinistra, vicino al pollice sinistro.",
-"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": "Frecce e pocket a destra, vicino al pollice destro.",
 "Nur eine Angabe gilt. Leere das Feld, um eine andere zu wählen.": "Vale un solo dato. Svuota il campo per sceglierne un altro.",
 "Ziel als Betrag": "Obiettivo come importo",
 "Ziel in Monatsgehältern (Netto)": "Obiettivo in stipendi netti",
@@ -703,5 +701,17 @@
 "War es das wert?": "Ne è valsa la pena?",
 "Ja": "Sì",
 "Geht so": "Così così",
-"Nein": "No"
+"Nein": "No",
+"Jeden Sonntag um {0}": "Ogni domenica alle {0}",
+"Aus": "Disattivato",
+"Sonntags-Erinnerung": "Promemoria della domenica",
+"BB10 hat die Uhrzeit nicht angenommen.": "BB10 non ha accettato l’orario.",
+"Zeit für deine Sonntags-Routine": "È ora della tua routine della domenica",
+"Fünf kurze Schritte, dann startest du mit klarem Kopf in die Woche.": "Cinque brevi passi e inizi la settimana a mente libera.",
+"Jeden Sonntag eine Nachricht im Hub": "Un messaggio nell’Hub ogni domenica",
+"Uhrzeit": "Orario",
+"Sie kommt auch, wenn die App geschlossen ist. Ist die Routine schon fertig, bleibt es still.": "Arriva anche con l’app chiusa. Se la routine è già fatta, resta in silenzio.",
+"Testnachricht senden": "Invia messaggio di prova",
+"Gesendet. Schau in den Hub.": "Inviato. Guarda nell’Hub.",
+"Der Hub hat die Nachricht nicht angenommen.": "L’Hub non ha accettato il messaggio."
 }

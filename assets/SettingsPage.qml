@@ -10,12 +10,15 @@ Page {
     property alias afterIndex: after.selectedIndex
     property alias asleepOn: asleep.checked
     property alias languagePanel: languages
+    property alias remindText: remind.detail
     signal swiped(int step)
     signal menu()
     signal chooseLang(string lang)
     signal chooseDesign(bool dark)
     signal openTour()
     signal openBackup()
+    signal openReminder()
+    property bool refused: false   // BB10 did not take the time of the reminder
     signal choosePin()
     signal removePin()
 
@@ -32,6 +35,12 @@ Page {
         pinButton.text = on ? Logic.text("PIN ändern", device.lang) : Logic.text("PIN festlegen", device.lang);
         pinOff.visible = on;
         showBackup();
+        showReminder();
+    }
+
+    function showReminder() {
+        var on = device.option("remind", 1) == 1;
+        remind.detail = on && refused ? Logic.text("BB10 hat die Uhrzeit nicht angenommen.", device.lang) : Logic.reminderLine(on, device.option("remindAt", 1080));
     }
 
     function showBackup() {
@@ -129,7 +138,7 @@ Page {
                         onClicked: page.removePin()
                     }
                 }
-                SectionTitle { title: Logic.text("Bedienung mit einer Hand", device.lang); topPadding: ui.du(4); leftPadding: ui.du(3); rightPadding: ui.du(3) }
+                SectionTitle { title: Logic.text("Bedienung mit einer Hand", device.lang); topPadding: ui.du(3); leftPadding: ui.du(3); rightPadding: ui.du(3) }
                 SegmentedControl {
                     id: hand
                     horizontalAlignment: HorizontalAlignment.Fill
@@ -141,18 +150,7 @@ Page {
                     Option { text: Logic.text("Linkshänder", device.lang) }
                     Option { text: Logic.text("Rechtshänder", device.lang) }
                 }
-                Container {
-                    horizontalAlignment: HorizontalAlignment.Fill
-                    topMargin: ui.du(2)
-                    leftPadding: ui.du(3)
-                    rightPadding: ui.du(3)
-                    TextLabel {
-                        multiline: true
-                        textStyle.fontSize: FontSize.Medium
-                        text: device.leftHanded ? Logic.text("Pfeile und Pockets liegen links, nah am linken Daumen.", device.lang) : Logic.text("Pfeile und Pockets liegen rechts, nah am rechten Daumen.", device.lang)
-                    }
-                }
-                SectionTitle { title: Logic.text("Design", device.lang); topPadding: ui.du(4); leftPadding: ui.du(3); rightPadding: ui.du(3) }
+                SectionTitle { title: Logic.text("Design", device.lang); topPadding: ui.du(3); leftPadding: ui.du(3); rightPadding: ui.du(3) }
                 SegmentedControl {
                     id: design
                     horizontalAlignment: HorizontalAlignment.Fill
@@ -169,6 +167,13 @@ Page {
                     topMargin: ui.du(1)
                     leftPadding: ui.du(3)
                     rightPadding: ui.du(3)
+                    ValueRow {
+                        id: remind
+                        key: 2
+                        title: Logic.text("Sonntags-Erinnerung", device.lang)
+                        value: device.rtl ? "<" : ">"
+                        onTapped: page.openReminder()
+                    }
                     ValueRow {
                         id: backup
                         key: 1

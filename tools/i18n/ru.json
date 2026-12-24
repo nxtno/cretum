@@ -532,8 +532,6 @@
 "Notiz": "Заметка",
 "{0} Buchung gehört zu dieser Kategorie. Blende sie stattdessen aus.": "{0} запись относится к этой категории. Её можно скрыть.",
 "{0} Buchungen gehören zu dieser Kategorie. Blende sie stattdessen aus.": "{0} записи относятся к этой категории. Её можно скрыть.|{0} записей относятся к этой категории. Её можно скрыть.",
-"Pfeile und Pockets liegen links, nah am linken Daumen.": "Стрелки и Pockets слева, у левого большого пальца.",
-"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": "Стрелки и Pockets справа, у правого большого пальца.",
 "Nur eine Angabe gilt. Leere das Feld, um eine andere zu wählen.": "Действует только одно значение. Очистите поле, чтобы выбрать другое.",
 "Ziel als Betrag": "Цель суммой",
 "Ziel in Monatsgehältern (Netto)": "Цель в чистых зарплатах",
@@ -703,5 +701,17 @@
 "War es das wert?": "Оно того стоило?",
 "Ja": "Да",
 "Geht so": "Так себе",
-"Nein": "Нет"
+"Nein": "Нет",
+"Jeden Sonntag um {0}": "Каждое воскресенье в {0}",
+"Aus": "Выключено",
+"Sonntags-Erinnerung": "Воскресное напоминание",
+"BB10 hat die Uhrzeit nicht angenommen.": "BB10 не принял время.",
+"Zeit für deine Sonntags-Routine": "Пора провести воскресный обзор",
+"Fünf kurze Schritte, dann startest du mit klarem Kopf in die Woche.": "Пять коротких шагов, и ты начнёшь неделю с ясной головой.",
+"Jeden Sonntag eine Nachricht im Hub": "Сообщение в Hub каждое воскресенье",
+"Uhrzeit": "Время",
+"Sie kommt auch, wenn die App geschlossen ist. Ist die Routine schon fertig, bleibt es still.": "Приходит и при закрытом приложении. Если обзор уже сделан, сообщения не будет.",
+"Testnachricht senden": "Отправить тестовое сообщение",
+"Gesendet. Schau in den Hub.": "Отправлено. Загляни в Hub.",
+"Der Hub hat die Nachricht nicht angenommen.": "Hub не принял сообщение."
 }

@@ -1,4 +1,4 @@
-# Kakeibo 1.0.1
+# Kakeibo 1.1.0
 
 An offline household book for BlackBerry 10, after the Japanese Kakeibo method. Native, no account, no tracking, no internet permission. This is the first public release. *Made by nxtno.*
 
@@ -7,6 +7,7 @@ An offline household book for BlackBerry 10, after the Japanese Kakeibo method. 
 - What is free today, this week and this month, and time travel to any past day
 - Pockets that always add up to 100 %, with transfers between them
 - Sunday routine of about ten minutes, with a joy score: was it worth it?
+- A message in the BlackBerry Hub every Sunday, at the time you choose
 - Wish list with sticky notes, subscriptions, goals, wealth and a chart of the way to freedom
 - Automatic backup to the SD card (folder `backup`)
 - Eleven languages, dark design, left-handed layout, PIN
@@ -22,8 +23,8 @@ An offline household book for BlackBerry 10, after the Japanese Kakeibo method. 
 
 **Files**
 
-- `kakeibo-1.0.1.bar`: the app
-- `kakeibo-1.0.1-source.zip`: the source, MIT license
+- `kakeibo-1.1.0.bar`: the app
+- `kakeibo-1.1.0-source.zip`: the source, MIT license
 - `SHA256SUMS`: checksums of both
 
 **Please test on the device**
@@ -35,6 +36,8 @@ An offline household book for BlackBerry 10, after the Japanese Kakeibo method. 
 - [ ] Pull in the date panel from the right edge, choose a past day, go back to today
 - [ ] Move a share from one Pocket to another
 - [ ] Go through the Sunday routine to the end and rate the purchases
+- [ ] Settings, Sunday reminder, "Send a test message": it appears in the Hub, and a tap opens the Sunday page
+- [ ] On Sunday the message arrives at the chosen time, also with the app closed
 - [ ] The automatic backup is in the folder `backup` on the SD card, and without a card in `documents/Kakeibo-Kompass`
 - [ ] Load a backup again
 - [ ] All pages fit without cut texts, in bright and dark design
@@ -46,7 +49,7 @@ Please report what you find together with your phone model and system version. *
 
 ---
 
-# Kakeibo 1.0.1 (Deutsch)
+# Kakeibo 1.1.0 (Deutsch)
 
 Ein Haushaltsbuch für BlackBerry 10 nach der japanischen Kakeibo-Methode, ganz ohne Internet. Nativ, ohne Konto, ohne Tracking, ohne Berechtigung für das Internet. Das ist die erste öffentliche Version. *Made by nxtno.*
 
@@ -55,6 +58,7 @@ Ein Haushaltsbuch für BlackBerry 10 nach der japanischen Kakeibo-Methode, ganz 
 - Was heute, diese Woche und diesen Monat frei ist, dazu eine Zeitreise zu jedem früheren Tag
 - Pockets, die immer 100 % ergeben, mit Umbuchen von einem zum anderen
 - Sonntags-Routine von etwa zehn Minuten mit Freude-Score: War es das wert?
+- Jeden Sonntag eine Nachricht im BlackBerry Hub, zu deiner Uhrzeit
 - Warteliste mit Haftnotizen, Abos, Ziele, Wohlstand und ein Diagramm auf dem Weg zur Freiheit
 - Automatische Sicherung auf die SD-Karte (Ordner `backup`)
 - Elf Sprachen, dunkles Design, Linkshänder-Modus, PIN
@@ -70,8 +74,8 @@ Ein Haushaltsbuch für BlackBerry 10 nach der japanischen Kakeibo-Methode, ganz 
 
 **Dateien**
 
-- `kakeibo-1.0.1.bar`: die App
-- `kakeibo-1.0.1-source.zip`: der Quelltext, MIT-Lizenz
+- `kakeibo-1.1.0.bar`: die App
+- `kakeibo-1.1.0-source.zip`: der Quelltext, MIT-Lizenz
 - `SHA256SUMS`: Prüfsummen von beiden
 
 ## Bitte auf dem Gerät testen
@@ -83,6 +87,8 @@ Ein Haushaltsbuch für BlackBerry 10 nach der japanischen Kakeibo-Methode, ganz 
 - [ ] Datumsleiste vom rechten Rand hereinziehen, einen früheren Tag wählen, zurück zu heute
 - [ ] Einen Anteil von einem Pocket zu einem anderen verschieben
 - [ ] Die Sonntags-Routine bis zum Ende durchgehen und Ausgaben bewerten
+- [ ] Einstellungen, Sonntags-Erinnerung, „Testnachricht senden“: Sie erscheint im Hub, ein Tipp darauf öffnet die Sonntags-Seite
+- [ ] Am Sonntag kommt die Nachricht zur gewählten Uhrzeit, auch bei geschlossener App
 - [ ] Die automatische Sicherung liegt im Ordner `backup` auf der SD-Karte, ohne Karte in `documents/Kakeibo-Kompass`
 - [ ] Eine Sicherung wieder laden
 - [ ] Alle Seiten passen ohne abgeschnittene Texte, hell und dunkel

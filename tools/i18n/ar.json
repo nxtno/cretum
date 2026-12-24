@@ -532,8 +532,6 @@
 "Notiz": "ملاحظة",
 "{0} Buchung gehört zu dieser Kategorie. Blende sie stattdessen aus.": "قيد واحد يتبع هذه الفئة. أخفها بدلًا من ذلك.",
 "{0} Buchungen gehören zu dieser Kategorie. Blende sie stattdessen aus.": "قيدان يتبعان هذه الفئة. أخفها بدلًا من ذلك.|{0} قيود تتبع هذه الفئة. أخفها بدلًا من ذلك.|{0} قيدًا يتبع هذه الفئة. أخفها بدلًا من ذلك.",
-"Pfeile und Pockets liegen links, nah am linken Daumen.": "الأسهم وPockets على اليسار، قرب الإبهام الأيسر.",
-"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": "الأسهم وPockets على اليمين، قرب الإبهام الأيمن.",
 "Nur eine Angabe gilt. Leere das Feld, um eine andere zu wählen.": "تُحتسب قيمة واحدة فقط. أفرغ الحقل لاختيار أخرى.",
 "Ziel als Betrag": "الهدف كمبلغ",
 "Ziel in Monatsgehältern (Netto)": "الهدف بعدد الرواتب الصافية",
@@ -703,5 +701,17 @@
 "War es das wert?": "هل استحق الأمر؟",
 "Ja": "نعم",
 "Geht so": "لا بأس",
-"Nein": "لا"
+"Nein": "لا",
+"Jeden Sonntag um {0}": "كل يوم أحد الساعة {0}",
+"Aus": "متوقف",
+"Sonntags-Erinnerung": "تذكير الأحد",
+"BB10 hat die Uhrzeit nicht angenommen.": "لم يقبل BB10 الوقت.",
+"Zeit für deine Sonntags-Routine": "حان وقت روتين الأحد",
+"Fünf kurze Schritte, dann startest du mit klarem Kopf in die Woche.": "خمس خطوات قصيرة ثم تبدأ الأسبوع بذهن صافٍ.",
+"Jeden Sonntag eine Nachricht im Hub": "رسالة في Hub كل يوم أحد",
+"Uhrzeit": "الوقت",
+"Sie kommt auch, wenn die App geschlossen ist. Ist die Routine schon fertig, bleibt es still.": "تصل أيضًا عندما يكون التطبيق مغلقًا. إذا أُنجز الروتين فلن تصل رسالة.",
+"Testnachricht senden": "إرسال رسالة تجريبية",
+"Gesendet. Schau in den Hub.": "تم الإرسال. انظر في Hub.",
+"Der Hub hat die Nachricht nicht angenommen.": "لم يقبل Hub الرسالة."
 }

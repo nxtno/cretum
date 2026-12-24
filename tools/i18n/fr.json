@@ -532,8 +532,6 @@
 "Notiz": "Note",
 "{0} Buchung gehört zu dieser Kategorie. Blende sie stattdessen aus.": "{0} opération appartient à cette catégorie. Masque-la plutôt.",
 "{0} Buchungen gehören zu dieser Kategorie. Blende sie stattdessen aus.": "{0} opérations appartiennent à cette catégorie. Masque-la plutôt.",
-"Pfeile und Pockets liegen links, nah am linken Daumen.": "Flèches et pockets à gauche, près du pouce gauche.",
-"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": "Flèches et pockets à droite, près du pouce droit.",
 "Nur eine Angabe gilt. Leere das Feld, um eine andere zu wählen.": "Une seule valeur compte. Vide le champ pour en choisir une autre.",
 "Ziel als Betrag": "Objectif en montant",
 "Ziel in Monatsgehältern (Netto)": "Objectif en salaires nets",
@@ -703,5 +701,17 @@
 "War es das wert?": "Ça valait le coup ?",
 "Ja": "Oui",
 "Geht so": "Moyen",
-"Nein": "Non"
+"Nein": "Non",
+"Jeden Sonntag um {0}": "Chaque dimanche à {0}",
+"Aus": "Désactivé",
+"Sonntags-Erinnerung": "Rappel du dimanche",
+"BB10 hat die Uhrzeit nicht angenommen.": "BB10 n’a pas accepté l’heure.",
+"Zeit für deine Sonntags-Routine": "C’est l’heure de ta routine du dimanche",
+"Fünf kurze Schritte, dann startest du mit klarem Kopf in die Woche.": "Cinq petites étapes et tu commences la semaine l’esprit clair.",
+"Jeden Sonntag eine Nachricht im Hub": "Un message dans le Hub chaque dimanche",
+"Uhrzeit": "Heure",
+"Sie kommt auch, wenn die App geschlossen ist. Ist die Routine schon fertig, bleibt es still.": "Il arrive aussi quand l’app est fermée. Si la routine est déjà faite, rien ne s’affiche.",
+"Testnachricht senden": "Envoyer un message test",
+"Gesendet. Schau in den Hub.": "Envoyé. Regarde dans le Hub.",
+"Der Hub hat die Nachricht nicht angenommen.": "Le Hub n’a pas accepté le message."
 }

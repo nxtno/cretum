@@ -31,6 +31,18 @@ TabbedPane {
         refresh();
     }
 
+    // The message in the Hub on Sundays, see src/reminder.h.
+    function remind() {
+        reminder.setTexts(Logic.text("Zeit für deine Sonntags-Routine", device.lang), Logic.text("Fünf kurze Schritte, dann startest du mit klarem Kopf in die Woche.", device.lang));
+        reminder.setDone(Logic.doneSunday());
+        reminder.schedule(device.option("remind", 1) == 1, device.option("remindAt", 1080));
+    }
+
+    function reminded(ok) {
+        settingsPage.refused = !ok;
+        settingsPage.showReminder();
+    }
+
     // Nothing is shown before the PIN is right. What was open stays open below the lock.
     function lock() {
         if (Logic.hasPin()) {
@@ -154,6 +166,12 @@ TabbedPane {
         device.lang = lang;
         Logic.setLang(lang);
         refresh();
+        remind();
+    }
+
+    // from the message in the Hub
+    function openSunday() {
+        activeTab = sundayTab;
     }
 
     function openTour() {
@@ -229,6 +247,7 @@ TabbedPane {
             toast.show();
             return;
         }
+        reminder.setDone(Logic.doneSunday());
         finishing = true;
         backUp();
         routineSheet.close();
@@ -248,6 +267,9 @@ TabbedPane {
 
     onCreationCompleted: {
         start();
+        reminder.scheduled.connect(reminded);
+        reminder.opened.connect(openSunday);
+        remind();
         storage.saved.connect(backedUp);
         Application.setCover(cover);
         Application.awake.connect(wake);
@@ -426,6 +448,10 @@ TabbedPane {
             onSwiped: root.moveTab(step)
             onChooseLang: root.setLanguage(lang)
             onOpenTour: root.openTour()
+            onOpenReminder: {
+                reminderPage.start(device.option("remind", 1) == 1, device.option("remindAt", 1080));
+                reminderSheet.open();
+            }
             onOpenBackup: {
                 backupPage.start();
                 backupSheet.open();
@@ -548,6 +574,22 @@ TabbedPane {
                 onChanged: root.change(depositSheet)
             }
             onOpened: depositPage.focusAmount()
+        },
+        Sheet {
+            id: reminderSheet
+            peekEnabled: false
+            onClosed: root.focusContent()
+            content: ReminderPage {
+                id: reminderPage
+                onCancelled: reminderSheet.close()
+                onChosen: {
+                    device.setOption("remind", on ? 1 : 0);
+                    device.setOption("remindAt", minutes);
+                    root.remind();
+                    settingsPage.showReminder();
+                    reminderSheet.close();
+                }
+            }
         },
         Sheet {
             id: planSheet

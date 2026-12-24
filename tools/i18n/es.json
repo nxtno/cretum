@@ -532,8 +532,6 @@
 "Notiz": "Nota",
 "{0} Buchung gehört zu dieser Kategorie. Blende sie stattdessen aus.": "{0} movimiento pertenece a esta categoría. Mejor ocúltala.",
 "{0} Buchungen gehören zu dieser Kategorie. Blende sie stattdessen aus.": "{0} movimientos pertenecen a esta categoría. Mejor ocúltala.",
-"Pfeile und Pockets liegen links, nah am linken Daumen.": "Flechas y pockets a la izquierda, cerca del pulgar izquierdo.",
-"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": "Flechas y pockets a la derecha, cerca del pulgar derecho.",
 "Nur eine Angabe gilt. Leere das Feld, um eine andere zu wählen.": "Solo vale un dato. Vacía el campo para elegir otro.",
 "Ziel als Betrag": "Meta como importe",
 "Ziel in Monatsgehältern (Netto)": "Meta en sueldos netos",
@@ -703,5 +701,17 @@
 "War es das wert?": "¿Valió la pena?",
 "Ja": "Sí",
 "Geht so": "Regular",
-"Nein": "No"
+"Nein": "No",
+"Jeden Sonntag um {0}": "Cada domingo a las {0}",
+"Aus": "Desactivado",
+"Sonntags-Erinnerung": "Aviso del domingo",
+"BB10 hat die Uhrzeit nicht angenommen.": "BB10 no ha aceptado la hora.",
+"Zeit für deine Sonntags-Routine": "Hora de tu rutina del domingo",
+"Fünf kurze Schritte, dann startest du mit klarem Kopf in die Woche.": "Cinco pasos cortos y empiezas la semana con la mente despejada.",
+"Jeden Sonntag eine Nachricht im Hub": "Un mensaje en el Hub cada domingo",
+"Uhrzeit": "Hora",
+"Sie kommt auch, wenn die App geschlossen ist. Ist die Routine schon fertig, bleibt es still.": "También llega con la app cerrada. Si la rutina ya está hecha, no suena nada.",
+"Testnachricht senden": "Enviar mensaje de prueba",
+"Gesendet. Schau in den Hub.": "Enviado. Mira en el Hub.",
+"Der Hub hat die Nachricht nicht angenommen.": "El Hub no ha aceptado el mensaje."
 }

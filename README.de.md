@@ -6,13 +6,13 @@ Es ist eine echte native App (Cascades, QML und etwas C++), gemacht für den Bla
 
 *Made by nxtno. [English version](README.md), dort sind auch die Bilder.*
 
-> **Bitte beachten:** Version 1.0.1 wurde noch nicht auf einem Gerät getestet. Eine frühe Version (etwa 0.9) lief auf einem BlackBerry Passport, alles danach wurde nur mit einem Simulator am PC geprüft. Rückmeldungen von echten Geräten sind sehr willkommen.
+> **Bitte beachten:** Version 1.1.0 wurde noch nicht auf einem Gerät getestet. Eine frühe Version (etwa 0.9) lief auf einem BlackBerry Passport, alles danach wurde nur mit einem Simulator am PC geprüft. Rückmeldungen von echten Geräten sind sehr willkommen.
 
 ## Was die App kann
 
 - **Übersicht:** was heute, diese Woche und diesen Monat noch frei ist, mit einer Ampel. Wähle einen früheren Tag und die ganze Seite reist zu diesem Abend zurück.
 - **Pockets:** Dein Netto wird auf Pockets verteilt, zum Beispiel Fixkosten, Notgroschen, Reisen, Investieren und Alltag. Die Anteile ergeben immer 100 %. Eigene Pockets sind möglich.
-- **Sonntags-Routine:** etwa zehn Minuten pro Woche: Buchungen prüfen, Kontostand eintragen, die vier Kakeibo-Fragen beantworten und sagen, was sein Geld wert war.
+- **Sonntags-Routine:** etwa zehn Minuten pro Woche: Buchungen prüfen, Kontostand eintragen, die vier Kakeibo-Fragen beantworten und sagen, was sein Geld wert war. Auf Wunsch erinnert dich eine Nachricht im BlackBerry Hub, zu deiner Uhrzeit.
 - **Freude-Score:** Der Jahresrückblick zeigt, wo dein Geld Freude gebracht hat und wo nicht.
 - **Warteliste:** Größere Wünsche warten ein paar Tage als Haftnotizen. Was du doch nicht kaufst, füllt einen Balken.
 - **Wohlstand und Ziele:** Nettovermögen, Anlagen, Schulden, Reisen, der Notgroschen und ein Diagramm auf dem Weg zur finanziellen Freiheit.
@@ -37,7 +37,7 @@ Die PIN schützt nur vor neugierigen Blicken. Daten und Sicherungen sind **nicht
 
 Auf einem gerooteten Gerät:
 
-1. `kakeibo-1.0.1.bar` laden und mit `SHA256SUMS` vergleichen: `sha256sum -c SHA256SUMS --ignore-missing`
+1. `kakeibo-1.1.0.bar` laden und mit `SHA256SUMS` vergleichen: `sha256sum -c SHA256SUMS --ignore-missing`
 2. Auf das Gerät kopieren, nach `/accounts/1000/shared/downloads/` (per USB, WLAN-Freigabe oder SSH).
 3. Eine Root-Shell auf dem Gerät öffnen, zum Beispiel per SSH, und die Datei mit dem Installationsskript für unsignierte `.bar`-Dateien installieren, das zu deinem Root gehört. So ein Skript ist nicht Teil dieses Projekts.
 
@@ -60,15 +60,16 @@ Die Sprache änderst du unter **☰ Einstellungen** mit der Weltkugel unten rech
 
 ## Selbst bauen, testen, mitmachen
 
-Die Befehle und der Aufbau des Projekts stehen in der [englischen Fassung](README.md#build-it-yourself). Kurz: Docker genügt.
+Der Aufbau des Codes steht in [ARCHITEKTUR.md](docs/ARCHITEKTUR.md), die Rechnung in [FORMELN.md](docs/FORMELN.md). Die Befehle stehen in der [englischen Fassung](README.md#build-it-yourself). Kurz: Docker genügt.
 
 ```sh
 docker run --rm -v "$PWD:/src" ghcr.io/xiazy/blackberry10-toolchain:latest bb10-build /src
+python3 tools/finish_bar.py build/de.kakeibo.nativ.bar   # ergänzt, was der alte Packer weglässt
 ```
 
 ## Grenzen
 
-- 1.0.1 muss noch auf dem Gerät getestet werden. Eine [Checkliste](docs/RELEASE_NOTES_1.0.1.md#bitte-auf-dem-gerät-testen) steht in den Release Notes.
+- 1.1.0 muss noch auf dem Gerät getestet werden. Eine [Checkliste](docs/RELEASE_NOTES_1.1.0.md#bitte-auf-dem-gerät-testen) steht in den Release Notes.
 - Gestaltet nur für das quadratische Display mit 1440 x 1440.
 - **Die Übersetzungen sind maschinell erstellt** und nicht von Muttersprachlern geprüft. Korrekturen sind sehr willkommen, am besten in `tools/i18n/<sprache>.json`. Ob das Gerät passende Schriftzeichen für Chinesisch, Thai und Arabisch hat, ist nicht bestätigt.
 - Eine Währung zur selben Zeit, keine Umrechnung, keine Verbindung zu einer Bank.
