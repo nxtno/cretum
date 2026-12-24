@@ -9,12 +9,17 @@ Page {
     property alias dates: stepper
     property int shownRow: -1    // where the last chosen date is in the list
     signal edit(int bookingId)
+    signal hold(int bookingId)
     signal swiped(int step)
     signal menu()
     signal search()
 
     function focusContent() {
-        list.requestFocus();
+        if (rows.size() > 0) {
+            list.requestFocus();
+        } else {
+            area.takeFocus();   // an empty list cannot keep it
+        }
     }
 
     function refresh() {
@@ -72,6 +77,7 @@ Page {
             bottomPadding: ui.du(12)    // height of the bar
             layout: DockLayout {}       // keeps the content as high as the free space
             SwipeArea {
+                id: area
                 verticalAlignment: VerticalAlignment.Fill
                 onSwiped: page.swiped(step)
                 edge: true
@@ -105,7 +111,10 @@ Page {
                         Button {
                             text: Logic.text("Entfernen", device.lang)
                             preferredWidth: ui.du(24)
-                            onClicked: page.setFilter(Logic.makeFilter("", "", 0, page.filter.period, 0))
+                            onClicked: {
+                                page.setFilter(Logic.makeFilter("", "", 0, page.filter.period, 0));
+                                page.focusContent();   // this button is gone now
+                            }
                         }
                     }
                 }
@@ -115,12 +124,21 @@ Page {
                     scrollRole: ScrollRole.Main
                     layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                     dataModel: ArrayDataModel { id: rows }
+
+                    // called by the items, they do not see the page
+                    function held(id) {
+                        area.stop();
+                        page.hold(id);
+                    }
+
                     listItemComponents: [
                         ListItemComponent {
                             StandardListItem {
+                                id: item
                                 title: ListItemData.title
                                 description: ListItemData.day + (ListItemData.detail ? "  " + ListItemData.detail : "")
                                 status: ListItemData.amount
+                                gestureHandlers: LongPressHandler { onLongPressed: item.ListItem.view.held(ListItemData.id) }
                             }
                         }
                     ]

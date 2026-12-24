@@ -42,6 +42,8 @@ Page {
     function focusAmount() {
         if (!bookingId && amountText == "") {
             amount.requestFocus();
+        } else {
+            picker.takeFocus();
         }
     }
 
@@ -144,6 +146,7 @@ Page {
                 rightPadding: ui.du(3)
                 DateStepper {
                     id: stepper
+                    onClosed: picker.takeFocus()
                     onMoved: page.moveDay(step)
                     onPicked: {
                         page.day = day;

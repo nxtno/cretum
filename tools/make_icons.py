@@ -11,7 +11,6 @@ def add(d): d.rectangle((60, 146, 264, 178), fill=W); d.rectangle((146, 60, 178,
 def home(d): d.polygon([(162, 50), (280, 160), (44, 160)], fill=W); d.rectangle((84, 160, 144, 270), fill=W); d.rectangle((180, 160, 240, 270), fill=W); d.rectangle((84, 160, 240, 196), fill=W)
 def lst(d):
     for y in (80, 148, 216): d.rectangle((56, y, 84, y + 28), fill=W); d.rectangle((108, y, 268, y + 28), fill=W)
-def backup(d): d.rectangle((146, 50, 178, 160), fill=W); d.polygon([(100, 140), (224, 140), (162, 210)], fill=W); d.rectangle((60, 232, 264, 262), fill=W)
 def pockets(d): d.ellipse((50, 50, 274, 274), outline=W, width=40); d.rectangle((150, 130, 174, 194), fill=W)
 def sunday(d): d.rectangle((56, 70, 268, 268), outline=W, width=24); d.rectangle((56, 70, 268, 124), fill=W); d.line([(112, 192), (148, 228), (216, 156)], fill=W, width=24)
 def date(d): d.rectangle((56, 70, 268, 268), outline=W, width=20); d.line([(56, 122), (268, 122)], fill=W, width=16); d.rectangle((186, 186, 222, 222), fill=W)
@@ -26,6 +25,9 @@ def wealth(d): d.rectangle((56, 190, 104, 272), fill=W); d.rectangle((138, 130, 
 def goals(d): d.line([(92, 48), (92, 280)], fill=W, width=24); d.polygon([(92, 60), (256, 108), (92, 168)], fill=W)
 def wait(d): d.ellipse((50, 50, 274, 274), outline=W, width=24); d.line([(162, 96), (162, 166), (212, 196)], fill=W, width=22)
 def edit(d): d.polygon([(70, 254), (84, 196), (212, 68), (256, 112), (128, 240)], fill=W)
+def delete(d):   # trash can
+    d.rectangle((126, 44, 198, 62), fill=W); d.rectangle((60, 70, 264, 92), fill=W); d.polygon([(80, 108), (244, 108), (230, 280), (94, 280)], fill=W)
+    for x in (124, 162, 200): d.line((x, 134, x, 254), fill=(255, 255, 255, 0), width=14)
 def dark(name, draw):   # for BottomBar.qml, the system tints only its own icons
     icon(name, draw); p = os.path.join(out, name); a = Image.open(p).getchannel('A')
     im = Image.new('RGBA', a.size, (38, 38, 38, 0)); im.putalpha(a); im.save(p)
@@ -42,6 +44,6 @@ dark('bar_tour.png', tour); icon('bar_tour_dark.png', tour)
 dark('bar_menu.png', menu); dark('bar_date.png', date); dark('bar_search.png', search)
 icon('bar_menu_dark.png', menu); icon('bar_date_dark.png', date); icon('bar_search_dark.png', search)   # for the dark design
 icon('ic_date.png', date); icon('ic_settings.png', settings)
-icon('ic_pockets.png', pockets); icon('ic_sunday.png', sunday); icon('ic_add.png', add); icon('ic_home.png', home); icon('ic_list.png', lst); icon('ic_backup.png', backup)
+icon('ic_pockets.png', pockets); icon('ic_sunday.png', sunday); icon('ic_add.png', add); icon('ic_home.png', home); icon('ic_list.png', lst)
 
-icon('ic_abos.png', abos); icon('ic_edit.png', edit); icon('ic_wait.png', wait); icon('ic_goals.png', goals); icon('ic_wealth.png', wealth); icon('ic_year.png', year)
+icon('ic_abos.png', abos); icon('ic_edit.png', edit); icon('ic_wait.png', wait); icon('ic_goals.png', goals); icon('ic_wealth.png', wealth); icon('ic_year.png', year); icon('ic_delete.png', delete)

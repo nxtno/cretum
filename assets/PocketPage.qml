@@ -6,6 +6,11 @@ Page {
     id: page
     property string pocket
     signal edit(string pocket)
+    signal swiped(int step)
+
+    function focusContent() {
+        area.takeFocus();
+    }
 
     function show(p) {
         pocket = p.name;
@@ -30,8 +35,9 @@ Page {
     ]
 
     ScrollView {
-        Container {
-            horizontalAlignment: HorizontalAlignment.Fill
+        SwipeArea {
+            id: area
+            onSwiped: page.swiped(step)
             topPadding: ui.du(2)
             leftPadding: ui.du(3)
             rightPadding: ui.du(2)

@@ -13,6 +13,8 @@ TabbedPane {
     property bool minimized: false
     property int buying: 0         // wish whose booking is open
     property string savedText      // the state as it was last saved
+    property int backedUpDay: 0    // the automatic backup of this day is done or not needed
+    property bool finishing: false // the routine waits for its backup
     property double leftAt: 0      // when the app was left, 0 = it is in use
 
     // Reads the saved data. A damaged file is kept under another name, never overwritten.
@@ -109,22 +111,36 @@ TabbedPane {
     // Saves the state after every change. If the phone does not accept the file, the change is
     // taken back, so that a second try does not book twice.
     function store() {
-        var text = Logic.stateJson(), ok = storage.save("private", "kakeibo.json", text);
+        var due = backupDue(), text = Logic.stateJson(), ok = storage.save("private", "kakeibo.json", text);
         if (ok) {
             savedText = text;
+            if (due) {
+                backUp();
+            }
         } else if (savedText != "") {
             Logic.loadState(savedText);
+            if (due) {
+                backedUpDay = 0;
+            }
         }
         refresh();
         return ok;
     }
 
-    // Swipe to the page beside the current one, without going around at the ends.
+    // The one way for all swipes: through the segments of a page ("parts"), then to the page beside it,
+    // around without an end. A page opens on its first segment, or backwards on its last one.
     function moveTab(step) {
-        var i = indexOf(activeTab) + step;
-        if (i >= 0 && i < count()) {
-            activeTab = at(i);
+        var parts = activeTab.content.parts, next;
+        if (parts && parts.selectedIndex + step >= 0 && parts.selectedIndex + step < parts.count()) {
+            parts.selectedIndex += step;
+            return;
         }
+        next = at((indexOf(activeTab) + step + count()) % count());
+        parts = next.content.parts;
+        if (parts) {
+            parts.selectedIndex = step > 0 ? 0 : parts.count() - 1;
+        }
+        activeTab = next;
     }
 
     // Keyboard swipes need a focused page. The focus is gone after every sheet.
@@ -159,27 +175,63 @@ TabbedPane {
         bookSheet.open();
     }
 
-    // Backup at the end of the routine: one file per day, the newest 8 stay. The own prefix
-    // keeps the automatic backups of the Android app in the same folder untouched.
+    // The end of a long press can count as a tap as well, then the panel is already there.
+    function editBooking(id) {
+        if (!bookingPanel.showing) {
+            openBooking(id, 0);
+        }
+    }
+
+    // The automatic backup goes to the SD card, without one to the phone. Nothing waits for it.
+    function backUp() {
+        backedUpDay = Logic.todayKey();
+        storage.saveLater("sdcard", Logic.autoName(), savedText);
+    }
+
+    // The newest ones stay in every folder. While booking nobody is told about a problem, only after the routine.
+    function backedUp(area, name, ok) {
+        var old, i;
+        if (!ok && area == "sdcard") {
+            storage.saveLater("shared", name, savedText);
+            return;
+        }
+        if (ok) {
+            old = Logic.oldBackups(storage.list(area, "*.json"));
+            for (i = 0; i < old.length; i++) {
+                storage.remove(area, old[i]);
+            }
+        }
+        settingsPage.showBackup();
+        sundayPage.showBackup();
+        backupPage.refresh();
+        if (finishing) {
+            finishing = false;
+            toast.body = ok ? Logic.text("Routine erledigt und gesichert.", device.lang) : Logic.text("Routine erledigt, aber die Sicherung ging nicht.", device.lang);
+            toast.show();
+        }
+    }
+
+    // The first change of a day, the folders are only looked at once.
+    function backupDue() {
+        if (backedUpDay == Logic.todayKey()) {
+            return false;
+        }
+        backedUpDay = Logic.todayKey();
+        return Logic.backupDue(storage.list("sdcard", "*.json"), storage.list("shared", "*.json"));
+    }
+
     function finishRoutine() {
-        var name = "kakeibo-nativ-auto-" + Logic.fileDate() + ".json", files, i;
-        Logic.finishRoutine(routinePage.goalText, routinePage.vorsatzText, name);
+        backedUpDay = Logic.todayKey();   // one backup is enough
+        Logic.finishRoutine(routinePage.goalText, routinePage.vorsatzText);
         if (!store()) {   // the routine stays open for a second try
+            backedUpDay = 0;
             toast.body = Logic.text("Speichern ging nicht.", device.lang);
             toast.show();
             return;
         }
-        if (!storage.save("shared", name, Logic.stateJson())) {
-            toast.body = Logic.text("Routine erledigt, aber die Sicherung ging nicht.", device.lang);
-        } else {
-            files = storage.list("shared", "kakeibo-nativ-auto-*.json");
-            for (i = 0; i < files.length - 8; i++) {
-                storage.remove("shared", files[i]);
-            }
-            toast.body = Logic.text("Routine erledigt und gesichert.", device.lang);
-        }
+        finishing = true;
+        backUp();
         routineSheet.close();
-        toast.show();
     }
 
     function change(sheet) {
@@ -196,6 +248,7 @@ TabbedPane {
 
     onCreationCompleted: {
         start();
+        storage.saved.connect(backedUp);
         Application.setCover(cover);
         Application.awake.connect(wake);
         Application.fullscreen.connect(comeBack);
@@ -212,6 +265,11 @@ TabbedPane {
         showTab();
     }
     onActivePaneTransitionEnded: focusContent()
+    onSidebarStateChanged: {
+        if (sidebarState == SidebarState.Hidden) {
+            focusContent();   // the menu was closed without another page
+        }
+    }
 
     Tab {
         title: Logic.text("Übersicht", device.lang)
@@ -221,7 +279,8 @@ TabbedPane {
             onSwiped: root.moveTab(step)
             onMenu: root.sidebarState = SidebarState.VisibleFull
             onBook: root.openBooking(0, day)
-            onEdit: root.openBooking(bookingId, 0)
+            onEdit: root.editBooking(bookingId)
+            onHold: bookingPanel.show(bookingId)
             onOpenTask: root.activeTab = key == 2 ? waitTab : sundayTab
         }
     }
@@ -269,7 +328,8 @@ TabbedPane {
             id: bookingsPage
             onSwiped: root.moveTab(step)
             onMenu: root.sidebarState = SidebarState.VisibleFull
-            onEdit: root.openBooking(bookingId, 0)
+            onEdit: root.editBooking(bookingId)
+            onHold: bookingPanel.show(bookingId)
             onSearch: {
                 filterPage.start(filter, month);
                 filterSheet.open();
@@ -358,20 +418,6 @@ TabbedPane {
         }
     }
     Tab {
-        title: Logic.text("Sicherung", device.lang)
-        imageSource: "asset:///images/ic_backup.png"
-        BackupPage {
-            id: backupPage
-            onSwiped: root.moveTab(step)
-            onImported: {
-                if (!root.store()) {
-                    backupPage.message = Logic.text("Speichern ging nicht.", device.lang);
-                }
-            }
-        }
-    }
-
-    Tab {
         title: Logic.text("Einstellungen", device.lang)
         imageSource: "asset:///images/ic_settings.png"
         SettingsPage {
@@ -380,6 +426,10 @@ TabbedPane {
             onSwiped: root.moveTab(step)
             onChooseLang: root.setLanguage(lang)
             onOpenTour: root.openTour()
+            onOpenBackup: {
+                backupPage.start();
+                backupSheet.open();
+            }
             onChooseDesign: {
                 device.dark = dark;
                 Logic.setDark(dark);
@@ -595,6 +645,7 @@ TabbedPane {
         Sheet {
             id: categoriesSheet
             peekEnabled: false
+            onOpened: categoriesPage.focusContent()
             onClosed: root.focusContent()
             content: CategoriesPage {
                 id: categoriesPage
@@ -608,7 +659,10 @@ TabbedPane {
         Sheet {
             id: categorySheet
             peekEnabled: false
-            onClosed: categoriesPage.refresh()
+            onClosed: {
+                categoriesPage.refresh();
+                categoriesPage.focusContent();
+            }
             content: CategoryForm {
                 id: categoryForm
                 onCancelled: categorySheet.close()
@@ -662,6 +716,30 @@ TabbedPane {
                 onChanged: root.change(pinSheet)
             }
             onOpened: pinPage.focusPin()
+        },
+        BookingPanel {
+            id: bookingPanel
+            onRemoved: root.change(null)
+            onClosed: {
+                if (editing) {
+                    root.openBooking(bookingId, 0);
+                } else {
+                    root.focusContent();
+                }
+            }
+        },
+        Sheet {
+            id: backupSheet
+            onClosed: root.focusContent()
+            content: BackupPage {
+                id: backupPage
+                onClosed: backupSheet.close()
+                onImported: {
+                    if (!root.store()) {
+                        backupPage.message = Logic.text("Speichern ging nicht.", device.lang);
+                    }
+                }
+            }
         },
         LockScreen {
             id: lockScreen

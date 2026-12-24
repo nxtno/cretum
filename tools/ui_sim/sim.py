@@ -1,5 +1,5 @@
 """Runs the app's QML with simple stand-ins for the Cascades types: finds runtime errors in functions and signals (no look)."""
-import os, re, shutil, sys, json
+import fnmatch, os, re, shutil, sys, json
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.environ['QT_QPA_PLATFORM'] = 'offscreen'
 APP = os.path.join(HERE, '..', '..', 'assets'); OUT = os.environ.get('KAKEIBO_SIM_OUT', '/tmp/kakeibo-ui-sim') + ''.join('-' + a for a in sys.argv[2:3])   # languages may run at the same time
@@ -15,21 +15,21 @@ base = '''property var ui: ({du: function(x){return x*12}})
  property XTs textStyle: XTs {}
  property XAs autoSize: XAs {}
  property XIn input: XIn {}
- property int asked: 0; function requestFocus() { asked++ }'''
-kids = '''default property list<QtObject> kids; property var arr: []
+ property int asked: 0; function requestFocus() { asked++; Application.focused = this }'''
+kids = '''default property list<QtObject> controls; property var arr: []
  function add(c) { if (!c) throw "null"; arr.push(c) } function removeAll() { arr = [] }
- function count() { return kids.length + arr.length } function at(i) { return i < kids.length ? kids[i] : arr[i - kids.length] }'''
+ function count() { return controls.length + arr.length } function at(i) { return i < controls.length ? controls[i] : arr[i - controls.length] }'''
 T = {
  'Container': kids, 'ScrollView': 'default property var content; property int scrollRole; function scrollToPoint(x,y,a) { if (a===undefined) throw "enum" }',
  'Page': 'default property var content; property var titleBar; property int actionBarVisibility', 'Tab': 'default property var content; property string title; property var imageSource',
- 'NavigationPane': 'default property var content; property var pushed: null; property var top: content; signal popTransitionEnded(var page); function push(p) { if (!p) throw "null"; pushed = p; top = p } function pop() { var p = pushed; pushed = null; top = content; popTransitionEnded(p) }',
- 'TabbedPane': 'default property list<QtObject> tabs; property bool showTabsOnActionBar; property int sidebarState; property var activeTab: tabs[0]; signal activePaneTransitionEnded(var p); function count() { return tabs.length } function at(i) { return tabs[i] } function indexOf(t) { for (var i = 0; i < tabs.length; i++) if (tabs[i] === t) return i; return -1 }',
+ 'NavigationPane': 'default property var content; property var pushed: null; property var top: content; signal popTransitionEnded(var page); signal pushTransitionEnded(var page); function push(p) { if (!p) throw "null"; pushed = p; top = p; pushTransitionEnded(p) } function pop() { var p = pushed; pushed = null; top = content; popTransitionEnded(p) }',
+ 'TabbedPane': 'default property list<QtObject> tabs; property bool showTabsOnActionBar; property int sidebarState; property var activeTab: tabs[0]; signal activePaneTransitionEnded(var p); onActiveTabChanged: activePaneTransitionEnded(activeTab); function count() { return tabs.length } function at(i) { return tabs[i] } function indexOf(t) { for (var i = 0; i < tabs.length; i++) if (tabs[i] === t) return i; return -1 }',
  'FreeFormTitleBarKindProperties': 'default property var content', 'TouchKeyboardHandler': '',
  'TitleBar': 'property int kind; property var kindProperties; property string title; property var dismissAction; property var acceptAction', 'ActionItem': 'property string title; property var imageSource; signal triggered()',
  'Label': 'property string text; property bool multiline', 'Button': 'property string text; property var color; signal clicked()',
  'TextField': 'property string text; property string hintText; property int inputMode; property bool backgroundVisible; property int maximumLength; signal textChanging(string text)', 'Header': 'property string title',
  'Divider': '', 'ProgressIndicator': 'property real fromValue; property real toValue; property real value', 'ImageView': 'property int scalingMethod; property var imageSource',
- 'StackLayout': 'property int orientation', 'StackLayoutProperties': 'property real spaceQuota', 'DockLayout': '', 'TapHandler': 'signal tapped(var event)', 'Shortcut': 'property string key; signal triggered()',
+ 'StackLayout': 'property int orientation', 'StackLayoutProperties': 'property real spaceQuota', 'DockLayout': '', 'TapHandler': 'signal tapped(var event)', 'LongPressHandler': 'signal longPressed(var event)', 'Shortcut': 'property string key; signal triggered()',
  'Dialog': 'default property var content; property bool isOpen: false; signal opened(); signal closed(); function open() { if (!isOpen) { isOpen = true; opened() } } function close() { if (isOpen) { isOpen = false; closed() } }',
  'ImplicitAnimationController': 'property string propertyName', 'TranslateTransition': 'property var target; property real toX; property int duration; signal ended(); function stop() {} function play() { target.translationX = toX; ended() }',
  'FadeTransition': 'property var target; property real toOpacity; property int duration; signal ended(); function stop() {} function play() { target.opacity = toOpacity; ended() }',
@@ -40,7 +40,7 @@ T = {
  'ListItemComponent': 'default property Component content', 'StandardListItem': 'property string title; property string description; property string status',
  'SystemDialog': 'property string title; property string body; property int shown: 0; property SystemXB confirmButton: SystemXB {} property SystemXB cancelButton: SystemXB {} property SystemXB customButton: SystemXB {} signal finished(int value); function show() { shown++ }',
  'SceneCover': 'property var content', 'ToggleButton': 'property bool checked: false',
- 'SegmentedControl': 'default property list<QtObject> options; property int selectedIndex: 0', 'Option': 'property string text', 'SystemToast': 'property string body; function show() { console.log("TOAST " + body) }',
+ 'SegmentedControl': 'default property list<QtObject> options; property int selectedIndex: 0; function count() { return options.length } function at(i) { return options[i] }', 'Option': 'property string text', 'SystemToast': 'property string body; function show() { console.log("TOAST " + body) }',
  'FilePicker': 'property string title; property int type; property int mode; property var filter; property var directories; signal fileSelected(var selectedFiles); function open() {}',
 }
 mod = {'bb/cascades': [], 'bb/system': [], 'bb/cascades/pickers': []}
@@ -54,7 +54,7 @@ for e in 'FontSize FontWeight TextFieldInputMode VisualStyle HorizontalAlignment
     b = re.search(r'name: "bb::(?:cascades|system|cascades::pickers)::%s"(.*?)\n    }' % e, q, re.S).group(1)
     put(e, 'enum T { ' + ', '.join(sorted(set(re.findall(r'"(\w+)": -?\d+', b)))) + ' }')
 put('Color', 'function create(s, g, b, a) { if (a !== undefined) return "rgba(" + s * 255 + "," + g * 255 + "," + b * 255 + "," + a + ")"; if (!/^#[0-9A-F]{6}$/i.test(s)) throw "color " + s; return s }', True)
-put('Application', 'property var cover; function setCover(c) { if (!c) throw "null"; cover = c } signal awake(); property int style: -1; property var themeSupport: ({setVisualStyle: function(s) { if (s === undefined) throw "enum"; style = s }}); property int minimized: 0; function minimize() { minimized++ } signal thumbnail(); signal asleep(); signal fullscreen(); signal sceneChanged(var scene)', True)
+put('Application', 'property var focused; property var cover; function setCover(c) { if (!c) throw "null"; cover = c } signal awake(); property int style: -1; property var themeSupport: ({setVisualStyle: function(s) { if (s === undefined) throw "enum"; style = s }}); property int minimized: 0; function minimize() { minimized++ } signal thumbnail(); signal asleep(); signal fullscreen(); signal sceneChanged(var scene)', True)
 for m, l in mod.items(): open(f'{OUT}/{m}/qmldir', 'w').write('module ' + m.replace('/', '.') + '\n' + '\n'.join(l) + '\n')
 for f in os.listdir(APP):
     if f.endswith(('.qml', '.js')):
@@ -69,19 +69,27 @@ def log(t, c, m):
     if 'Parameter' not in m: print(m)
 qInstallMessageHandler(log)
 class Storage(QObject):
-    f = {}; full = False
+    f = {}; full = False; card = False; cardFull = False; saved = Signal(str, str, bool)
     @Slot(str, str, result=str)
     def load(self, a, n): return self.f.get(a + n, '')
     @Slot(str, result=str)
-    def loadFile(self, p): return self.f.get(p, '')
+    def loadFile(self, p): return self.f.get(p, '') or self.f.get(p.replace('/', '', 1), '')
     @Slot(str, str, str, result=bool)
     def save(self, a, n, t):
-        if self.full: return False
+        if self.full or (a == 'sdcard' and (self.cardFull or not self.card)): return False
         self.f[a + n] = t; return True
+    @Slot(str, str, str)
+    def saveLater(self, a, n, t): self.saved.emit(a, n, self.save(a, n, t))
+    @Slot(str, result=bool)
+    def ready(self, a): return a != 'sdcard' or self.card
+    @Slot(str, result=str)
+    def folder(self, a): return a
+    @Slot(bool, bool)
+    def insertCard(self, on, full): Storage.card = on; Storage.cardFull = full
     @Slot(bool)
     def fill(self, on): Storage.full = on   # the phone has no space left
     @Slot(str, str, result='QVariantList')
-    def list(self, a, p): return sorted(k[len(a):] for k in self.f if k.startswith(a + p.split('*')[0]))
+    def list(self, a, p): return sorted(k[len(a):] for k in self.f if k.startswith(a) and fnmatch.fnmatch(k[len(a):], p)) if self.ready(a) else []
     @Slot(str, str, result=bool)
     def remove(self, a, n): return self.f.pop(a + n, None) is not None
 class Device(QObject):

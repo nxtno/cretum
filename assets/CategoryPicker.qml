@@ -1,8 +1,8 @@
 import bb.cascades 1.3
 import "logic.js" as Logic
 
-// All categories inside BookPage.qml, split over three segments. Swipes change the segment, but only
-// here: on the screen in this area, on the keyboard while no text field is in use.
+// All categories inside BookPage.qml, split over three segments. Swipes go around through the segments, but
+// only here: on the screen in this area, on the keyboard while no text field is in use.
 SwipeArea {
     id: picker
     property string category
@@ -25,8 +25,7 @@ SwipeArea {
     }
 
     function moveGroup(step) {
-        group = Math.max(0, Math.min(Logic.GROUPS.length - 1, group + step));
-        takeFocus();   // the tiles were replaced
+        group = (group + step + Logic.GROUPS.length) % Logic.GROUPS.length;
     }
 
     function fill() {
@@ -40,7 +39,10 @@ SwipeArea {
     SegmentedControl {
         id: segments
         horizontalAlignment: HorizontalAlignment.Fill
-        onSelectedIndexChanged: picker.fill()
+        onSelectedIndexChanged: {
+            picker.fill();
+            picker.takeFocus();   // the tiles were replaced
+        }
         Option { text: Logic.text(Logic.GROUPS[0], device.lang) }
         Option { text: Logic.text(Logic.GROUPS[1], device.lang) }
         Option { text: Logic.text(Logic.GROUPS[2], device.lang) }

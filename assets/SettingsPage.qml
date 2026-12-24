@@ -15,6 +15,7 @@ Page {
     signal chooseLang(string lang)
     signal chooseDesign(bool dark)
     signal openTour()
+    signal openBackup()
     signal choosePin()
     signal removePin()
 
@@ -30,6 +31,11 @@ Page {
         lockOptions.visible = on;
         pinButton.text = on ? Logic.text("PIN ändern", device.lang) : Logic.text("PIN festlegen", device.lang);
         pinOff.visible = on;
+        showBackup();
+    }
+
+    function showBackup() {
+        backup.detail = Logic.lastBackup(storage.list("sdcard", "*.json"), storage.list("shared", "*.json"), true).line;
     }
 
     function focusContent() {
@@ -157,6 +163,19 @@ Page {
                     }
                     Option { text: Logic.text("Hell", device.lang) }
                     Option { text: Logic.text("Dunkel", device.lang) }
+                }
+                Container {
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    topMargin: ui.du(1)
+                    leftPadding: ui.du(3)
+                    rightPadding: ui.du(3)
+                    ValueRow {
+                        id: backup
+                        key: 1
+                        title: Logic.text("Sicherung", device.lang)
+                        value: device.rtl ? "<" : ">"
+                        onTapped: page.openBackup()
+                    }
                 }
             }
         }

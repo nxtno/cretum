@@ -8,6 +8,7 @@ Page {
     property int year: 0
     property int shownYear: 0    // year of the month chosen in the chart
     property alias segment: segments.selectedIndex
+    property alias parts: segments    // see moveTab() in main.qml
     property alias chart: months
     signal swiped(int step)
 
@@ -54,6 +55,7 @@ Page {
         SegmentedControl {
             id: segments
             horizontalAlignment: HorizontalAlignment.Fill
+            onSelectedIndexChanged: page.focusContent()
             Option { text: Logic.text("Monate", device.lang) }
             Option { text: Logic.text("Pockets", device.lang) }
             Option { text: Logic.text("Kategorien", device.lang) }

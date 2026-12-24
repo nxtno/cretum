@@ -60,7 +60,7 @@ assert.strictEqual(L.saveIncome(0, '80', 'Verkauf', '', 20270112), ''); same('in
 var inc = L.state.incomes[2].id; assert.strictEqual(L.saveIncome(inc, '90', 'Bonus', 'x', 20270112), ''); assert.strictEqual(L.findIncome(inc).amt, 90);
 L.deleteIncome(inc); assert.strictEqual(L.state.incomes.length, 2); same('income deleted');
 assert.strictEqual(L.stepWeek().pillars.length, 4); assert.strictEqual(L.stepQuestions().goal, '240');
-L.finishRoutine('250', ' weniger Lieferdienst ', 'x.json');
+L.finishRoutine('250', ' weniger Lieferdienst ');
 assert.deepStrictEqual(JSON.parse(JSON.stringify(L.state.weeks[20270104])), { done: 1, at: 20270113, vorsatz: 'weniger Lieferdienst' });
 assert.strictEqual(L.sunday().done, true); assert.strictEqual(L.state.months[202701].goal, 250); assert.strictEqual(L.serie(), 1);
 assert.strictEqual(L.overview().vorsatz, 'weniger Lieferdienst');
@@ -224,6 +224,17 @@ assert.strictEqual(L.weekStep(0, -1), 20270106); assert.strictEqual(L.weekStep(2
 L.saveBalance('800'); assert.strictEqual(L.balanceOf(20270112).amt, 700); assert.strictEqual(L.balanceOf(20270111), null); assert.strictEqual(L.balanceOf(20270113).amt, 800); assert.ok(L.overviewOf(20270112).hasBalance);
 L.state.incomes = []; L.closeMonth(202612, '100', ''); L.state.income = 5000; assert.strictEqual(L.asOf(20261215, function () { return L.calc().basis; }), 1000); assert.strictEqual(L.calc().basis, 5000); L.loadState('');
 // columns and lines of the other pages
+assert.ok(L.abos().lines.length === 0); assert.strictEqual(L.sunday().weeks.length, 8);
+// backups: only the exact automatic names count and are removed, newest first, never without data
+(function () {
+  var names = ['kakeibo-nativ-2026-01-01.json', 'kakeibo-auto-2026-01-01.json', 'kakeibo-nativ-auto-2026-01-01.json.tmp', 'x-kakeibo-nativ-auto-2026-01-01.json'], i, f;
+  for (i = 10; i > 0; i--) { names.push('kakeibo-nativ-auto-2026-02-' + (i < 10 ? '0' : '') + i + '.json'); }
+  assert.strictEqual(L.oldBackups(names).join(), 'kakeibo-nativ-auto-2026-02-01.json,kakeibo-nativ-auto-2026-02-02.json'); assert.strictEqual(L.oldBackups(names.slice(0, 9)).length + L.oldBackups([]).length, 0);
+  L.loadState(''); assert.ok(!L.backupDue([], [])); L.state.income = 100; assert.ok(L.backupDue(names, [])); assert.ok(!L.backupDue([], [L.autoName()]) && !L.backupDue([L.autoName()], []));
+  f = L.backupFiles(['kakeibo-nativ-auto-2026-02-03.json', 'alt.json'], ['kakeibo-nativ-auto-2026-02-04.json', 'kakeibo-nativ-2026-02-03.json']);
+  assert.strictEqual(f.map(function (x) { return x.area + x.day; }).join(), 'shared20260204,sdcard20260203,shared20260203,sdcard0'); assert.strictEqual(L.backupRows(f)[3].title, 'alt.json');
+  assert.ok(/noch keine/.test(L.lastBackup([], names.slice(0, 2), true).value)); assert.ok(/Keine SD-Karte/.test(L.lastBackup([], names, false).detail)); assert.ok(/10\.02\.2026, Gerät/.test(L.lastBackup([], names, true).line), L.lastBackup([], names, true).line);
+}());
 assert.ok(L.abos().lines.length === 0);
 // debits of the month: full dots until today, rings (a dot in the colour of the page on top) after it, away from the edges
 L.loadState(JSON.stringify(S)); L.state.abos = []; [[20270101, 0], [20270101, 0], [20270113, 0], [20261231, 0], [20260114, 3], [20261214, 1], [20270201, 0]].forEach(function (x) { L.saveAbo(0, 'Test', '5', x[1], x[0], 0); });

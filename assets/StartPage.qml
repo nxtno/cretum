@@ -7,6 +7,7 @@ Page {
     property int chosenDay: 0    // a past day, 0 = today; see asOf() in logic.js
     signal book(int day)
     signal edit(int bookingId)
+    signal hold(int bookingId)
     signal openTask(int key)     // see hint() in logic.js
     signal swiped(int step)
     signal menu()
@@ -120,7 +121,7 @@ Page {
                             textStyle.fontSize: FontSize.Medium
                             visible: false
                             multiline: true
-                            text: Logic.text("Noch kein Plan: Lade deine Sicherung unter ☰ Sicherung oder trage unter ☰ Pockets dein Netto ein.", device.lang)
+                            text: Logic.text("Noch kein Plan: Lade deine Sicherung unter ☰ Einstellungen oder trage unter ☰ Pockets dein Netto ein.", device.lang)
                             textStyle.color: Color.create(Logic.color("warn", device.dark))
                         }
                         RowList {
@@ -207,6 +208,10 @@ Page {
                         RowList {
                             id: dayList
                             onTapped: page.edit(key)
+                            onHeld: {
+                                area.stop();
+                                page.hold(key);
+                            }
                         }
                     }
                 }

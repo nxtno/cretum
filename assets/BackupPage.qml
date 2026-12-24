@@ -3,21 +3,37 @@ import bb.cascades.pickers 1.0
 import bb.system 1.2
 import "logic.js" as Logic
 
+// Opened from the settings: the automatic backup, the newest backups of both places to load, and saving by hand.
 Page {
     id: page
-    property bool stale: true   // see refresh() in main.qml
     property string pending
+    property variant files: []      // the rows of the list
     property alias message: result.text
     signal imported()
+    signal closed()
 
-    signal swiped(int step)
-
-    function focusContent() {
-        area.takeFocus();
+    function start() {
+        message = "";
+        refresh();
     }
 
     function refresh() {
-        saveButton.enabled = Logic.state != null;
+        var card = storage.list("sdcard", "*.json"), phone = storage.list("shared", "*.json"), b = Logic.lastBackup(card, phone, storage.ready("sdcard"));
+        files = Logic.backupFiles(card, phone).slice(0, 4);
+        list.fill(Logic.backupRows(files));
+        none.visible = files.length == 0;
+        last.value = b.value;
+        last.detail = b.detail;
+    }
+
+    function load(index) {
+        ask(storage.folder(files[index].area) + "/" + files[index].name);
+    }
+
+    function saveByHand() {
+        var name = "kakeibo-nativ-" + Logic.fileDate() + ".json", ok = storage.save("shared", name, Logic.stateJson());
+        refresh();
+        message = ok ? Logic.T("Gespeichert: {0}", "documents/Kakeibo-Kompass/" + name) : Logic.text("Speichern ging nicht.", device.lang);
     }
 
     function exportCsv() {
@@ -48,43 +64,62 @@ Page {
         imported();
     }
 
-    titleBar: TitleBar { title: Logic.text("Sicherung", device.lang) }
+    titleBar: TitleBar {
+        title: Logic.text("Sicherung", device.lang)
+        dismissAction: ActionItem {
+            title: Logic.text("Schließen", device.lang)
+            onTriggered: page.closed()
+        }
+    }
 
     ScrollView {
-        SwipeArea {
-            id: area
-            onSwiped: page.swiped(step)
+        Container {
+            horizontalAlignment: HorizontalAlignment.Fill
             leftPadding: ui.du(3)
             rightPadding: ui.du(3)
-            topPadding: ui.du(3)
+            topPadding: ui.du(1)
+            bottomPadding: ui.du(3)
 
+            ValueRow { id: last; title: Logic.text("Letzte automatische Sicherung", device.lang) }
+            SectionTitle { title: Logic.text("Sicherung laden", device.lang) }
             TextLabel {
-                textStyle.fontSize: FontSize.Medium
+                id: none
                 multiline: true
+                textStyle.fontSize: FontSize.Medium
+                textStyle.color: Color.create(Logic.color("muted", device.dark))
                 text: Logic.text("Öffne die bisherige Kakeibo-App, speichere dort eine Sicherung und lade sie hier.", device.lang)
             }
+            RowList {
+                id: list
+                onTapped: page.load(key - 1)
+            }
             FlatButton {
-                text: Logic.text("Sicherung laden", device.lang)
-                topMargin: ui.du(3)
+                text: Logic.text("Andere Datei wählen", device.lang)
+                topMargin: ui.du(2)
                 onClicked: picker.open()
             }
-            FlatButton {
-                id: saveButton
-                topMargin: ui.du(2)
-                text: Logic.text("Jetzt sichern", device.lang)
-                onClicked: {
-                    var name = "kakeibo-nativ-" + Logic.fileDate() + ".json";
-                    var ok = storage.save("shared", name, Logic.stateJson());
-                    page.message = ok ? Logic.T("Gespeichert: {0}", "documents/Kakeibo-Kompass/" + name) : Logic.text("Speichern ging nicht.", device.lang);
+            SectionTitle { title: Logic.text("Selbst sichern", device.lang) }
+            Container {
+                horizontalAlignment: HorizontalAlignment.Fill
+                topMargin: ui.du(1)
+                layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
+                FlatButton {
+                    rightMargin: device.rtl ? 0 : ui.du(1.5)
+                    leftMargin: device.rtl ? ui.du(1.5) : 0
+                    layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                    text: Logic.text("Jetzt sichern", device.lang)
+                    onClicked: page.saveByHand()
                 }
-            }
-            FlatButton {
-                topMargin: ui.du(2)
-                text: Logic.text("Als CSV für Excel speichern", device.lang)
-                onClicked: page.exportCsv()
+                FlatButton {
+                    layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                    text: Logic.text("CSV für Excel", device.lang)
+                    onClicked: page.exportCsv()
+                }
             }
             TextLabel {
                 id: result
+                visible: text != ""
+                topMargin: ui.du(2)
                 textStyle.fontSize: FontSize.Medium
                 multiline: true
                 textStyle.fontWeight: FontWeight.W500
@@ -99,7 +134,7 @@ Page {
             type: FileType.Other
             mode: FilePickerMode.Picker
             filter: ["*.json"]
-            directories: ["/accounts/1000/shared/documents/Kakeibo-Kompass", "/accounts/1000/shared/documents", "/accounts/1000/shared/downloads"]
+            directories: ["/accounts/1000/shared/documents/Kakeibo-Kompass", "/accounts/1000/shared/documents", "/accounts/1000/shared/downloads", "/accounts/1000/removable/sdcard/backup"]
             onFileSelected: page.ask(selectedFiles[0])
         },
         SystemDialog {
