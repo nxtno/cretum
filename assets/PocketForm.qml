@@ -123,7 +123,8 @@ Page {
                 layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
                 Container {
                     layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                    rightMargin: ui.du(1.5)
+                    rightMargin: device.rtl ? 0 : ui.du(3)
+                    leftMargin: device.rtl ? ui.du(3) : 0
                     SectionTitle { title: Logic.text("Prozent vom Netto", device.lang); topPadding: ui.du(2) }
                     TextField {
                         textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
@@ -143,7 +144,8 @@ Page {
                 }
                 Container {
                     layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                    leftMargin: ui.du(1.5)
+                    leftMargin: 0
+                    rightMargin: 0
                     SectionTitle { title: Logic.text("Prozent der Extras (Bonus, Verkauf)", device.lang); topPadding: ui.du(2) }
                     TextField {
                         textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left

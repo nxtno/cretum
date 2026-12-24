@@ -1342,11 +1342,11 @@ function sunday() {
     months[i] = item(ymName(months[i]), sn.ok ? 'OK' : '–', sn.ok ? 'ok' : 'warn', { key: months[i], detail: T('gespart') + ' ' + eur(sn.gespart || 0, 0) + ' / ' + eur(state.months[months[i]].goal || 0, 0) });
   }
   return { week: T('Woche {0}', weekLabel(w)), done: done, status: done ? T('Erledigt') : T('Offen'), color: COLORS[done ? 'ok' : 'warn'],
-    detail: done ? T('am {0}', dfull(wk.at)) : T('5 Schritte, etwa 10 Minuten'), serie: N(n, '{0} Woche in Folge', '{0} Wochen in Folge'),
+    detail: done ? T('am {0}', dfull(wk.at)) : (ratings().length ? T('6 Schritte, etwa 10 Minuten') : T('5 Schritte, etwa 10 Minuten')), serie: N(n, '{0} Woche in Folge', '{0} Wochen in Folge'),
     vorsatz: v ? T('Vorsatz: {0}', v) : '', weeks: strip, backup: b ? T('Letzte Sicherung: {0}', dfull(b.d)) : T('Bei „Fertig“ wird automatisch gesichert.'),
     toClose: mc, toCloseText: mc ? T('{0} abschließen', ymName(mc)) : '', months: months };
 }
-var STEPS = ['Belege der Woche', 'Einnahmen', 'Kontostand', 'Woche im Blick', 'Die 4 Kakeibo-Fragen'];
+var STEPS = ['Belege der Woche', 'Einnahmen', 'Kontostand', 'Woche im Blick', 'War es das wert?', 'Die 4 Kakeibo-Fragen'];   // the fifth only with something to rate
 function stepReceipts() {
   var w = routineWeek(), ws = weekStats(w), rows = [], empty = 0, i, d, k;
   for (i = 0; i < 7; i++) {
@@ -2090,7 +2090,7 @@ function wayStep() {
 }
 // the plan for one step, with numbers from the own data
 function way(step) {
-  var s = waySteps(), open = wayStep(), w = wealth(), c = calc(), extra = c.basis * 0.05, done = 0, r = { why: '', plan: [], gain: '' }, i, d, v, n, list;
+  var s = waySteps(), open = wayStep(), w = wealth(), c = calc(), extra = c.basis * 0.05, done = 0, r = { why: '', plan: [], gain: '' }, joyless = joyStats(moveDay(todayKey(), -89), todayKey()).joyless, i, d, v, n, list;
   function reserve(goal) {   // steps 1 and 3
     var missing = Math.max(0, goal - w.ngStand), rate = c.soll.Notgroschen || 0;
     if (!(goal > 0)) { r.plan.push(state.income > 0 ? T('Setze dein Ziel unter ☰ Ziele, Notgroschen.') : T('Trage zuerst dein Netto ein: ☰ Pockets, „Netto und Plan“.')); return; }
@@ -2118,11 +2118,12 @@ function way(step) {
       r.why = T('{0} liegt diesen Monat {1} über dem Plan.', T(n), eur(list[0][1], 0));
       if (v !== null) { r.plan.push(T('Am meisten ging an {0}: {1}. Setze dort zuerst an.', T(v), eur(d[v], 0))); }
       r.plan.push(n === 'Fixkosten' && c.abosMonth > 0 ? T('Prüfe deine Abos, sie kosten {0} im Monat.', eur(c.abosMonth, 0)) : T('Setze Wünsche ab {0} erst auf die Warteliste.', eur(state.cfg.waitLimit, 0)));
+      if (n === 'Alltag' && joyless) { r.plan[1] = joyText(joyless); }
       v = 0; for (i = 0; i < list.length; i++) { v += list[i][1]; }
       r.gain = T('Zurück im Plan bleiben dir im Monat {0} mehr für dein Ziel.', eur(v, 0));
     } else {
       r.why = T('Kein Pocket ist überzogen. Das ist die Grundlage für alles Weitere.');
-      r.plan = [T('Heute sind noch {0} frei.', eur(Math.max(0, c.dayFree))), T('Bleib bei der Sonntags-Routine, so merkst du Abweichungen früh.')];
+      r.plan = [T('Heute sind noch {0} frei.', eur(Math.max(0, c.dayFree))), joyless ? joyText(joyless) : T('Bleib bei der Sonntags-Routine, so merkst du Abweichungen früh.')];
     }
   } else if (step === 1) {
     r.why = T('Eine Monatsausgabe als Reserve schützt dich vor neuen Schulden.');
@@ -2203,6 +2204,83 @@ function savePlan(profitText, payoutText, yearText) {
   if (y < 0) { return T('Die Jahresausgaben sind keine Zahl.'); }
   state.cfg.rendite = r; state.cfg.entnahme = e; state.cfg.jahresManual = y;
   return '';
+}
+
+// ---- was it worth it? ----
+// joy = 100, 50 or 0, an optional field of a booking. Only everyday spending is rated: rent, subscriptions and
+// savings are decided elsewhere.
+var ANSWERS = ['Ja', 'Geht so', 'Nein'], JOY = [100, 50, 0], MOST_RATED = 5;
+function isRated(b) { return JOY.indexOf(b.joy) >= 0 && b.amt > 0 && groupOf(b.cat) === 0; }
+// the largest everyday spendings of the routine week for JoyRow.qml
+function ratings() {
+  var w = routineWeek(), list = state.bookings.filter(function (b) { return b.d >= w.from && b.d <= w.to && b.amt > 0 && groupOf(b.cat) === 0; });
+  list.sort(function (a, b) { return b.amt - a.amt || a.id - b.id; });
+  return list.slice(0, MOST_RATED).map(function (b) { return { key: b.id, title: T(b.cat), detail: dshort(b.d) + (b.note ? ' · ' + b.note : ''), value: eur(b.amt), answer: isRated(b) ? ANSWERS[JOY.indexOf(b.joy)] : '' }; });
+}
+// the same answer again takes it back
+function rate(id, answer) {
+  var b = findBooking(id), joy = JOY[ANSWERS.indexOf(answer)];
+  if (b && b.joy === joy) { delete b.joy; } else if (b) { b.joy = joy; }
+}
+// Score from 0 to 100, every rating weighs as much as its money; -1 = nothing rated. cats: the most money first.
+// joyless = the category where the most money brought little joy, null if there is none.
+function joyStats(from, to) {
+  var per = {}, r = { score: -1, sum: 0, count: 0, cats: [], joyless: null }, points = 0, i, b, k, x;
+  for (i = 0; i < state.bookings.length; i++) {
+    b = state.bookings[i];
+    if (b.d < from || b.d > to || !isRated(b)) { continue; }
+    x = per[b.cat] = per[b.cat] || { cat: b.cat, sum: 0, points: 0 };
+    x.sum += b.amt; x.points += b.amt * b.joy; r.sum += b.amt; points += b.amt * b.joy; r.count++;
+  }
+  for (k in per) { if (per.hasOwnProperty(k)) { per[k].score = Math.round(per[k].points / per[k].sum); r.cats.push(per[k]); } }
+  r.cats.sort(function (a, c) { return c.sum - a.sum; });
+  function lost(c) { return c.sum * 100 - c.points; }
+  r.cats.forEach(function (c) { if (c.score < 50 && (!r.joyless || lost(c) > lost(r.joyless))) { r.joyless = c; } });
+  if (r.count) { r.score = Math.round(points / r.sum); }
+  return r;
+}
+function joyText(c) { return T('{0} hat {1} gekostet und wenig Freude gebracht. Dort tut Sparen am wenigsten weh.', T(c.cat), eur(c.sum, 0)); }
+function yearJoy(y) {   // fourth segment of the year
+  var s = joyStats(y * 10000 + 101, y * 10000 + 1231), ym = thisMonth(), last = addMonths(ym, -1), now, old, facts = [], d;
+  if (!s.count) { return { facts: [], rows: [], tip: '' }; }
+  now = joyStats(ym * 100 + 1, ym * 100 + 31).score; old = joyStats(last * 100 + 1, last * 100 + 31).score; d = now - old;
+  facts.push(item(T('Dein Score'), T('{0} von 100', s.score), s.score >= 50 ? 'ok' : 'warn', { detail: N(s.count, '{0} bewertete Ausgabe', '{0} bewertete Ausgaben') + ', ' + eur(s.sum, 0) }));
+  if (y === thisYear() && now >= 0 && old >= 0) { facts.push(item(T('Diesen Monat'), T('{0} von 100', now), '', { detail: d === 0 ? T('wie letzten Monat') : T('{0} gegenüber letztem Monat', (d > 0 ? '+' : '−') + Math.abs(d)) })); }
+  return { facts: facts, rows: s.cats.slice(0, 7).map(function (c) { return item(T(c.cat), String(c.score), c === s.joyless ? 'bad' : '', { ratio: c.score / 100, detail: eur(c.sum, 0) }); }),
+    tip: s.joyless ? joyText(s.joyless) : T('Dein Geld geht dorthin, wo es dir Freude macht. Weiter so!') };
+}
+
+// ---- second overview: how many days the emergency fund lasts ----
+// value of the emergency fund at the end of a month; null = not known, a value was typed later
+function fundAt(ym) {
+  var a = state.assets[0], best = 0, k;
+  if (!a) { return null; }
+  if (!hasStand(a)) { return moved(a.name, function (b) { return ymOf(b.d) <= ym; }); }
+  for (k in a.hist || {}) { if (a.hist.hasOwnProperty(k) && +k <= ym) { best = Math.max(best, +k); } }
+  return best ? a.hist[best] : null;
+}
+function daysOf(money, monthly) { return monthly > 0 ? Math.floor(Math.max(0, money) / monthly * 30 + 1e-6) : 0; }
+// the next step to more days
+function moreDays(w, c) {
+  var rate = c.soll.Notgroschen || 0, open = rate - (c.put || c.ist).Notgroschen, n;
+  if (w.ngZiel > 0 && w.ngStand >= w.ngZiel) { return item(T('Dein Notgroschen ist voll'), '✓', 'ok', { key: 1, detail: T('Ab jetzt kann dein Geld für dich arbeiten: ☰ Wohlstand.') }); }
+  if (!rate) { return item(T('Nächster Schritt'), T('>'), 'warn', { key: 1, detail: T('Gib dem Notgroschen einen Anteil: ☰ Pockets, Notgroschen.') }); }
+  if (open > 0) {
+    n = daysOf(w.ngStand + open, w.ngMonthly) - daysOf(w.ngStand, w.ngMonthly);
+    return item(T('Nächster Schritt'), n ? '+' + daysText(n) : T('>'), 'ok', { key: 1, detail: T('Lege diesen Monat noch {0} zurück.', eur(open, 0)) });
+  }
+  return item(T('Für diesen Monat geschafft'), '✓', 'ok', { key: 1, detail: T('Jede {0} mehr schenken dir einen weiteren Tag.', eur(Math.ceil(w.ngMonthly / 30), 0)) });
+}
+function daysPage() {
+  var c = calc(), w = wealth(), o = overview(), days = daysOf(w.ngStand, w.ngMonthly), before = fundAt(addMonths(thisMonth(), -1)), d = before === null ? 0 : days - daysOf(before, w.ngMonthly);
+  var has = w.ngMonthly > 0 ? w.ngStand / w.ngMonthly : 0, goal = w.ngMonthly > 0 ? w.ngZiel / w.ngMonthly : 0, all = Math.max(3, Math.ceil(Math.max(has, goal) - 0.02)), step = Math.ceil(all / 12), cells = [], scale = [], i;
+  var joy = joyStats(moveDay(todayKey(), -89), todayKey());
+  for (i = 1; i * step < all + step; i++) { cells.push({ ratio: 1, color: COLORS.green, full: part((has - (i - 1) * step) / step) }); scale.push(all > 6 ? String(i * step) : months(i)); }
+  return { hasPlan: w.ngMonthly > 0, days: daysText(days), cells: cells, scale: scale, next: [moreDays(w, c)], basis: T('Nur der Notgroschen zählt. Ein Monat kostet {0}.', eur(w.ngMonthly, 0)),
+    change: before === null ? T('Den Vergleich siehst du ab nächstem Monat.') : (d > 0 ? T('+{0} seit letztem Monat. Weiter so!', daysText(d)) : (d < 0 ? T('{0} weniger als letzten Monat. Dafür ist er da, jetzt wächst er wieder.', daysText(-d)) : T('So viel wie letzten Monat. Jeder kleine Betrag bringt dich weiter.'))),
+    changeColor: COLORS[d > 0 ? 'ok' : 'muted'], joy: joy.count ? String(joy.score) : '–', joyColor: COLORS[!joy.count ? 'muted' : (joy.score >= 50 ? 'ok' : 'warn')],
+    joyText: joy.count ? T('100 heißt: Alles war sein Geld wert.') + ' ' + N(joy.count, '{0} bewertete Ausgabe in 90 Tagen.', '{0} bewertete Ausgaben in 90 Tagen.') : T('Am Sonntag fragt dich die Routine: War es das wert? Daraus wird dein Score von 0 bis 100.'),
+    dayFree: o.dayFree, dayBad: o.dayBad, today: [item(T('Diese Woche noch'), o.weekFree), item(T('Status'), T(o.ampel), ampelClass(o.ampel))] };
 }
 
 // ---- year ----
