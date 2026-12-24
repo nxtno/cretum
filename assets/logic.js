@@ -1208,7 +1208,7 @@ function saveBooking(id, amtText, cat, note, k) {
   var amt = amountOf(amtText), ci = catInfo(cat);
   if (!amt) { return T('Betrag fehlt, z. B. 12,50.'); }
   if (!ci) { return T('Tippe eine Kategorie an.'); }
-  if (amt < 0 && groupOf(cat) !== 2) { return T('Ein Minus geht nur beim Sparen, dort heißt es: Geld herausnehmen.'); }
+  if (amt < 0 && groupOf(cat) !== 2) { return T('Ein Minus geht nur bei Spar-Kategorien, damit nimmst du Geld heraus.'); }
   return putBooking(id, amt, cat, note, k);
 }
 // Every booking is written here, no matter on which page it was made.
@@ -2269,7 +2269,7 @@ function moreDays(w, c) {
     n = daysOf(w.ngStand + open, w.ngMonthly) - daysOf(w.ngStand, w.ngMonthly);
     return item(T('Nächster Schritt'), n ? '+' + daysText(n) : T('>'), 'ok', { key: 1, detail: T('Lege diesen Monat noch {0} zurück.', eur(open, 0)) });
   }
-  return item(T('Für diesen Monat geschafft'), '✓', 'ok', { key: 1, detail: T('Jede {0} mehr schenken dir einen weiteren Tag.', eur(Math.ceil(w.ngMonthly / 30), 0)) });
+  return item(T('Für diesen Monat geschafft'), '✓', 'ok', { key: 1, detail: T('Je {0} mehr sind ein weiterer Tag.', eur(Math.ceil(w.ngMonthly / 30), 0)) });
 }
 function daysPage() {
   var c = calc(), w = wealth(), o = overview(), days = daysOf(w.ngStand, w.ngMonthly), before = fundAt(addMonths(thisMonth(), -1)), d = before === null ? 0 : days - daysOf(before, w.ngMonthly);
@@ -2277,7 +2277,7 @@ function daysPage() {
   var joy = joyStats(moveDay(todayKey(), -89), todayKey());
   for (i = 1; i * step < all + step; i++) { cells.push({ ratio: 1, color: COLORS.green, full: part((has - (i - 1) * step) / step) }); scale.push(all > 6 ? String(i * step) : months(i)); }
   return { hasPlan: w.ngMonthly > 0, days: daysText(days), cells: cells, scale: scale, next: [moreDays(w, c)], basis: T('Nur der Notgroschen zählt. Ein Monat kostet {0}.', eur(w.ngMonthly, 0)),
-    change: before === null ? T('Den Vergleich siehst du ab nächstem Monat.') : (d > 0 ? T('+{0} seit letztem Monat. Weiter so!', daysText(d)) : (d < 0 ? T('{0} weniger als letzten Monat. Dafür ist er da, jetzt wächst er wieder.', daysText(-d)) : T('So viel wie letzten Monat. Jeder kleine Betrag bringt dich weiter.'))),
+    change: before === null ? T('Den Vergleich siehst du ab nächstem Monat.') : (d > 0 ? T('+{0} seit letztem Monat. Weiter so!', daysText(d)) : (d < 0 ? T('{0} weniger als letzten Monat. Dafür ist der Notgroschen da, jetzt wächst er wieder.', daysText(-d)) : T('So viel wie letzten Monat. Jeder kleine Betrag bringt dich weiter.'))),
     changeColor: COLORS[d > 0 ? 'ok' : 'muted'], joy: joy.count ? String(joy.score) : '–', joyColor: COLORS[!joy.count ? 'muted' : (joy.score >= 50 ? 'ok' : 'warn')],
     joyText: joy.count ? T('100 heißt: Alles war sein Geld wert.') + ' ' + N(joy.count, '{0} bewertete Ausgabe in 90 Tagen.', '{0} bewertete Ausgaben in 90 Tagen.') : T('Am Sonntag fragt dich die Routine: War es das wert? Daraus wird dein Score von 0 bis 100.'),
     dayFree: o.dayFree, dayBad: o.dayBad, today: [item(T('Diese Woche noch'), o.weekFree), item(T('Status'), T(o.ampel), ampelClass(o.ampel))] };
