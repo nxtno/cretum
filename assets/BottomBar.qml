@@ -10,8 +10,9 @@ Container {
     signal book()
     property string corner: "date"    // name of the image: date or language
     signal cornerTapped()
-    property bool canSearch: false
-    signal search()
+    property string middle            // name of the image in the middle: search or tour, "" = none
+    property string middleText
+    signal middleTapped()
 
     horizontalAlignment: HorizontalAlignment.Fill
     verticalAlignment: VerticalAlignment.Bottom
@@ -36,7 +37,7 @@ Container {
         onTapped: bar.cornerTapped()
     }
     Container {
-        visible: bar.canSearch
+        visible: bar.middle != ""
         horizontalAlignment: HorizontalAlignment.Center
         verticalAlignment: VerticalAlignment.Bottom
         preferredWidth: ui.du(24)
@@ -48,21 +49,21 @@ Container {
             preferredHeight: ui.du(6.75)
             bottomMargin: 0
             scalingMethod: ScalingMethod.AspectFit
-            imageSource: device.dark ? "asset:///images/bar_search_dark.png" : "asset:///images/bar_search.png"
+            imageSource: bar.middle == "" ? "" : "asset:///images/bar_" + bar.middle + (device.dark ? "_dark.png" : ".png")
         }
         Label {
             horizontalAlignment: HorizontalAlignment.Center
             topMargin: ui.du(0.2)
-            text: Logic.text("Suchen", device.lang)
+            text: bar.middleText
             textStyle.fontSize: FontSize.XSmall
             textStyle.color: Color.create(Logic.color("", device.dark))
         }
-        gestureHandlers: TapHandler { onTapped: bar.search() }
+        gestureHandlers: TapHandler { onTapped: bar.middleTapped() }
         shortcuts: Shortcut {
             key: "s"
             onTriggered: {
-                if (bar.canSearch) {
-                    bar.search();
+                if (bar.middle == "search") {
+                    bar.middleTapped();
                 }
             }
         }

@@ -13,6 +13,7 @@ Page {
     signal menu()
     signal chooseLang(string lang)
     signal chooseDesign(bool dark)
+    signal openTour()
     signal choosePin()
     signal removePin()
 
@@ -160,6 +161,9 @@ Page {
         }
         BottomBar {
             corner: "language"
+            middle: "tour"
+            middleText: Logic.text("Einführung", device.lang)
+            onMiddleTapped: page.openTour()
             onMenu: page.menu()
             onCornerTapped: languages.show()
         }

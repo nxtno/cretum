@@ -7,6 +7,8 @@ TabbedPane {
     showTabsOnActionBar: false
     property bool locked: false    // the data is hidden until the PIN is right
     property bool entered: false   // the PIN was right once since the start, or there is none
+    property bool touring: false   // the introduction is open
+    property bool welcomed: false  // the introduction opens by itself only once
     property bool asking: false    // the lock is open
     property bool minimized: false
     property int buying: 0         // wish whose booking is open
@@ -118,6 +120,26 @@ TabbedPane {
         }
     }
 
+    function setLanguage(lang) {
+        device.lang = lang;
+        Logic.setLang(lang);
+        refresh();
+    }
+
+    function openTour() {
+        touring = true;
+        tourPage.start();
+        tourSheet.open();
+    }
+
+    // on a new phone, as soon as a sheet can open
+    function welcome() {
+        if (!welcomed && Logic.tourDue()) {
+            openTour();
+        }
+        welcomed = true;
+    }
+
     function openBooking(id, day) {
         bookPage.start(id, day);
         bookSheet.open();
@@ -160,6 +182,7 @@ TabbedPane {
         Application.fullscreen.connect(comeBack);
         Application.fullscreen.connect(focusContent);
         Application.sceneChanged.connect(lock);           // a dialog needs the scene
+        Application.sceneChanged.connect(welcome);
         Application.sceneChanged.connect(focusContent);   // before that a page cannot take the focus
         Application.thumbnail.connect(minimize);
         Application.asleep.connect(sleep);
@@ -328,11 +351,8 @@ TabbedPane {
             id: settingsPage
             onMenu: root.sidebarState = SidebarState.VisibleFull
             onSwiped: root.moveTab(step)
-            onChooseLang: {
-                device.lang = lang;
-                Logic.setLang(lang);
-                root.refresh();
-            }
+            onChooseLang: root.setLanguage(lang)
+            onOpenTour: root.openTour()
             onChooseDesign: {
                 device.dark = dark;
                 Logic.setDark(dark);
@@ -561,9 +581,35 @@ TabbedPane {
             onOpened: categoryForm.focusName()
         },
         Sheet {
+            id: tourSheet
+            peekEnabled: false
+            onOpened: tourPage.focusContent()
+            onClosed: {
+                root.touring = false;
+                Logic.tourSeen();
+                root.store();
+                root.focusContent();
+            }
+            content: TourPage {
+                id: tourPage
+                onClosed: tourSheet.close()
+                onChooseLang: root.setLanguage(lang)
+                onEditNet: {
+                    netPage.start();
+                    netSheet.open();
+                }
+            }
+        },
+        Sheet {
             id: netSheet
             peekEnabled: false
-            onClosed: root.focusContent()
+            onClosed: {
+                if (root.touring) {
+                    tourPage.focusContent();
+                } else {
+                    root.focusContent();
+                }
+            }
             content: NetPage {
                 id: netPage
                 onCancelled: netSheet.close()

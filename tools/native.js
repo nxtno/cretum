@@ -924,3 +924,39 @@ function csvText() {
   rows.unshift([T('Datum'), T('Typ'), T('Kategorie'), T('Pocket'), T('Betrag'), T('Notiz')]);
   return '\ufeff' + rows.map(function (r) { return r.map(quoted).join(sep); }).join('\r\n') + '\r\n';
 }
+
+// ---- introduction ----
+var TOUR_PAGES = 5;
+// steps: [sign, title, text]
+function tour(n) {
+  var pages = [
+    function () { return [T('Willkommen bei Kakeibo'), [
+      ['1', T('Bewusst ausgeben'), T('Kakeibo ist ein japanisches Haushaltsbuch: buchen, was du ausgibst, und jede Woche kurz zurückschauen.')],
+      ['2', T('Alles bleibt bei dir'), T('Deine Daten liegen nur auf diesem Gerät. Es gibt kein Konto und keinen Server.')]]]; },
+    function () { return [T('So hängt alles zusammen'), [
+      ['1', T('Netto'), T('Trage es einmal ein, unter ☰ Pockets.')],
+      ['2', T('Pockets'), T('Dein Netto wird in Prozenten auf sie verteilt.')],
+      ['3', T('Buchen'), T('Betrag und Kategorie. Jede Kategorie gehört zu einem Pocket.')],
+      ['4', T('Heute frei'), T('So viel geht heute noch, ohne den Plan zu sprengen.')],
+      ['5', T('Sonntag'), T('Woche prüfen und vier Fragen beantworten, etwa 10 Minuten.')]]]; },
+    function () { return [T('Übersicht'), [
+      ['image:add', T('Buchen'), T('Betrag tippen, Kategorie antippen, speichern.')],
+      ['image:date', T('Datum'), T('Springt zu einem anderen Tag. Die Leiste kannst du auch vom rechten Rand hereinziehen.')],
+      [String(kdate(todayKey()).getDate()), T('Diese Woche'), T('Tippe einen Tag an, um nachzutragen oder „nichts ausgegeben“ zu setzen.')],
+      ['●', T('Status'), T('Grün, Gelb oder Rot zeigt, ob der Monat im Plan ist.')]]]; },
+    function () { return [T('Pockets'), [
+      ['○', T('Fixkosten') + ', ' + T('Alltag'), T('Der Ring zeigt, wie viel schon verbraucht ist.')],
+      ['●', T('Sparen'), T('Bei den anderen Pockets zeigt der Ring, wie viel schon gespart ist.')],
+      ['%', T('Anteil ändern'), T('Tippe ein Pocket an. Was du ihm gibst, geht von Alltag ab, so bleiben es immer 100 %.')],
+      ['+', T('Kategorien'), T('Unten in der Leiste: neue anlegen, umbenennen oder ausblenden.')]]]; },
+    function () { return [T('Menü und Sicherung'), [
+      ['image:menu', T('Alle Seiten'), T('Du kannst auch von Seite zu Seite wischen, auf dem Display und auf der Tastatur.')],
+      ['image:language', T('Einstellungen'), T('PIN, Linkshänder, dunkles Design und Sprache. Dort findest du auch diese Einführung wieder.')],
+      ['7', T('Sonntag'), T('Am Ende der Routine speichert die App von selbst eine Sicherung.')],
+      ['↓', T('Sicherung'), T('Hier lädst du auch die Daten aus der bisherigen Kakeibo-App.')]]]; }], p = pages[n](), dots = '', i;
+  for (i = 0; i < TOUR_PAGES; i++) { dots += i === n ? '● ' : '○ '; }
+  return { title: p[0], steps: p[1], dots: dots.replace(/ $/, '') };
+}
+// only on a new phone, not for someone who already has data
+function tourDue() { return !(state.tour && state.tour.seen) && !state.bookings.length && !(state.income > 0) && !hasPin(); }
+function tourSeen() { if (!state.tour) { state.tour = {}; } state.tour.seen = 1; }

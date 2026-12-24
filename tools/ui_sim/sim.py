@@ -2,7 +2,8 @@
 import os, re, shutil, sys, json
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.environ['QT_QPA_PLATFORM'] = 'offscreen'
-APP = os.path.join(HERE, '..', '..', 'assets'); OUT = '/tmp/kakeibo-ui-sim'; SDK = sys.argv[1]; shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT + '/app')
+APP = os.path.join(HERE, '..', '..', 'assets'); OUT = '/tmp/kakeibo-ui-sim' + ''.join('-' + a for a in sys.argv[2:3])   # languages may run at the same time
+SDK = sys.argv[1]; shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT + '/app')
 q = open(SDK + '/cascades/plugins.qmltypes').read() + open(SDK + '/system.1/plugins.qmltypes').read() + open(SDK + '/cascades/pickers.1/plugins.qmltypes').read()
 base = '''property var ui: ({du: function(x){return x*12}})
  property real leftMargin; property real rightMargin; property real topMargin; property real bottomMargin

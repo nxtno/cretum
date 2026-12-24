@@ -180,4 +180,7 @@ L.saveBooking(0, '1500', 'Notgroschen', '', L.todayKey()); assert.ok(L.wealth().
 L.setCurrency(1); assert.strictEqual(L.eur(5), '5,00 $'); assert.strictEqual(L.currencyIndex(), 1); L.loadState(L.stateJson()); assert.strictEqual(L.eur(5), '5,00 $'); L.setCurrency(0);
 L.saveBooking(0, '1234,5', 'Kino', 'a;"b"', 20260105); var CSV = L.csvText(); assert.strictEqual(CSV.charAt(0), '\ufeff'); assert.strictEqual(CSV.split('\r\n')[1], '2026-01-05;Ausgabe;Kino;Alltag;1234,50;"a;""b"""'); assert.strictEqual(CSV.split('\r\n').length, 4);
 L.setLang('ar'); assert.ok(!/[\u200e\u200f]/.test(L.csvText())); assert.ok(/,1234\.50,/.test(L.csvText())); L.setLang('de');
+// introduction: only without data
+L.loadState(''); assert.ok(L.tourDue()); L.tourSeen(); assert.ok(!L.tourDue()); L.loadState(L.stateJson()); assert.ok(!L.tourDue()); L.loadState(''); L.state.income = 1; assert.ok(!L.tourDue()); L.state.income = 0; L.saveBooking(0, '1', 'Kino', '', L.todayKey()); assert.ok(!L.tourDue());
+for (var tp = 0; tp < L.TOUR_PAGES; tp++) { var tq = L.tour(tp); assert.ok(tq.title && tq.dots.split(' ').length === 5 && tq.dots.split(' ')[tp] === '●'); tq.steps.forEach(function (x) { assert.ok(x[0] && x[1] && x[2]); }); }
 console.log('logic.js: alle Tests OK');

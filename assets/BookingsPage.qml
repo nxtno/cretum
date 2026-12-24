@@ -130,8 +130,9 @@ Page {
         BottomBar {
             onMenu: page.menu()
             onCornerTapped: stepper.choose()
-            canSearch: true
-            onSearch: page.search()
+            middle: "search"
+            middleText: Logic.text("Suchen", device.lang)
+            onMiddleTapped: page.search()
         }
     }
 }

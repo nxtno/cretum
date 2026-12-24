@@ -35,6 +35,10 @@ def globe(d):   # sign for the language
     d.ellipse((50, 50, 274, 274), outline=W, width=20); d.ellipse((112, 50, 212, 274), outline=W, width=16)
     d.line((162, 56, 162, 268), fill=W, width=16); d.line((56, 162, 268, 162), fill=W, width=16)
 dark('bar_language.png', globe); icon('bar_language_dark.png', globe)
+def tour(d):   # sign for the introduction: a book
+    d.polygon([(44, 78), (150, 98), (150, 262), (44, 242)], outline=W, width=18); d.polygon([(280, 78), (174, 98), (174, 262), (280, 242)], outline=W, width=18)
+    for y in (134, 176): d.line((76, y, 122, y + 9), fill=W, width=14); d.line((202, y + 9, 248, y), fill=W, width=14)
+dark('bar_tour.png', tour); icon('bar_tour_dark.png', tour)
 dark('bar_menu.png', menu); dark('bar_date.png', date); dark('bar_search.png', search)
 icon('bar_menu_dark.png', menu); icon('bar_date_dark.png', date); icon('bar_search_dark.png', search)   # for the dark design
 icon('ic_date.png', date); icon('ic_settings.png', settings)
