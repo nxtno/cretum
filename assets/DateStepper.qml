@@ -26,23 +26,27 @@ Container {
     horizontalAlignment: HorizontalAlignment.Fill
     layout: StackLayout { orientation: device.leftHanded ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
 
-    Container {
-        verticalAlignment: VerticalAlignment.Center
+    Container {   // as high as a thumb, not only as high as the text
+        minHeight: ui.du(Logic.tile(10))
         layoutProperties: StackLayoutProperties { spaceQuota: 1 }
         leftPadding: device.leftHanded ? ui.du(2) : 0
-        Label {
-            id: titleLabel
-            bottomMargin: 0
-            textStyle.fontSize: FontSize.Large
-            textStyle.fontWeight: FontWeight.W500
-            textStyle.color: Color.create(Logic.COLORS.ok)
-        }
-        Label {
-            id: infoLabel
-            topMargin: 0
-            visible: text != ""
-            textStyle.fontSize: FontSize.Small
-            textStyle.color: Color.create(Logic.COLORS.muted)
+        layout: DockLayout {}
+        Container {
+            verticalAlignment: VerticalAlignment.Center
+            Label {
+                id: titleLabel
+                bottomMargin: 0
+                textStyle.fontSize: FontSize.Large
+                textStyle.fontWeight: FontWeight.W500
+                textStyle.color: Color.create(Logic.COLORS.ok)
+            }
+            Label {
+                id: infoLabel
+                topMargin: 0
+                visible: text != ""
+                textStyle.fontSize: FontSize.Small
+                textStyle.color: Color.create(Logic.COLORS.muted)
+            }
         }
         gestureHandlers: TapHandler { onTapped: stepper.choose() }
     }

@@ -5,6 +5,7 @@ Page {
     id: page
     property int month: 0
     property alias dates: stepper
+    property int shownRow: -1    // where the last chosen date is in the list
     signal edit(int bookingId)
     signal swiped(int step)
 
@@ -18,10 +19,19 @@ Page {
         }
         var m = Logic.monthBookings(month);
         stepper.show(m.title, m.rows.length ? m.rows.length + " Buchungen, " + m.sum : "Keine Buchungen",
-            month < Logic.thisMonth(), Math.min(month * 100 + 1, Logic.todayKey()));
+            month < Logic.thisMonth(), month < Logic.thisMonth() ? month * 100 + 1 : Logic.todayKey());
         rows.clear();
         for (var i = 0; i < m.rows.length; i++) {
             rows.append(m.rows[i]);
+        }
+    }
+
+    function showDay(day) {
+        month = Logic.ymOf(day);
+        refresh();
+        shownRow = Logic.rowOfDay(Logic.monthBookings(month).rows, day);
+        if (shownRow >= 0) {
+            list.scrollToItem([shownRow], ScrollAnimation.None);
         }
     }
 
@@ -54,8 +64,7 @@ Page {
                 onClosed: page.focusContent()
                 onMoved: page.moveMonth(step)
                 onPicked: {
-                    page.month = Logic.ymOf(day);
-                    page.refresh();
+                    page.showDay(day);
                 }
             }
         }

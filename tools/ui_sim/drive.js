@@ -27,7 +27,7 @@ startPage.moveWeek(1); startPage.moveWeek(1); ok(startPage.weeksBack == 2, "week
 bookingsPage.moveMonth(-1); bookingsPage.moveMonth(1);
 // dates: every page uses the same control
 startPage.dates.choose(); startPage.dates.dates.finish(Logic.kdate(Logic.shiftDay(y, -7))); ok(startPage.weeksBack == 1, "go to week"); startPage.dates.dates.finish(new Date(2099, 0, 1)); ok(startPage.weeksBack == 0, "no future");
-bookingsPage.dates.dates.finish(new Date(2026, 1, 3)); ok(bookingsPage.month == 202602, "go to month"); bookingsPage.dates.dates.finish(new Date());
+bookingsPage.dates.dates.finish(new Date(2026, 1, 3)); ok(bookingsPage.month == 202602, "go to month"); bookingsPage.dates.dates.finish(new Date()); ok(bookingsPage.month == Logic.thisMonth() && bookingsPage.shownRow == 0, "go to day in list");
 openBooking(0, 0); bookPage.dates.choose(); bookPage.dates.dates.finish(Logic.kdate(Logic.shiftDay(y, -3))); ok(bookPage.day == Logic.shiftDay(y, -3), "go to day"); bookPage.cancelled();
 // the page below takes the focus again after every sheet, otherwise keyboard swipes stop working
 var fa = startPage.content.content, had = fa.asked; activeTab = at(0);

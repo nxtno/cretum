@@ -30,7 +30,7 @@ T = {
  'StackLayout': 'property int orientation', 'StackLayoutProperties': 'property real spaceQuota', 'DockLayout': '', 'TapHandler': 'signal tapped(var event)', 'Shortcut': 'property string key',
  'Sheet': 'property var content; property bool peekEnabled; property bool isOpen: false; signal opened(); signal closed(); function open() { isOpen = true; opened() } function close() { isOpen = false; closed() }',
  'ComponentDefinition': 'default property Component content; function createObject() { var o = content.createObject(null); if (!o) throw content.errorString(); return o }',
- 'ListView': 'property var dataModel; property list<QtObject> listItemComponents; property int scrollRole; signal triggered(var indexPath)',
+ 'ListView': 'property var dataModel; property list<QtObject> listItemComponents; property int scrollRole; property int shownRow: -1; function scrollToItem(p, a) { if (a === undefined) throw "enum"; shownRow = p[0] } signal triggered(var indexPath)',
  'ArrayDataModel': 'property var d: []; function clear() { d = [] } function append(x) { d.push(x) } function data(i) { return d[i[0]] } function size() { return d.length }',
  'ListItemComponent': 'default property Component content', 'StandardListItem': 'property string title; property string description; property string status',
  'SystemDialog': 'property string title; property string body; property int shown: 0; property SystemXB confirmButton: SystemXB {} property SystemXB cancelButton: SystemXB {} property SystemXB customButton: SystemXB {} signal finished(int value); function show() { shown++ }',

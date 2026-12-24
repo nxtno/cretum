@@ -22,7 +22,7 @@ function dayLabel(k) {
   var t = todayKey(), y = shiftDay(t, -1);
   return (k === t ? 'Heute, ' : (k === y ? 'Gestern, ' : '')) + dshort(k) + (ymOf(k) === ymOf(t) ? '' : kdate(k).getFullYear());
 }
-function row(b) { return { id: b.id, title: b.cat, detail: b.note || '', amount: eur(b.amt), day: dshort(b.d) }; }
+function row(b) { return { id: b.id, title: b.cat, detail: b.note || '', amount: eur(b.amt), day: dshort(b.d), key: b.d }; }
 // The only place with colours. green is measured from the BlackBerry calendar; the text colours are darker
 // and quieter relatives of it, readable on white and on tiles (checked in test_logic.js).
 var COLORS = { ok: '#4F6A20', warn: '#775C23', bad: '#944C46', muted: '#606060', '': '#262626',
@@ -120,6 +120,12 @@ function monthBookings(ym) {
   var s = sorted(), out = [], sum = 0;
   for (var i = 0; i < s.length; i++) { if (ymOf(s[i].d) === ym) { out.push(row(s[i])); sum += s[i].amt; } }
   return { title: ymName(ym), rows: out, sum: eur(sum) };
+}
+
+// first row of a day in the list (newest first); without bookings on that day the next older one
+function rowOfDay(rows, k) {
+  for (var i = 0; i < rows.length; i++) { if (rows[i].key <= k) { return i; } }
+  return rows.length - 1;
 }
 
 // most important open task for the overview, same order as in the HTML app; go = 1 opens the Sunday page
