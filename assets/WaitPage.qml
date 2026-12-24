@@ -70,7 +70,7 @@ Page {
                 }
             }
             RowList { id: saved }
-            ShareBar { id: bar; topMargin: ui.du(1.5) }
+            ShareBar { id: bar; topMargin: ui.du(1) }
             Container {    // below the bar: how far it is, and the sum at its right end
                 horizontalAlignment: HorizontalAlignment.Fill
                 topMargin: ui.du(1)
@@ -89,7 +89,7 @@ Page {
             }
             TextLabel {
                 id: rule
-                topMargin: ui.du(2.5)
+                topMargin: ui.du(1)
                 multiline: true
                 textStyle.fontSize: FontSize.Small
                 textStyle.color: Color.create(Logic.color("muted", device.dark))
