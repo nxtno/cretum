@@ -306,7 +306,7 @@ function row(b) { return { id: b.id, title: b.cat, detail: b.note || '', amount:
 // The only place with colours. green is measured from the BlackBerry calendar; the text colours are darker
 // and quieter relatives of it, readable on white and on tiles (checked in test_logic.js).
 var COLORS = { ok: '#4F6A20', warn: '#775C23', bad: '#944C46', muted: '#606060', '': '#262626',
-  green: '#779933', button: '#779933', tile: '#F1F1ED', dayTile: '#E7E8E1', selected: '#DFE7CE', onSelected: '#3C4F1B', track: '#E6E6E0',
+  green: '#779933', button: '#779933', tile: '#F1F1ED', selected: '#DFE7CE', onSelected: '#3C4F1B', track: '#E6E6E0',
   ringWarn: '#B8995A', ringBad: '#BD7A73' };
 function ringColor(cls) { return cls === 'bad' ? COLORS.ringBad : (cls === 'warn' ? COLORS.ringWarn : COLORS.green); }
 // one line for RowList.qml; key makes it tappable, ratio adds a bar
@@ -317,28 +317,45 @@ function item(title, value, cls, more) {
 }
 
 function overview() {
-  var c = calc(), days = [], today = [], s = sorted(), i, d, k;
-  for (i = 0; i < 7; i++) {
-    d = new Date(c.t.getFullYear(), c.t.getMonth(), c.t.getDate() - c.wd + i); k = dkey(d);
-    days.push({ key: k, name: WD[i], day: '' + d.getDate(), future: d > c.t, today: k === dkey(c.t),
-      amount: c.perDay[k] ? '' + Math.round(c.perDay[k]) : (state.noSpend[k] ? '0' : (d > c.t ? '' : '–')) });
-  }
+  var c = calc(), today = [], s = sorted(), i;
   for (i = 0; i < s.length; i++) { if (s[i].d === dkey(c.t)) { today.push(item(s[i].cat, eur(s[i].amt), '', { key: s[i].id, detail: s[i].note || '' })); } }
   return { month: ymName(thisMonth()), ampel: c.ampel, hasPlan: c.basis > 0, dayFree: eur(c.dayFree), dayBad: c.dayFree < 0,
     weekFree: eur(c.weekFree, 0), monthRest: eur(c.aRest, 0), progress: c.monthDone,
     dayCount: 'Tag ' + c.day + ' von ' + c.daysInMonth + ' · noch ' + (c.daysInMonth - c.day) + ' Tage',
-    account: c.hasBal ? eur(c.verf, 0) : 'Kontostand fehlt', days: days, today: today, hint: hint(c) };
+    account: c.hasBal ? eur(c.verf, 0) : 'Kontostand fehlt', today: today, hint: hint(c) };
 }
 
-function catNames(all, selected) {
-  var names = state.chips.slice(), rest = [], i;
-  if (selected && names.indexOf(selected) < 0) { names.push(selected); }
-  if (all) {
-    for (i = 0; i < CATS.length; i++) { if (names.indexOf(CATS[i][0]) < 0 && !isHidden(CATS[i][0])) { rest.push(CATS[i][0]); } }
-    rest.sort();
-    names = names.concat(rest);
+// the week strip of the overview, back = how many weeks ago; amounts are Alltag only, like the daily budget
+function weekView(back) {
+  var t = today0(), wd = (t.getDay() + 6) % 7, days = [], sum = 0, per = {}, i, d, k, b, ci, w;
+  for (i = 0; i < state.bookings.length; i++) {
+    b = state.bookings[i]; ci = catInfo(b.cat);
+    if (!ci || ci[1] === 'Alltag') { per[b.d] = (per[b.d] || 0) + b.amt; }
   }
+  for (i = 0; i < 7; i++) {
+    d = new Date(t.getFullYear(), t.getMonth(), t.getDate() - wd + i - 7 * back); k = dkey(d);
+    if (i === 0) { w = { mon: d }; }
+    if (i === 6) { w.sun = d; }
+    sum += per[k] || 0;
+    days.push({ key: k, name: WD[i], day: '' + d.getDate(), future: d > t, today: k === dkey(t),
+      amount: per[k] ? '' + Math.round(per[k]) : (state.noSpend[k] ? '0' : (d > t ? '' : '–')) });
+  }
+  return { title: back === 0 ? 'Diese Woche' : (back === 1 ? 'Letzte Woche' : 'Vor ' + back + ' Wochen'), info: weekLabel(w) + ' · Alltag ' + eur(sum, 0), days: days };
+}
+
+// favourites for the booking form, plus the chosen category if it is not one of them
+function catNames(selected) {
+  var names = state.chips.slice();
+  if (selected && names.indexOf(selected) < 0) { names.push(selected); }
   return names;
+}
+// all categories in three groups, one per segment of CategoryPage.qml
+var GROUPS = ['Alltag', 'Fixkosten', 'Sparen'];
+function groupOf(cat) { var ci = catInfo(cat), p = ci ? ci[1] : 'Alltag'; return p === 'Alltag' ? 0 : (p === 'Fixkosten' ? 1 : 2); }
+function groupNames(g) {
+  var names = [], i;
+  for (i = 0; i < CATS.length; i++) { if (groupOf(CATS[i][0]) === g && !isHidden(CATS[i][0])) { names.push(CATS[i][0]); } }
+  return names.sort();
 }
 function findBooking(id) { for (var i = 0; i < state.bookings.length; i++) { if (state.bookings[i].id === id) { return state.bookings[i]; } } return null; }
 function amountText(n) { return n.toFixed(2).replace('.', ','); }

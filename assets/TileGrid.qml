@@ -3,6 +3,7 @@ import bb.cascades 1.3
 // Choice of names, three per row.
 Container {
     id: grid
+    property bool compact: false
     signal picked(string value)
 
     function fill(names, selected) {
@@ -12,6 +13,7 @@ Container {
             line = lineDefinition.createObject();
             for (j = i; j < i + 3; j++) {
                 tile = tileDefinition.createObject();
+                tile.compact = compact;
                 tile.name = j < names.length ? names[j] : "";
                 tile.selected = tile.name != "" && tile.name == selected;
                 line.add(tile);
@@ -38,7 +40,7 @@ Container {
             id: lineDefinition
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
-                topMargin: ui.du(1)
+                topMargin: ui.du(1.5)
                 layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
             }
         },

@@ -1,4 +1,5 @@
 import bb.cascades 1.3
+import bb.system 1.2
 import "logic.js" as Logic
 
 // The Sunday routine: five steps in one sheet.
@@ -93,7 +94,9 @@ Page {
             return;
         }
         emptyDay = day;
-        dayDialog.ask(Logic.dayLabel(day), Logic.state.noSpend[day] === 1);
+        dayDialog.title = Logic.dayLabel(day);
+        dayDialog.customButton.label = Logic.state.noSpend[day] ? "Markierung löschen" : "Nichts ausgegeben";
+        dayDialog.show();
     }
 
     titleBar: TitleBar {
@@ -234,12 +237,18 @@ Page {
     }
 
     attachedObjects: [
-        DayDialog {
+        SystemDialog {
             id: dayDialog
-            onBook: page.bookDay(page.emptyDay)
-            onNothing: {
-                Logic.toggleNoSpend(page.emptyDay);
-                page.changed();
+            body: "An diesem Tag ist noch nichts gebucht."
+            confirmButton.label: "Buchen"
+            cancelButton.label: "Abbrechen"
+            onFinished: {
+                if (value == SystemUiResult.ConfirmButtonSelection) {
+                    page.bookDay(page.emptyDay);
+                } else if (value == SystemUiResult.CustomButtonSelection) {
+                    Logic.toggleNoSpend(page.emptyDay);
+                    page.changed();
+                }
             }
         }
     ]

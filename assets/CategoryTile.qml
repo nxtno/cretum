@@ -5,18 +5,19 @@ Container {
     id: tile
     property string name
     property bool selected: false
+    property bool compact: false
     signal picked(string value)
 
     layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-    leftMargin: ui.du(0.5)
-    rightMargin: ui.du(0.5)
-    minHeight: ui.du(11)
+    leftMargin: ui.du(1.5)
+    rightMargin: ui.du(1.5)
+    minHeight: ui.du(compact ? 9.5 : 11)
     opacity: name == "" ? 0 : 1
     background: Color.create(selected ? Logic.COLORS.selected : Logic.COLORS.tile)
     layout: DockLayout {}
 
     Label {
-        textStyle.fontSize: FontSize.Large
+        textStyle.fontSize: tile.compact ? FontSize.Medium : FontSize.Large
         text: tile.name
         horizontalAlignment: HorizontalAlignment.Center
         verticalAlignment: VerticalAlignment.Center

@@ -3,12 +3,13 @@ import "logic.js" as Logic
 
 Page {
     id: page
+    property int weeksBack: 0
     signal book(int day)
     signal edit(int bookingId)
     signal openSunday()
 
     function refresh() {
-        var o = Logic.overview(), i, item;
+        var o = Logic.overview();
         monthLabel.text = o.month;
         ampelLabel.text = o.ampel;
         ampelLabel.textStyle.color = Color.create(o.ampel == "ROT" ? Logic.COLORS.bad : (o.ampel == "GELB" ? Logic.COLORS.warn : Logic.COLORS.ok));
@@ -20,18 +21,31 @@ Page {
         progress.value = o.progress;
         dayCount.text = o.dayCount;
         planHint.visible = !o.hasPlan;
-        for (i = 0; i < 7; i++) {
-            item = week.at(i);
-            item.dayKey = o.days[i].key;
-            item.name = o.days[i].name;
-            item.day = o.days[i].day;
-            item.amount = o.days[i].amount;
-            item.today = o.days[i].today;
-            item.future = o.days[i].future;
-        }
+        showWeek();
         hintList.fill(o.hint);
         todayList.fill(o.today);
         nothingToday.visible = o.today.length == 0;
+    }
+
+    function showWeek() {
+        var w = Logic.weekView(weeksBack), i, item;
+        weekTitle.text = w.title;
+        weekInfo.text = w.info;
+        nextWeek.enabled = weeksBack > 0;
+        for (i = 0; i < 7; i++) {
+            item = week.at(i);
+            item.dayKey = w.days[i].key;
+            item.name = w.days[i].name;
+            item.day = w.days[i].day;
+            item.amount = w.days[i].amount;
+            item.today = w.days[i].today;
+            item.future = w.days[i].future;
+        }
+    }
+
+    function moveWeek(n) {
+        weeksBack = Math.max(0, weeksBack + n);
+        showWeek();
     }
 
     titleBar: TitleBar { title: "Übersicht" }
@@ -114,7 +128,42 @@ Page {
                 ValueRow { id: accountRow; title: "Konto verfügbar" }
             }
 
-            SectionTitle { title: "Diese Woche"; leftPadding: ui.du(3); rightPadding: ui.du(3) }
+            Container {
+                horizontalAlignment: HorizontalAlignment.Fill
+                leftPadding: ui.du(3)
+                rightPadding: ui.du(3)
+                topPadding: ui.du(4)
+                bottomPadding: ui.du(1)
+                layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                Container {
+                    verticalAlignment: VerticalAlignment.Center
+                    layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                    Label {
+                        id: weekTitle
+                        bottomMargin: 0
+                        textStyle.fontSize: FontSize.Medium
+                        textStyle.fontWeight: FontWeight.W500
+                        textStyle.color: Color.create(Logic.COLORS.ok)
+                    }
+                    Label {
+                        id: weekInfo
+                        topMargin: 0
+                        textStyle.fontSize: FontSize.Small
+                        textStyle.color: Color.create(Logic.COLORS.muted)
+                    }
+                }
+                Button {
+                    text: "<"
+                    preferredWidth: ui.du(12)
+                    onClicked: page.moveWeek(1)
+                }
+                Button {
+                    id: nextWeek
+                    text: ">"
+                    preferredWidth: ui.du(12)
+                    onClicked: page.moveWeek(-1)
+                }
+            }
             Container {
                 id: week
                 horizontalAlignment: HorizontalAlignment.Fill

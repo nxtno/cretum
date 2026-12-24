@@ -43,11 +43,16 @@ NavigationPane {
                     leftPadding: ui.du(2.5)
                     rightPadding: ui.du(2.5)
                     background: Color.create(Logic.COLORS.tile)
-                    SectionTitle { id: monthTitle; topPadding: ui.du(2.5) }
-                    RowList { id: facts }
+                    bottomPadding: ui.du(2)
+                    layout: DockLayout {}
+                    Container {
+                        horizontalAlignment: HorizontalAlignment.Fill
+                        SectionTitle { id: monthTitle; topPadding: ui.du(2.5) }
+                        RowList { id: facts }
+                    }
                     Label {
                         id: hintLabel
-                        topMargin: ui.du(3)
+                        verticalAlignment: VerticalAlignment.Bottom
                         multiline: true
                         textStyle.fontSize: FontSize.Small
                         textStyle.color: Color.create(Logic.COLORS.muted)

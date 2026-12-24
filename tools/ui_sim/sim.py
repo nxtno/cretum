@@ -33,7 +33,7 @@ T = {
  'ArrayDataModel': 'property var d: []; function clear() { d = [] } function append(x) { d.push(x) } function data(i) { return d[i[0]] } function size() { return d.length }',
  'ListItemComponent': 'default property Component content', 'StandardListItem': 'property string title; property string description; property string status',
  'SystemDialog': 'property string title; property string body; property int shown: 0; property SystemXB confirmButton: SystemXB {} property SystemXB cancelButton: SystemXB {} property SystemXB customButton: SystemXB {} signal finished(int value); function show() { shown++ }',
- 'SceneCover': 'property var content', 'Dialog': 'default property var content; property bool opened: false; function open() { opened = true } function close() { opened = false }', 'SystemToast': 'property string body; function show() { console.log("TOAST " + body) }',
+ 'SceneCover': 'property var content', 'SegmentedControl': 'default property list<QtObject> options; property int selectedIndex: 0', 'Option': 'property string text', 'SystemToast': 'property string body; function show() { console.log("TOAST " + body) }',
  'FilePicker': 'property string title; property int type; property int mode; property var filter; property var directories; signal fileSelected(var selectedFiles); function open() {}',
 }
 mod = {'bb/cascades': [], 'bb/system': [], 'bb/cascades/pickers': []}

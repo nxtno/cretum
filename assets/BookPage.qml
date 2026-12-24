@@ -6,11 +6,11 @@ Page {
     property int bookingId: 0
     property int day: 0
     property string category
-    property bool all: false
     // text of the fields while typing (their own text property is only updated on Enter or focus loss)
     property string amountText
     property string noteText
     property alias message: hint.text
+    property alias categories: categoryPage
     signal cancelled()
     signal changed()
 
@@ -24,7 +24,6 @@ Page {
         noteText = b && b.note ? b.note : "";
         amount.text = amountText;
         note.text = noteText;
-        all = false;
         message = "";
         buildTiles();
         update();
@@ -37,7 +36,7 @@ Page {
     }
 
     function buildTiles() {
-        grid.fill(Logic.catNames(all, category), category);
+        grid.fill(Logic.catNames(category), category);
     }
 
     function pick(name) {
@@ -122,11 +121,11 @@ Page {
                 onPicked: page.pick(value)
             }
             FlatButton {
-                topMargin: ui.du(2)
-                text: page.all ? "Weniger zeigen" : "Alle Kategorien"
+                topMargin: ui.du(1.5)
+                text: "Alle Kategorien"
                 onClicked: {
-                    page.all = !page.all;
-                    page.buildTiles();
+                    categoryPage.start(page.category);
+                    categorySheet.open();
                 }
             }
             DayPicker {
@@ -150,4 +149,20 @@ Page {
             }
         }
     }
+
+    attachedObjects: [
+        Sheet {
+            id: categorySheet
+            peekEnabled: false
+            content: CategoryPage {
+                id: categoryPage
+                onCancelled: categorySheet.close()
+                onPicked: {
+                    page.pick(value);
+                    page.buildTiles();
+                    categorySheet.close();
+                }
+            }
+        }
+    ]
 }

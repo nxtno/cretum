@@ -37,10 +37,13 @@ assert.strictEqual(L.saveBooking(id, '20.00', 'Lebensmittel', '', 20270112), '')
 assert.strictEqual(L.state.noSpend[20270112], undefined);
 assert.strictEqual(L.monthBookings(202701).rows.length, 5);
 assert.strictEqual(L.deleteBooking(id), ''); same('deleted'); assert.strictEqual(L.state.bookings.length, 4);
-assert.strictEqual(L.catNames(false, 'Sport').join(), 'Lebensmittel,Kino,Sport');
-assert.strictEqual(L.catNames(true, '').length, L.CATS.length);
+assert.strictEqual(L.catNames('Sport').join(), 'Lebensmittel,Kino,Sport');
+assert.strictEqual(L.groupNames(0).length + L.groupNames(1).length + L.groupNames(2).length, L.CATS.length); assert.strictEqual(L.groupNames(2).length, 3); assert.strictEqual(L.groupOf('Miete'), 1);
+var W0 = L.weekView(0), W1 = L.weekView(1), perDay = L.calc().perDay;
+assert.ok(W0.days.some(function (d) { return d.today; }) && !W1.days.some(function (d) { return d.today || d.future; })); assert.strictEqual(L.dkey(new Date(+L.kdate(W1.days[6].key) + 90000000)), W0.days[0].key);
+W0.days.forEach(function (d) { if (perDay[d.key]) { assert.strictEqual(d.amount, '' + Math.round(perDay[d.key])); } });
 assert.strictEqual(L.shiftDay(20270113, 1), 20270113); assert.strictEqual(L.shiftDay(20270101, -1), 20261231);
-assert.strictEqual(L.overview().days.map(function (d) { return d.day; }).join(), '11,12,13,14,15,16,17');
+assert.strictEqual(L.weekView(0).days.map(function (d) { return d.day; }).join(), '11,12,13,14,15,16,17');
 // Pockets
 var P = L.pockets(); assert.strictEqual(P.list.length, 6); assert.strictEqual(P.list[0].percent, '80 %');
 var D = L.pocketDetail('Alltag'); assert.strictEqual(D.cats.length, 2); assert.strictEqual(D.months.length, 6);
@@ -72,6 +75,5 @@ function contrast(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0
 var C = L.COLORS;
 [['ok', 'tile'], ['warn', 'tile'], ['bad', 'tile'], ['muted', 'tile'], ['', 'tile'], ['onSelected', 'selected'], ['', 'selected']].forEach(function (p) {
   assert.ok(contrast(C[p[0]], C[p[1]]) >= 4.5, p.join(' on ') + ' ' + contrast(C[p[0]], C[p[1]])); });
-['ok', 'warn', 'bad', 'muted', ''].forEach(function (k) { assert.ok(contrast(C[k], C.dayTile) >= 4.5, k + ' on dayTile'); });
 assert.ok(contrast('#FFFFFF', C.button) >= 3);  // only bold text assert.ok(contrast('#FFFFFF', C.ok) >= 4.5);
 console.log('logic.js: alle Tests OK');
