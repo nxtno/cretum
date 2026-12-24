@@ -655,8 +655,9 @@ TabbedPane {
                 id: pocketForm
                 onCancelled: pocketSheet.close()
                 onChanged: {
-                    root.change(pocketSheet);
-                    pocketsPage.edited(result);
+                    if (root.change(pocketSheet)) {
+                        pocketsPage.edited(result);
+                    }
                 }
             }
             onOpened: pocketForm.focusName()

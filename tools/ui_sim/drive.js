@@ -192,4 +192,6 @@ storage.insertCard(true, true); newDay(); store(); ok(storage.load("shared", aut
 ok(names("shared").filter(function (n) { return /^kakeibo-nativ-auto-/.test(n); }).length == 8 && names("shared").indexOf("kakeibo-auto-2026-01-01.json") >= 0, "the file of the old app stays");
 storage.insertCard(true, false); newDay(); store(); storage.save("sdcard", auto, "morning"); sundayPage.startRoutine(); routinePage.show(5); routinePage.finished(); ok(!routineSheet.isOpen && storage.load("sdcard", auto) == savedText && !finishing, "the routine saves again");
 Logic.loadState(""); newDay(); store(); ok(names("sdcard").indexOf(auto) < 0, "no backup without data"); storage.insertCard(false, false);
+// a Pocket that could not be saved: the page behind the form still shows the old one
+pocketsPage.edit(""); pocketForm.nameText = "Boot"; pocketForm.shareText = "5"; pocketForm.save(); pocketsPage.openPocket("Boot"); pocketsPage.edit("Boot"); pocketForm.nameText = "Schiff"; storage.fill(true); pocketForm.save(); ok(pocketSheet.isOpen && pocketsPage.pushed.pocket == "Boot" && Logic.ownPocket("Boot"), "not renamed"); storage.fill(false); pocketForm.save(); ok(!pocketSheet.isOpen && pocketsPage.pushed.pocket == "Schiff", "renamed at the second try"); pocketsPage.pop();
 return "OK";

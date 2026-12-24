@@ -1000,7 +1000,7 @@ function moveMoney(id, asset, amt, day, note) {
   d.amt = amt; d.asset = asset; d.d = day; d.note = note;
   return '';
 }
-// what the typed amount will do
+// what the typed amount will do as a deposit
 function moveInfo(asset, text) {
   var amt = amountOf(text), pocket = pocketOfAsset(asset);
   if (!amt || (amt > 0 && !pocket)) { return T('Mit Minus, z. B. -200, nimmst du Geld heraus.'); }
@@ -1245,17 +1245,20 @@ function assetForm(i) {
   var a = state.assets[i];
   return { name: a.name, stand: hasStand(a) ? percentText(standNow(a)) : '', fixed: !!pocketOfAsset(a.name) };
 }
+// Only a minus moves money here, and not the value that is already there: after too much was taken out it is below 0.
+function takesOut(i, text) { var a = state.assets[i], amt = amountOf(text); return amt < 0 && !(hasStand(a) && amt === standNow(a)); }
+function standInfo(i, text) { return moveInfo(state.assets[i].name, takesOut(i, text) ? text : ''); }
 // a minus is no value, it takes that much out today
 function saveAsset(i, name, standText) {
-  var a = state.assets[i], empty = trimmed(standText) === '', stand = empty ? 0 : amountOf(standText), k, error;
+  var a = state.assets[i], empty = trimmed(standText) === '', stand = empty ? 0 : amountOf(standText), out = takesOut(i, standText), k, error;
   name = assetForm(i).fixed || trimmed(name) === T(a.name) ? a.name : trimmed(name);   // a built-in name stays German inside
   if (!name) { return T('Name fehlt.'); }
   for (k = 0; k < state.assets.length; k++) { if (k !== i && state.assets[k].name.toLowerCase() === name.toLowerCase()) { return T('Diesen Namen gibt es schon.'); } }
   if (isNaN(stand)) { return T('Der Stand ist keine Zahl, z. B. 500.'); }
-  if (stand < 0) { error = moveMoney(0, a.name, stand, todayKey(), T('Entnahme')); if (error) { return error; } }
+  if (out) { error = moveMoney(0, a.name, stand, todayKey(), T('Entnahme')); if (error) { return error; } }
   for (k = 0; k < state.deposits.length; k++) { if (state.deposits[k].asset === a.name) { state.deposits[k].asset = name; } }
   a.name = name;
-  if (stand < 0) { return ''; }
+  if (out) { return ''; }
   if (empty) { setStand(a, null); delete a.hist; }
   else if (!hasStand(a) || stand !== standNow(a)) { setStand(a, stand); a.hist = a.hist || {}; a.hist[thisMonth()] = stand; }
   return '';
@@ -1366,7 +1369,7 @@ function daysPage() {
 function thisYear() { return today0().getFullYear(); }
 function yearPage(y) {
   var d = yearData(y), t = d.tot, now = y === thisYear(), columns = [], pockets = [], cats = [], max = 1, over = false, i, m, n, q, bad;
-  for (i = 0; i < 12; i++) { m = d.mo[i]; max = Math.max(max, m.spend + m.saved, m.inc); }
+  for (i = 0; i < 12; i++) { m = d.mo[i]; max = Math.max(max, Math.max(0, m.spend) + Math.max(0, m.saved), m.inc); }   // more taken out than put in is no bar
   for (i = 0; i < 12; i++) {
     m = d.mo[i]; bad = m.inc > 0 && m.spend > m.inc; over = over || bad;
     columns.push({ label: LANG === 'ar' || LANG === 'zh' || LANG === 'th' ? String(i + 1) : MONTHS[i].charAt(0).toUpperCase(), ratio: Math.max(0, m.spend / max), more: Math.max(0, m.saved / max), mark: m.inc / max, color: bad ? COLORS.ringBad : COLORS.green,
@@ -1375,7 +1378,7 @@ function yearPage(y) {
   m = 1;
   for (i = 0; i < POCKETS.length; i++) { m = Math.max(m, d.pk[POCKETS[i][0]] || 0); }
   for (i = 0; i < POCKETS.length; i++) { n = POCKETS[i][0]; q = d.pk[n] || 0; pockets.push(item(T(n), eur(q, 0), '', { ratio: Math.max(0, q / m), detail: T('Ø ') + eur(t.months ? q / t.months : 0, 0) })); }
-  for (i = 0; i < d.cats.length; i++) { cats.push(item(T(d.cats[i][0]), eur(d.cats[i][1], 0), '', { ratio: Math.max(0, d.cats[i][1] / d.cats[0][1]), detail: t.spend ? pct(d.cats[i][1] / t.spend) : '' })); }
+  for (i = 0; i < d.cats.length; i++) { cats.push(item(T(d.cats[i][0]), eur(d.cats[i][1], 0), '', { ratio: Math.max(0, d.cats[i][1]) / Math.max(1, d.cats[0][1]), detail: t.spend > 0 && d.cats[i][1] > 0 ? pct(d.cats[i][1] / t.spend) : '' })); }
   return { month: now ? today0().getMonth() : 11, months: columns, tooMuch: over, pockets: pockets, categories: cats,
     info: t.months ? N(t.months, '{0} Monat mit Daten', '{0} Monate mit Daten') : T('Keine Daten'),
     facts: [item(T('Einnahmen'), eur(t.inc, 0)), item(T('Ausgaben ohne Sparen'), eur(t.spend, 0), t.inc > 0 && t.spend > t.inc ? 'bad' : ''),

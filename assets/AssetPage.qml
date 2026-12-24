@@ -28,8 +28,8 @@ Page {
     }
 
     function update() {
-        info.text = Logic.moveInfo(Logic.state.assets[index].name, standText);
-        info.textStyle.color = Color.create(Logic.amountOf(standText) < 0 ? Logic.color("warn", device.dark) : Logic.color("muted", device.dark));
+        info.text = Logic.standInfo(index, standText);
+        info.textStyle.color = Color.create(Logic.takesOut(index, standText) ? Logic.color("warn", device.dark) : Logic.color("muted", device.dark));
     }
 
     function save() {

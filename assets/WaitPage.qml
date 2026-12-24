@@ -65,7 +65,9 @@ Page {
                 Option { text: Logic.text("Offen", device.lang) }
                 Option { text: Logic.text("Erledigt", device.lang) }
                 onSelectedIndexChanged: {
-                    page.showNotes();
+                    if (Logic.state) {   // also reported while the page is made
+                        page.showNotes();
+                    }
                     page.focusContent();
                 }
             }
