@@ -1,10 +1,13 @@
 import bb.cascades 1.3
+import bb.system 1.2
 import "logic.js" as Logic
 
-// Net worth, assets and the way to financial freedom, one segment each.
+// Net worth, assets and the way to financial freedom, one segment each. They fit without scrolling.
 Page {
     id: page
     property alias segment: segments.selectedIndex
+    property int month: 0        // of the deposits
+    property string milesText
     signal swiped(int step)
     signal editAsset(int index)
     signal editDeposit(int depositId)    // 0 = new
@@ -15,17 +18,26 @@ Page {
     }
 
     function refresh() {
-        var f = Logic.wealthFacts(), a = Logic.wealthAssets(), p = Logic.wealthPlan();
+        var f = Logic.wealthFacts(), p = Logic.wealthPlan(), d, now = Logic.thisMonth();
+        if (!month) {
+            month = now;
+        }
+        d = Logic.wealthDeposits(month);
         facts.fill(f.facts);
         history.fill(f.history);
         historyTitle.visible = f.history.length > 0;
-        miles.fill(f.miles);
-        assets.fill(a.assets);
-        deposits.fill(a.deposits);
-        noDeposits.visible = a.deposits.length == 0;
-        rate.fill(p.rate);
+        assets.fill(Logic.wealthAssets());
+        rate.fill(d.rate);
+        stepper.show(d.title, d.info, month < now, month < now ? month * 100 + 1 : Logic.todayKey());
+        deposits.fill(d.rows);
         free.fill(p.free);
         scenes.fill(p.scenes);
+        milesText = p.miles;
+    }
+
+    function showMonth(ym) {
+        month = ym;
+        refresh();
     }
 
     titleBar: TitleBar { title: "Wohlstand" }
@@ -45,25 +57,29 @@ Page {
         }
     ]
 
-    ScrollView {
-        SwipeArea {
-            id: area
-            onSwiped: page.swiped(step)
-            leftPadding: ui.du(3)
-            rightPadding: ui.du(3)
-            topPadding: ui.du(2)
-            bottomPadding: ui.du(3)
+    SwipeArea {
+        id: area
+        verticalAlignment: VerticalAlignment.Fill
+        onSwiped: page.swiped(step)
+        leftPadding: ui.du(3)
+        rightPadding: ui.du(3)
+        topPadding: ui.du(2)
 
-            SegmentedControl {
-                id: segments
-                horizontalAlignment: HorizontalAlignment.Fill
-                Option { text: "Stand" }
-                Option { text: "Anlagen" }
-                Option { text: "Freiheit" }
-            }
+        SegmentedControl {
+            id: segments
+            horizontalAlignment: HorizontalAlignment.Fill
+            Option { text: "Stand" }
+            Option { text: "Anlagen" }
+            Option { text: "Einzahlungen" }
+            Option { text: "Freiheit" }
+        }
+        ScrollView {
+            visible: segments.selectedIndex == 0
+            scrollRole: ScrollRole.None     // keyboard swipes stay with the page
+            layoutProperties: StackLayoutProperties { spaceQuota: 1 }
             Container {
-                visible: segments.selectedIndex == 0
                 horizontalAlignment: HorizontalAlignment.Fill
+                topPadding: ui.du(1)
                 RowList {
                     id: facts
                 }
@@ -71,60 +87,82 @@ Page {
                     id: historyTitle
                     title: "Nettovermögen im Verlauf"
                 }
-                RowList {
+                BarList {
                     id: history
-                }
-                SectionTitle {
-                    title: "Meilensteine"
-                }
-                RowList {
-                    id: miles
+                    space: 36
                 }
             }
+        }
+        ScrollView {
+            visible: segments.selectedIndex == 1
+            scrollRole: ScrollRole.None     // keyboard swipes stay with the page
+            layoutProperties: StackLayoutProperties { spaceQuota: 1 }
             Container {
-                visible: segments.selectedIndex == 1
                 horizontalAlignment: HorizontalAlignment.Fill
+                topPadding: ui.du(1)
                 RowList {
                     id: assets
                     onTapped: page.editAsset(key - 1)
                 }
-                SectionTitle {
-                    title: "Einzahlungen"
+            }
+        }
+        ScrollView {
+            visible: segments.selectedIndex == 2
+            scrollRole: ScrollRole.None     // keyboard swipes stay with the page
+            layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+            Container {
+                horizontalAlignment: HorizontalAlignment.Fill
+                topPadding: ui.du(1)
+                RowList {
+                    id: rate
                 }
-                Label {
-                    id: noDeposits
-                    text: "Noch keine Einzahlungen."
-                    textStyle.fontSize: FontSize.Medium
-                    textStyle.color: Color.create(Logic.COLORS.muted)
+                DateStepper {
+                    id: stepper
+                    onClosed: page.focusContent()
+                    onMoved: page.showMonth(Logic.addMonths(page.month, step))
+                    onPicked: page.showMonth(Logic.ymOf(day))
                 }
                 RowList {
                     id: deposits
                     onTapped: page.editDeposit(key)
                 }
             }
+        }
+        ScrollView {
+            visible: segments.selectedIndex == 3
+            scrollRole: ScrollRole.None     // keyboard swipes stay with the page
+            layoutProperties: StackLayoutProperties { spaceQuota: 1 }
             Container {
-                visible: segments.selectedIndex == 2
                 horizontalAlignment: HorizontalAlignment.Fill
-                SectionTitle {
-                    title: "Sparrate"
-                }
-                RowList {
-                    id: rate
-                }
-                SectionTitle {
-                    title: "Weg zur Freiheit"
-                }
+                topPadding: ui.du(1)
                 RowList {
                     id: free
-                    onTapped: page.editPlan()
+                    onTapped: {
+                        if (key == 2) {
+                            miles.body = page.milesText;
+                            miles.show();
+                        } else {
+                            page.editPlan();
+                        }
+                    }
                 }
                 SectionTitle {
                     title: "Was wäre, wenn"
                 }
-                RowList {
+                BarList {
                     id: scenes
+                    space: 21
                 }
             }
         }
     }
+
+    attachedObjects: [
+        SystemDialog {
+            id: miles
+            title: "Meilensteine"
+            confirmButton.label: "OK"
+            cancelButton.label: undefined    // no second button
+        }
+    ]
 }

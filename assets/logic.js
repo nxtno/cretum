@@ -905,8 +905,8 @@ function goals() {
     if (w.rateSum > 0 && !slow) { debts.push(item('Schuldenfrei in', months(Math.ceil(w.schulden / w.rateSum)), 'ok')); }
   }
   return { trips: trips, debts: debts,
-    fund: [item(full ? 'Voll' : (w.ngZiel ? 'Im Aufbau' : 'Ziel fehlt'), eur(w.ngStand, 0) + ' / ' + eur(w.ngZiel, 0), full ? 'ok' : '', { key: 1, ratio: w.ngZiel ? w.ngStand / w.ngZiel : 0,
-      detail: 'Ziel: ' + percentText(state.cfg.ngMonths) + (state.cfg.ngMonths === 1 ? ' Monatsausgabe' : ' Monatsausgaben') + (w.ngFehlt ? ' · es fehlen ' + eur(w.ngFehlt, 0) : '') })],
+    fund: [item(full ? 'Voll' : (w.ngZiel ? 'Im Aufbau' : 'Ziel fehlt'), eur(w.ngStand, 0) + ' / ' + eur(w.ngZiel, 0), full ? 'ok' : '', { ratio: w.ngZiel ? w.ngStand / w.ngZiel : 0 }),
+      item('Es fehlen noch', eur(w.ngFehlt, 0)), item('Ziel', percentText(state.cfg.ngMonths) + (state.cfg.ngMonths === 1 ? ' Monatsausgabe' : ' Monatsausgaben'), '', { key: 1 }), item('Eine Monatsausgabe', eur(w.ngMonthly, 0))],
     rule: w.schulden > 0 ? 'Die kleinste Schuld zuerst. Ist sie weg, geht ihre Rate an die nächste. Zinsen sind in den Monaten nicht eingerechnet.' : '' };
 }
 function tripForm(id) {
@@ -965,41 +965,40 @@ function percent1(x) { return percentText(Math.round(x * 1000) / 10) + ' %'; }
 function yearsText(y) { return y === 'nie' ? 'nie' : percentText(y) + (y === 1 ? ' Jahr' : ' Jahre'); }
 function hasStand(a) { return a.stand !== null && a.stand !== undefined; }
 function wealthFacts() {   // segment 0
-  var w = wealth(), rows, hist = [], keys = [], max = 1, debt = false, k, i;
+  var w = wealth(), hist = [], keys = [], max = 1, k, i;
   rememberNet();
-  rows = [item('Vermögen', eur(w.verm, 0)), item('Schulden', eur(w.schulden, 0)), item('Nettovermögen', eur(w.netto, 0), w.netto < 0 ? 'bad' : 'ok'),
-    item('Freiheitszahl', eur(w.freiheit, 0), '', { ratio: w.fort, detail: percent1(w.fort) + ' geschafft' })];
   for (k in state.netHist) { if (state.netHist.hasOwnProperty(k)) { keys.push(+k); } }
   keys.sort(function (a, b) { return b - a; });
   keys = keys.slice(0, 6);
-  for (i = 0; i < keys.length; i++) { max = Math.max(max, state.netHist[keys[i]]); debt = debt || state.netHist[keys[i]] < 0; }
-  if (keys.length > 1) { for (i = 0; i < keys.length; i++) { k = state.netHist[keys[i]]; hist.push(item(ymName(keys[i]), eur(k, 0), k < 0 ? 'bad' : '', { ratio: debt ? -1 : k / max })); } }
-  return { facts: rows, history: hist, miles: w.miles.map(function (m) { return item(m[1], m[0] ? 'geschafft' : 'offen', m[0] ? 'ok' : 'muted'); }) };
+  for (i = 0; i < keys.length; i++) { max = Math.max(max, Math.abs(state.netHist[keys[i]])); }
+  if (keys.length > 1) { for (i = 0; i < keys.length; i++) { k = state.netHist[keys[i]]; hist.push(item(ymName(keys[i]), eur(k, 0), k < 0 ? 'bad' : '', { ratio: Math.abs(k) / max })); } }
+  return { history: hist, facts: [item('Vermögen', eur(w.verm, 0)), item('Schulden', eur(w.schulden, 0)), item('Nettovermögen', eur(w.netto, 0), w.netto < 0 ? 'bad' : 'ok'),
+    item('Freiheitszahl', eur(w.freiheit, 0), '', { ratio: w.fort, detail: percent1(w.fort) + ' geschafft' })] };
 }
 function wealthAssets() {   // segment 1
-  var w = wealth(), assets = [], deps = [], list, i, a, diff, d;
-  for (i = 0; i < w.assets.length; i++) {
-    a = w.assets[i]; diff = a.wert - a.einz;
-    assets.push(item(a.name, eur(a.wert, 0), '', { key: i + 1, detail: 'eingezahlt ' + eur(a.einz, 0) + (hasStand(a) ? ' · ' + (diff < 0 ? '' : '+') + eur(diff, 0) + (a.einz ? ' (' + (diff < 0 ? '' : '+') + percent1(diff / a.einz) + ')' : '') : '') }));
-  }
-  assets.push(item('Summe', eur(w.verm, 0), 'ok'));
-  list = state.deposits.slice();
-  list.sort(function (x, y) { return y.d - x.d || y.id - x.id; });
-  for (i = 0; i < list.length && i < 30; i++) {
-    d = list[i];
-    deps.push(item(d.asset, eur(d.amt), '', { key: d.id, detail: dfull(d.d) + (d.note ? ' · ' + d.note : '') + (isInvest(d) ? '' : ' · zählt nicht zur Sparrate') }));
-  }
-  return { assets: assets, deposits: deps };
+  return wealth().assets.map(function (a, i) {
+    var diff = a.wert - a.einz;
+    return item(a.name, eur(a.wert, 0), a.wert ? '' : 'muted', { key: i + 1, detail: !a.einz && !hasStand(a) ? '' : 'eingezahlt ' + eur(a.einz, 0) + (hasStand(a) ? ' · ' + (diff < 0 ? '' : '+') + eur(diff, 0) + (a.einz ? ' (' + (diff < 0 ? '' : '+') + percent1(diff / a.einz) + ')' : '') : '') });
+  });
 }
-function wealthPlan() {   // segment 2
-  var w = wealth(), max = 1, i, y, out = [];
+function wealthDeposits(ym) {   // segment 2, one month
+  var w = wealth(), list = [], sum = 0, i;
+  for (i = 0; i < state.deposits.length; i++) { if (ymOf(state.deposits[i].d) === ym) { list.push(state.deposits[i]); sum += state.deposits[i].amt; } }
+  list.sort(function (x, y) { return y.d - x.d || y.id - x.id; });
+  return { title: ymName(ym), info: list.length ? (list.length === 1 ? '1 Einzahlung, ' : list.length + ' Einzahlungen, ') + eur(sum) : 'Keine Einzahlungen',
+    rows: list.map(function (d) { return item(d.asset, eur(d.amt), '', { key: d.id, detail: dshort(d.d) + (d.note ? ' · ' + d.note : '') + (isInvest(d) ? '' : ' · zählt nicht zur Sparrate') }); }),
+    rate: [item('Sparrate diesen Monat', percent1(w.ist), w.ist >= w.soll ? 'ok' : 'warn', { detail: 'Soll ' + percent1(w.soll) + ' · Schnitt der letzten 3 Monate ' + percent1(w.schnitt) })] };
+}
+function wealthPlan() {   // segment 3
+  var w = wealth(), max = 1, done = 0, next = '', i, y, out = [];
   for (i = 0; i < w.sc.length; i++) { if (w.sc[i].y !== 'nie') { max = Math.max(max, w.sc[i].y); } }
-  for (i = 0; i < w.sc.length; i++) { y = w.sc[i].y; out.push(item(pct(w.sc[i].p) + ' sparen', yearsText(y), '', { ratio: y === 'nie' ? 0 : y / max, detail: eur(w.sc[i].m, 0) + ' pro Monat' })); }
-  return { rate: [item('Soll', percent1(w.soll)), item('Diesen Monat', percent1(w.ist), w.ist >= w.soll ? 'ok' : 'warn'), item('Schnitt der letzten 3 Monate', percent1(w.schnitt))],
+  for (i = 0; i < w.sc.length; i++) { y = w.sc[i].y; out.push(item(pct(w.sc[i].p) + ' sparen', yearsText(y), '', { ratio: y === 'nie' ? 0 : y / max, detail: eur(w.sc[i].m, 0) })); }
+  for (i = 0; i < w.miles.length; i++) { if (w.miles[i][0]) { done++; } else if (!next) { next = w.miles[i][1]; } }
+  return { scenes: out, miles: w.miles.map(function (m) { return (m[0] ? '✓  ' : '–  ') + m[1]; }).join('\n'),
     free: [item('Jahre bis frei', yearsText(w.years), w.years === 'nie' ? 'warn' : 'ok', { detail: 'mit deinem Schnitt, ' + eur(w.sparJahr, 0) + ' pro Jahr' }),
+      item('Meilensteine', done + ' von ' + w.miles.length, done ? 'ok' : '', { key: 2, detail: next ? 'als Nächstes: ' + next : 'alle geschafft' }),
       item('Jahresausgaben', eur(w.jahres, 0), '', { key: 1, detail: state.cfg.jahresManual > 0 ? 'selbst eingetragen' : 'aus deinen Pockets' }),
-      item('Rendite pro Jahr', percentText(state.cfg.rendite) + ' %', '', { key: 1 }), item('Entnahme pro Jahr', percentText(state.cfg.entnahme) + ' %', '', { key: 1 })],
-    scenes: out };
+      item('Rendite pro Jahr', percentText(state.cfg.rendite) + ' %', '', { key: 1 }), item('Entnahme pro Jahr', percentText(state.cfg.entnahme) + ' %', '', { key: 1 })] };
 }
 // these names link an asset to the bookings of its Pocket, see wealth()
 function assetForm(i) {

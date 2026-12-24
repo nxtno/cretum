@@ -9,6 +9,7 @@ Container {
     property int current: 0      // day key shown first in the date panel
     property variant panel: null // made when it is needed for the first time, so the app starts fast
     property bool future: false
+    property alias backAllowed: back.enabled
     signal moved(int step)       // -1 = earlier, 1 = later
     signal picked(int day)
     signal closed()              // the date panel is gone, the page below can take the focus again
@@ -78,6 +79,7 @@ Container {
         verticalAlignment: VerticalAlignment.Center
         layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
         Button {
+            id: back
             text: "<"
             preferredWidth: ui.du(Logic.tile(12))
             onClicked: stepper.moved(-1)

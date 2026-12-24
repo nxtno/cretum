@@ -9,6 +9,8 @@ Container {
         minHeight = ui.du(units);
         nameLabel.text = r.title;
         valueLabel.text = r.value;
+        valueLabel.textStyle.color = Color.create(r.color);
+        full.background = Color.create(r.color == Logic.COLORS.bad ? Logic.COLORS.ringBad : Logic.COLORS.green);
         detailLabel.text = r.detail;
         full.visible = r.ratio > 0;
         fullPart.spaceQuota = Math.max(0.01, r.ratio);
@@ -33,7 +35,6 @@ Container {
             layoutProperties: StackLayoutProperties { id: fullPart; spaceQuota: 1 }
             rightMargin: 0
             preferredHeight: ui.du(2)
-            background: Color.create(Logic.COLORS.green)
         }
         Container {
             id: empty
