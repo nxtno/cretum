@@ -1,11 +1,11 @@
 import bb.cascades 1.3
 import "logic.js" as Logic
 
-// Title bar of the overview: page on the left, resolution in the middle, week number in the corner.
+// Title bar of the overview: page on the left, month in the middle, week number in the corner.
 // Its green line shows how much of the month is over, which the line of the system title bar cannot do.
 Container {
     id: head
-    property string vorsatz
+    property alias month: monthLabel.text
     property alias week: weekLabel.text
     property real progress: 0    // 0 to 1
 
@@ -32,11 +32,9 @@ Container {
             leftPadding: ui.du(20)
             rightPadding: ui.du(20)
             TextLabel {
-                visible: head.vorsatz != ""
-                text: Logic.text("Vorsatz: {0}", device.lang).replace("{0}", head.vorsatz)
+                id: monthLabel
                 horizontalAlignment: HorizontalAlignment.Center
-                textStyle.fontSize: FontSize.Small
-                textStyle.color: Color.create(Logic.color("muted", device.dark))
+                textStyle.fontSize: FontSize.Medium
             }
         }
         TextLabel {

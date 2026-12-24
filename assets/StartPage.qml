@@ -14,7 +14,8 @@ Page {
     property alias dates: stepper
     property alias swipes: area
     property alias burnChart: chart
-    property alias vorsatzText: head.vorsatz
+    property alias vorsatzText: planRow.title
+    property alias monthTitle: head.month
     property alias monthProgress: head.progress
     property alias dayHeading: dayTitle.title
 
@@ -24,9 +25,10 @@ Page {
 
     function refresh() {
         var o = Logic.overview();
-        monthLabel.text = o.month;
-        ampelLabel.text = Logic.T(o.ampel);
-        ampelLabel.textStyle.color = Color.create(o.ampel == "ROT" ? Logic.color("bad", device.dark) : (o.ampel == "GELB" ? Logic.color("warn", device.dark) : Logic.color("ok", device.dark)));
+        head.month = o.month;
+        planRow.title = o.vorsatz ? Logic.T("Vorsatz: {0}", o.vorsatz) : Logic.T("Status");
+        planRow.value = Logic.T(o.ampel);
+        planRow.valueColor = o.ampel == "ROT" ? Logic.color("bad", device.dark) : (o.ampel == "GELB" ? Logic.color("warn", device.dark) : Logic.color("ok", device.dark));
         freeLabel.text = o.dayFree;
         freeLabel.textStyle.color = Color.create(o.dayBad ? Logic.color("bad", device.dark) : Logic.color("", device.dark));
         weekRow.value = o.weekFree;
@@ -36,7 +38,6 @@ Page {
         dayCount.text = o.dayCount;
         chart.show(Logic.burnLines(), []);
         planHint.visible = !o.hasPlan;
-        head.vorsatz = o.vorsatz;
         showWeek();
         hintList.fill(o.hint);
     }
@@ -114,25 +115,10 @@ Page {
                             id: hintList
                             onTapped: page.openTask(key)
                         }
+                        ValueRow { id: planRow }    // resolution and traffic light, a row like the ones around it
                         Container {
                             horizontalAlignment: HorizontalAlignment.Fill
                             topMargin: ui.du(2)
-                            layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
-                            TextLabel {
-                                id: monthLabel
-                                textStyle.fontSize: FontSize.Medium
-                                textStyle.color: Color.create(Logic.color("muted", device.dark))
-                                layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                            }
-                            TextLabel {
-                                id: ampelLabel
-                                textStyle.fontSize: FontSize.Medium
-                                textStyle.fontWeight: FontWeight.W500
-                            }
-                        }
-                        Container {
-                            horizontalAlignment: HorizontalAlignment.Fill
-                            topMargin: ui.du(3)
                             layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
                             Container {
                                 layoutProperties: StackLayoutProperties { spaceQuota: 2 }

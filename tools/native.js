@@ -582,7 +582,7 @@ function nextMark(n) {
 function note(w, t) {
   var inf = wishInfo(w, t), days = Math.round((inf.ab - t) / DAY);
   return { key: w.id, title: w.name, price: eur(w.price, 0), decide: inf.decide, paper: w.status === 'gestrichen' ? 'noteSaved' : (w.status === 'gekauft' ? 'noteBought' : 'noteOpen'),
-    status: inf.decide ? T('Jetzt entscheiden') : (inf.wait ? N(days, 'noch {0} Tag', 'noch {0} Tage') : T(inf.text)) };
+    status: inf.decide ? T('Jetzt entscheiden') : (inf.wait ? N(days, 'noch {0} Tag', 'noch {0} Tage') : T(w.status === 'kaufen' ? 'Kaufen' : inf.text)) };
 }
 function wishes() {
   var t = today0(), saved = wishCounts().saved, mark = nextMark(saved), open = [], done = [], i, n;
