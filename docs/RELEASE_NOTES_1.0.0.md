@@ -15,7 +15,7 @@ An offline household book for BlackBerry 10, after the Japanese Kakeibo method. 
 
 - **This version has not been tested on a phone yet.** It was checked on a PC with a simulator. Only an early version (about 0.9) was confirmed on a BlackBerry Passport.
 - Made for the BlackBerry Passport with BlackBerry 10.3. Other phones are untested.
-- The package is **not signed**, because BlackBerry's signing service no longer exists. It worked on a rooted phone with earlier versions. The [README](../README.md#install) explains how.
+- The package is **not signed**, because BlackBerry's signing service no longer exists. It worked on a rooted phone with earlier versions. The README explains how, section "Install".
 - **Save a backup first** if you update, and copy it to your computer. Do not delete the old app.
 - The translations are machine-made. Corrections are welcome.
 - No financial advice. Not affiliated with BlackBerry or any bank.
@@ -63,7 +63,7 @@ Ein Haushaltsbuch für BlackBerry 10 nach der japanischen Kakeibo-Methode, ganz 
 
 - **Diese Version wurde noch nicht auf einem Gerät getestet.** Geprüft wurde sie am PC mit einem Simulator. Nur eine frühe Version (etwa 0.9) ist auf einem BlackBerry Passport bestätigt.
 - Gemacht für den BlackBerry Passport mit BlackBerry 10.3. Andere Geräte sind nicht getestet.
-- Das Paket ist **nicht signiert**, weil es den Signaturdienst von BlackBerry nicht mehr gibt. Mit früheren Versionen hat es auf einem gerooteten Gerät funktioniert. Wie das geht, steht im [README](../README.de.md#installieren).
+- Das Paket ist **nicht signiert**, weil es den Signaturdienst von BlackBerry nicht mehr gibt. Mit früheren Versionen hat es auf einem gerooteten Gerät funktioniert. Wie das geht, steht in README.de.md unter „Installieren“.
 - **Speichere vor einem Update zuerst eine Sicherung** und kopiere sie auf deinen Computer. Lösche die alte App nicht.
 - Die Übersetzungen sind maschinell erstellt. Korrekturen sind willkommen.
 - Keine Finanzberatung. Keine Verbindung zu BlackBerry oder einer Bank.

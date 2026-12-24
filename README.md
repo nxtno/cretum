@@ -14,6 +14,8 @@ It is a real native app (Cascades, QML and a little C++), made for the BlackBerr
 | **Your way** | **Joy score** | **Subscriptions, dark design** |
 | ![Seven steps](docs/screenshots/your-way.png) | ![Year in review with joy score](docs/screenshots/joy.png) | ![Subscriptions in the dark design](docs/screenshots/subscriptions-dark.png) |
 
+An Arabic page, mirrored from right to left: [Pockets in Arabic](docs/screenshots/pockets-arabic.png).
+
 These pictures are previews drawn on a PC from the real pages, with made-up numbers. They are not photos of a phone: fonts and system controls look a little different there, and the action bar at the bottom of some pages is left out.
 
 > **Please note:** version 1.0.0 has not been tested on a phone yet. An early version (about 0.9) ran on a BlackBerry Passport; everything after that was only checked with a simulator on a PC. Reports from real devices are very welcome.
