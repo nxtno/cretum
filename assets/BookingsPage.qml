@@ -58,7 +58,7 @@ Page {
             leftPadding: ui.du(3)
             rightPadding: ui.du(3)
             topPadding: ui.du(1)
-            bottomPadding: ui.du(1)
+            bottomPadding: ui.du(2)
             DateStepper {
                 id: stepper
                 onClosed: page.focusContent()

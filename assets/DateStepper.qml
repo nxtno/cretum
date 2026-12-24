@@ -3,6 +3,7 @@ import "logic.js" as Logic
 
 // The one control for dates in the whole app (day, week or month): the green text opens the
 // calendar wheel, the arrows go one step back or forward and sit on the side of the thumb.
+// For left-handed people the whole row is mirrored: arrows at the left edge, date at the right edge.
 Container {
     id: stepper
     property int current: 0      // day key shown first in the date page
@@ -32,9 +33,11 @@ Container {
         leftPadding: device.leftHanded ? ui.du(2) : 0
         layout: DockLayout {}
         Container {
+            horizontalAlignment: device.leftHanded ? HorizontalAlignment.Right : HorizontalAlignment.Left
             verticalAlignment: VerticalAlignment.Center
             Label {
                 id: titleLabel
+                horizontalAlignment: device.leftHanded ? HorizontalAlignment.Right : HorizontalAlignment.Left
                 bottomMargin: 0
                 textStyle.fontSize: FontSize.Large
                 textStyle.fontWeight: FontWeight.W500
@@ -42,6 +45,7 @@ Container {
             }
             Label {
                 id: infoLabel
+                horizontalAlignment: device.leftHanded ? HorizontalAlignment.Right : HorizontalAlignment.Left
                 topMargin: 0
                 visible: text != ""
                 textStyle.fontSize: FontSize.Small
