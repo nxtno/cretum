@@ -2,11 +2,13 @@ import bb.cascades 1.3
 import bb.system 1.2
 import "logic.js" as Logic
 
-// The Sunday routine: five steps in one sheet.
+// The Sunday routine: six steps in one sheet. The fifth is left out when there is nothing to rate.
 Page {
     id: page
     property int step: 1
+    property bool rating: false      // step 5 has something to rate
     property int emptyDay: 0
+    property alias joyRows: joyList
     property alias dialog: dayDialog
     property string balanceText
     property string goalText
@@ -28,10 +30,11 @@ Page {
     }
 
     function show(n) {
-        step = n;
+        rating = Logic.ratings().length > 0;
+        step = n == 5 && !rating ? (step > n ? 4 : 6) : n;
         hint.text = "";
         // the suggestion follows the income from step 2, unless it was changed by hand
-        if (n == 5 && goalText == suggestedGoal) {
+        if (step == 6 && goalText == suggestedGoal) {
             goalText = suggestedGoal = Logic.stepQuestions().goal;
             goal.text = goalText;
         }
@@ -61,6 +64,15 @@ Page {
             weekSums.fill(d.sums);
             weekStatus.fill(d.status);
             weekPillars.fill(d.pillars);
+        } else if (step == 5) {
+            d = Logic.ratings();
+            for (var i = 0; i < joyList.count(); i++) {
+                if (i < d.length) {
+                    joyList.at(i).show(d[i]);
+                } else {
+                    joyList.at(i).key = 0;
+                }
+            }
         } else {
             d = Logic.stepQuestions();
             have.fill(d.have);
@@ -81,11 +93,16 @@ Page {
             balanceText = "";
             changed();
         }
-        if (step == 5) {
+        if (step == 6) {
             finished();
         } else {
             show(step + 1);
         }
+    }
+
+    function rateBooking(id, answer) {
+        Logic.rate(id, answer);
+        changed();
     }
 
     function openDay(day) {
@@ -100,7 +117,7 @@ Page {
     }
 
     titleBar: TitleBar {
-        title: Logic.text("Schritt {0} von 5", device.lang).replace("{0}", page.step)
+        title: Logic.text("Schritt {0} von {1}", device.lang).replace("{0}", page.step == 6 && !page.rating ? 5 : page.step).replace("{1}", page.rating ? 6 : 5)
         dismissAction: ActionItem {
             title: page.step == 1 ? Logic.text("Abbrechen", device.lang) : Logic.text("Zurück", device.lang)
             onTriggered: {
@@ -112,7 +129,7 @@ Page {
             }
         }
         acceptAction: ActionItem {
-            title: page.step == 5 ? Logic.text("Fertig", device.lang) : Logic.text("Weiter", device.lang)
+            title: page.step == 6 ? Logic.text("Fertig", device.lang) : Logic.text("Weiter", device.lang)
             onTriggered: page.next()
         }
     }
@@ -209,6 +226,27 @@ Page {
 
             Container {
                 visible: page.step == 5
+                horizontalAlignment: HorizontalAlignment.Fill
+                TextLabel {
+                    textStyle.fontSize: FontSize.Medium
+                    multiline: true
+                    text: Logic.text("Deine größten Alltags-Ausgaben der Woche. Antworte ehrlich oder tippe einfach auf „Weiter“.", device.lang)
+                    textStyle.color: Color.create(Logic.color("muted", device.dark))
+                }
+                Container {
+                    id: joyList
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    topMargin: ui.du(2)
+                    JoyRow { onRated: page.rateBooking(key, answer) }
+                    JoyRow { onRated: page.rateBooking(key, answer) }
+                    JoyRow { onRated: page.rateBooking(key, answer) }
+                    JoyRow { onRated: page.rateBooking(key, answer) }
+                    JoyRow { onRated: page.rateBooking(key, answer) }
+                }
+            }
+
+            Container {
+                visible: page.step == 6
                 horizontalAlignment: HorizontalAlignment.Fill
                 SectionTitle { title: Logic.text("1. Wie viel Geld habe ich?", device.lang) }
                 RowList { id: have }

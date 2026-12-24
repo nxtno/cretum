@@ -6,6 +6,7 @@ Page {
     id: page
     property bool stale: true   // see refresh() in main.qml
     property alias segment: segments.selectedIndex
+    property alias parts: segments    // see moveTab() in main.qml
     property alias grid: notes
     signal swiped(int step)
     signal edit(int wishId)    // 0 = new
@@ -19,7 +20,7 @@ Page {
         var w = Logic.wishes();
         saved.fill(w.saved);
         toMark.text = w.toMark;
-        mark.text = w.mark;
+        mark.text = w.nextMark;
         showNotes();
     }
 
@@ -62,7 +63,10 @@ Page {
                 horizontalAlignment: HorizontalAlignment.Fill
                 Option { text: Logic.text("Offen", device.lang) }
                 Option { text: Logic.text("Erledigt", device.lang) }
-                onSelectedIndexChanged: page.showNotes()
+                onSelectedIndexChanged: {
+                    page.showNotes();
+                    page.focusContent();
+                }
             }
             RowList { id: saved }
             Container {    // below the bar: how far it is, and the sum at its right end

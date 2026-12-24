@@ -15,7 +15,7 @@ var native = fs.readFileSync(root + '/tools/native.js', 'utf8').replace(/^\s*\/\
 find(native, /\bT\('([^']*)'/g, function (m) { keys[m[1]] = 'native.js'; });
 find(native, /\bN\([^']*'([^']*)', '([^']*)'/g, function (m) { keys[m[1]] = keys[m[2]] = 'native.js'; plural[m[2]] = m[1]; });
 run("loadState(''); [].concat(GERMAN_MONTHS, GERMAN_DAYS, INCOME_ARTS, CATS.map(function (c) { return c[0]; }), POCKETS.map(function (c) { return c[0]; })," +
-  "ASSET_DEFAULT.map(function (c) { return c[0]; }), INTERVALS.map(function (c) { return c[1]; }), GROUPS, AMOUNTS, ORDERS, STEPS," +
+  "ASSET_DEFAULT.map(function (c) { return c[0]; }), INTERVALS.map(function (c) { return c[1]; }), GROUPS, AMOUNTS, ORDERS, STEPS, ANSWERS," +
   "wealth().miles.map(function (m) { return m[1]; }), ['Notwendig', 'Wunsch', 'Kultur', 'Unerwartet', 'GRÜN', 'GELB', 'ROT', 'fertig', 'offen', 'gekauft', 'gestrichen'])")
   .forEach(function (k) { keys[k] = 'built-in name'; });
 

@@ -40,6 +40,7 @@ function loadState(text) {
   migrateLoaded();
   fillAlltag(state.shares);
   if (state.extra) { fillAlltag(state.extra); }
+  followStands();
   CUR = state.cfg.cur || '€';
   return ok;
 }
@@ -49,7 +50,7 @@ function rememberNet() {
   var i, a;
   if (!state.netHist) { state.netHist = {}; }
   state.netHist[thisMonth()] = Math.round(wealth().netto);
-  for (i = 0; i < state.assets.length; i++) { a = state.assets[i]; if (hasStand(a) && !a.hist) { a.hist = {}; a.hist[thisMonth()] = a.stand; } }
+  for (i = 0; i < state.assets.length; i++) { a = state.assets[i]; if (hasStand(a)) { a.hist = a.hist || {}; a.hist[thisMonth()] = standNow(a); } }
 }
 function backupInfo(text) {
   var s = null;
@@ -231,24 +232,41 @@ function groupNames(g) {
   return names.sort(function (a, b) { return T(a).localeCompare(T(b)); });
 }
 function findBooking(id) { for (var i = 0; i < state.bookings.length; i++) { if (state.bookings[i].id === id) { return state.bookings[i]; } } return null; }
+// An amount as it is typed: "3.999,50", "-3999", "\u221220 €". A minus may come from any keyboard. A point or comma before
+// exactly three last digits separates thousands. NaN = not a number.
+function amountOf(text) {
+  var s = String(text === null || text === undefined ? '' : text).replace(/CHF|[\s\u00a0\u200e\u200f€$£]/g, '').replace(/[\u2212\u2013]/g, '-');
+  if (/^-?[1-9]\d{0,2}(\.\d{3})+(,\d*)?$/.test(s) || /^-?[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/.test(s)) {
+    s = s.replace(s.charAt(s.search(/[.,]/)) === '.' ? /\./g : /,/g, '');
+  }
+  s = s.replace(',', '.');
+  return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? Math.round(s * 100) / 100 : NaN;
+}
+parseAmount = function (text) { return Math.max(0, amountOf(text) || 0); };   // only above 0, everything else is 0
 function amountText(n) { return n.toFixed(2).replace('.', NUMFMT[LANG][1]); }
 function closedText(k) { return monthClosed(ymOf(k)) ? T('{0} ist abgeschlossen. Unter Sonntag wieder öffnen.', ymName(ymOf(k))) : ''; }
-// what is left today after this booking; same rule as updateAfter() in the HTML app
+// what is left today after this booking: calculated as if it were saved, so it is right for every day and every Pocket
 function afterText(id, amtText, cat, k) {
-  var c = calc(), amt = parseAmount(amtText), ci = catInfo(cat), v = c.dayFree, old = id ? findBooking(id) : null, oc = old ? catInfo(old.cat) : null;
-  if (old && old.d === dkey(c.t) && (!oc || oc[1] === 'Alltag')) { v += old.amt; }
-  if (amt && (!ci || ci[1] === 'Alltag') && k === dkey(c.t)) { v -= amt; }
+  var amt = amountOf(amtText), old = id ? findBooking(id) : null, books = state.bookings, v;
+  state.bookings = books.filter(function (b) { return b !== old; });
+  if (amt) { state.bookings.push({ d: k, cat: cat, amt: amt }); }
+  try { v = calc().dayFree; } finally { state.bookings = books; }
   return eur(v);
 }
 // returns an error text, or '' when the booking was stored in state
 function saveBooking(id, amtText, cat, note, k) {
-  var amt = parseAmount(amtText), ci = catInfo(cat), old = id ? findBooking(id) : null;
+  var amt = amountOf(amtText), ci = catInfo(cat);
   if (!amt) { return T('Betrag fehlt, z. B. 12,50.'); }
   if (!ci) { return T('Tippe eine Kategorie an.'); }
-  var bl = closedText(k) || (old ? closedText(old.d) : '');
+  if (amt < 0 && groupOf(cat) !== 2) { return T('Ein Minus geht nur bei Spar-Kategorien, damit nimmst du Geld heraus.'); }
+  return putBooking(id, amt, cat, note, k);
+}
+// Every booking is written here, no matter on which page it was made.
+function putBooking(id, amt, cat, note, k) {
+  var ci = catInfo(cat), old = id ? findBooking(id) : null, bl = closedText(k) || (old ? closedText(old.d) : '');
   if (bl) { return bl; }
-  if (old) { old.amt = amt; old.cat = ci[0]; old.note = note; old.d = k; }
-  else { state.bookings.push({ id: nextId(), d: k, cat: ci[0], amt: amt, note: note || '' }); }
+  if (old) { old.amt = amt; old.cat = ci[0]; old.note = note || ''; old.d = k; }
+  else { state.bookings.push({ id: id || nextId(), d: k, cat: ci[0], amt: amt, note: note || '' }); }
   delete state.noSpend[k];
   return '';
 }
@@ -268,7 +286,7 @@ function filterPockets() { return ['Alle'].concat(POCKETS.map(function (p) { ret
 function fits(b, f, words) {
   var ci = catInfo(b.cat), text, i;
   if (f.pocket && (!ci || ci[1] !== f.pocket)) { return false; }
-  if (f.amount && (b.amt < AMOUNT_FROM[f.amount] || b.amt >= AMOUNT_TO[f.amount])) { return false; }
+  if (f.amount && (Math.abs(b.amt) < AMOUNT_FROM[f.amount] || Math.abs(b.amt) >= AMOUNT_TO[f.amount])) { return false; }
   text = (b.cat + ' ' + T(b.cat) + ' ' + (b.note || '') + ' ' + b.amt.toFixed(2) + ' ' + amountText(b.amt) + ' ' + dshort(b.d)).toLowerCase();
   for (i = 0; i < words.length; i++) { if (text.indexOf(words[i]) < 0) { return false; } }
   return true;
@@ -315,7 +333,7 @@ function hint(c) {
 
 // ---- Pockets ----
 function pocketItem(n, c) {
-  var r = c.soll[n] ? c.ist[n] / c.soll[n] : 0, s = c.st[n];
+  var r = c.soll[n] ? Math.max(0, (c.put || c.ist)[n] / c.soll[n]) : 0, s = c.st[n];
   return { name: n, ratio: r, percent: Math.round(r * 100) + ' %', color: COLORS[stClass(s)], ring: ringColor(stClass(s)), status: T(stLabel(s)),
     mark: n === 'Alltag' ? c.day / c.daysInMonth : 0, amounts: eur(c.ist[n], 0) + ' / ' + eur(c.soll[n], 0) };
 }
@@ -341,7 +359,8 @@ function pocketDetail(n) {
   list.sort(function (a, b) { return b[1] - a[1]; });
   // the page has room for 9 rows, the smallest categories are added up in the last one
   if (list.length > 9) { v = list.splice(8); m = 0; for (i = 0; i < v.length; i++) { m += v[i][1]; } list.push([T('Weitere {0}', v.length), m]); }
-  for (i = 0; i < list.length; i++) { v = c.ist[n] ? list[i][1] / c.ist[n] : 0; cats.push(item(T(list[i][0]) + ' · ' + pct(v), eur(list[i][1]), '', { ratio: v })); }
+  m = 0; for (i = 0; i < list.length; i++) { m += Math.max(0, list[i][1]); }
+  for (i = 0; i < list.length; i++) { v = list[i][1] > 0 ? list[i][1] / m : 0; cats.push(item(T(list[i][0]) + (v ? ' · ' + pct(v) : ''), eur(list[i][1]), '', { ratio: v })); }
   if (n === 'Investieren' && invMonth(ym)) { cats.push(item(T('Einzahlungen (Wohlstand)'), eur(invMonth(ym)))); }
   for (i = 0; i < 6; i++) { m = addMonths(ym, -i); v = pocketSum(n, m); months.push([m, v]); mx = Math.max(mx, v); }
   p.months = [];
@@ -373,11 +392,11 @@ function sunday() {
     months[i] = item(ymName(months[i]), sn.ok ? 'OK' : '–', sn.ok ? 'ok' : 'warn', { key: months[i], detail: T('gespart') + ' ' + eur(sn.gespart || 0, 0) + ' / ' + eur(state.months[months[i]].goal || 0, 0) });
   }
   return { week: T('Woche {0}', weekLabel(w)), done: done, status: done ? T('Erledigt') : T('Offen'), color: COLORS[done ? 'ok' : 'warn'],
-    detail: done ? T('am {0}', dfull(wk.at)) : T('5 Schritte, etwa 10 Minuten'), serie: N(n, '{0} Woche in Folge', '{0} Wochen in Folge'),
+    detail: done ? T('am {0}', dfull(wk.at)) : (ratings().length ? T('6 Schritte, etwa 10 Minuten') : T('5 Schritte, etwa 10 Minuten')), serie: N(n, '{0} Woche in Folge', '{0} Wochen in Folge'),
     vorsatz: v ? T('Vorsatz: {0}', v) : '', weeks: strip,
     toClose: mc, toCloseText: mc ? T('{0} abschließen', ymName(mc)) : '', months: months };
 }
-var STEPS = ['Belege der Woche', 'Einnahmen', 'Kontostand', 'Woche im Blick', 'Die 4 Kakeibo-Fragen'];
+var STEPS = ['Belege der Woche', 'Einnahmen', 'Kontostand', 'Woche im Blick', 'War es das wert?', 'Die 4 Kakeibo-Fragen'];   // the fifth only with something to rate
 function stepReceipts() {
   var w = routineWeek(), ws = weekStats(w), rows = [], empty = 0, i, d, k;
   for (i = 0; i < 7; i++) {
@@ -432,7 +451,7 @@ function stepWeek() {
 function stepQuestions() {
   var w = routineWeek(), ms = monthStats(thisMonth()), ws = weekStats(w), v = lastVorsatz(w.key);
   return { have: [item(T('Einnahmen') + ' ' + ymName(ms.ym), eur(ms.einnahmen, 0), '', { detail: ms.planOnly ? T('noch Plan-Netto, Gehalt fehlt') : '' })],
-    goal: '' + Math.round(ms.goal), saved: [item(T('Bisher gespart'), eur(ms.gespart, 0), ms.gespart >= ms.goal ? 'ok' : '', { ratio: ms.goal ? ms.gespart / ms.goal : 0, detail: T('Vorschlag aus den Pockets: {0}', eur(ms.goalDefault, 0)) })],
+    goal: '' + Math.round(ms.goal), saved: [item(T('Bisher gespart'), eur(ms.gespart, 0), ms.gespart >= ms.goal ? 'ok' : '', { ratio: ms.goal ? Math.max(0, ms.gespart / ms.goal) : 0, detail: T('Vorschlag aus den Pockets: {0}', eur(ms.goalDefault, 0)) })],
     spent: [item(T('Diesen Monat'), eur(ms.ausgaben, 0), '', { detail: T('Fixkosten + Alltag') }), item(T('In der Woche'), eur(ws.all, 0))],
     better: [item(T('Wunsch-Anteil der Woche'), pct(ws.wunschPct), ws.wunschPct > 0.3 ? 'warn' : '')].concat(v ? [item(T('Letzter Vorsatz'), '', '', { detail: v })] : []),
     vorsatz: (state.weeks[w.key] || {}).vorsatz || '' };
@@ -464,7 +483,7 @@ function monthView(ym) {
   var rest = v.einnahmen - v.ausgaben - v.gespart;
   return { title: ymName(ym), closed: closed, goal: '' + Math.round(goal), review: mo.rueck || '',
     facts: [item(T('Einnahmen'), eur(v.einnahmen, 0)), item(T('Ausgaben'), eur(v.ausgaben, 0), '', { detail: T('Fixkosten + Alltag') }),
-      item(T('Gespart'), eur(v.gespart, 0) + ' / ' + eur(goal, 0), v.gespart >= goal ? 'ok' : 'warn', { ratio: goal ? v.gespart / goal : 0 }),
+      item(T('Gespart'), eur(v.gespart, 0) + ' / ' + eur(goal, 0), v.gespart >= goal ? 'ok' : 'warn', { ratio: goal ? Math.max(0, v.gespart / goal) : 0 }),
       rest >= 0 ? item(T('Rest'), eur(rest, 0)) : item(T('Mehr ausgegeben als eingenommen'), eur(-rest, 0), 'bad')],
     pillars: pillarRows(v.pillars) };
 }
@@ -553,7 +572,7 @@ function saveAbo(id, name, amtText, interval, first, cancel) {
 }
 function deleteAbo(id) { var a = findAbo(id); if (a) { state.abos.splice(state.abos.indexOf(a), 1); } return ''; }
 
-// ---- own Pockets: state.customPockets = [{ name, cat }], calculated like Reisen (put money aside every month) ----
+// ---- own Pockets: state.customPockets = [{ name, cat, source }], calculated like Reisen (put money aside every month) ----
 var FIXED_POCKETS = POCKETS.slice(), MAX_POCKETS = 16;
 function ownPocket(name) {
   var list = state.customPockets || [], i;
@@ -578,32 +597,44 @@ function parsePercent(text) {
 function pocketForm(name) {
   return { own: !name || !!ownPocket(name), share: name ? percentText(state.shares[name]) : '', extra: name ? percentText((state.extra || {})[name]) : '' };
 }
-// what is left of 100 % for Alltag when this Pocket gets the value
-function alltagAfter(map, name, value) {
+// A share always moves between two Pockets, like a transfer at a bank: what the source has left of 100 % when
+// this Pocket gets the value. More for the Pocket = less for the source and the other way round.
+function sourceAfter(map, name, value, source) {
   var rest = 100 - value, i, n;
-  for (i = 0; i < POCKETS.length; i++) { n = POCKETS[i][0]; if (n !== 'Alltag' && n !== name) { rest -= map[n] || 0; } }
+  for (i = 0; i < POCKETS.length; i++) { n = POCKETS[i][0]; if (n !== source && n !== name) { rest -= map[n] || 0; } }
   return Math.round(rest * 10) / 10;
 }
 // a loaded backup may add up to something else
-function fillAlltag(map) { var rest = alltagAfter(map, '', 0); if (rest >= 0) { map.Alltag = rest; } }
-// one line below the form; red when the share is not possible
-function shareLine(label, map, name, text) {
-  var value = parsePercent(text), rest = alltagAfter(map, name, value);
-  if (value < 0) { return { text: label + ': ' + T('bitte eine Zahl von 0 bis 100.'), color: COLORS.bad }; }
-  if (rest < 0) { return { text: label + ': ' + T('zu viel, höchstens {0} % sind möglich.', percentText(Math.max(0, Math.round((rest + value) * 10) / 10))), color: COLORS.bad }; }
-  return { text: label + ': ' + T('dieses Pocket {0} % + Alltag {1} % + andere {2} % = 100 %', percentText(value), percentText(rest), percentText(Math.round((100 - value - rest) * 10) / 10)), color: COLORS.muted };
+function fillAlltag(map) { var rest = sourceAfter(map, '', 0, 'Alltag'); if (rest >= 0) { map.Alltag = rest; } }
+function sourceNames(name) { return POCKETS.map(function (p) { return p[0]; }).filter(function (n) { return n !== name; }).reverse(); }   // Alltag first
+// the source that is chosen at first: the last one of an own Pocket, otherwise Alltag
+function pocketSource(name) {
+  var p = ownPocket(name), names = sourceNames(name);
+  return p && names.indexOf(p.source) >= 0 ? p.source : (name === 'Alltag' ? 'Fixkosten' : 'Alltag');
 }
-function shareLines(name, shareText, extraText) { return [shareLine(T('Netto'), state.shares, name, shareText), shareLine(T('Extras'), state.extra || {}, name, extraText)]; }
-function savePocket(old, name, shareText, extraText) {
+// one row of the transfer: percent of both Pockets before and after; way 1 = to this Pocket, -1 = back to the source
+function transferRow(label, map, name, text, source) {
+  var value = parsePercent(text), old = name ? map[name] || 0 : 0, from = map[source] || 0, after = sourceAfter(map, name, value, source), error = '';
+  if (value < 0) { error = T('Bitte nur Zahlen von 0 bis 100.'); }
+  else if (after < 0) { error = tooMuch(source, map); }
+  return { label: label, from: percentText(from) + ' %', fromAfter: value < 0 ? '–' : percentText(after) + ' %', to: percentText(old) + ' %', toAfter: value < 0 ? '–' : percentText(value) + ' %',
+    way: error || value === old ? 0 : (value > old ? 1 : -1), error: error };
+}
+function tooMuch(source, map) { return T('Zu viel: {0} hat nur {1} %.', T(source), percentText(map[source])); }
+function transfer(name, shareText, extraText, source) { return [transferRow(T('Netto'), state.shares, name, shareText, source), transferRow(T('Extras'), state.extra || {}, name, extraText, source)]; }
+// source = the Pocket that gives or gets the difference
+function savePocket(old, name, shareText, extraText, source) {
   var s = parsePercent(shareText), x = parsePercent(extraText), p = old ? ownPocket(old) : null, i, as, ax, cat;
+  source = source || pocketSource(old);
   if (!state.extra) { state.extra = {}; }
   name = old && !p ? old : trimmed(name);
   if (!name) { return T('Name fehlt.'); }
   for (i = 0; i < POCKETS.length; i++) { if (POCKETS[i][0] !== old && POCKETS[i][0].toLowerCase() === name.toLowerCase()) { return T('Dieses Pocket gibt es schon.'); } }
   if (!old && POCKETS.length >= MAX_POCKETS) { return T('Mehr als {0} Pockets passen nicht auf die Seite.', MAX_POCKETS); }
   if (s < 0 || x < 0) { return T('Bitte nur Zahlen von 0 bis 100.'); }
-  as = alltagAfter(state.shares, old, s); ax = alltagAfter(state.extra, old, x);
-  if (as < 0 || ax < 0) { return T('So viel ist in Alltag nicht mehr übrig.'); }
+  as = sourceAfter(state.shares, old, s, source); ax = sourceAfter(state.extra, old, x, source);
+  if (as < 0) { return tooMuch(source, state.shares); }
+  if (ax < 0) { return tooMuch(source, state.extra); }
   if (name !== old) {
     // a category with the same name, so money can be booked to the Pocket
     cat = catInfo(name) && !(p && p.cat.toLowerCase() === name.toLowerCase()) ? T('{0} sparen', name) : name;
@@ -613,7 +644,8 @@ function savePocket(old, name, shareText, extraText) {
     else { state.customPockets.push({ name: name, cat: cat }); state.customCats.push([cat, name, 'Sparen']); }
     syncPockets(); syncCats();
   }
-  state.shares[name] = s; state.extra[name] = x; state.shares.Alltag = as; state.extra.Alltag = ax;
+  state.shares[name] = s; state.extra[name] = x; state.shares[source] = as; state.extra[source] = ax;
+  if (ownPocket(name)) { ownPocket(name).source = source; }
   return '';
 }
 function renamePocket(p, name, cat) {
@@ -624,17 +656,27 @@ function renamePocket(p, name, cat) {
     if (c[0] === p.cat) { c[0] = cat; }
   }
   for (i = 0; i < state.bookings.length; i++) { if (state.bookings[i].cat === p.cat) { state.bookings[i].cat = cat; } }
+  for (i = 0; i < state.customPockets.length; i++) { if (state.customPockets[i].source === p.name) { state.customPockets[i].source = name; } }
   delete state.shares[p.name]; delete state.extra[p.name];
   p.name = name; p.cat = cat;
 }
-// only without bookings, they would lose their Pocket in old months
-function deletePocket(name) {
-  var p = ownPocket(name), i, ci, n = 0;
-  if (!p) { return T('Dieses Pocket gehört fest dazu.'); }
+// '' = it may be deleted; only without bookings, they would lose their Pocket in old months
+function pocketInUse(name) {
+  var i, ci, n = 0;
+  if (!ownPocket(name)) { return T('Dieses Pocket gehört fest dazu.'); }
   for (i = 0; i < state.bookings.length; i++) { ci = catInfo(state.bookings[i].cat); if (ci && ci[1] === name) { n++; } }
-  if (n) { return N(n, '{0} Buchung gehört zu diesem Pocket. Setze stattdessen den Anteil auf 0.', '{0} Buchungen gehören zu diesem Pocket. Setze stattdessen den Anteil auf 0.'); }
-  delete state.shares[name]; delete state.extra[name];
-  fillAlltag(state.shares); fillAlltag(state.extra);
+  return n ? N(n, '{0} Buchung gehört zu diesem Pocket. Setze stattdessen den Anteil auf 0.', '{0} Buchungen gehören zu diesem Pocket. Setze stattdessen den Anteil auf 0.') : '';
+}
+// its shares go back to the source
+function deletePocket(name, source) {
+  var p = ownPocket(name), error = pocketInUse(name), i;
+  if (error) { return error; }
+  source = source || pocketSource(name);
+  [state.shares, state.extra].forEach(function (map) {
+    var rest = sourceAfter(map, name, 0, source);
+    delete map[name];
+    if (rest >= 0) { map[source] = rest; }
+  });
   state.customPockets.splice(state.customPockets.indexOf(p), 1);
   for (i = state.customCats.length - 1; i >= 0; i--) { if (state.customCats[i][1] === name) { state.customCats.splice(i, 1); } }
   syncPockets(); syncCats();
@@ -670,7 +712,7 @@ function wishes() {
   var list = state.wishes.slice().sort(function (a, b) { return b.d - a.d || b.id - a.id; });
   for (i = 0; i < list.length; i++) { n = note(list[i], t); (n.paper === 'noteOpen' ? open : done).push(n); }
   open = open.filter(function (x) { return x.decide; }).concat(open.filter(function (x) { return !x.decide; }));
-  return { open: open, done: done, saved: [item(T('Gespart durch Verzicht'), eur(saved, 0), 'ok', { ratio: saved / mark })], mark: eur(mark, 0),
+  return { open: open, done: done, saved: [item(T('Gespart durch Verzicht'), eur(saved, 0), 'ok', { ratio: saved / mark })], nextMark: eur(mark, 0),
     toMark: T('Jeder gestrichene Wunsch füllt den Balken. Noch {0} bis zur nächsten Marke.', eur(mark - saved, 0)),
     rule: T('Ab {0} wartet ein Wunsch {1}.', eur(state.cfg.waitLimit, 0), daysText(state.cfg.waitDays)) };
 }
@@ -706,8 +748,13 @@ function saveWaitRules(days, limit) {
 // ---- goals: emergency fund, trips, debts (smallest first) ----
 function findIn(list, id) { for (var i = 0; i < list.length; i++) { if (list[i].id === id) { return list[i]; } } return null; }
 function removeIn(list, id) { var x = findIn(list, id); if (x) { list.splice(list.indexOf(x), 1); } return ''; }
-// -1 = not a number; empty = 0
+// amounts: -1 = not a number; empty = 0
 function numberOf(text) {
+  var n = trimmed(text) === '' ? 0 : amountOf(text);
+  return n >= 0 ? n : -1;
+}
+// the same for per cent and months, where 3.125 is no thousand
+function decimalOf(text) {
   text = String(text).replace(/\s/g, '').replace(',', '.');
   if (text === '') { return 0; }
   return /^\d+(\.\d+)?$/.test(text) ? Math.round(text * 100) / 100 : -1;
@@ -772,7 +819,7 @@ function goals() {
     if (w.rateSum > 0 && !slow) { debts.push(item(T('Schuldenfrei in'), months(Math.ceil(w.schulden / w.rateSum)), 'ok')); }
   }
   return { trips: trips, debts: debts, tripSum: sum > 0 ? [item(T('Zusammen pro Monat'), eur(sum, 0))] : [], stairs: w.rateSum > 0 && !slow ? debtStairs(w) : [],
-    reach: w.ngMonthly > 0 ? T('Dein Geld reicht für {0}', months(Math.round(w.ngStand / w.ngMonthly * 10) / 10)) : '', cells: fundCells(w),
+    reach: w.ngMonthly > 0 ? T('Dein Geld reicht für {0}', months(Math.max(0, Math.round(w.ngStand / w.ngMonthly * 10) / 10))) : '', cells: fundCells(w),
     fund: [item(full ? T('Voll') : (w.ngZiel ? T('Im Aufbau') : T('Ziel fehlt')), eur(w.ngStand, 0) + ' / ' + eur(w.ngZiel, 0), full ? 'ok' : ''),
       item(T('Es fehlen noch'), eur(w.ngFehlt, 0), '', w.ngFehlt > 0 && calc().soll.Notgroschen > 0 ? { detail: T('in diesem Tempo noch {0}', months(Math.ceil(w.ngFehlt / calc().soll.Notgroschen))) } : {})].concat(fundRows(w)),
     rule: w.schulden > 0 ? T('Die kleinste Schuld zuerst. Ist sie weg, geht ihre Rate an die nächste. Zinsen sind in den Monaten nicht eingerechnet.') : '' };
@@ -804,13 +851,13 @@ function debtForm(id) {
   return { id: x ? id : 0, name: x ? x.name : '', rest: x ? (x.rest ? amountText(x.rest) : '0') : '', interest: x && x.zins ? percentText(x.zins) : '', rate: x && x.rate ? amountText(x.rate) : '' };
 }
 function debtInfo(restText, interestText, rateText) {
-  var d = { rest: numberOf(restText), zins: numberOf(interestText), rate: numberOf(rateText) }, m;
+  var d = { rest: numberOf(restText), zins: decimalOf(interestText), rate: numberOf(rateText) }, m;
   if (d.rest <= 0 || d.zins < 0 || d.rate <= 0) { return ''; }
   m = debtMonths(d);
   return m === 'Rate zu klein' ? T('Die Rate deckt die Zinsen nicht.') : N(m, 'Mit dieser Rate allein in {0} Monat abbezahlt, Zinsen eingerechnet.', 'Mit dieser Rate allein in {0} Monaten abbezahlt, Zinsen eingerechnet.');
 }
 function saveDebt(id, name, restText, interestText, rateText) {
-  var x = id ? findIn(state.debts, id) : null, rest = numberOf(restText), zins = numberOf(interestText), rate = numberOf(rateText);
+  var x = id ? findIn(state.debts, id) : null, rest = numberOf(restText), zins = decimalOf(interestText), rate = numberOf(rateText);
   name = trimmed(name);
   if (!name) { return T('Name fehlt, z. B. die Bank.'); }
   if (rest < 0 || trimmed(restText) === '') { return T('Restschuld fehlt. Ist alles bezahlt, trage 0 ein.'); }
@@ -825,7 +872,19 @@ function deleteDebt(id) { return removeIn(state.debts, id); }
 // The goal of the emergency fund is one of three: months of spending, months of net income, a fixed amount.
 // The HTML app only knows the first, so wealth() gets the other two here.
 function fundMode() { return state.cfg.ngAmount > 0 ? 2 : (state.cfg.ngNets > 0 ? 1 : 0); }
-var wealthPlain = wealth;
+var wealthOld = wealth;
+function wealthPlain() {
+  var assets = state.assets, cfg = state.cfg, sh = state.shares, own = 0, k, w;
+  (state.customPockets || []).forEach(function (p) { own += sh[p.name] || 0; });
+  if (own > 0 && !(cfg.jahresManual > 0)) {   // own Pockets are money for later spending like Reisen, the HTML app does not know them
+    state.cfg = {};
+    for (k in cfg) { if (cfg.hasOwnProperty(k)) { state.cfg[k] = cfg[k]; } }
+    state.cfg.jahresManual = state.income * (sh.Fixkosten + sh.Jahreskosten + sh.Reisen + sh.Alltag + own) / 100 * 12;
+  }
+  state.assets = assets.map(function (a) { return { name: a.name, type: a.type, stand: hasStand(a) ? standNow(a) : a.stand }; });
+  try { w = wealthOld(); } finally { state.assets = assets; state.cfg = cfg; }
+  return w;
+}
 wealth = function () {
   var w = wealthPlain(), mode = fundMode();
   if (mode) {
@@ -849,14 +908,14 @@ function fundRows(w) {
 }
 // what the typed goal comes to
 function fundInfo(months, nets, amount) {
-  var m = numberOf(months), n = numberOf(nets);
+  var m = decimalOf(months), n = decimalOf(nets);
   if (trimmed(amount) || (!trimmed(months) && !trimmed(nets))) { return ''; }
   if (m < 0 || n < 0) { return ''; }
   if (!(state.income > 0)) { return T('Dafür fehlt dein Netto: ☰ Pockets, „Netto und Plan“.'); }
   return T('Das sind {0}.', eur(trimmed(months) ? wealthPlain().ngMonthly * m : state.income * n, 0));
 }
 function saveFund(months, nets, amount) {
-  var m = numberOf(months), n = numberOf(nets), a = parseAmount(amount), c = state.cfg;
+  var m = decimalOf(months), n = decimalOf(nets), a = parseAmount(amount), c = state.cfg;
   months = trimmed(months); nets = trimmed(nets); amount = trimmed(amount);
   if (!months && !nets && !amount) { return T('Fülle eines der drei Felder aus.'); }
   if (amount) {
@@ -870,7 +929,84 @@ function saveFund(months, nets, amount) {
   return '';
 }
 
+// Money taken out of a Pocket or an asset is a negative booking or deposit. The plan of the month is about what was put
+// in: taking 300 out must not look like 300 that still have to be saved from the everyday money.
+// put = what was put in, only there if something was taken out.
+var calcOld = calc;
+calc = function () {
+  var ym = thisMonth(), books = state.bookings, deps = state.deposits, out = {}, any = false, c, n, base;
+  function plus(b, pocket) {
+    if (b.amt >= 0 || ymOf(b.d) !== ym || !pocket) { return true; }
+    out[pocket] = (out[pocket] || 0) + b.amt; any = true;
+    return false;
+  }
+  state.bookings = books.filter(function (b) { return plus(b, b.amt < 0 && groupOf(b.cat) === 2 ? catInfo(b.cat)[1] : ''); });
+  state.deposits = deps.filter(function (d) { return plus(d, d.amt < 0 && isInvest(d) ? 'Investieren' : ''); });
+  try { c = calcOld(); } finally { state.bookings = books; state.deposits = deps; }
+  if (any) {
+    c.put = c.ist; c.ist = {}; base = c.incomeTotal > 0 ? c.incomeTotal : c.basis;
+    for (n in c.put) { if (c.put.hasOwnProperty(n)) { c.ist[n] = c.put[n] + (out[n] || 0); } }
+    c.sparquote = base ? (c.ist.Notgroschen + c.ist.Investieren) / base : 0;
+  }
+  return c;
+};
+
 // ---- wealth ----
+// these assets hold the money of a Pocket: its bookings count for them, see wealth() in the HTML app
+var ASSET_POCKET = { 'Notgroschen': 'Notgroschen', 'Reise-Pocket': 'Reisen', 'Jahreskosten': 'Jahreskosten' };
+function pocketOfAsset(name) { return ASSET_POCKET.hasOwnProperty(name) ? ASSET_POCKET[name] : ''; }
+// the asset that holds the money of this booking, '' = none
+function assetOfBooking(b) {
+  var ci = catInfo(b.cat), i;
+  for (i = 0; ci && i < state.assets.length; i++) { if (pocketOfAsset(state.assets[i].name) === ci[1]) { return state.assets[i].name; } }
+  return '';
+}
+// deposits and bookings that moved money of this asset; test gets each of them
+function moved(name, test) {
+  var sum = 0, i, b;
+  for (i = 0; i < state.deposits.length; i++) { b = state.deposits[i]; if (b.asset === name && test(b)) { sum += b.amt; } }
+  if (pocketOfAsset(name)) { for (i = 0; i < state.bookings.length; i++) { b = state.bookings[i]; if (test(b) && assetOfBooking(b) === name) { sum += b.amt; } } }
+  return sum;
+}
+// The value now: the typed one and all money that was moved after it. since = { d: day, id: next id } of the typing;
+// nothing is added to stand itself, so deleting a booking needs no repair.
+function standNow(a) {
+  if (!a.since) { return a.stand; }
+  return Math.round((a.stand + moved(a.name, function (b) { return b.id >= a.since.id && b.d >= a.since.d; })) * 100) / 100;
+}
+function setStand(a, value) { a.stand = value; if (value === null) { delete a.since; } else { a.since = { d: todayKey(), id: state.nextId }; } }
+// values typed in an older version move along from now on
+function followStands() { state.assets.forEach(function (a) { if (hasStand(a) && !a.since) { setStand(a, a.stand); } }); }
+function pocketCat(pocket) {
+  var own = null, i;
+  for (i = 0; i < CATS.length; i++) { if (CATS[i][1] === pocket) { if (!isHidden(CATS[i][0])) { return CATS[i][0]; } own = own || CATS[i][0]; } }
+  return own;
+}
+// The only place that moves money into an asset or, with a minus, out of it. Money of a Pocket is a booking, so every page
+// counts it; everything else is a deposit. id = a deposit or booking to change, 0 = new.
+// "Altbestand" was there before and is no saving of a month, it stays a deposit.
+function moveMoney(id, asset, amt, day, note) {
+  var d = id ? findIn(state.deposits, id) : null, b = id ? findBooking(id) : null, pocket = pocketOfAsset(asset), error;
+  note = trimmed(note || '');
+  if (!assetType(asset)) { return T('Tippe eine Anlage an.'); }
+  error = closedText(day) || (d ? closedText(d.d) : '') || (b ? closedText(b.d) : '');
+  if (error) { return error; }
+  if (pocket && !/^altb/i.test(note) && !(d && d.asset === asset)) {   // an old deposit to a Pocket stays what it was
+    if (d) { removeIn(state.deposits, id); }
+    return putBooking(id, amt, b && assetOfBooking(b) === asset ? b.cat : pocketCat(pocket), note, day);
+  }
+  if (b) { removeIn(state.bookings, id); }
+  if (!d) { d = { id: id || nextId() }; state.deposits.push(d); }
+  d.amt = amt; d.asset = asset; d.d = day; d.note = note;
+  return '';
+}
+// what the typed amount will do
+function moveInfo(asset, text) {
+  var amt = amountOf(text), pocket = pocketOfAsset(asset);
+  if (!amt || (amt > 0 && !pocket)) { return T('Mit Minus, z. B. -200, nimmst du Geld heraus.'); }
+  if (amt > 0) { return T('{0} kommen dazu, als Buchung im Pocket {1}.', eur(amt), T(pocket)); }
+  return pocket ? T('{0} gehen heraus, als Buchung im Pocket {1}.', eur(-amt), T(pocket)) : T('{0} gehen heraus.', eur(-amt));
+}
 function percent1(x) { return percentText(Math.round(x * 1000) / 10) + ' %'; }
 function yearsText(y) { return y === 'nie' ? T('nie') : N(y, '{0} Jahr', '{0} Jahre', percentText(y)); }
 function hasStand(a) { return a.stand !== null && a.stand !== undefined; }
@@ -896,24 +1032,21 @@ var ASSET_COLORS = ['#779933', '#C3D49A', '#4F8A8B', '#B8995A', '#6F8FB5', '#8C7
 function wealthAssets() {   // segment 1: how it is divided, gain and loss
   var list = wealth().assets, max = 0.01, shares = [], sum = 0, rows, i;
   function gain(a) { return hasStand(a) && a.einz > 0 ? a.wert / a.einz - 1 : 0; }
+  function text(a, g) { return !hasStand(a) ? '' : (g < 0 ? '' : '+') + (a.einz > 0 ? pct(g) : eur(a.wert - a.einz, 0)); }
   for (i = 0; i < list.length; i++) { max = Math.max(max, Math.abs(gain(list[i]))); sum += Math.max(0, list[i].wert); }
   rows = list.map(function (a, k) {
     var g = gain(a), swatch = ASSET_COLORS[k % ASSET_COLORS.length];
     if (a.wert > 0) { shares.push({ ratio: a.wert / sum, color: swatch }); }
-    return { key: k + 1, title: T(a.name), value: eur(a.wert, 0), swatch: a.wert > 0 ? swatch : COLORS.track, gain: g / max,
-      gainText: hasStand(a) && a.einz > 0 ? (g < 0 ? '' : '+') + pct(g) : '', color: COLORS[g < 0 ? 'bad' : 'ok'] };
+    return { key: k + 1, title: T(a.name), value: eur(a.wert, 0), swatch: a.wert > 0 ? swatch : COLORS.track, 
+      gain: !g ? 0 : (g < 0 ? Math.min(-0.04, g / max) : Math.max(0.04, g / max)),   // a small one can still be seen
+      gainText: text(a, g), hint: hasStand(a) ? '' : T('Aktuellen Wert eintragen'), color: COLORS[g < 0 ? 'bad' : 'ok'] };
   });
   return { shares: shares, rows: rows };
 }
 // value and deposits of one asset over the last 12 months
 function assetHistory(i) {
-  var a = state.assets[i], w = wealth().assets[i], hist = a.hist || {}, now = thisMonth(), first = now, value = [], paid = [], scale = [], high = 1, last = null, pocket = { 'Notgroschen': 'Notgroschen', 'Reise-Pocket': 'Reisen', 'Jahreskosten': 'Jahreskosten' }[a.name], k, ym, n, s, g, from;
-  function sumTo(m) {
-    var x = 0, j, ci;
-    for (j = 0; j < state.deposits.length; j++) { if (state.deposits[j].asset === a.name && ymOf(state.deposits[j].d) <= m) { x += state.deposits[j].amt; } }
-    for (j = 0; pocket && j < state.bookings.length; j++) { ci = catInfo(state.bookings[j].cat); if (ci && ci[1] === pocket && ymOf(state.bookings[j].d) <= m) { x += state.bookings[j].amt; } }
-    return x;
-  }
+  var a = state.assets[i], w = wealth().assets[i], hist = a.hist || {}, now = thisMonth(), first = now, value = [], paid = [], scale = [], low = 0, high = 1, last = null, k, ym, n, s, g, from;
+  function sumTo(m) { return moved(a.name, function (b) { return ymOf(b.d) <= m; }); }
   for (k in hist) { if (hist.hasOwnProperty(k)) { first = Math.min(first, +k); } }
   for (k = 0; k < state.deposits.length; k++) { if (state.deposits[k].asset === a.name) { first = Math.min(first, ymOf(state.deposits[k].d)); } }
   from = Math.max(first, addMonths(now, -11));
@@ -921,10 +1054,10 @@ function assetHistory(i) {
   last = last === null ? null : hist[last];
   for (ym = from, n = 0; ym <= now; ym = addMonths(ym, 1), n++) {
     if (hist[ym] !== undefined) { last = hist[ym]; }
-    s = sumTo(ym); paid.push([n + 0.5, s]); high = Math.max(high, s, last || 0); scale.push(monthLetter(ym));
+    s = sumTo(ym); paid.push([n + 0.5, s]); high = Math.max(high, s, last || 0); low = Math.min(low, s, last || 0); scale.push(monthLetter(ym));
     if (last !== null) { value.push([n + 0.5, last]); }
   }
-  g = plot(0, n, 0, high);
+  g = plot(0, n, low, high);
   if (n > 1) {
     g.add([0, 0], [n, 0], COLORS.track, 3);
     g.path(paid, COLORS.muted, 4, true); g.path(value, COLORS.green, 7);
@@ -937,15 +1070,20 @@ function assetHistory(i) {
 // the twelve months of a year with their deposits and the goal
 function depositYear(ym) {
   var y = Math.floor(ym / 100), w = wealth(), goal = w.soll * calc().basis, max = Math.max(1, goal), out = [], i, v = [];
-  for (i = 1; i <= 12; i++) { v.push(invMonth(y * 100 + i)); max = Math.max(max, v[i - 1]); }
-  for (i = 1; i <= 12; i++) { out.push(column(monthLetter(i), v[i - 1], goal, max, v[i - 1] >= goal - 0.004 ? COLORS.green : COLORS.ringWarn, '')); }
+  for (i = 1; i <= 12; i++) { v.push(invMonth(y * 100 + i)); max = Math.max(max, Math.abs(v[i - 1])); }
+  // taken out more than put in: a red column
+  for (i = 1; i <= 12; i++) { out.push(column(monthLetter(i), Math.abs(v[i - 1]), goal, max, v[i - 1] < 0 ? COLORS.ringBad : (v[i - 1] >= goal - 0.004 ? COLORS.green : COLORS.ringWarn), '')); }
   return out;
 }
 function wealthDeposits(ym) {   // segment 2, one month
-  var w = wealth(), list = [], sum = 0, i;
-  for (i = 0; i < state.deposits.length; i++) { if (ymOf(state.deposits[i].d) === ym) { list.push(state.deposits[i]); sum += state.deposits[i].amt; } }
+  var w = wealth(), list = state.deposits.filter(function (d) { return ymOf(d.d) === ym; }), sum = 0, out = false, i;
+  // money of the Pockets that belongs to an asset, too
+  for (i = 0; i < state.bookings.length; i++) {
+    if (ymOf(state.bookings[i].d) === ym && assetOfBooking(state.bookings[i])) { list.push({ id: state.bookings[i].id, d: state.bookings[i].d, asset: assetOfBooking(state.bookings[i]), amt: state.bookings[i].amt, note: state.bookings[i].note }); }
+  }
+  for (i = 0; i < list.length; i++) { sum += list[i].amt; out = out || list[i].amt < 0; }
   list.sort(function (x, y) { return y.d - x.d || y.id - x.id; });
-  return { title: ymName(ym), info: list.length ? N(list.length, '{0} Einzahlung', '{0} Einzahlungen') + ', ' + eur(sum) : T('Keine Einzahlungen'),
+  return { title: ymName(ym), info: list.length ? (out ? N(list.length, '{0} Bewegung', '{0} Bewegungen') : N(list.length, '{0} Einzahlung', '{0} Einzahlungen')) + ', ' + eur(sum) : T('Keine Einzahlungen'),
     rows: list.map(function (d) { return item(T(d.asset), eur(d.amt), '', { key: d.id, detail: dshort(d.d) + (d.note ? ' · ' + d.note : '') + (isInvest(d) ? '' : ' · ' + T('zählt nicht zur Sparrate')) }); }),
     rate: [item(T('Sparrate diesen Monat'), percent1(w.ist), w.ist >= w.soll ? 'ok' : 'warn', { detail: T('Soll {0} · Schnitt der letzten 3 Monate {1}', percent1(w.soll), percent1(w.schnitt)) })] };
 }
@@ -1031,7 +1169,7 @@ function wayStep() {
 }
 // the plan for one step, with numbers from the own data
 function way(step) {
-  var s = waySteps(), open = wayStep(), w = wealth(), c = calc(), extra = c.basis * 0.05, done = 0, r = { why: '', plan: [], gain: '' }, i, d, v, n, list;
+  var s = waySteps(), open = wayStep(), w = wealth(), c = calc(), extra = c.basis * 0.05, done = 0, r = { why: '', plan: [], gain: '' }, joyless = joyStats(moveDay(todayKey(), -89), todayKey()).joyless, i, d, v, n, list;
   function reserve(goal) {   // steps 1 and 3
     var missing = Math.max(0, goal - w.ngStand), rate = c.soll.Notgroschen || 0;
     if (!(goal > 0)) { r.plan.push(state.income > 0 ? T('Setze dein Ziel unter ☰ Ziele, Notgroschen.') : T('Trage zuerst dein Netto ein: ☰ Pockets, „Netto und Plan“.')); return; }
@@ -1059,11 +1197,12 @@ function way(step) {
       r.why = T('{0} liegt diesen Monat {1} über dem Plan.', T(n), eur(list[0][1], 0));
       if (v !== null) { r.plan.push(T('Am meisten ging an {0}: {1}. Setze dort zuerst an.', T(v), eur(d[v], 0))); }
       r.plan.push(n === 'Fixkosten' && c.abosMonth > 0 ? T('Prüfe deine Abos, sie kosten {0} im Monat.', eur(c.abosMonth, 0)) : T('Setze Wünsche ab {0} erst auf die Warteliste.', eur(state.cfg.waitLimit, 0)));
+      if (n === 'Alltag' && joyless) { r.plan[1] = joyText(joyless); }
       v = 0; for (i = 0; i < list.length; i++) { v += list[i][1]; }
       r.gain = T('Zurück im Plan bleiben dir im Monat {0} mehr für dein Ziel.', eur(v, 0));
     } else {
       r.why = T('Kein Pocket ist überzogen. Das ist die Grundlage für alles Weitere.');
-      r.plan = [T('Heute sind noch {0} frei.', eur(Math.max(0, c.dayFree))), T('Bleib bei der Sonntags-Routine, so merkst du Abweichungen früh.')];
+      r.plan = [T('Heute sind noch {0} frei.', eur(Math.max(0, c.dayFree))), joyless ? joyText(joyless) : T('Bleib bei der Sonntags-Routine, so merkst du Abweichungen früh.')];
     }
   } else if (step === 1) {
     r.why = T('Eine Monatsausgabe als Reserve schützt dich vor neuen Schulden.');
@@ -1102,48 +1241,125 @@ function way(step) {
     title: step === open && !s[step].done ? T('Hier drückt der Schuh: {0}', s[step].name) : s[step].name,
     steps: s.map(function (x, k) { return item((k + 1) + '. ' + x.name, x.done ? '✓' : pct(Math.min(0.99, x.ratio)), x.done ? 'ok' : (k === open ? 'bad' : 'muted'), { ratio: x.ratio, chosen: k === step }); }) };
 }
-// these names link an asset to the bookings of its Pocket, see wealth()
 function assetForm(i) {
   var a = state.assets[i];
-  return { name: a.name, stand: hasStand(a) ? percentText(a.stand) : '', fixed: a.name === 'Notgroschen' || a.name === 'Reise-Pocket' || a.name === 'Jahreskosten' };
+  return { name: a.name, stand: hasStand(a) ? percentText(standNow(a)) : '', fixed: !!pocketOfAsset(a.name) };
 }
+// a minus is no value, it takes that much out today
 function saveAsset(i, name, standText) {
-  var a = state.assets[i], stand = numberOf(standText), k;
+  var a = state.assets[i], empty = trimmed(standText) === '', stand = empty ? 0 : amountOf(standText), k, error;
   name = assetForm(i).fixed || trimmed(name) === T(a.name) ? a.name : trimmed(name);   // a built-in name stays German inside
   if (!name) { return T('Name fehlt.'); }
   for (k = 0; k < state.assets.length; k++) { if (k !== i && state.assets[k].name.toLowerCase() === name.toLowerCase()) { return T('Diesen Namen gibt es schon.'); } }
-  if (stand < 0) { return T('Der Stand ist keine Zahl, z. B. 500.'); }
+  if (isNaN(stand)) { return T('Der Stand ist keine Zahl, z. B. 500.'); }
+  if (stand < 0) { error = moveMoney(0, a.name, stand, todayKey(), T('Entnahme')); if (error) { return error; } }
   for (k = 0; k < state.deposits.length; k++) { if (state.deposits[k].asset === a.name) { state.deposits[k].asset = name; } }
-  a.name = name; a.stand = trimmed(standText) === '' ? null : stand;
-  if (hasStand(a)) { a.hist = a.hist || {}; a.hist[thisMonth()] = stand; } else { delete a.hist; }
+  a.name = name;
+  if (stand < 0) { return ''; }
+  if (empty) { setStand(a, null); delete a.hist; }
+  else if (!hasStand(a) || stand !== standNow(a)) { setStand(a, stand); a.hist = a.hist || {}; a.hist[thisMonth()] = stand; }
   return '';
 }
 function assetNames() { return state.assets.map(function (a) { return a.name; }); }
 function depositForm(id) {
-  var d = id ? findIn(state.deposits, id) : null, names = assetNames();
+  var d = id ? findIn(state.deposits, id) : null, b = id && !d ? findBooking(id) : null, names = assetNames();
+  if (b) { d = { amt: b.amt, asset: assetOfBooking(b), d: b.d, note: b.note }; }
   return { id: d ? id : 0, amount: d ? amountText(d.amt) : '', asset: d ? d.asset : (names[2] || names[0] || ''), day: d ? d.d : todayKey(), note: d ? d.note || '' : '' };
 }
 function saveDeposit(id, amtText, asset, day, note) {
-  var d = id ? findIn(state.deposits, id) : null, amt = parseAmount(amtText), closed = closedText(day) || (d ? closedText(d.d) : '');
-  if (!amt) { return T('Betrag fehlt, z. B. 50.'); }
-  if (!assetType(asset)) { return T('Tippe eine Anlage an.'); }
-  if (closed) { return closed; }
-  if (!d) { d = { id: nextId() }; state.deposits.push(d); }
-  d.amt = amt; d.asset = asset; d.d = day; d.note = trimmed(note);
-  return '';
+  var amt = amountOf(amtText);
+  return amt ? moveMoney(id, asset, amt, day, note) : T('Betrag fehlt, z. B. 50.');
 }
 function deleteDeposit(id) {
   var d = findIn(state.deposits, id);
-  return d && closedText(d.d) ? closedText(d.d) : removeIn(state.deposits, id);
+  if (!d) { return deleteBooking(id); }
+  return closedText(d.d) || removeIn(state.deposits, id);
 }
 function planForm() { return { profit: percentText(state.cfg.rendite), payout: percentText(state.cfg.entnahme), year: state.cfg.jahresManual > 0 ? percentText(state.cfg.jahresManual) : '' }; }
 function savePlan(profitText, payoutText, yearText) {
-  var r = numberOf(profitText), e = numberOf(payoutText), y = numberOf(yearText);
+  var r = decimalOf(profitText), e = decimalOf(payoutText), y = numberOf(yearText);
   if (r < 0 || r > 30) { return T('Rendite: bitte 0 bis 30, z. B. 5.'); }
   if (e <= 0 || e > 30) { return T('Entnahme: bitte bis 30 und mehr als 0, z. B. 4.'); }
   if (y < 0) { return T('Die Jahresausgaben sind keine Zahl.'); }
   state.cfg.rendite = r; state.cfg.entnahme = e; state.cfg.jahresManual = y;
   return '';
+}
+
+// ---- was it worth it? ----
+// joy = 100, 50 or 0, an optional field of a booking. Only everyday spending is rated: rent, subscriptions and
+// savings are decided elsewhere.
+var ANSWERS = ['Ja', 'Geht so', 'Nein'], JOY = [100, 50, 0], MOST_RATED = 5;
+function isRated(b) { return JOY.indexOf(b.joy) >= 0 && b.amt > 0 && groupOf(b.cat) === 0; }
+// the largest everyday spendings of the routine week for JoyRow.qml
+function ratings() {
+  var w = routineWeek(), list = state.bookings.filter(function (b) { return b.d >= w.from && b.d <= w.to && b.amt > 0 && groupOf(b.cat) === 0; });
+  list.sort(function (a, b) { return b.amt - a.amt || a.id - b.id; });
+  return list.slice(0, MOST_RATED).map(function (b) { return { key: b.id, title: T(b.cat), detail: dshort(b.d) + (b.note ? ' · ' + b.note : ''), value: eur(b.amt), answer: isRated(b) ? ANSWERS[JOY.indexOf(b.joy)] : '' }; });
+}
+// the same answer again takes it back
+function rate(id, answer) {
+  var b = findBooking(id), joy = JOY[ANSWERS.indexOf(answer)];
+  if (b && b.joy === joy) { delete b.joy; } else if (b) { b.joy = joy; }
+}
+// Score from 0 to 100, every rating weighs as much as its money; -1 = nothing rated. cats: the most money first.
+// joyless = the category where the most money brought little joy, null if there is none.
+function joyStats(from, to) {
+  var per = {}, r = { score: -1, sum: 0, count: 0, cats: [], joyless: null }, points = 0, i, b, k, x;
+  for (i = 0; i < state.bookings.length; i++) {
+    b = state.bookings[i];
+    if (b.d < from || b.d > to || !isRated(b)) { continue; }
+    x = per[b.cat] = per[b.cat] || { cat: b.cat, sum: 0, points: 0 };
+    x.sum += b.amt; x.points += b.amt * b.joy; r.sum += b.amt; points += b.amt * b.joy; r.count++;
+  }
+  for (k in per) { if (per.hasOwnProperty(k)) { per[k].score = Math.round(per[k].points / per[k].sum); r.cats.push(per[k]); } }
+  r.cats.sort(function (a, c) { return c.sum - a.sum; });
+  function lost(c) { return c.sum * 100 - c.points; }
+  r.cats.forEach(function (c) { if (c.score < 50 && (!r.joyless || lost(c) > lost(r.joyless))) { r.joyless = c; } });
+  if (r.count) { r.score = Math.round(points / r.sum); }
+  return r;
+}
+function joyText(c) { return T('{0} hat {1} gekostet und wenig Freude gebracht. Dort tut Sparen am wenigsten weh.', T(c.cat), eur(c.sum, 0)); }
+function yearJoy(y) {   // fourth segment of the year
+  var s = joyStats(y * 10000 + 101, y * 10000 + 1231), ym = thisMonth(), last = addMonths(ym, -1), now, old, facts = [], d;
+  if (!s.count) { return { facts: [], rows: [], tip: '' }; }
+  now = joyStats(ym * 100 + 1, ym * 100 + 31).score; old = joyStats(last * 100 + 1, last * 100 + 31).score; d = now - old;
+  facts.push(item(T('Dein Score'), T('{0} von 100', s.score), s.score >= 50 ? 'ok' : 'warn', { detail: N(s.count, '{0} bewertete Ausgabe', '{0} bewertete Ausgaben') + ', ' + eur(s.sum, 0) }));
+  if (y === thisYear() && now >= 0 && old >= 0) { facts.push(item(T('Diesen Monat'), T('{0} von 100', now), '', { detail: d === 0 ? T('wie letzten Monat') : T('{0} gegenüber letztem Monat', (d > 0 ? '+' : '−') + Math.abs(d)) })); }
+  return { facts: facts, rows: s.cats.slice(0, 7).map(function (c) { return item(T(c.cat), String(c.score), c === s.joyless ? 'bad' : '', { ratio: c.score / 100, detail: eur(c.sum, 0) }); }),
+    tip: s.joyless ? joyText(s.joyless) : T('Dein Geld geht dorthin, wo es dir Freude macht. Weiter so!') };
+}
+
+// ---- second overview: how many days the emergency fund lasts ----
+// value of the emergency fund at the end of a month; null = not known, a value was typed later
+function fundAt(ym) {
+  var a = state.assets[0], best = 0, k;
+  if (!a) { return null; }
+  if (!hasStand(a)) { return moved(a.name, function (b) { return ymOf(b.d) <= ym; }); }
+  for (k in a.hist || {}) { if (a.hist.hasOwnProperty(k) && +k <= ym) { best = Math.max(best, +k); } }
+  return best ? a.hist[best] : null;
+}
+function daysOf(money, monthly) { return monthly > 0 ? Math.floor(Math.max(0, money) / monthly * 30 + 1e-6) : 0; }
+// the next step to more days
+function moreDays(w, c) {
+  var rate = c.soll.Notgroschen || 0, open = rate - (c.put || c.ist).Notgroschen, n;
+  if (w.ngZiel > 0 && w.ngStand >= w.ngZiel) { return item(T('Dein Notgroschen ist voll'), '✓', 'ok', { key: 1, detail: T('Ab jetzt kann dein Geld für dich arbeiten: ☰ Wohlstand.') }); }
+  if (!rate) { return item(T('Nächster Schritt'), T('>'), 'warn', { key: 1, detail: T('Gib dem Notgroschen einen Anteil: ☰ Pockets, Notgroschen.') }); }
+  if (open > 0) {
+    n = daysOf(w.ngStand + open, w.ngMonthly) - daysOf(w.ngStand, w.ngMonthly);
+    return item(T('Nächster Schritt'), n ? '+' + daysText(n) : T('>'), 'ok', { key: 1, detail: T('Lege diesen Monat noch {0} zurück.', eur(open, 0)) });
+  }
+  return item(T('Für diesen Monat geschafft'), '✓', 'ok', { key: 1, detail: T('Je {0} mehr sind ein weiterer Tag.', eur(Math.ceil(w.ngMonthly / 30), 0)) });
+}
+function daysPage() {
+  var c = calc(), w = wealth(), o = overview(), days = daysOf(w.ngStand, w.ngMonthly), before = fundAt(addMonths(thisMonth(), -1)), d = before === null ? 0 : days - daysOf(before, w.ngMonthly);
+  var has = w.ngMonthly > 0 ? w.ngStand / w.ngMonthly : 0, goal = w.ngMonthly > 0 ? w.ngZiel / w.ngMonthly : 0, all = Math.max(3, Math.ceil(Math.max(has, goal) - 0.02)), step = Math.ceil(all / 12), cells = [], scale = [], i;
+  var joy = joyStats(moveDay(todayKey(), -89), todayKey());
+  for (i = 1; i * step < all + step; i++) { cells.push({ ratio: 1, color: COLORS.green, full: part((has - (i - 1) * step) / step) }); scale.push(all > 6 ? String(i * step) : months(i)); }
+  return { hasPlan: w.ngMonthly > 0, days: daysText(days), cells: cells, scale: scale, next: [moreDays(w, c)], basis: T('Nur der Notgroschen zählt. Ein Monat kostet {0}.', eur(w.ngMonthly, 0)),
+    change: before === null ? T('Den Vergleich siehst du ab nächstem Monat.') : (d > 0 ? T('+{0} seit letztem Monat. Weiter so!', daysText(d)) : (d < 0 ? T('{0} weniger als letzten Monat. Dafür ist der Notgroschen da, jetzt wächst er wieder.', daysText(-d)) : T('So viel wie letzten Monat. Jeder kleine Betrag bringt dich weiter.'))),
+    changeColor: COLORS[d > 0 ? 'ok' : 'muted'], joy: joy.count ? String(joy.score) : '–', joyColor: COLORS[!joy.count ? 'muted' : (joy.score >= 50 ? 'ok' : 'warn')],
+    joyText: joy.count ? T('100 heißt: Alles war sein Geld wert.') + ' ' + N(joy.count, '{0} bewertete Ausgabe in 90 Tagen.', '{0} bewertete Ausgaben in 90 Tagen.') : T('Am Sonntag fragt dich die Routine: War es das wert? Daraus wird dein Score von 0 bis 100.'),
+    dayFree: o.dayFree, dayBad: o.dayBad, today: [item(T('Diese Woche noch'), o.weekFree), item(T('Status'), T(o.ampel), ampelClass(o.ampel))] };
 }
 
 // ---- year ----
@@ -1235,11 +1451,14 @@ var PLANS = [null,   // 0 = the own shares stay
   [{ Fixkosten: 50, Notgroschen: 10, Jahreskosten: 5, Reisen: 7, Investieren: 6 }, { Fixkosten: 0, Notgroschen: 50, Jahreskosten: 0, Reisen: 0, Investieren: 30 }],
   [{ Fixkosten: 50, Notgroschen: 10, Jahreskosten: 0, Reisen: 0, Investieren: 10 }, { Fixkosten: 0, Notgroschen: 50, Jahreskosten: 0, Reisen: 0, Investieren: 30 }],
   [{ Fixkosten: 60, Notgroschen: 10, Jahreskosten: 5, Reisen: 0, Investieren: 10 }, { Fixkosten: 0, Notgroschen: 50, Jahreskosten: 0, Reisen: 0, Investieren: 40 }]];
-// shares after choosing a template; own Pockets keep theirs, Alltag is the rest
+// shares after choosing a template; own Pockets keep theirs and take it from their source, Alltag is the rest
 function planShares(index, part) {
   var from = part ? state.extra || {} : state.shares, map = {}, i, n;
   for (i = 0; i < POCKETS.length; i++) { n = POCKETS[i][0]; map[n] = index && PLANS[index][part].hasOwnProperty(n) ? PLANS[index][part][n] : from[n] || 0; }
-  if (index) { map.Alltag = alltagAfter(map, '', 0); }
+  (index ? state.customPockets || [] : []).forEach(function (p) {
+    if (p.source !== 'Alltag' && PLANS[index][part].hasOwnProperty(p.source)) { map[p.source] = Math.max(0, Math.round((map[p.source] - map[p.name]) * 10) / 10); }
+  });
+  if (index) { map.Alltag = sourceAfter(map, '', 0, 'Alltag'); }
   return map;
 }
 function planText(index) {
@@ -1299,7 +1518,7 @@ function tour(n) {
     function () { return [T('Pockets'), [
       ['○', T('Fixkosten') + ', ' + T('Alltag'), T('Der Ring zeigt, wie viel schon verbraucht ist.')],
       ['●', T('Sparen'), T('Bei den anderen Pockets zeigt der Ring, wie viel schon gespart ist.')],
-      ['%', T('Anteil ändern'), T('Tippe ein Pocket an. Was du ihm gibst, geht von Alltag ab, so bleiben es immer 100 %.')],
+      ['%', T('Anteil ändern'), T('Tippe ein Pocket an und wähle, von welchem anderen das Geld kommt. Es bleiben immer 100 %.')],
       ['+', T('Kategorien'), T('Unten in der Leiste: neue anlegen, umbenennen oder ausblenden.')]]]; },
     function () { return [T('Menü und Sicherung'), [
       ['image:menu', T('Alle Seiten'), T('Du kannst auch von Seite zu Seite wischen, auf dem Display und auf der Tastatur.')],

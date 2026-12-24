@@ -1,7 +1,7 @@
 import bb.cascades 1.3
 import "logic.js" as Logic
 
-// One asset: its name and what it is worth now.
+// One asset: its name and what it is worth now. A minus takes money out, see saveAsset() in logic.js.
 Page {
     id: page
     property int index: 0
@@ -21,9 +21,15 @@ Page {
         name.text = nameText;
         stand.text = a.stand;
         message = "";
+        update();
         var h = Logic.assetHistory(i);
         history.show(h.lines, h.scale, true);
         historyText.text = h.text;
+    }
+
+    function update() {
+        info.text = Logic.moveInfo(Logic.state.assets[index].name, standText);
+        info.textStyle.color = Color.create(Logic.amountOf(standText) < 0 ? Logic.color("warn", device.dark) : Logic.color("muted", device.dark));
     }
 
     function save() {
@@ -85,13 +91,21 @@ Page {
                 inputMode: TextFieldInputMode.NumbersAndPunctuation
                 textStyle.fontSize: FontSize.Large
                 input.submitKey: SubmitKey.Done
-                onTextChanging: page.standText = text
+                onTextChanging: {
+                    page.standText = text;
+                    page.update();
+                }
             }
             TextLabel {
                 multiline: true
                 text: Logic.text("Trage den Stand etwa einmal im Monat aus deiner Bank-App ein. Bleibt das Feld leer, zählt der eingezahlte Betrag.", device.lang)
                 textStyle.fontSize: FontSize.Small
                 textStyle.color: Color.create(Logic.color("muted", device.dark))
+            }
+            TextLabel {
+                id: info
+                multiline: true
+                textStyle.fontSize: FontSize.Small
             }
             LineChart {
                 id: history

@@ -285,6 +285,23 @@ TabbedPane {
         }
     }
     Tab {
+        title: Logic.text("Übersicht 2", device.lang)
+        imageSource: "asset:///images/ic_home.png"
+        DaysPage {
+            id: daysPage
+            onSwiped: root.moveTab(step)
+            onBook: root.openBooking(0, 0)
+            onOpenGoals: {
+                goalsPage.segment = 0;
+                root.activeTab = goalsTab;
+            }
+            onOpenJoy: {
+                yearPage.segment = 3;
+                root.activeTab = yearTab;
+            }
+        }
+    }
+    Tab {
         title: Logic.text("Pockets", device.lang)
         imageSource: "asset:///images/ic_pockets.png"
         PocketsPage {
@@ -354,6 +371,7 @@ TabbedPane {
         }
     }
     Tab {
+        id: goalsTab
         title: Logic.text("Ziele", device.lang)
         imageSource: "asset:///images/ic_goals.png"
         GoalsPage {
@@ -398,6 +416,7 @@ TabbedPane {
         }
     }
     Tab {
+        id: yearTab
         title: Logic.text("Jahresrückblick", device.lang)
         imageSource: "asset:///images/ic_year.png"
         YearPage {

@@ -1,7 +1,7 @@
 import bb.cascades 1.3
 import "logic.js" as Logic
 
-// One year in three segments: months, Pockets, largest categories. Each one fits without scrolling.
+// One year in four segments: months, Pockets, largest categories, joy. Each one fits without scrolling.
 Page {
     id: page
     property bool stale: true   // see refresh() in main.qml
@@ -30,6 +30,11 @@ Page {
         pockets.fill(y.pockets);
         categories.fill(y.categories);
         noCategories.visible = y.categories.length == 0;
+        var j = Logic.yearJoy(year);
+        joyFacts.fill(j.facts);
+        joy.fill(j.rows);
+        joyTip.text = j.tip;
+        noJoy.visible = j.rows.length == 0;
     }
 
     function show(y) {
@@ -59,6 +64,7 @@ Page {
             Option { text: Logic.text("Monate", device.lang) }
             Option { text: Logic.text("Pockets", device.lang) }
             Option { text: Logic.text("Kategorien", device.lang) }
+            Option { text: Logic.text("Freude", device.lang) }
         }
         Container {
             visible: segments.selectedIndex == 0
@@ -89,6 +95,37 @@ Page {
             TextLabel {
                 id: noCategories
                 text: Logic.text("Keine Ausgaben in diesem Jahr.", device.lang)
+                textStyle.fontSize: FontSize.Medium
+                textStyle.color: Color.create(Logic.color("muted", device.dark))
+            }
+        }
+        Container {
+            visible: segments.selectedIndex == 3
+            topMargin: ui.du(1)
+            horizontalAlignment: HorizontalAlignment.Fill
+            RowList { id: joyFacts }
+            BarList {
+                id: joy
+                topMargin: ui.du(2)
+                space: 44
+            }
+            TextLabel {
+                visible: !noJoy.visible
+                text: Logic.text("Balken = Freude von 0 bis 100, daneben das Geld", device.lang)
+                textStyle.fontSize: FontSize.Small
+                textStyle.color: Color.create(Logic.color("muted", device.dark))
+            }
+            TextLabel {
+                id: joyTip
+                visible: text != ""
+                topMargin: ui.du(2)
+                multiline: true
+                textStyle.fontSize: FontSize.Medium
+            }
+            TextLabel {
+                id: noJoy
+                multiline: true
+                text: Logic.text("Noch nichts bewertet. Am Sonntag fragt dich die Routine bei deinen größten Ausgaben: War es das wert?", device.lang)
                 textStyle.fontSize: FontSize.Medium
                 textStyle.color: Color.create(Logic.color("muted", device.dark))
             }
