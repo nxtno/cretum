@@ -190,7 +190,7 @@ Page {
                 LineChart {
                     id: freedom
                     space: 38
-                    caption: Logic.text("So wächst dein Vermögen bis zur Freiheitszahl. Tippe auf den Punkt.", device.lang)
+                    caption: Logic.text("So wächst dein Vermögen bis zur Freiheitszahl. Tippe aufs Bild.", device.lang)
                     onTapped: page.openWay()
                 }
                 Container {
