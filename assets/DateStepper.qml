@@ -62,7 +62,7 @@ Container {
                 bottomMargin: 0
                 textStyle.fontSize: FontSize.Large
                 textStyle.fontWeight: FontWeight.W500
-                textStyle.color: Color.create(Logic.COLORS.ok)
+                textStyle.color: Color.create(Logic.color("ok", device.dark))
             }
             Label {
                 id: infoLabel
@@ -70,7 +70,7 @@ Container {
                 topMargin: 0
                 visible: text != ""
                 textStyle.fontSize: FontSize.Small
-                textStyle.color: Color.create(Logic.COLORS.muted)
+                textStyle.color: Color.create(Logic.color("muted", device.dark))
             }
         }
         gestureHandlers: TapHandler { onTapped: stepper.choose() }

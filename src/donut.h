@@ -14,7 +14,8 @@ public:
 
     // Paints a ring into a Cascades ImageView. ratio 0..1 is the filled part,
     // mark 0..1 a small line on the ring (0 = none).
-    Q_INVOKABLE void paint(QObject *imageView, int size, double ratio, const QString &color, double mark) const;
+    Q_INVOKABLE void paint(QObject *imageView, int size, double ratio, const QString &color, double mark,
+                           const QString &track, const QString &markColor) const;
 };
 
 #endif

@@ -79,7 +79,7 @@ NavigationPane {
                 preferredHeight: ui.du(90)
                 leftPadding: ui.du(2.5)
                 rightPadding: ui.du(2.5)
-                background: Color.create(Logic.COLORS.tile)
+                background: Color.create(Logic.color("tile", device.dark))
                 bottomPadding: ui.du(2)
                 layout: DockLayout {}
                 Container {
@@ -92,7 +92,7 @@ NavigationPane {
                     verticalAlignment: VerticalAlignment.Bottom
                     multiline: true
                     textStyle.fontSize: FontSize.Small
-                    textStyle.color: Color.create(Logic.COLORS.muted)
+                    textStyle.color: Color.create(Logic.color("muted", device.dark))
                 }
             }
         }

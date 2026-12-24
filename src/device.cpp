@@ -1,13 +1,23 @@
 #include "device.h"
 
 #include <QtCore/QSettings>
+#include <bb/cascades/Application>
+#include <bb/cascades/ThemeSupport>
+#include <bb/cascades/VisualStyle>
+
+using namespace bb::cascades;
 
 static const char *const LEFT_HANDED = "leftHanded";
+static const char *const DARK = "dark";
 
 Device::Device(QObject *parent)
     : QObject(parent)
     , m_leftHanded(QSettings().value(LEFT_HANDED, false).toBool())
+    , m_dark(QSettings().value(DARK, false).toBool())
 {
+    if (m_dark) {
+        applyTheme();   // bright is set in bar-descriptor.xml
+    }
 }
 
 void Device::setLeftHanded(bool leftHanded)
@@ -18,6 +28,23 @@ void Device::setLeftHanded(bool leftHanded)
     m_leftHanded = leftHanded;
     QSettings().setValue(LEFT_HANDED, leftHanded);
     Q_EMIT leftHandedChanged();
+}
+
+void Device::setDark(bool dark)
+{
+    if (dark == m_dark) {
+        return;
+    }
+    m_dark = dark;
+    QSettings().setValue(DARK, dark);
+    applyTheme();
+    Q_EMIT darkChanged();
+}
+
+// Title bars, text fields and buttons of the system. The green stays as it is.
+void Device::applyTheme() const
+{
+    Application::instance()->themeSupport()->setVisualStyle(m_dark ? VisualStyle::Dark : VisualStyle::Bright);
 }
 
 int Device::option(const QString &name, int fallback) const

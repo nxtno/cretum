@@ -13,7 +13,7 @@ Container {
     property bool future: false
     property bool first: false     // no line at the left edge of the strip
     property bool chosen: false    // picked with "Gehe zu Datum"
-    property string textColor: today ? "#FFFFFF" : (future ? "#9A9A96" : Logic.COLORS[""])
+    property string textColor: today ? "#FFFFFF" : (future ? Logic.color("off", device.dark) : Logic.color("", device.dark))
     signal tapped(int key)
 
     layoutProperties: StackLayoutProperties { spaceQuota: 1 }
@@ -23,13 +23,13 @@ Container {
         horizontalAlignment: HorizontalAlignment.Center
         textStyle.fontSize: FontSize.Small
         textStyle.fontWeight: FontWeight.W500
-        textStyle.color: Color.create(tile.today ? Logic.COLORS.ok : (tile.future ? "#9A9A96" : Logic.COLORS[""]))
+        textStyle.color: Color.create(tile.today ? Logic.color("ok", device.dark) : (tile.future ? Logic.color("off", device.dark) : Logic.color("", device.dark)))
     }
     Container {
         horizontalAlignment: HorizontalAlignment.Fill
         topMargin: ui.du(0.5)
         minHeight: ui.du(Logic.tile(11))
-        background: Color.create(tile.today ? Logic.COLORS.green : (tile.chosen ? Logic.COLORS.selected : Logic.COLORS.tile))
+        background: Color.create(tile.today ? Logic.color("green", device.dark) : (tile.chosen ? Logic.color("selected", device.dark) : Logic.color("tile", device.dark)))
         layout: DockLayout {}
 
         Container {   // thin line between the days
@@ -38,7 +38,7 @@ Container {
             preferredWidth: 2
             preferredHeight: ui.du(6)
             visible: !tile.today && !tile.first
-            background: Color.create(Logic.COLORS.track)
+            background: Color.create(Logic.color("track", device.dark))
         }
         Container {
             horizontalAlignment: HorizontalAlignment.Center

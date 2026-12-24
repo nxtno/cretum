@@ -179,7 +179,7 @@ Dialog {
             preferredWidth: dialog.panelWidth
             leftPadding: ui.du(1.5)
             rightPadding: ui.du(1.5)
-            background: Color.create(Logic.COLORS.panel)
+            background: Color.create(Logic.color("panel", device.dark))
             layout: DockLayout {}
             attachedObjects: [
                 ImplicitAnimationController {

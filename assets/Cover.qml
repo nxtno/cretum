@@ -9,7 +9,7 @@ SceneCover {
     function refresh() {
         var o = Logic.overview();
         free.text = o.hasPlan ? o.dayFree : "–";
-        free.textStyle.color = Color.create(!o.hasPlan ? Logic.COLORS.muted : o.dayBad ? Logic.COLORS.bad : Logic.COLORS.button);
+        free.textStyle.color = Color.create(!o.hasPlan ? Logic.color("muted", device.dark) : o.dayBad ? Logic.color("bad", device.dark) : Logic.color("button", device.dark));
         week.value = o.hasPlan ? o.weekFree : "–";
         rest.value = o.hasPlan ? o.monthRest : "–";
         rest.title = "Alltag-Rest im " + o.month.split(" ")[0];
@@ -18,14 +18,14 @@ SceneCover {
         ampel.text = o.ampel;
         // an open task in ochre, otherwise the resolution for this week in grey
         open.text = o.hint.length ? o.hint[0].title : o.vorsatz;
-        open.textStyle.color = Color.create(o.hint.length ? Logic.COLORS.warn : Logic.COLORS.muted);
+        open.textStyle.color = Color.create(o.hint.length ? Logic.color("warn", device.dark) : Logic.color("muted", device.dark));
     }
 
     // point sizes: the frame ignores the font size chosen on the phone
     content: Container {
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Fill
-        background: Color.create("#FAFAFA")
+        background: Color.create(Logic.color("page", device.dark))
         layout: DockLayout {}
 
         Container {
@@ -56,7 +56,7 @@ SceneCover {
                         textStyle.fontSize: FontSize.PointValue
                         textStyle.fontSizeValue: 5
                         textStyle.fontWeight: FontWeight.W500
-                        textStyle.color: Color.create(Logic.COLORS[""])
+                        textStyle.color: Color.create(Logic.color("", device.dark))
                     }
                     Container {
                         id: status
@@ -77,7 +77,7 @@ SceneCover {
                             leftMargin: ui.du(0.5)
                             textStyle.fontSize: FontSize.PointValue
                             textStyle.fontSizeValue: 4.5
-                            textStyle.color: Color.create(Logic.COLORS.muted)
+                            textStyle.color: Color.create(Logic.color("muted", device.dark))
                         }
                     }
                 }
@@ -85,7 +85,7 @@ SceneCover {
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
                 preferredHeight: 4
-                background: Color.create(Logic.COLORS.button)
+                background: Color.create(Logic.color("button", device.dark))
             }
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill

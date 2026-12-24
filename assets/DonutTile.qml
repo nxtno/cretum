@@ -15,7 +15,7 @@ Container {
         statusLabel.text = p.status;
         statusLabel.textStyle.color = Color.create(p.color);
         amountLabel.text = p.amounts;
-        donut.paint(ring, 300, p.ratio, p.ring, p.mark);
+        donut.paint(ring, 300, p.ratio, p.ring, p.mark, Logic.color("track", device.dark), Logic.color("muted", device.dark));
     }
 
     layoutProperties: StackLayoutProperties { spaceQuota: 1 }
@@ -60,7 +60,7 @@ Container {
         horizontalAlignment: HorizontalAlignment.Center
         topMargin: 0
         textStyle.fontSize: FontSize.Small
-        textStyle.color: Color.create(Logic.COLORS.muted)
+        textStyle.color: Color.create(Logic.color("muted", device.dark))
     }
 
     gestureHandlers: TapHandler { onTapped: tile.tapped(tile.name) }

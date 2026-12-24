@@ -7,5 +7,5 @@ Label {
     bottomMargin: ui.du(0.5)
     textStyle.fontSize: FontSize.Medium
     textStyle.fontWeight: FontWeight.W500
-    textStyle.color: Color.create(Logic.COLORS.ok)
+    textStyle.color: Color.create(Logic.color("ok", device.dark))
 }

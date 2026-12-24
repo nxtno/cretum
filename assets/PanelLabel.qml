@@ -16,7 +16,7 @@ Container {
         verticalAlignment: VerticalAlignment.Center
         textStyle.fontSize: FontSize.Large
         textStyle.fontWeight: FontWeight.W500
-        textStyle.color: Color.create(entry.active ? "#FFFFFF" : Logic.COLORS.onPanelOff)
+        textStyle.color: Color.create(entry.active ? "#FFFFFF" : Logic.color("onPanelOff", device.dark))
     }
     gestureHandlers: TapHandler {
         onTapped: {

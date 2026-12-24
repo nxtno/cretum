@@ -24,7 +24,7 @@ Page {
         backupLabel.text = s.backup;
         startButton.text = s.done ? "Noch einmal durchgehen" : "Routine starten";
         for (var i = 0; i < 12; i++) {
-            strip.at(i).background = Color.create(s.strip[i] ? Logic.COLORS.green : Logic.COLORS.track);
+            strip.at(i).background = Color.create(s.strip[i] ? Logic.color("green", device.dark) : Logic.color("track", device.dark));
         }
         toClose = s.toClose;
         closeButton.text = s.toCloseText;
@@ -47,9 +47,9 @@ Page {
                 topPadding: ui.du(2)
                 bottomPadding: ui.du(2)
 
-                Label { id: weekLabel; textStyle.fontSize: FontSize.Medium; textStyle.color: Color.create(Logic.COLORS.muted); bottomMargin: 0 }
+                Label { id: weekLabel; textStyle.fontSize: FontSize.Medium; textStyle.color: Color.create(Logic.color("muted", device.dark)); bottomMargin: 0 }
                 Label { id: statusLabel; topMargin: 0; bottomMargin: 0; textStyle.base: SystemDefaults.TextStyles.BigText }
-                Label { id: detailLabel; textStyle.fontSize: FontSize.Medium; topMargin: 0; textStyle.color: Color.create(Logic.COLORS.muted) }
+                Label { id: detailLabel; textStyle.fontSize: FontSize.Medium; topMargin: 0; textStyle.color: Color.create(Logic.color("muted", device.dark)) }
                 Label { id: serieLabel; topMargin: ui.du(3); textStyle.fontSize: FontSize.Medium; textStyle.fontWeight: FontWeight.W500 }
                 Container {
                     id: strip
@@ -71,7 +71,7 @@ Page {
                 Label {
                     text: "Letzte 12 Wochen, grün = erledigt"
                     textStyle.fontSize: FontSize.Small
-                    textStyle.color: Color.create(Logic.COLORS.muted)
+                    textStyle.color: Color.create(Logic.color("muted", device.dark))
                 }
                 Label { id: vorsatzLabel; textStyle.fontSize: FontSize.Medium; visible: text != ""; multiline: true }
                 FlatButton {
@@ -85,7 +85,7 @@ Page {
                     topMargin: ui.du(2)
                     multiline: true
                     textStyle.fontSize: FontSize.Small
-                    textStyle.color: Color.create(Logic.COLORS.muted)
+                    textStyle.color: Color.create(Logic.color("muted", device.dark))
                 }
             }
             SectionTitle { title: "Monatsabschluss"; leftPadding: ui.du(3); rightPadding: ui.du(3) }
@@ -103,7 +103,7 @@ Page {
                     textStyle.fontSize: FontSize.Medium
                     multiline: true
                     text: "Noch kein Monat abgeschlossen."
-                    textStyle.color: Color.create(Logic.COLORS.muted)
+                    textStyle.color: Color.create(Logic.color("muted", device.dark))
                 }
                 RowList {
                     id: months

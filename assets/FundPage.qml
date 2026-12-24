@@ -52,7 +52,7 @@ Page {
                 textStyle.fontSize: FontSize.Large
                 visible: text != ""
                 multiline: true
-                textStyle.color: Color.create(Logic.COLORS.bad)
+                textStyle.color: Color.create(Logic.color("bad", device.dark))
             }
             SectionTitle { title: "Ziel in Monatsausgaben" }
             TextField {
@@ -67,7 +67,7 @@ Page {
                 multiline: true
                 text: "Eine Monatsausgabe ist dein Netto mal die Anteile von Fixkosten, Jahreskosten und Alltag. Der Stand kommt aus deinen Buchungen auf das Pocket Notgroschen. Hast du unter Wohlstand einen festen Stand eingetragen, gilt dieser."
                 textStyle.fontSize: FontSize.Small
-                textStyle.color: Color.create(Logic.COLORS.muted)
+                textStyle.color: Color.create(Logic.color("muted", device.dark))
             }
         }
     }

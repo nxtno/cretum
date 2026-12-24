@@ -60,7 +60,7 @@ Page {
                 textStyle.fontSize: FontSize.Large
                 visible: text != ""
                 multiline: true
-                textStyle.color: Color.create(Logic.COLORS.bad)
+                textStyle.color: Color.create(Logic.color("bad", device.dark))
             }
             TextField {
                 id: name
@@ -86,7 +86,7 @@ Page {
                 multiline: true
                 text: "Trage den Stand etwa einmal im Monat aus deiner Bank-App ein. Bleibt das Feld leer, zählt der eingezahlte Betrag."
                 textStyle.fontSize: FontSize.Small
-                textStyle.color: Color.create(Logic.COLORS.muted)
+                textStyle.color: Color.create(Logic.color("muted", device.dark))
             }
         }
     }

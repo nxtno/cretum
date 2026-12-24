@@ -13,7 +13,7 @@ Container {
 
     layoutProperties: StackLayoutProperties { spaceQuota: 1 }
     preferredHeight: ui.du(8.5)
-    background: Color.create(chosen ? Logic.COLORS.green : Logic.COLORS.panel)
+    background: Color.create(chosen ? Logic.color("green", device.dark) : Logic.color("panel", device.dark))
     layout: DockLayout {}
 
     Label {
@@ -22,7 +22,7 @@ Container {
         verticalAlignment: VerticalAlignment.Center
         textStyle.fontSize: FontSize.Large
         textStyle.fontWeight: cell.today || cell.chosen ? FontWeight.W500 : FontWeight.Normal
-        textStyle.color: Color.create(cell.today && !cell.chosen ? Logic.COLORS.onPanelGreen : (cell.open ? "#FFFFFF" : Logic.COLORS.onPanelOff))
+        textStyle.color: Color.create(cell.today && !cell.chosen ? Logic.color("onPanelGreen", device.dark) : (cell.open ? "#FFFFFF" : Logic.color("onPanelOff", device.dark)))
     }
     gestureHandlers: TapHandler {
         onTapped: {

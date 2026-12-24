@@ -83,7 +83,7 @@ Page {
                     id: noTrips
                     text: "Noch keine Reise."
                     textStyle.fontSize: FontSize.Medium
-                    textStyle.color: Color.create(Logic.COLORS.muted)
+                    textStyle.color: Color.create(Logic.color("muted", device.dark))
                 }
                 RowList {
                     id: trips
@@ -102,7 +102,7 @@ Page {
                     id: noDebts
                     text: "Keine Schulden."
                     textStyle.fontSize: FontSize.Medium
-                    textStyle.color: Color.create(Logic.COLORS.muted)
+                    textStyle.color: Color.create(Logic.color("muted", device.dark))
                 }
                 RowList {
                     id: debts
@@ -113,7 +113,7 @@ Page {
                     visible: text != ""
                     multiline: true
                     textStyle.fontSize: FontSize.Small
-                    textStyle.color: Color.create(Logic.COLORS.muted)
+                    textStyle.color: Color.create(Logic.color("muted", device.dark))
                 }
             }
         }

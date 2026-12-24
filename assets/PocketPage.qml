@@ -59,7 +59,7 @@ Page {
                             topMargin: 0
                             multiline: true
                             textStyle.fontSize: FontSize.Small
-                            textStyle.color: Color.create(Logic.COLORS.muted)
+                            textStyle.color: Color.create(Logic.color("muted", device.dark))
                         }
                     }
                 }
@@ -71,14 +71,14 @@ Page {
                 preferredHeight: ui.du(92)
                 leftPadding: ui.du(2.5)
                 rightPadding: ui.du(2.5)
-                background: Color.create(Logic.COLORS.tile)
+                background: Color.create(Logic.color("tile", device.dark))
                 SectionTitle { title: "Diesen Monat"; topPadding: ui.du(1) }
                 Label {
                     id: empty
                     text: "Noch nichts in diesem Pocket."
                     multiline: true
                     textStyle.fontSize: FontSize.Medium
-                    textStyle.color: Color.create(Logic.COLORS.muted)
+                    textStyle.color: Color.create(Logic.color("muted", device.dark))
                 }
                 RowList { id: cats }
             }

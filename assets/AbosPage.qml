@@ -44,7 +44,7 @@ Page {
                 multiline: true
                 text: "Noch keine Abos. Mit „Neues Abo“ legst du das erste an."
                 textStyle.fontSize: FontSize.Medium
-                textStyle.color: Color.create(Logic.COLORS.muted)
+                textStyle.color: Color.create(Logic.color("muted", device.dark))
             }
             RowList {
                 id: rows

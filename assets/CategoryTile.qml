@@ -14,7 +14,7 @@ Container {
     rightMargin: ui.du(1.5)
     minHeight: ui.du(units)
     opacity: name == "" ? 0 : 1
-    background: Color.create(selected ? Logic.COLORS.selected : Logic.COLORS.tile)
+    background: Color.create(selected ? Logic.color("selected", device.dark) : Logic.color("tile", device.dark))
     layout: DockLayout {}
 
     Label {
@@ -23,7 +23,7 @@ Container {
         horizontalAlignment: HorizontalAlignment.Center
         verticalAlignment: VerticalAlignment.Center
         textStyle.fontWeight: tile.selected ? FontWeight.W500 : FontWeight.Normal
-        textStyle.color: Color.create(tile.selected ? Logic.COLORS.onSelected : Logic.COLORS[""])
+        textStyle.color: Color.create(tile.selected ? Logic.color("onSelected", device.dark) : Logic.color("", device.dark))
     }
 
     gestureHandlers: TapHandler {

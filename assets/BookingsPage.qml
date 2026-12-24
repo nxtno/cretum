@@ -99,7 +99,7 @@ Page {
                             verticalAlignment: VerticalAlignment.Center
                             layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                             textStyle.fontSize: FontSize.Small
-                            textStyle.color: Color.create(Logic.COLORS.warn)
+                            textStyle.color: Color.create(Logic.color("warn", device.dark))
                         }
                         Button {
                             text: "Entfernen"

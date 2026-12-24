@@ -21,6 +21,6 @@ Container {
         id: label
         verticalAlignment: VerticalAlignment.Center
         textStyle.fontSize: FontSize.Small
-        textStyle.color: Color.create(Logic.COLORS.muted)
+        textStyle.color: Color.create(Logic.color("muted", device.dark))
     }
 }

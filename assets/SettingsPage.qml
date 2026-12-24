@@ -5,9 +5,11 @@ Page {
     id: page
     property bool ready: false   // the control also reports changes while it is being built
     property alias handIndex: hand.selectedIndex
+    property alias designIndex: design.selectedIndex
     property alias afterIndex: after.selectedIndex
     property alias asleepOn: asleep.checked
     signal swiped(int step)
+    signal chooseDesign(bool dark)
     signal choosePin()
     signal removePin()
 
@@ -33,6 +35,7 @@ Page {
         after.selectedIndex = device.option("lockAfter", 0);
         asleep.checked = device.option("lockAsleep", 1) == 1;
         hand.selectedIndex = device.leftHanded ? 0 : 1;
+        design.selectedIndex = device.dark ? 1 : 0;
         ready = true;
     }
 
@@ -122,12 +125,18 @@ Page {
                 textStyle.fontSize: FontSize.Medium
                 text: device.leftHanded ? "Pfeile und Pockets liegen links, nah am linken Daumen." : "Pfeile und Pockets liegen rechts, nah am rechten Daumen."
             }
-            SectionTitle { title: "Wischen" }
-            Label {
-                multiline: true
-                textStyle.fontSize: FontSize.Medium
-                text: "Wische auf dem Display oder auf der Tastatur nach links oder rechts, um zur nächsten Seite oder Gruppe zu wechseln."
+        }
+        SectionTitle { title: "Design"; topPadding: ui.du(4); leftPadding: ui.du(3); rightPadding: ui.du(3) }
+        SegmentedControl {
+            id: design
+            horizontalAlignment: HorizontalAlignment.Fill
+            onSelectedIndexChanged: {
+                if (page.ready) {
+                    page.chooseDesign(selectedIndex == 1);
+                }
             }
+            Option { text: "Hell" }
+            Option { text: "Dunkel" }
         }
     }
 }

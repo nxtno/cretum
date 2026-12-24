@@ -1,5 +1,7 @@
 var i;
 function ok(c, m) { if (!c) throw new Error("check: " + m); }
+// first, because deleted tiles stay alive until the end of this script and would still follow the colours
+settingsPage.designIndex = 1; ok(device.dark && Logic.COLORS === Logic.DARK, "dark"); settingsPage.designIndex = 0; ok(!device.dark && Logic.COLORS === Logic.BRIGHT, "bright");
 var y = Logic.todayKey();
 Logic.state.income = 1000; store();
 openBooking(0, 0); ok(bookSheet.isOpen, "book open");

@@ -81,7 +81,7 @@ Page {
                     multiline: true
                     text: "Nach dem Abschluss sind die Buchungen des Monats gesperrt. Du kannst ihn wieder öffnen."
                     textStyle.fontSize: FontSize.Small
-                    textStyle.color: Color.create(Logic.COLORS.muted)
+                    textStyle.color: Color.create(Logic.color("muted", device.dark))
                 }
             }
             Label {

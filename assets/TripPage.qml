@@ -82,7 +82,7 @@ Page {
                 textStyle.fontSize: FontSize.Large
                 visible: text != ""
                 multiline: true
-                textStyle.color: Color.create(Logic.COLORS.bad)
+                textStyle.color: Color.create(Logic.color("bad", device.dark))
             }
             TextField {
                 id: name
@@ -128,7 +128,7 @@ Page {
                 id: info
                 multiline: true
                 textStyle.fontSize: FontSize.Small
-                textStyle.color: Color.create(Logic.COLORS.muted)
+                textStyle.color: Color.create(Logic.color("muted", device.dark))
             }
             DateStepper {
                 id: untilStepper

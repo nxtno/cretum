@@ -10,7 +10,8 @@
 using bb::cascades::Image;
 using bb::cascades::ImageView;
 
-void Donut::paint(QObject *imageView, int size, double ratio, const QString &color, double mark) const
+void Donut::paint(QObject *imageView, int size, double ratio, const QString &color, double mark,
+                  const QString &track, const QString &markColor) const
 {
     ImageView *view = qobject_cast<ImageView *>(imageView);
     if (!view || size < 16) {
@@ -24,7 +25,7 @@ void Donut::paint(QObject *imageView, int size, double ratio, const QString &col
     {
         QPainter painter(&image);
         painter.setRenderHint(QPainter::Antialiasing);
-        painter.setPen(QPen(QColor("#E6E6E0"), width));
+        painter.setPen(QPen(QColor(track), width));
         painter.drawEllipse(ring);
         const double filled = qBound(0.0, ratio, 1.0);
         if (filled > 0) {
@@ -35,7 +36,7 @@ void Donut::paint(QObject *imageView, int size, double ratio, const QString &col
         if (mark > 0 && mark < 1) {
             painter.translate(size / 2.0, size / 2.0);
             painter.rotate(360 * mark);
-            painter.setPen(QPen(QColor("#646464"), size * 0.02));
+            painter.setPen(QPen(QColor(markColor), size * 0.02));
             painter.drawLine(QPointF(0, -size / 2.0), QPointF(0, -size / 2.0 + 2 * width));
         }
     }

@@ -10,7 +10,7 @@ Container {
         nameLabel.text = r.title;
         valueLabel.text = r.value;
         valueLabel.textStyle.color = Color.create(r.color);
-        full.background = Color.create(r.color == Logic.COLORS.bad ? Logic.COLORS.ringBad : Logic.COLORS.green);
+        full.background = Color.create(r.color == Logic.color("bad", device.dark) ? Logic.color("ringBad", device.dark) : Logic.color("green", device.dark));
         detailLabel.text = r.detail;
         full.visible = r.ratio > 0;
         fullPart.spaceQuota = Math.max(0.01, r.ratio);
@@ -41,7 +41,7 @@ Container {
             layoutProperties: StackLayoutProperties { id: emptyPart; spaceQuota: 1 }
             leftMargin: 0
             preferredHeight: ui.du(2)
-            background: Color.create(Logic.COLORS.track)
+            background: Color.create(Logic.color("track", device.dark))
         }
     }
     Container {
@@ -62,7 +62,7 @@ Container {
             id: detailLabel
             horizontalAlignment: HorizontalAlignment.Right
             textStyle.fontSize: FontSize.Small
-            textStyle.color: Color.create(Logic.COLORS.muted)
+            textStyle.color: Color.create(Logic.color("muted", device.dark))
         }
     }
 }

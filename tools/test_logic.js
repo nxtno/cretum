@@ -147,10 +147,13 @@ assert.ok(L.loadState(''));
 // text stays readable on white and on tiles (WCAG contrast 4.5)
 function lum(c) { return [1, 3, 5].reduce(function (sum, p, i) { var v = parseInt(c.substr(p, 2), 16) / 255; return sum + [0.2126, 0.7152, 0.0722][i] * (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); }, 0); }
 function contrast(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
-var C = L.COLORS;
-[['ok', 'tile'], ['warn', 'tile'], ['bad', 'tile'], ['muted', 'tile'], ['', 'tile'], ['onSelected', 'selected'], ['', 'selected']].forEach(function (p) {
-  assert.ok(contrast(C[p[0]], C[p[1]]) >= 4.5, p.join(' on ') + ' ' + contrast(C[p[0]], C[p[1]])); });
-assert.ok(contrast(C.onPanel, C.panel) >= 4.5 && contrast(C.onPanelGreen, C.panel) >= 4.5 && contrast(C.onPanelOff, C.panel) >= 3);
-assert.ok(contrast('#FFFFFF', C.button) >= 3);  // only bold text assert.ok(contrast('#FFFFFF', C.ok) >= 4.5);
+assert.deepStrictEqual(Object.keys(L.DARK), Object.keys(L.BRIGHT));
+[L.BRIGHT, L.DARK].forEach(function (C) {
+  ['ok', 'warn', 'bad', 'muted', '', 'button'].forEach(function (n) { if (n !== 'button') { ['tile', 'page', 'bar'].forEach(function (on) { if (on === 'bar' && n !== 'muted' && n !== '') { return; }
+    assert.ok(contrast(C[n], C[on]) >= 4.5, n + ' on ' + on + ' ' + contrast(C[n], C[on])); }); } });
+  [['onSelected', 'selected'], ['', 'selected'], ['onPanel', 'panel'], ['onPanelGreen', 'panel']].forEach(function (p) { assert.ok(contrast(C[p[0]], C[p[1]]) >= 4.5, p.join(' on ') + ' ' + contrast(C[p[0]], C[p[1]])); });
+  assert.ok(contrast(C.onPanelOff, C.panel) >= 3 && contrast('#FFFFFF', C.button) >= 3 && contrast('#FFFFFF', C.pressed) >= 4.5 && contrast(C.button, C.page) >= 3);
+});
+L.setDark(true); assert.strictEqual(L.COLORS, L.DARK); L.setDark(false); assert.strictEqual(L.COLORS, L.BRIGHT); assert.strictEqual(L.color('bad', true), L.DARK.bad);
 assert.ok(L.lockDue(0, 5, 5) && !L.lockDue(0, 0, 5) && !L.lockDue(1, 1000, 60999) && L.lockDue(1, 1000, 61000) && L.lockDue(2, 1000, 500) && !L.lockDue(3, 1, 1e12));
 console.log('logic.js: alle Tests OK');

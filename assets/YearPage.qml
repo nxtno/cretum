@@ -65,10 +65,10 @@ Page {
             Container {
                 topMargin: ui.du(1)
                 layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                LegendItem { text: "ausgegeben"; color: Logic.COLORS.green }
-                LegendItem { text: "gespart"; color: Logic.COLORS.saved }
-                LegendItem { text: "eingenommen"; color: Logic.COLORS[""]; line: true }
-                LegendItem { id: tooMuch; text: "zu viel ausgegeben"; color: Logic.COLORS.ringBad }
+                LegendItem { text: "ausgegeben"; color: Logic.color("green", device.dark) }
+                LegendItem { text: "gespart"; color: Logic.color("saved", device.dark) }
+                LegendItem { text: "eingenommen"; color: Logic.color("", device.dark); line: true }
+                LegendItem { id: tooMuch; text: "zu viel ausgegeben"; color: Logic.color("ringBad", device.dark) }
             }
             RowList { id: facts }
         }
@@ -87,7 +87,7 @@ Page {
                 id: noCategories
                 text: "Keine Ausgaben in diesem Jahr."
                 textStyle.fontSize: FontSize.Medium
-                textStyle.color: Color.create(Logic.COLORS.muted)
+                textStyle.color: Color.create(Logic.color("muted", device.dark))
             }
         }
     }

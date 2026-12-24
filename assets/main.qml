@@ -14,6 +14,7 @@ TabbedPane {
     // Reads the saved data. A damaged file is kept under another name, never overwritten.
     function start() {
         var text = storage.load("private", "kakeibo.json");
+        Logic.setDark(device.dark);
         if (!Logic.loadState(text)) {
             storage.save("private", "kakeibo-defekt.json", text);
         }
@@ -315,6 +316,11 @@ TabbedPane {
         SettingsPage {
             id: settingsPage
             onSwiped: root.moveTab(step)
+            onChooseDesign: {
+                device.dark = dark;
+                Logic.setDark(dark);
+                root.refresh();
+            }
             onChoosePin: {
                 pinPage.start();
                 pinSheet.open();

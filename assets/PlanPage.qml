@@ -59,7 +59,7 @@ Page {
                 textStyle.fontSize: FontSize.Large
                 visible: text != ""
                 multiline: true
-                textStyle.color: Color.create(Logic.COLORS.bad)
+                textStyle.color: Color.create(Logic.color("bad", device.dark))
             }
             SectionTitle { title: "Rendite pro Jahr in Prozent" }
             TextField {
@@ -98,7 +98,7 @@ Page {
                 multiline: true
                 text: "Freiheitszahl = Jahresausgaben geteilt durch die Entnahme. Alles ist eine grobe Schätzung ohne Steuern und Inflation."
                 textStyle.fontSize: FontSize.Small
-                textStyle.color: Color.create(Logic.COLORS.muted)
+                textStyle.color: Color.create(Logic.color("muted", device.dark))
             }
         }
     }

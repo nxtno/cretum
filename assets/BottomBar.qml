@@ -22,16 +22,16 @@ Container {
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Bottom
         preferredHeight: ui.du(12)
-        background: Color.create(Logic.COLORS.bar)
+        background: Color.create(Logic.color("bar", device.dark))
     }
     BarIcon {
         horizontalAlignment: HorizontalAlignment.Left
-        image: "asset:///images/bar_menu.png"
+        image: device.dark ? "asset:///images/bar_menu_dark.png" : "asset:///images/bar_menu.png"
         onTapped: bar.menu()
     }
     BarIcon {
         horizontalAlignment: HorizontalAlignment.Right
-        image: "asset:///images/bar_date.png"
+        image: device.dark ? "asset:///images/bar_date_dark.png" : "asset:///images/bar_date.png"
         onTapped: bar.date()
     }
     Container {
@@ -47,14 +47,14 @@ Container {
             preferredHeight: ui.du(6.75)
             bottomMargin: 0
             scalingMethod: ScalingMethod.AspectFit
-            imageSource: "asset:///images/bar_search.png"
+            imageSource: device.dark ? "asset:///images/bar_search_dark.png" : "asset:///images/bar_search.png"
         }
         Label {
             horizontalAlignment: HorizontalAlignment.Center
             topMargin: ui.du(0.2)
             text: "Suchen"
             textStyle.fontSize: FontSize.XSmall
-            textStyle.color: Color.create(Logic.COLORS[""])
+            textStyle.color: Color.create(Logic.color("", device.dark))
         }
         gestureHandlers: TapHandler { onTapped: bar.search() }
         shortcuts: Shortcut {
@@ -85,7 +85,7 @@ Container {
             topMargin: ui.du(0.5)
             text: "Buchen"
             textStyle.fontSize: FontSize.XSmall
-            textStyle.color: Color.create(Logic.COLORS[""])
+            textStyle.color: Color.create(Logic.color("", device.dark))
         }
         gestureHandlers: TapHandler { onTapped: bar.book() }
         shortcuts: Shortcut {

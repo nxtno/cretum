@@ -14,13 +14,13 @@ Container {
         bottomMargin: 0
         textStyle.fontSize: FontSize.PointValue
         textStyle.fontSizeValue: 7
-        textStyle.color: Color.create(Logic.COLORS[""])
+        textStyle.color: Color.create(Logic.color("", device.dark))
     }
     Label {
         id: titleLabel
         topMargin: 0
         textStyle.fontSize: FontSize.PointValue
         textStyle.fontSizeValue: 4.5
-        textStyle.color: Color.create(Logic.COLORS.muted)
+        textStyle.color: Color.create(Logic.color("muted", device.dark))
     }
 }

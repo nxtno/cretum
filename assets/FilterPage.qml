@@ -74,7 +74,7 @@ Page {
             Label {
                 id: hits
                 textStyle.fontSize: FontSize.Small
-                textStyle.color: Color.create(Logic.COLORS.muted)
+                textStyle.color: Color.create(Logic.color("muted", device.dark))
             }
             SegmentedControl {
                 id: periods

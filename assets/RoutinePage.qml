@@ -136,7 +136,7 @@ Page {
                 textStyle.fontSize: FontSize.Medium
                 visible: text != ""
                 multiline: true
-                textStyle.color: Color.create(Logic.COLORS.bad)
+                textStyle.color: Color.create(Logic.color("bad", device.dark))
             }
 
             Container {
@@ -160,10 +160,10 @@ Page {
                     textStyle.fontSize: FontSize.Medium
                     multiline: true
                     text: "Ist das Gehalt da? Gab es Extras wie Bonus, Erstattung oder Verkauf?"
-                    textStyle.color: Color.create(Logic.COLORS.muted)
+                    textStyle.color: Color.create(Logic.color("muted", device.dark))
                 }
                 RowList { id: incomeHead }
-                Label { id: incomeText; textStyle.fontSize: FontSize.Medium; visible: text != ""; multiline: true; textStyle.color: Color.create(Logic.COLORS.muted) }
+                Label { id: incomeText; textStyle.fontSize: FontSize.Medium; visible: text != ""; multiline: true; textStyle.color: Color.create(Logic.color("muted", device.dark)) }
                 FlatButton {
                     text: "Einnahme eintragen"
                     onClicked: page.editIncome(0)
@@ -178,7 +178,7 @@ Page {
                     textStyle.fontSize: FontSize.Medium
                     multiline: true
                     text: "Schau in die Bank-App und tippe den Kontostand des Hauptkontos ein."
-                    textStyle.color: Color.create(Logic.COLORS.muted)
+                    textStyle.color: Color.create(Logic.color("muted", device.dark))
                 }
                 Label { id: balanceLast; textStyle.fontSize: FontSize.Medium; multiline: true }
                 TextField {
@@ -191,7 +191,7 @@ Page {
                 Label {
                     text: "Wird mit „Weiter“ gespeichert."
                     textStyle.fontSize: FontSize.Small
-                    textStyle.color: Color.create(Logic.COLORS.muted)
+                    textStyle.color: Color.create(Logic.color("muted", device.dark))
                 }
                 RowList { id: available }
             }

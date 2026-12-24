@@ -50,7 +50,7 @@ Page {
                 id: rule
                 multiline: true
                 textStyle.fontSize: FontSize.Small
-                textStyle.color: Color.create(Logic.COLORS.muted)
+                textStyle.color: Color.create(Logic.color("muted", device.dark))
             }
             SectionTitle { title: "Wünsche" }
             Label {
@@ -58,7 +58,7 @@ Page {
                 multiline: true
                 text: "Keine Wünsche. Gut so."
                 textStyle.fontSize: FontSize.Medium
-                textStyle.color: Color.create(Logic.COLORS.muted)
+                textStyle.color: Color.create(Logic.color("muted", device.dark))
             }
             RowList {
                 id: rows

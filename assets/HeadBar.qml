@@ -12,7 +12,7 @@ Container {
     horizontalAlignment: HorizontalAlignment.Fill
     verticalAlignment: VerticalAlignment.Top
     preferredHeight: ui.du(11)
-    background: Color.create(Logic.COLORS.bar)
+    background: Color.create(Logic.color("bar", device.dark))
     layout: DockLayout {}
 
     Container {
@@ -36,7 +36,7 @@ Container {
                 text: "Vorsatz: " + head.vorsatz
                 horizontalAlignment: HorizontalAlignment.Center
                 textStyle.fontSize: FontSize.Small
-                textStyle.color: Color.create(Logic.COLORS.muted)
+                textStyle.color: Color.create(Logic.color("muted", device.dark))
             }
         }
         Label {
@@ -44,20 +44,20 @@ Container {
             horizontalAlignment: HorizontalAlignment.Right
             verticalAlignment: VerticalAlignment.Center
             textStyle.fontSize: FontSize.Small
-            textStyle.color: Color.create(Logic.COLORS.muted)
+            textStyle.color: Color.create(Logic.color("muted", device.dark))
         }
     }
     Container {   // the whole month
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Bottom
         preferredHeight: ui.du(0.6)
-        background: Color.create(Logic.COLORS.line)
+        background: Color.create(Logic.color("line", device.dark))
     }
     Container {   // the part that is over
         horizontalAlignment: HorizontalAlignment.Left
         verticalAlignment: VerticalAlignment.Bottom
         preferredHeight: ui.du(0.6)
         preferredWidth: ui.du(120) * head.progress
-        background: Color.create(Logic.COLORS.green)
+        background: Color.create(Logic.color("green", device.dark))
     }
 }

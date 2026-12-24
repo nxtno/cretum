@@ -12,7 +12,7 @@ Container {
 
     horizontalAlignment: HorizontalAlignment.Fill
     minHeight: ui.du(Logic.tile(12))
-    background: Color.create(primary ? (pressed ? Logic.COLORS.ok : Logic.COLORS.button) : (pressed ? Logic.COLORS.selected : Logic.COLORS.tile))
+    background: Color.create(primary ? (pressed ? Logic.color("pressed", device.dark) : Logic.color("button", device.dark)) : (pressed ? Logic.color("selected", device.dark) : Logic.color("tile", device.dark)))
     layout: DockLayout {}
 
     Label {
@@ -21,7 +21,7 @@ Container {
         horizontalAlignment: HorizontalAlignment.Center
         verticalAlignment: VerticalAlignment.Center
         textStyle.fontWeight: FontWeight.W500
-        textStyle.color: Color.create(button.primary ? "#FFFFFF" : (button.danger ? Logic.COLORS.bad : Logic.COLORS[""]))
+        textStyle.color: Color.create(button.primary ? "#FFFFFF" : (button.danger ? Logic.color("bad", device.dark) : Logic.color("", device.dark)))
     }
 
     onTouch: {

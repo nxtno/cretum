@@ -34,9 +34,17 @@ function dayLabel(k) {
 function row(b) { return { id: b.id, title: b.cat, detail: b.note || '', amount: eur(b.amt), day: dshort(b.d), key: b.d }; }
 // The only place with colours. green is measured from the BlackBerry calendar; the text colours are darker
 // and quieter relatives of it, readable on white and on tiles (checked in test_logic.js).
-var COLORS = { ok: '#4F6A20', warn: '#775C23', bad: '#944C46', muted: '#606060', '': '#262626',
-  green: '#779933', saved: '#C3D49A', bar: '#E5E5E1', line: '#C9C9C3', panel: '#000000', onPanel: '#B0B0B0', onPanelOff: '#6A6A6A', onPanelGreen: '#A8CC5A', button: '#779933', tile: '#F1F1ED', selected: '#DFE7CE', onSelected: '#3C4F1B', track: '#E6E6E0',
-  ringWarn: '#B8995A', ringBad: '#BD7A73' };
+var BRIGHT = { ok: '#4F6A20', warn: '#775C23', bad: '#944C46', muted: '#606060', '': '#262626', off: '#9A9A96', page: '#FAFAFA',
+  green: '#779933', saved: '#C3D49A', bar: '#E5E5E1', line: '#C9C9C3', panel: '#000000', onPanel: '#B0B0B0', onPanelOff: '#6A6A6A', onPanelGreen: '#A8CC5A',
+  button: '#779933', pressed: '#4F6A20', tile: '#F1F1ED', selected: '#DFE7CE', onSelected: '#3C4F1B', track: '#E6E6E0', ringWarn: '#B8995A', ringBad: '#BD7A73' };
+var DARK = { ok: '#A8CC5A', warn: '#D6B566', bad: '#E59A93', muted: '#A6A6A2', '': '#F2F2EE', off: '#6E6E6A', page: '#121212',
+  green: '#779933', saved: '#C3D49A', bar: '#262626', line: '#454542', panel: '#000000', onPanel: '#B0B0B0', onPanelOff: '#6A6A6A', onPanelGreen: '#A8CC5A',
+  button: '#779933', pressed: '#5C7829', tile: '#242424', selected: '#3C4A22', onSelected: '#DFE7CE', track: '#3A3A38', ringWarn: '#B8995A', ringBad: '#BD7A73' };
+var COLORS = BRIGHT;
+// for everything that is calculated here, the pages have to be refreshed afterwards
+function setDark(on) { COLORS = on ? DARK : BRIGHT; }
+// for the bindings of the pages: they follow device.dark by themselves
+function color(name, dark) { return (dark ? DARK : BRIGHT)[name]; }
 function tile(units) { return units * 0.9; }   // one size for all tiles
 function ringColor(cls) { return cls === 'bad' ? COLORS.ringBad : (cls === 'warn' ? COLORS.ringWarn : COLORS.green); }
 // one line for RowList.qml; key makes it tappable, ratio adds a bar

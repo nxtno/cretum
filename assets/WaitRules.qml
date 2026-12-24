@@ -68,7 +68,7 @@ Page {
             visible: text != ""
             multiline: true
             textStyle.fontSize: FontSize.Large
-            textStyle.color: Color.create(Logic.COLORS.bad)
+            textStyle.color: Color.create(Logic.color("bad", device.dark))
         }
     }
 }

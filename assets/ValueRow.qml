@@ -8,7 +8,7 @@ Container {
     property alias title: titleLabel.text
     property alias value: valueLabel.text
     property string detail
-    property string valueColor: Logic.COLORS[""]
+    property string valueColor: Logic.color("", device.dark)
     property real ratio: -1
     signal tapped()
 
@@ -29,7 +29,7 @@ Container {
                 topMargin: 0
                 multiline: true
                 textStyle.fontSize: FontSize.Small
-                textStyle.color: Color.create(Logic.COLORS.muted)
+                textStyle.color: Color.create(Logic.color("muted", device.dark))
             }
         }
         Label {

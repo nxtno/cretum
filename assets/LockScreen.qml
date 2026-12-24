@@ -44,7 +44,7 @@ Dialog {
         id: back
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Fill
-        background: Color.create("#FAFAFA")
+        background: Color.create(Logic.color("page", device.dark))
         attachedObjects: [
             ImplicitAnimationController {
                 propertyName: "opacity"
@@ -73,6 +73,7 @@ Dialog {
                 horizontalAlignment: HorizontalAlignment.Center
                 text: "Kakeibo"
                 textStyle.fontSize: FontSize.XLarge
+                textStyle.color: Color.create(Logic.color("", device.dark))
             }
             TextField {
                 id: pin
@@ -101,7 +102,7 @@ Dialog {
                 id: hint
                 horizontalAlignment: HorizontalAlignment.Center
                 textStyle.fontSize: FontSize.Medium
-                textStyle.color: Color.create(Logic.COLORS.bad)
+                textStyle.color: Color.create(Logic.color("bad", device.dark))
             }
         }
     }

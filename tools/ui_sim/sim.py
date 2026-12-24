@@ -79,7 +79,9 @@ class Storage(QObject):
     @Slot(str, str, result=bool)
     def remove(self, a, n): return self.f.pop(a + n, None) is not None
 class Device(QObject):
-    changed = Signal(); left = False
+    changed = Signal(); left = False; darkChanged = Signal(); night = False
+    def getDark(self): return self.night
+    def putDark(self, v): self.night = v; self.darkChanged.emit()
     def get(self): return self.left
     def put(self, v): self.left = v; self.changed.emit()
     options = {}
@@ -87,11 +89,11 @@ class Device(QObject):
     def option(self, n, d): return self.options.get(n, d)
     @Slot(str, int)
     def setOption(self, n, v): self.options[n] = v
-    leftHanded = Property(bool, get, put, notify=changed)
+    leftHanded = Property(bool, get, put, notify=changed); dark = Property(bool, getDark, putDark, notify=darkChanged)
 class Donut(QObject):
     n = 0
-    @Slot(QObject, int, float, str, float)
-    def paint(self, v, s, r, c, m): Donut.n += 1; assert v is not None
+    @Slot(QObject, int, float, str, float, str, str)
+    def paint(self, v, s, r, c, m, t, k): Donut.n += 1; assert v is not None and t and k
 app = QCoreApplication([]); e = QQmlEngine(); e.addImportPath(OUT); st, dn = Storage(), Donut()
 for i in range(10): st.f['sharedkakeibo-nativ-auto-2026-01-%02d.json' % (i + 1)] = 'x'
 st.f['sharedkakeibo-auto-2026-01-01.json'] = 'old app'

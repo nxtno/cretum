@@ -77,13 +77,13 @@ Page {
             visible: text != ""
             multiline: true
             textStyle.fontSize: FontSize.Large
-            textStyle.color: Color.create(Logic.COLORS.bad)
+            textStyle.color: Color.create(Logic.color("bad", device.dark))
         }
         Label {
             topMargin: ui.du(3)
             multiline: true
             textStyle.fontSize: FontSize.Medium
-            textStyle.color: Color.create(Logic.COLORS.muted)
+            textStyle.color: Color.create(Logic.color("muted", device.dark))
             text: "Merke dir die PIN gut, die App kann sie nicht zurücksetzen. Sie schützt vor neugierigen Blicken, die Daten selbst werden nicht verschlüsselt."
         }
     }

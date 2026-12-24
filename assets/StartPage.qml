@@ -24,9 +24,9 @@ Page {
         var o = Logic.overview();
         monthLabel.text = o.month;
         ampelLabel.text = o.ampel;
-        ampelLabel.textStyle.color = Color.create(o.ampel == "ROT" ? Logic.COLORS.bad : (o.ampel == "GELB" ? Logic.COLORS.warn : Logic.COLORS.ok));
+        ampelLabel.textStyle.color = Color.create(o.ampel == "ROT" ? Logic.color("bad", device.dark) : (o.ampel == "GELB" ? Logic.color("warn", device.dark) : Logic.color("ok", device.dark)));
         freeLabel.text = o.dayFree;
-        freeLabel.textStyle.color = Color.create(o.dayBad ? Logic.COLORS.bad : Logic.COLORS[""]);
+        freeLabel.textStyle.color = Color.create(o.dayBad ? Logic.color("bad", device.dark) : Logic.color("", device.dark));
         weekRow.value = o.weekFree;
         restRow.value = o.monthRest;
         accountRow.value = o.account;
@@ -105,7 +105,7 @@ Page {
                             visible: false
                             multiline: true
                             text: "Noch keine Daten: Lade deine Sicherung unter ☰ Sicherung."
-                            textStyle.color: Color.create(Logic.COLORS.warn)
+                            textStyle.color: Color.create(Logic.color("warn", device.dark))
                         }
                         RowList {
                             id: hintList
@@ -118,7 +118,7 @@ Page {
                             Label {
                                 id: monthLabel
                                 textStyle.fontSize: FontSize.Medium
-                                textStyle.color: Color.create(Logic.COLORS.muted)
+                                textStyle.color: Color.create(Logic.color("muted", device.dark))
                                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                             }
                             Label {
@@ -144,7 +144,7 @@ Page {
                             id: dayCount
                         bottomMargin: ui.du(2)
                             textStyle.fontSize: FontSize.Small
-                            textStyle.color: Color.create(Logic.COLORS.muted)
+                            textStyle.color: Color.create(Logic.color("muted", device.dark))
                         }
                         ValueRow { id: weekRow; title: "Diese Woche noch" }
                         ValueRow { id: restRow; title: "Alltag-Rest im Monat" }
@@ -192,7 +192,7 @@ Page {
                             id: nothing
                             textStyle.fontSize: FontSize.Medium
                             text: "Noch nichts gebucht."
-                            textStyle.color: Color.create(Logic.COLORS.muted)
+                            textStyle.color: Color.create(Logic.color("muted", device.dark))
                         }
                         RowList {
                             id: dayList

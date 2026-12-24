@@ -13,7 +13,7 @@ Container {
         id: label
         textStyle.fontSize: FontSize.Medium
         multiline: true
-        textStyle.color: Color.create(Logic.COLORS.ok)
+        textStyle.color: Color.create(Logic.color("ok", device.dark))
         textStyle.fontWeight: FontWeight.W500
     }
 }

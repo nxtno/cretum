@@ -80,7 +80,7 @@ Page {
                 textStyle.fontSize: FontSize.Large
                 visible: text != ""
                 multiline: true
-                textStyle.color: Color.create(Logic.COLORS.bad)
+                textStyle.color: Color.create(Logic.color("bad", device.dark))
             }
             TextField {
                 id: nameField
@@ -126,7 +126,7 @@ Page {
                 multiline: true
                 text: "Der Anteil kommt aus dem Pocket Alltag."
                 textStyle.fontSize: FontSize.Medium
-                textStyle.color: Color.create(Logic.COLORS.muted)
+                textStyle.color: Color.create(Logic.color("muted", device.dark))
             }
             Label {
                 id: netLine

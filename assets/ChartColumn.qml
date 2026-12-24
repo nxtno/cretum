@@ -24,7 +24,7 @@ Container {
     leftMargin: ui.du(0.5)
     rightMargin: ui.du(0.5)
     topPadding: ui.du(1)
-    background: Color.create(selected ? Logic.COLORS.selected : Logic.COLORS.tile)
+    background: Color.create(selected ? Logic.color("selected", device.dark) : Logic.color("tile", device.dark))
 
     Container {
         horizontalAlignment: HorizontalAlignment.Fill
@@ -39,7 +39,7 @@ Container {
                 id: more
                 horizontalAlignment: HorizontalAlignment.Fill
                 bottomMargin: 0
-                background: Color.create(Logic.COLORS.saved)
+                background: Color.create(Logic.color("saved", device.dark))
             }
             Container {
                 id: bar
@@ -54,7 +54,7 @@ Container {
             Container {
                 horizontalAlignment: HorizontalAlignment.Fill
                 preferredHeight: 4
-                background: Color.create(Logic.COLORS[""])
+                background: Color.create(Logic.color("", device.dark))
             }
         }
     }

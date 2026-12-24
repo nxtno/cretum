@@ -8,5 +8,5 @@ Label {
     rightMargin: 0
     textStyle.textAlign: TextAlign.Center
     textStyle.fontSize: FontSize.Small
-    textStyle.color: Color.create(Logic.COLORS.onPanel)
+    textStyle.color: Color.create(Logic.color("onPanel", device.dark))
 }

@@ -7,7 +7,7 @@ Container {
     property int key: 0
     property alias title: titleLabel.text
     property alias value: valueLabel.text
-    property string valueColor: Logic.COLORS.muted
+    property string valueColor: Logic.color("muted", device.dark)
     property bool summary: false
     property bool active: true
     property bool pressed: false
@@ -17,7 +17,7 @@ Container {
     leftMargin: ui.du(1.5)
     rightMargin: ui.du(1.5)
     minHeight: ui.du(Logic.tile(17))
-    background: Color.create(pressed || (summary && active) ? Logic.COLORS.selected : Logic.COLORS.tile)
+    background: Color.create(pressed || (summary && active) ? Logic.color("selected", device.dark) : Logic.color("tile", device.dark))
     layout: DockLayout {}
 
     Container {
@@ -34,7 +34,7 @@ Container {
             textStyle.fontSize: FontSize.Small
             visible: text != ""
             topMargin: 0
-            textStyle.color: Color.create(tile.summary ? Logic.COLORS.onSelected : tile.valueColor)
+            textStyle.color: Color.create(tile.summary ? Logic.color("onSelected", device.dark) : tile.valueColor)
         }
     }
 
