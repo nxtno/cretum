@@ -8,6 +8,7 @@ Page {
     property int chosenDay: 0
     signal book(int day)
     signal edit(int bookingId)
+    signal hold(int bookingId)
     signal openTask(int key)     // see hint() in logic.js
     signal swiped(int step)
     signal menu()
@@ -213,6 +214,10 @@ Page {
                         RowList {
                             id: dayList
                             onTapped: page.edit(key)
+                            onHeld: {
+                                area.stop();
+                                page.hold(key);
+                            }
                         }
                     }
                 }

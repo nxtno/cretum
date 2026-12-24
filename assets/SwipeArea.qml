@@ -40,6 +40,12 @@ Container {
         requestFocus();
     }
 
+    // A long press opened something, the rest of this touch is no swipe any more.
+    function stop() {
+        tracking = false;
+        edgePull = 0;
+    }
+
     // Decides while the finger moves, because a scrolling page takes the touch away before it ends.
     // If that happens, the way of the finger so far decides, a cancel has no useful position.
     function follow(type, x, y, limit) {

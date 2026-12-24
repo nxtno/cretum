@@ -4,6 +4,7 @@ import bb.cascades 1.3
 Container {
     id: list
     signal tapped(int key)
+    signal held(int key)
 
     function fill(items) {
         removeAll();
@@ -24,7 +25,10 @@ Container {
     attachedObjects: [
         ComponentDefinition {
             id: rowDefinition
-            ValueRow { onTapped: list.tapped(key) }
+            ValueRow {
+                onTapped: list.tapped(key)
+                onHeld: list.held(key)
+            }
         }
     ]
 }

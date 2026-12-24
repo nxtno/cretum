@@ -164,6 +164,13 @@ TabbedPane {
         bookSheet.open();
     }
 
+    // The end of a long press can count as a tap as well, then the panel is already there.
+    function editBooking(id) {
+        if (!bookingPanel.showing) {
+            openBooking(id, 0);
+        }
+    }
+
     // Backup at the end of the routine: one file per day, the newest 8 stay. The own prefix
     // keeps the automatic backups of the Android app in the same folder untouched.
     function finishRoutine() {
@@ -228,7 +235,8 @@ TabbedPane {
             onSwiped: root.moveTab(step)
             onMenu: root.sidebarState = SidebarState.VisibleFull
             onBook: root.openBooking(0, day)
-            onEdit: root.openBooking(bookingId, 0)
+            onEdit: root.editBooking(bookingId)
+            onHold: bookingPanel.show(bookingId)
             onOpenTask: root.activeTab = key == 2 ? waitTab : sundayTab
         }
     }
@@ -276,7 +284,8 @@ TabbedPane {
             id: bookingsPage
             onSwiped: root.moveTab(step)
             onMenu: root.sidebarState = SidebarState.VisibleFull
-            onEdit: root.openBooking(bookingId, 0)
+            onEdit: root.editBooking(bookingId)
+            onHold: bookingPanel.show(bookingId)
             onSearch: {
                 filterPage.start(filter, month);
                 filterSheet.open();
@@ -673,6 +682,17 @@ TabbedPane {
                 onChanged: root.change(pinSheet)
             }
             onOpened: pinPage.focusPin()
+        },
+        BookingPanel {
+            id: bookingPanel
+            onRemoved: root.change(null)
+            onClosed: {
+                if (editing) {
+                    root.openBooking(bookingId, 0);
+                } else {
+                    root.focusContent();
+                }
+            }
         },
         LockScreen {
             id: lockScreen

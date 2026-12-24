@@ -11,6 +11,7 @@ Container {
     property string valueColor: Logic.color("", device.dark)
     property real ratio: -1
     signal tapped()
+    signal held()                // long press
 
     horizontalAlignment: HorizontalAlignment.Fill
     topPadding: ui.du(1.5)
@@ -49,11 +50,20 @@ Container {
     }
     Divider { visible: row.ratio < 0; topMargin: 0; bottomMargin: 0 }
 
-    gestureHandlers: TapHandler {
-        onTapped: {
-            if (row.key) {
-                row.tapped();
+    gestureHandlers: [
+        TapHandler {
+            onTapped: {
+                if (row.key) {
+                    row.tapped();
+                }
+            }
+        },
+        LongPressHandler {
+            onLongPressed: {
+                if (row.key) {
+                    row.held();
+                }
             }
         }
-    }
+    ]
 }

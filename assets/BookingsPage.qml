@@ -9,6 +9,7 @@ Page {
     property alias dates: stepper
     property int shownRow: -1    // where the last chosen date is in the list
     signal edit(int bookingId)
+    signal hold(int bookingId)
     signal swiped(int step)
     signal menu()
     signal search()
@@ -123,12 +124,21 @@ Page {
                     scrollRole: ScrollRole.Main
                     layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                     dataModel: ArrayDataModel { id: rows }
+
+                    // called by the items, they do not see the page
+                    function held(id) {
+                        area.stop();
+                        page.hold(id);
+                    }
+
                     listItemComponents: [
                         ListItemComponent {
                             StandardListItem {
+                                id: item
                                 title: ListItemData.title
                                 description: ListItemData.day + (ListItemData.detail ? "  " + ListItemData.detail : "")
                                 status: ListItemData.amount
+                                gestureHandlers: LongPressHandler { onLongPressed: item.ListItem.view.held(ListItemData.id) }
                             }
                         }
                     ]

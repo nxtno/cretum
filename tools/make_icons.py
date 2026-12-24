@@ -26,6 +26,9 @@ def wealth(d): d.rectangle((56, 190, 104, 272), fill=W); d.rectangle((138, 130, 
 def goals(d): d.line([(92, 48), (92, 280)], fill=W, width=24); d.polygon([(92, 60), (256, 108), (92, 168)], fill=W)
 def wait(d): d.ellipse((50, 50, 274, 274), outline=W, width=24); d.line([(162, 96), (162, 166), (212, 196)], fill=W, width=22)
 def edit(d): d.polygon([(70, 254), (84, 196), (212, 68), (256, 112), (128, 240)], fill=W)
+def delete(d):   # trash can
+    d.rectangle((126, 44, 198, 62), fill=W); d.rectangle((60, 70, 264, 92), fill=W); d.polygon([(80, 108), (244, 108), (230, 280), (94, 280)], fill=W)
+    for x in (124, 162, 200): d.line((x, 134, x, 254), fill=(255, 255, 255, 0), width=14)
 def dark(name, draw):   # for BottomBar.qml, the system tints only its own icons
     icon(name, draw); p = os.path.join(out, name); a = Image.open(p).getchannel('A')
     im = Image.new('RGBA', a.size, (38, 38, 38, 0)); im.putalpha(a); im.save(p)
@@ -44,4 +47,4 @@ icon('bar_menu_dark.png', menu); icon('bar_date_dark.png', date); icon('bar_sear
 icon('ic_date.png', date); icon('ic_settings.png', settings)
 icon('ic_pockets.png', pockets); icon('ic_sunday.png', sunday); icon('ic_add.png', add); icon('ic_home.png', home); icon('ic_list.png', lst); icon('ic_backup.png', backup)
 
-icon('ic_abos.png', abos); icon('ic_edit.png', edit); icon('ic_wait.png', wait); icon('ic_goals.png', goals); icon('ic_wealth.png', wealth); icon('ic_year.png', year)
+icon('ic_abos.png', abos); icon('ic_edit.png', edit); icon('ic_wait.png', wait); icon('ic_goals.png', goals); icon('ic_wealth.png', wealth); icon('ic_year.png', year); icon('ic_delete.png', delete)

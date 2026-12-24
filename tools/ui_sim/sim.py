@@ -15,9 +15,9 @@ base = '''property var ui: ({du: function(x){return x*12}})
  property XTs textStyle: XTs {}
  property XIn input: XIn {}
  property int asked: 0; function requestFocus() { asked++; Application.focused = this }'''
-kids = '''default property list<QtObject> kids; property var arr: []
+kids = '''default property list<QtObject> controls; property var arr: []
  function add(c) { if (!c) throw "null"; arr.push(c) } function removeAll() { arr = [] }
- function count() { return kids.length + arr.length } function at(i) { return i < kids.length ? kids[i] : arr[i - kids.length] }'''
+ function count() { return controls.length + arr.length } function at(i) { return i < controls.length ? controls[i] : arr[i - controls.length] }'''
 T = {
  'Container': kids, 'ScrollView': 'default property var content; property int scrollRole; function scrollToPoint(x,y,a) { if (a===undefined) throw "enum" }',
  'Page': 'default property var content; property var titleBar; property int actionBarVisibility', 'Tab': 'default property var content; property string title; property var imageSource',
@@ -28,7 +28,7 @@ T = {
  'Label': 'property string text; property bool multiline', 'Button': 'property string text; property var color; signal clicked()',
  'TextField': 'property string text; property string hintText; property int inputMode; property bool backgroundVisible; property int maximumLength; signal textChanging(string text)', 'Header': 'property string title',
  'Divider': '', 'ProgressIndicator': 'property real fromValue; property real toValue; property real value', 'ImageView': 'property int scalingMethod; property var imageSource',
- 'StackLayout': 'property int orientation', 'StackLayoutProperties': 'property real spaceQuota', 'DockLayout': '', 'TapHandler': 'signal tapped(var event)', 'Shortcut': 'property string key; signal triggered()',
+ 'StackLayout': 'property int orientation', 'StackLayoutProperties': 'property real spaceQuota', 'DockLayout': '', 'TapHandler': 'signal tapped(var event)', 'LongPressHandler': 'signal longPressed(var event)', 'Shortcut': 'property string key; signal triggered()',
  'Dialog': 'default property var content; property bool isOpen: false; signal opened(); signal closed(); function open() { if (!isOpen) { isOpen = true; opened() } } function close() { if (isOpen) { isOpen = false; closed() } }',
  'ImplicitAnimationController': 'property string propertyName', 'TranslateTransition': 'property var target; property real toX; property int duration; signal ended(); function stop() {} function play() { target.translationX = toX; ended() }',
  'FadeTransition': 'property var target; property real toOpacity; property int duration; signal ended(); function stop() {} function play() { target.opacity = toOpacity; ended() }',
