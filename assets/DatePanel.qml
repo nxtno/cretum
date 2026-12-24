@@ -153,7 +153,7 @@ Dialog {
             id: shade
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Fill
-            background: Color.create(0, 0, 0, 0.4)
+            background: Color.create(0, 0, 0, 0.6)
             opacity: 0
             gestureHandlers: TapHandler {
                 onTapped: {
