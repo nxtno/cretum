@@ -32,12 +32,12 @@ goTo(startPage, Logic.shiftDay(y, -7)); ok(startPage.weeksBack == 1 && startPage
 goTo(bookingsPage, 20260203); ok(bookingsPage.month == 202602, "go to month"); goTo(bookingsPage, y); ok(bookingsPage.month == Logic.thisMonth() && bookingsPage.shownRow == 0, "go to day in list");
 openBooking(0, 0); goTo(bookPage, Logic.shiftDay(y, -3)); ok(bookPage.day == Logic.shiftDay(y, -3), "go to day"); bookPage.cancelled();
 // the page below takes the focus again after every sheet, otherwise keyboard swipes stop working
-var fa = startPage.content.content, had = fa.asked; activeTab = at(0);
+var fa = startPage.swipes, had = fa.asked; activeTab = at(0);
 Application.sceneChanged(root); ok(fa.asked == had + 1, "focus at start"); openBooking(0, 0); bookSheet.close(); ok(fa.asked == had + 2, "focus after booking");
 startPage.dates.choose(); startPage.dates.panel.leave(); ok(fa.asked == had + 3, "focus after date"); startPage.dates.choose(); startPage.dates.panel.pick(y); ok(fa.asked == had + 4, "focus after picking");
 var pa = pocketsPage.content.content, hp = pa.asked; pocketsPage.focusContent(); ok(pa.asked == hp, "no focus behind a Pocket");
 // swipes: one step for each finger movement, none while scrolling
-activeTab = at(0); focusContent(); var area = startPage.content.content;
+activeTab = at(0); focusContent(); var area = startPage.swipes;
 function swipe(a, dx, dy) { a.follow(TouchType.Down, 700, 700, 18); a.follow(TouchType.Move, 700 + dx / 2, 700 + dy / 2, 18); a.follow(TouchType.Move, 700 + dx, 700 + dy, 18); a.follow(TouchType.Up, 700 + 2 * dx, 700 + dy, 18); }
 swipe(area, 300, 0); ok(indexOf(activeTab) == 0, "first page"); swipe(area, -300, 40); ok(indexOf(activeTab) == 1, "next page"); swipe(area, 300, 0); ok(indexOf(activeTab) == 0, "back");
 swipe(area, -300, 400); swipe(area, -40, 0); ok(indexOf(activeTab) == 0, "scrolling is no swipe");
@@ -50,6 +50,7 @@ dp.follow(D, 1000, 700); dp.follow(M, 1000, 500); dp.follow(U, 1000, 500); dp.fo
 dp.follow(D, 1000, 700); dp.follow(M, 1080, 700); ok(dp.offset == 80, "moves along"); dp.follow(U, 1080, 700); ok(dp.isOpen && dp.offset == 0, "springs back"); had = area.asked; dp.follow(D, 1000, 700); dp.follow(M, 1300, 700); dp.follow(U, 1300, 700); ok(!dp.isOpen && area.asked == had + 1, "pushed away");
 area.followScreen(D, 1435, 700); area.followScreen(M, 1310, 700); area.followScreen(U, 1310, 700); ok(!dp.isOpen, "short pull"); area.followScreen(D, 1435, 700); area.followScreen(M, 1300, 700); area.followScreen(TouchType.Cancel, 0, 0); ok(dp.isOpen, "touch taken away"); dp.leave();
 area.followScreen(D, 700, 700); area.followScreen(M, 400, 700); area.followScreen(U, 400, 700); ok(indexOf(activeTab) == 1 && !dp.isOpen, "still a tab swipe"); activeTab = at(0);
+startPage.menu(); ok(sidebarState == SidebarState.VisibleFull, "menu"); var sb = startPage.content.at(1); sb.book(); ok(bookSheet.isOpen, "book from the bar"); bookSheet.close(); sb.date(); ok(dp.isOpen, "date from the bar"); dp.leave(); ok(sb.canBook && !bookingsPage.content.at(1).canBook, "plus only on the overview");
 var cp = bookPage.categories; cp.start("Tanken"); swipe(cp.content, -300, 0); ok(cp.group == 1, "next group"); swipe(cp.content, -300, 0); swipe(cp.content, -300, 0); ok(cp.group == 2, "last group");
 // keyboard: shorter way, and a scrolling page may take the touch away
 var ca = cp.content; cp.group = 0; had = ca.asked; ca.follow(D, 700, 100, 10); ca.follow(M, 570, 150, 10); ca.follow(U, 500, 150, 10); ok(cp.group == 1 && ca.asked == had + 1, "keyboard swipe");

@@ -98,6 +98,7 @@ TabbedPane {
         StartPage {
             id: startPage
             onSwiped: root.moveTab(step)
+            onMenu: root.sidebarState = SidebarState.VisibleFull
             onBook: root.openBooking(0, day)
             onEdit: root.openBooking(bookingId, 0)
             onOpenSunday: root.activeTab = sundayTab
@@ -134,6 +135,7 @@ TabbedPane {
         BookingsPage {
             id: bookingsPage
             onSwiped: root.moveTab(step)
+            onMenu: root.sidebarState = SidebarState.VisibleFull
             onEdit: root.openBooking(bookingId, 0)
         }
     }

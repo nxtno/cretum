@@ -2,7 +2,7 @@
 <qnx xmlns="http://www.qnx.com/schemas/application/1.0">
     <id>de.kakeibo.nativ</id>
     <name>Kakeibo Nativ</name>
-    <versionNumber>0.8.2</versionNumber>
+    <versionNumber>0.8.3</versionNumber>
     <buildId>1</buildId>
     <description>Native Kakeibo app for BlackBerry 10.</description>
     <author>Kakeibo contributors</author>

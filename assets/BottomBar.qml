@@ -1,0 +1,66 @@
+import bb.cascades 1.3
+import "logic.js" as Logic
+
+// Action bar with the date in the right corner, opposite to the menu. The system keeps that corner
+// for its own overflow button, so pages with a date hide the system bar and use this one.
+Container {
+    id: bar
+    property bool canBook: false
+    signal menu()
+    signal book()
+    signal date()
+
+    horizontalAlignment: HorizontalAlignment.Fill
+    verticalAlignment: VerticalAlignment.Bottom
+    preferredHeight: ui.du(16)
+    touchPropagationMode: TouchPropagationMode.PassThrough   // the round button is higher than the bar
+    layout: DockLayout {}
+
+    Container {
+        horizontalAlignment: HorizontalAlignment.Fill
+        verticalAlignment: VerticalAlignment.Bottom
+        preferredHeight: ui.du(12)
+        background: Color.create(Logic.COLORS.bar)
+    }
+    BarIcon {
+        horizontalAlignment: HorizontalAlignment.Left
+        image: "asset:///images/bar_menu.png"
+        onTapped: bar.menu()
+    }
+    BarIcon {
+        horizontalAlignment: HorizontalAlignment.Right
+        image: "asset:///images/bar_date.png"
+        onTapped: bar.date()
+    }
+    Container {
+        visible: bar.canBook
+        horizontalAlignment: HorizontalAlignment.Center
+        verticalAlignment: VerticalAlignment.Bottom
+        preferredWidth: ui.du(18)
+        preferredHeight: ui.du(16)
+        ImageView {
+            horizontalAlignment: HorizontalAlignment.Center
+            preferredWidth: ui.du(12)
+            preferredHeight: ui.du(12)
+            bottomMargin: 0
+            scalingMethod: ScalingMethod.AspectFit
+            imageSource: "asset:///images/bar_add.png"
+        }
+        Label {
+            horizontalAlignment: HorizontalAlignment.Center
+            topMargin: ui.du(0.5)
+            text: "Buchen"
+            textStyle.fontSize: FontSize.XSmall
+            textStyle.color: Color.create(Logic.COLORS[""])
+        }
+        gestureHandlers: TapHandler { onTapped: bar.book() }
+        shortcuts: Shortcut {
+            key: "b"
+            onTriggered: {
+                if (bar.canBook) {
+                    bar.book();
+                }
+            }
+        }
+    }
+}
