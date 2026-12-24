@@ -87,6 +87,10 @@ assert.strictEqual(L.savePocket('Boot', 'Auto', '3', '5'), ''); assert.ok(L.ownP
 L.loadState(L.stateJson()); assert.strictEqual(L.POCKETS.length, 7); assert.strictEqual(L.calc().ist.Auto, 500);
 var HA = ctx.window.go(JSON.parse(L.stateJson())), HC = L.calc(); ['dayFree', 'verf', 'sparquote', 'aRest', 'ampel'].forEach(function (k) { assert.strictEqual(HA[k], HC[k], 'HTML app with an own Pocket: ' + k); }); L.deleteBooking(L.state.bookings[nb].id); assert.strictEqual(L.deletePocket('Auto'), ''); assert.strictEqual(JSON.stringify([L.state.shares, L.state.extra, L.state.customCats]), S0); same('Pocket deleted');
 assert.ok(L.deletePocket('Reisen')); assert.strictEqual(L.savePocket('Reisen', 'x', '8', '0'), ''); assert.strictEqual(L.state.shares.Reisen, 8); assert.strictEqual(sum(L.state.shares), S1); L.state.shares = JSON.parse(S0)[0]; L.state.extra = JSON.parse(S0)[1];
+// the sum is always 100 %
+assert.strictEqual(S1, 100); assert.ok(/dieses Pocket 10 % \+ Alltag 19 % \+ andere 71 % = 100 %/.test(L.alltagText('Reisen', '10', '0'))); assert.ok(/höchstens 29 %/.test(L.alltagText('Reisen', '30', '0'))); assert.ok(L.savePocket('Reisen', '', '30', '0')); assert.strictEqual(L.savePocket('Reisen', '', '29', '0'), ''); assert.strictEqual(L.state.shares.Alltag, 0);
+var KS = L.stateJson(), B98 = JSON.parse(KS); B98.shares = { Fixkosten: 50, Notgroschen: 10, Jahreskosten: 5, Reisen: 7, Investieren: 6, Alltag: 20 }; L.loadState(JSON.stringify(B98)); assert.strictEqual(L.state.shares.Alltag, 22); B98.shares.Fixkosten = 90; L.loadState(JSON.stringify(B98)); assert.strictEqual(L.state.shares.Alltag, 20); assert.ok(L.savePocket('Reisen', '', '7', '0')); assert.strictEqual(L.savePocket('Fixkosten', '', '50', '0'), ''); assert.strictEqual(sum(L.state.shares), 100);
+L.loadState(KS); L.state.shares = JSON.parse(S0)[0]; L.state.extra = JSON.parse(S0)[1];
 // wish list: 5 days to wait, today is 13.01.2027
 var WS = L.state.wishes, WC = [L.state.cfg.waitDays, L.state.cfg.waitLimit]; L.state.wishes = [];
 assert.ok(L.saveWish(0, '', '80', 20270113, 0)); assert.ok(L.saveWish(0, 'Lampe', 'x', 20270113, 0)); assert.strictEqual(L.state.wishes.length, 0);

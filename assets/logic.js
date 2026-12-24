@@ -289,6 +289,8 @@ function loadState(text) {
   state = ok && s ? s : emptyState(null);
   syncPockets();
   migrateLoaded();
+  fillAlltag(state.shares);
+  if (state.extra) { fillAlltag(state.extra); }
   CUR = state.cfg.cur || '€';
   return ok;
 }
@@ -659,12 +661,23 @@ function parsePercent(text) {
 function pocketForm(name) {
   return { own: !name || !!ownPocket(name), share: name ? percentText(state.shares[name]) : '', extra: name ? percentText((state.extra || {})[name]) : '' };
 }
-// what stays for Alltag after the change
-function alltagAfter(map, name, value) { return Math.round(((map.Alltag || 0) + ((name && map[name]) || 0) - value) * 10) / 10; }
+// what is left of 100 % for Alltag when this Pocket gets the value
+function alltagAfter(map, name, value) {
+  var rest = 100 - value, i, n;
+  for (i = 0; i < POCKETS.length; i++) { n = POCKETS[i][0]; if (n !== 'Alltag' && n !== name) { rest -= map[n] || 0; } }
+  return Math.round(rest * 10) / 10;
+}
+// a loaded backup may add up to something else
+function fillAlltag(map) { var rest = alltagAfter(map, '', 0); if (rest >= 0) { map.Alltag = rest; } }
+function shareLine(label, map, name, value) {
+  var rest = alltagAfter(map, name, value);
+  if (rest < 0) { return label + ': zu viel, höchstens ' + percentText(Math.max(0, Math.round((rest + value) * 10) / 10)) + ' % sind möglich.'; }
+  return label + ': dieses Pocket ' + percentText(value) + ' % + Alltag ' + percentText(rest) + ' % + andere ' + percentText(Math.round((100 - value - rest) * 10) / 10) + ' % = 100 %';
+}
 function alltagText(name, shareText, extraText) {
   var s = parsePercent(shareText), x = parsePercent(extraText);
   if (s < 0 || x < 0) { return 'Bitte nur Zahlen von 0 bis 100.'; }
-  return 'Der Anteil kommt aus dem Pocket Alltag. Dort bleiben ' + percentText(alltagAfter(state.shares, name, s)) + ' % vom Netto und ' + percentText(alltagAfter(state.extra || {}, name, x)) + ' % der Extras.';
+  return 'Der Anteil kommt aus dem Pocket Alltag.\n' + shareLine('Netto', state.shares, name, s) + '\n' + shareLine('Extras', state.extra || {}, name, x);
 }
 function savePocket(old, name, shareText, extraText) {
   var s = parsePercent(shareText), x = parsePercent(extraText), p = old ? ownPocket(old) : null, i, as, ax, cat;
@@ -705,8 +718,8 @@ function deletePocket(name) {
   if (!p) { return 'Dieses Pocket gehört fest dazu.'; }
   for (i = 0; i < state.bookings.length; i++) { ci = catInfo(state.bookings[i].cat); if (ci && ci[1] === name) { n++; } }
   if (n) { return (n === 1 ? 'Eine Buchung gehört' : n + ' Buchungen gehören') + ' zu diesem Pocket. Setze stattdessen den Anteil auf 0.'; }
-  state.shares.Alltag = alltagAfter(state.shares, name, 0); state.extra.Alltag = alltagAfter(state.extra, name, 0);
   delete state.shares[name]; delete state.extra[name];
+  fillAlltag(state.shares); fillAlltag(state.extra);
   state.customPockets.splice(state.customPockets.indexOf(p), 1);
   for (i = state.customCats.length - 1; i >= 0; i--) { if (state.customCats[i][1] === name) { state.customCats.splice(i, 1); } }
   syncPockets(); syncCats();
