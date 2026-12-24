@@ -5,6 +5,8 @@ import "logic.js" as Logic
 TabbedPane {
     id: root
     showTabsOnActionBar: false
+    property bool locked: false    // the data is hidden until the PIN is right
+    property bool asking: false    // the lock is open
 
     // Reads the saved data. A damaged file is kept under another name, never overwritten.
     function start() {
@@ -12,16 +14,35 @@ TabbedPane {
         if (!Logic.loadState(text)) {
             storage.save("private", "kakeibo-defekt.json", text);
         }
+        locked = Logic.hasPin();
         refresh();
     }
 
+    // Nothing is shown before the PIN is right. What was open stays open below the lock.
+    function lock() {
+        if (Logic.hasPin()) {
+            locked = true;
+            refresh();
+            if (!asking) {
+                asking = true;
+                lockPage.start();
+                lockSheet.open();
+            }
+        }
+    }
+
     function refresh() {
+        cover.locked = locked;
+        cover.refresh();
+        if (locked) {
+            return;
+        }
         startPage.refresh();
         pocketsPage.refresh();
         sundayPage.refresh();
         bookingsPage.refresh();
         backupPage.refresh();
-        cover.refresh();
+        settingsPage.refresh();
     }
 
     // Saves the state after every change. Returns false if the phone did not accept the file.
@@ -41,7 +62,7 @@ TabbedPane {
 
     // Keyboard swipes need a focused page. The focus is gone after every sheet.
     function focusContent() {
-        if (activeTab && activeTab.content) {
+        if (!locked && activeTab && activeTab.content) {
             activeTab.content.focusContent();
         }
     }
@@ -87,7 +108,10 @@ TabbedPane {
         Application.awake.connect(refresh);
         Application.fullscreen.connect(refresh);
         Application.fullscreen.connect(focusContent);
+        Application.sceneChanged.connect(lock);           // a sheet needs the scene
         Application.sceneChanged.connect(focusContent);   // before that a page cannot take the focus
+        Application.thumbnail.connect(lock);
+        Application.asleep.connect(lock);
     }
 
     onActivePaneTransitionEnded: focusContent()
@@ -159,6 +183,14 @@ TabbedPane {
         SettingsPage {
             id: settingsPage
             onSwiped: root.moveTab(step)
+            onChoosePin: {
+                pinPage.start();
+                pinSheet.open();
+            }
+            onRemovePin: {
+                Logic.removePin();
+                root.change(null);
+            }
         }
     }
 
@@ -209,6 +241,32 @@ TabbedPane {
                 onCancelled: monthSheet.close()
                 onChanged: root.change(monthSheet)
             }
+        },
+        Sheet {
+            id: pinSheet
+            peekEnabled: false
+            onClosed: root.focusContent()
+            content: PinPage {
+                id: pinPage
+                onCancelled: pinSheet.close()
+                onChanged: root.change(pinSheet)
+            }
+            onOpened: pinPage.focusPin()
+        },
+        Sheet {
+            id: lockSheet
+            peekEnabled: false
+            content: LockPage {
+                id: lockPage
+                onUnlocked: {
+                    root.locked = false;
+                    root.asking = false;
+                    root.refresh();
+                    lockSheet.close();
+                }
+            }
+            onOpened: lockPage.focusPin()
+            onClosed: root.focusContent()
         },
         Cover { id: cover },
         SystemToast { id: toast }

@@ -36,7 +36,7 @@ Page {
             message = "Speichern ging nicht. Es wurde nichts geändert.";
             return;
         }
-        Logic.loadState(pending);
+        Logic.importState(pending);
         pending = "";
         message = "Sicherung geladen.";
         imported();

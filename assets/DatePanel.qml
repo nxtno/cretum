@@ -128,6 +128,9 @@ Dialog {
         }
     }
 
+    // it would lie above the PIN lock
+    onCreationCompleted: Application.thumbnail.connect(dialog.close)
+
     onOpened: {
         area.requestFocus();   // keyboard swipes
         if (!pulled && !leaving) {

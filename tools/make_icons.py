@@ -19,11 +19,12 @@ def settings(d):
     for y, x in ((90, 200), (162, 110), (234, 180)): d.rectangle((50, y - 9, 274, y + 9), fill=W); d.ellipse((x - 27, y - 27, x + 27, y + 27), fill=W)
 def menu(d):
     for y in (92, 162, 232): d.rectangle((62, y - 9, 262, y + 9), fill=W)
+def lock(d): d.arc((102, 40, 222, 200), 180, 360, fill=W, width=24); d.rectangle((102, 118, 126, 160), fill=W); d.rectangle((198, 118, 222, 160), fill=W); d.rectangle((70, 150, 254, 280), fill=W)
 def dark(name, draw):   # for BottomBar.qml, the system tints only its own icons
     icon(name, draw); p = os.path.join(out, name); a = Image.open(p).getchannel('A')
     im = Image.new('RGBA', a.size, (38, 38, 38, 0)); im.putalpha(a); im.save(p)
 im = Image.new('RGBA', (576, 576), (119, 153, 51, 0)); d = ImageDraw.Draw(im); d.ellipse((2, 2, 573, 573), fill=(119, 153, 51, 255))
 d.rectangle((188, 276, 388, 300), fill=W); d.rectangle((276, 188, 300, 388), fill=W); im.resize((144, 144), Image.LANCZOS).save(os.path.join(out, 'bar_add.png'))
-dark('bar_menu.png', menu); dark('bar_date.png', date)
+dark('bar_menu.png', menu); dark('bar_date.png', date); dark('bar_lock.png', lock)
 icon('ic_date.png', date); icon('ic_settings.png', settings)
 icon('ic_pockets.png', pockets); icon('ic_sunday.png', sunday); icon('ic_add.png', add); icon('ic_home.png', home); icon('ic_list.png', lst); icon('ic_backup.png', backup)

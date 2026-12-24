@@ -42,6 +42,12 @@ function swipe(a, dx, dy) { a.follow(TouchType.Down, 700, 700, 18); a.follow(Tou
 swipe(area, 300, 0); ok(indexOf(activeTab) == 0, "first page"); swipe(area, -300, 40); ok(indexOf(activeTab) == 1, "next page"); swipe(area, 300, 0); ok(indexOf(activeTab) == 0, "back");
 swipe(area, -300, 400); swipe(area, -40, 0); ok(indexOf(activeTab) == 0, "scrolling is no swipe");
 for (var t = 0; t < 9; t++) { at(indexOf(activeTab)).content.swiped(1); focusContent(); } ok(indexOf(activeTab) == count() - 1, "last page"); activeTab = at(0);
+// PIN: locks at every minimize, shows no amounts, keeps what was open
+lock(); ok(!lockSheet.isOpen, "no lock without PIN"); settingsPage.choosePin(); pinPage.first = "12"; pinPage.second = "12"; pinPage.save(); ok(pinSheet.isOpen && pinPage.message != "", "short PIN");
+pinPage.first = "2468"; pinPage.save(); ok(pinSheet.isOpen, "PINs differ"); pinPage.second = "2468"; pinPage.save(); ok(!pinSheet.isOpen && Logic.hasPin() && !locked, "PIN set");
+openBooking(0, 0); Application.thumbnail(); Application.asleep(); ok(lockSheet.isOpen && locked && cover.locked, "locked " + [lockSheet.isOpen, locked, cover.locked, asking, bookSheet.isOpen]); store(); ok(locked, "still locked");
+ok(!lockPage.attempt("1111") && lockSheet.isOpen, "wrong PIN"); lockPage.attempt("2468"); ok(!lockSheet.isOpen && !locked && !cover.locked && bookSheet.isOpen, "unlocked"); bookSheet.close();
+start(); ok(locked, "locked at start"); Application.sceneChanged(root); ok(lockSheet.isOpen, "asks at start"); lockPage.attempt("2468"); settingsPage.removePin(); lock(); ok(!locked, "PIN removed");
 // date panel: pulled in from the right edge, follows the finger, months up and down
 var dp = startPage.dates.panel, D = TouchType.Down, M = TouchType.Move, U = TouchType.Up; activeTab = at(0);
 area.followScreen(D, 1435, 700); area.followScreen(M, 1200, 700); ok(dp.isOpen && dp.pulled && dp.offset == 1200 - 744, "follows " + dp.offset); area.followScreen(M, 900, 710); area.followScreen(U, 900, 710); ok(dp.isOpen && dp.offset == 0 && indexOf(activeTab) == 0, "pulled open");

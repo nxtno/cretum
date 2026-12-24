@@ -25,7 +25,7 @@ T = {
  'FreeFormTitleBarKindProperties': 'default property var content', 'TouchKeyboardHandler': '',
  'TitleBar': 'property int kind; property var kindProperties; property string title; property var dismissAction; property var acceptAction', 'ActionItem': 'property string title; property var imageSource; signal triggered()',
  'Label': 'property string text; property bool multiline', 'Button': 'property string text; property var color; signal clicked()',
- 'TextField': 'property string text; property string hintText; signal textChanging(string text)', 'Header': 'property string title',
+ 'TextField': 'property string text; property string hintText; property int inputMode; signal textChanging(string text)', 'Header': 'property string title',
  'Divider': '', 'ProgressIndicator': 'property real fromValue; property real toValue; property real value', 'ImageView': 'property int scalingMethod; property var imageSource',
  'StackLayout': 'property int orientation', 'StackLayoutProperties': 'property real spaceQuota', 'DockLayout': '', 'TapHandler': 'signal tapped(var event)', 'Shortcut': 'property string key; signal triggered()',
  'Dialog': 'default property var content; property bool isOpen: false; signal opened(); signal closed(); function open() { if (!isOpen) { isOpen = true; opened() } } function close() { if (isOpen) { isOpen = false; closed() } }',
@@ -46,11 +46,11 @@ def put(name, text, single=False):
     mod[m].append(('singleton ' if single else '') + f'{name} 1.0 {name}.qml')
 for n, b in {'XTs': 'property var color; property var fontWeight; property var fontSize; property var fontSizeValue; property var textAlign', 'XIn': 'property var submitKey; signal submitted()', 'SystemXB': 'property string label'}.items(): put(n, b)
 for n, b in T.items(): put(n, b if n[:4] in ('Syst', 'File') else base + '\n' + b)
-for e in 'FontSize FontWeight HorizontalAlignment VerticalAlignment LayoutOrientation SubmitKey TextAlign ScalingMethod ScrollAnimation ScrollRole SystemUiResult FileType FilePickerMode TouchType FocusPolicy FocusAutoShow TitleBarKind SidebarState ChromeVisibility TouchPropagationMode'.split():
+for e in 'FontSize FontWeight TextFieldInputMode HorizontalAlignment VerticalAlignment LayoutOrientation SubmitKey TextAlign ScalingMethod ScrollAnimation ScrollRole SystemUiResult FileType FilePickerMode TouchType FocusPolicy FocusAutoShow TitleBarKind SidebarState ChromeVisibility TouchPropagationMode'.split():
     b = re.search(r'name: "bb::(?:cascades|system|cascades::pickers)::%s"(.*?)\n    }' % e, q, re.S).group(1)
     put(e, 'enum T { ' + ', '.join(sorted(set(re.findall(r'"(\w+)": -?\d+', b)))) + ' }')
 put('Color', 'function create(s, g, b, a) { if (a !== undefined) return "#80000000"; if (!/^#[0-9A-F]{6}$/i.test(s)) throw "color " + s; return s }', True)
-put('Application', 'property var cover; function setCover(c) { if (!c) throw "null"; cover = c } signal awake(); signal fullscreen(); signal sceneChanged(var scene)', True)
+put('Application', 'property var cover; function setCover(c) { if (!c) throw "null"; cover = c } signal awake(); signal thumbnail(); signal asleep(); signal fullscreen(); signal sceneChanged(var scene)', True)
 for m, l in mod.items(): open(f'{OUT}/{m}/qmldir', 'w').write('module ' + m.replace('/', '.') + '\n' + '\n'.join(l) + '\n')
 for f in os.listdir(APP):
     if f.endswith(('.qml', '.js')):

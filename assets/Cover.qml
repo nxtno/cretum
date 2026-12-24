@@ -6,7 +6,19 @@ import "logic.js" as Logic
 SceneCover {
     id: cover
 
+    property bool locked: false    // no amounts while the PIN is missing
+
     function refresh() {
+        details.visible = !locked;
+        task.visible = !locked;
+        status.visible = !locked;
+        if (locked) {
+            free.text = "Gesperrt";
+            free.textStyle.color = Color.create(Logic.COLORS.muted);
+            caption.text = "Kakeibo";
+            return;
+        }
+        caption.text = "Heute frei";
         var o = Logic.overview();
         free.text = o.hasPlan ? o.dayFree : "–";
         free.textStyle.color = Color.create(!o.hasPlan ? Logic.COLORS.muted : o.dayBad ? Logic.COLORS.bad : Logic.COLORS.button);
@@ -50,7 +62,7 @@ SceneCover {
                     topMargin: 0
                     layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                     Label {
-                        text: "Heute frei"
+                        id: caption
                         verticalAlignment: VerticalAlignment.Center
                         layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                         textStyle.fontSize: FontSize.PointValue
@@ -88,6 +100,7 @@ SceneCover {
                 background: Color.create(Logic.COLORS.button)
             }
             Container {
+                id: details
                 horizontalAlignment: HorizontalAlignment.Fill
                 leftPadding: ui.du(2)
                 rightPadding: ui.du(2)
@@ -98,6 +111,7 @@ SceneCover {
             }
         }
         Container {
+            id: task
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Bottom
             leftPadding: ui.du(2)

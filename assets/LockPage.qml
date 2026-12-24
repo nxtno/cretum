@@ -57,15 +57,17 @@ Page {
                 submitKey: SubmitKey.Done
                 onSubmitted: {
                     if (!page.attempt(pin.text)) {
-                        page.message = "Falsche PIN.";
                         pin.text = "";
+                        page.message = "Falsche PIN.";
                         pin.requestFocus();
                     }
                 }
             }
             onTextChanging: {
-                page.message = "";
-                page.attempt(text);
+                if (text != "") {
+                    page.message = "";
+                    page.attempt(text);
+                }
             }
         }
         Label {

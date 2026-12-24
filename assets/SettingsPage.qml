@@ -6,6 +6,15 @@ Page {
     property bool ready: false   // the control also reports changes while it is being built
     property alias handIndex: hand.selectedIndex
     signal swiped(int step)
+    signal choosePin()
+    signal removePin()
+
+    function refresh() {
+        var on = Logic.hasPin();
+        pinText.text = on ? "Aktiv. Die App fragt beim Öffnen danach, auch nach dem Minimieren." : "Keine PIN festgelegt.";
+        pinButton.text = on ? "PIN ändern" : "PIN festlegen";
+        pinOff.visible = on;
+    }
 
     function focusContent() {
         area.takeFocus();
@@ -50,6 +59,24 @@ Page {
                 multiline: true
                 textStyle.fontSize: FontSize.Medium
                 text: "Wische auf dem Display oder auf der Tastatur nach links oder rechts, um zur nächsten Seite oder Gruppe zu wechseln."
+            }
+            SectionTitle { title: "PIN-Sperre" }
+            Label {
+                id: pinText
+                multiline: true
+                textStyle.fontSize: FontSize.Medium
+            }
+            FlatButton {
+                id: pinButton
+                topMargin: ui.du(2)
+                onClicked: page.choosePin()
+            }
+            FlatButton {
+                id: pinOff
+                topMargin: ui.du(2)
+                text: "PIN entfernen"
+                danger: true
+                onClicked: page.removePin()
             }
         }
     }

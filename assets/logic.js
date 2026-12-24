@@ -278,6 +278,7 @@ var BUILTIN_N = CATS.length;
     }
     return r;
   }
+  function pinHash(p) { var h = 2166136261, t = 'kakeibo:' + p, i; for (i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = (h * 16777619) >>> 0; } return h.toString(16); }
 
 // ---- native part (tools/native.js), works on the same state as the HTML app ----
 function loadState(text) {
@@ -579,4 +580,20 @@ function closeMonth(ym, goalText, review) {
     snap: { einnahmen: ms.einnahmen, gespart: ms.gespart, ausgaben: ms.ausgaben, pillars: ms.pillars, ok: ms.gespart >= g - 0.004 } };
 }
 function reopenMonth(ym) { state.months[ym].closed = 0; }
+
+// ---- PIN: same rule and same hash as the HTML app, so a loaded backup keeps its PIN ----
+function hasPin() { return !!state.cfg.pinH; }
+function pinFits(text) { return hasPin() && pinHash(String(text).replace(/\s/g, '')) === state.cfg.pinH; }
+function setPin(pin, again) {
+  if (!/^[0-9]{4,8}$/.test(pin)) { return 'Die PIN braucht 4 bis 8 Ziffern.'; }
+  if (pin !== again) { return 'Die beiden PINs sind verschieden.'; }
+  state.cfg.pinH = pinHash(pin); return '';
+}
+function removePin() { delete state.cfg.pinH; }
+// a loaded backup without a PIN must not switch off the lock of this phone
+function importState(text) {
+  var pin = state.cfg.pinH, ok = loadState(text);
+  if (ok && pin) { state.cfg.pinH = pin; }
+  return ok;
+}
 
