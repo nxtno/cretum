@@ -3,7 +3,6 @@
 #include <QtCore/QDir>
 #include <QtCore/QFile>
 #include <QtCore/QFileInfo>
-#include <QtCore/QMutex>
 #include <QtCore/QThreadPool>
 #include <QtCore/QtConcurrentRun>
 
@@ -101,8 +100,7 @@ void Storage::saveLater(const QString &area, const QString &name, const QString 
 // The signal goes back through the event loop, QML only runs in the main thread.
 void Storage::saveNow(const QString &area, const QString &name, const QString &text)
 {
-    static QMutex mutex;
-    QMutexLocker lock(&mutex);
+    QMutexLocker lock(&writing);
     // what is left of a backup that was cut off, when the card was pulled out or the app was stopped
     foreach (const QString &rest, list(area, "kakeibo-nativ-auto-*.json.tmp")) {
         remove(area, rest);

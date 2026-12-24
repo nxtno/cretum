@@ -21,6 +21,7 @@ The first public release, now called **nxtno-kakeibo**. The package id is still 
 ### Wealth
 - Negative amounts take money out of an asset. For the emergency fund and other Pockets this is booked in the Pocket as well.
 - A value you typed in follows later deposits and withdrawals. Assets without a value show a hint.
+- The freedom number now counts your own Pockets as yearly spending, so it can be higher than before.
 
 ### Wish list and subscriptions
 - Wishes are sticky notes. A bar fills with the money you saved by not buying.

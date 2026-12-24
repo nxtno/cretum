@@ -1,6 +1,7 @@
 #ifndef STORAGE_H
 #define STORAGE_H
 
+#include <QtCore/QMutex>
 #include <QtCore/QObject>
 #include <QtCore/QString>
 #include <QtCore/QStringList>
@@ -33,6 +34,8 @@ Q_SIGNALS:
 
 private:
     void saveNow(const QString &area, const QString &name, const QString &text);
+
+    QMutex writing;
 };
 
 #endif
