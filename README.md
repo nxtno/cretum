@@ -1,7 +1,7 @@
 # Kakeibo nativ (BlackBerry 10)
 
 Native Version der Kakeibo-App: Oberfläche in QML (Cascades), Dateizugriff in C++, Rechenlogik unverändert aus `Kakeibo-Kompass.html`.
-Stand 0.16.0: Übersicht, Pockets, Sonntags-Routine mit Einnahmen und Monatsabschluss, Buchen, Buchungen, Sicherung, Warteliste, Ziele, Wohlstand, Jahresrückblick, Suche und Filter, Abos, eigene Pockets, Einstellungen (Links-/Rechtshänder, PIN). „Gehe zu Datum“ ist eine schwarze Leiste von rechts (DatePanel.qml), auch per Ziehen vom rechten Rand.
+Stand 0.17.0: Übersicht, Pockets, Sonntags-Routine mit Einnahmen und Monatsabschluss, Buchen, Buchungen, Sicherung, Warteliste, Ziele, Wohlstand, Jahresrückblick, Suche und Filter, Abos, eigene Pockets, Einstellungen (Links-/Rechtshänder, PIN). „Gehe zu Datum“ ist eine schwarze Leiste von rechts (DatePanel.qml), auch per Ziehen vom rechten Rand.
 
 - `assets/main.qml`: Menü und Speichern; je Seite eine Datei (`StartPage`, `BookPage`, `BookingsPage`, `BackupPage`)
 - `assets/logic.js`: erzeugt aus der HTML-App und `tools/native.js` (`tools/make_logic.py`), nicht von Hand ändern
@@ -20,3 +20,9 @@ Stand 0.16.0: Übersicht, Pockets, Sonntags-Routine mit Einnahmen und Monatsabsc
     docker run --rm -v "$PWD:/src" ghcr.io/xiazy/blackberry10-toolchain:latest bb10-build /src
 
 Ergebnis: `build/de.kakeibo.nativ.bar`, unsigniert, nur für gerootete Geräte.
+
+## Sprachen
+
+Deutsch, Englisch, Spanisch, Französisch, Italienisch, Polnisch, Russisch, Kiswahili, Chinesisch, Thai und Arabisch (von rechts nach links). Auswahl: Einstellungen, Weltkugel unten rechts (LanguagePanel.qml).
+Der deutsche Text ist der Schlüssel, die Übersetzungen stehen in `tools/i18n/*.json`, `make_logic.py` baut sie in `assets/logic.js` ein. In QML `Logic.text("…", device.lang)`, in `native.js` `T('…')` und `N(n, 'eins', 'viele')`.
+Tests je Sprache: `node tools/test_languages.js` und `python3 tools/ui_sim/sim.py <SDK-Plugins> fr`.

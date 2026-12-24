@@ -8,7 +8,9 @@ Page {
     property alias designIndex: design.selectedIndex
     property alias afterIndex: after.selectedIndex
     property alias asleepOn: asleep.checked
+    property alias languagePanel: languages
     signal swiped(int step)
+    signal menu()
     signal chooseLang(string lang)
     signal chooseDesign(bool dark)
     signal choosePin()
@@ -42,116 +44,124 @@ Page {
 
     titleBar: TitleBar { title: Logic.text("Einstellungen", device.lang) }
 
-    SwipeArea {
-        id: area
-        edge: true
-        onSwiped: page.swiped(step)
-        onPulled: languages.pull(x)
-        onReleased: languages.release(cancelled)
-        bottomPadding: ui.du(3)
+    actionBarVisibility: ChromeVisibility.Hidden    // see BottomBar.qml
 
+    Container {
+        horizontalAlignment: HorizontalAlignment.Fill
+        verticalAlignment: VerticalAlignment.Fill
+        layout: DockLayout {}
         Container {
             horizontalAlignment: HorizontalAlignment.Fill
-            topPadding: ui.du(3)
-            leftPadding: ui.du(3)
-            rightPadding: ui.du(3)
-            SectionTitle { title: Logic.text("Displaysperre", device.lang); topPadding: 0 }
-            TextLabel {
-                id: pinText
-                multiline: true
-                text: Logic.text("Mit einer PIN sind deine Zahlen gesperrt, sobald du die App verlässt.", device.lang)
-                textStyle.fontSize: FontSize.Medium
-            }
-        }
-        Container {
-            id: lockOptions
-            horizontalAlignment: HorizontalAlignment.Fill
-            bottomMargin: ui.du(3)
-            SegmentedControl {
-                id: after
-                horizontalAlignment: HorizontalAlignment.Fill
-                onSelectedIndexChanged: page.keep("lockAfter", selectedIndex)
-                Option { text: Logic.text("Sofort", device.lang) }
-                Option { text: Logic.text("1 Min.", device.lang) }
-                Option { text: Logic.text("5 Min.", device.lang) }
-                Option { text: Logic.text("Nur Start", device.lang) }
-            }
-            Container {
-                horizontalAlignment: HorizontalAlignment.Fill
-                leftPadding: ui.du(3)
-                rightPadding: ui.du(3)
-                ToggleRow {
-                    id: asleep
-                    text: Logic.text("Auch sperren, wenn das Display ausgeht", device.lang)
-                    onCheckedChanged: page.keep("lockAsleep", checked ? 1 : 0)
+            verticalAlignment: VerticalAlignment.Fill
+            bottomPadding: ui.du(12)    // height of the bar
+            layout: DockLayout {}       // keeps the content as high as the free space
+            SwipeArea {
+                id: area
+                edge: true
+                onSwiped: page.swiped(step)
+                onPulled: languages.pull(x)
+                onReleased: languages.release(cancelled)
+                bottomPadding: ui.du(3)
+
+                Container {
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    topPadding: ui.du(3)
+                    leftPadding: ui.du(3)
+                    rightPadding: ui.du(3)
+                    SectionTitle { title: Logic.text("Displaysperre", device.lang); topPadding: 0 }
+                    TextLabel {
+                        id: pinText
+                        multiline: true
+                        text: Logic.text("Mit einer PIN sind deine Zahlen gesperrt, sobald du die App verlässt.", device.lang)
+                        textStyle.fontSize: FontSize.Medium
+                    }
+                }
+                Container {
+                    id: lockOptions
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    bottomMargin: ui.du(3)
+                    SegmentedControl {
+                        id: after
+                        horizontalAlignment: HorizontalAlignment.Fill
+                        onSelectedIndexChanged: page.keep("lockAfter", selectedIndex)
+                        Option { text: Logic.text("Sofort", device.lang) }
+                        Option { text: Logic.text("1 Min.", device.lang) }
+                        Option { text: Logic.text("5 Min.", device.lang) }
+                        Option { text: Logic.text("Nur Start", device.lang) }
+                    }
+                    Container {
+                        horizontalAlignment: HorizontalAlignment.Fill
+                        leftPadding: ui.du(3)
+                        rightPadding: ui.du(3)
+                        ToggleRow {
+                            id: asleep
+                            text: Logic.text("Auch sperren, wenn das Display ausgeht", device.lang)
+                            onCheckedChanged: page.keep("lockAsleep", checked ? 1 : 0)
+                        }
+                    }
+                }
+                Container {
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    leftPadding: ui.du(3)
+                    rightPadding: ui.du(3)
+                    layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
+                    topMargin: ui.du(3)
+                    FlatButton {
+                        id: pinButton
+                        rightMargin: device.rtl ? 0 : ui.du(1.5)
+                        leftMargin: device.rtl ? ui.du(1.5) : 0
+                        layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                        onClicked: page.choosePin()
+                    }
+                    FlatButton {
+                        id: pinOff
+                        layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                        text: Logic.text("PIN entfernen", device.lang)
+                        danger: true
+                        onClicked: page.removePin()
+                    }
+                }
+                SectionTitle { title: Logic.text("Bedienung mit einer Hand", device.lang); topPadding: ui.du(4); leftPadding: ui.du(3); rightPadding: ui.du(3) }
+                SegmentedControl {
+                    id: hand
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    onSelectedIndexChanged: {
+                        if (page.ready) {
+                            device.leftHanded = selectedIndex == 0;
+                        }
+                    }
+                    Option { text: Logic.text("Linkshänder", device.lang) }
+                    Option { text: Logic.text("Rechtshänder", device.lang) }
+                }
+                Container {
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    topMargin: ui.du(2)
+                    leftPadding: ui.du(3)
+                    rightPadding: ui.du(3)
+                    TextLabel {
+                        multiline: true
+                        textStyle.fontSize: FontSize.Medium
+                        text: device.leftHanded ? Logic.text("Pfeile und Pockets liegen links, nah am linken Daumen.", device.lang) : Logic.text("Pfeile und Pockets liegen rechts, nah am rechten Daumen.", device.lang)
+                    }
+                }
+                SectionTitle { title: Logic.text("Design", device.lang); topPadding: ui.du(4); leftPadding: ui.du(3); rightPadding: ui.du(3) }
+                SegmentedControl {
+                    id: design
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    onSelectedIndexChanged: {
+                        if (page.ready) {
+                            page.chooseDesign(selectedIndex == 1);
+                        }
+                    }
+                    Option { text: Logic.text("Hell", device.lang) }
+                    Option { text: Logic.text("Dunkel", device.lang) }
                 }
             }
         }
-        Container {
-            horizontalAlignment: HorizontalAlignment.Fill
-            leftPadding: ui.du(3)
-            rightPadding: ui.du(3)
-            layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
-            topMargin: ui.du(3)
-            FlatButton {
-                id: pinButton
-                rightMargin: device.rtl ? 0 : ui.du(1.5)
-                leftMargin: device.rtl ? ui.du(1.5) : 0
-                layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                onClicked: page.choosePin()
-            }
-            FlatButton {
-                id: pinOff
-                layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                text: Logic.text("PIN entfernen", device.lang)
-                danger: true
-                onClicked: page.removePin()
-            }
-        }
-        SectionTitle { title: Logic.text("Bedienung mit einer Hand", device.lang); topPadding: ui.du(4); leftPadding: ui.du(3); rightPadding: ui.du(3) }
-        SegmentedControl {
-            id: hand
-            horizontalAlignment: HorizontalAlignment.Fill
-            onSelectedIndexChanged: {
-                if (page.ready) {
-                    device.leftHanded = selectedIndex == 0;
-                }
-            }
-            Option { text: Logic.text("Linkshänder", device.lang) }
-            Option { text: Logic.text("Rechtshänder", device.lang) }
-        }
-        Container {
-            horizontalAlignment: HorizontalAlignment.Fill
-            topMargin: ui.du(2)
-            leftPadding: ui.du(3)
-            rightPadding: ui.du(3)
-            TextLabel {
-                multiline: true
-                textStyle.fontSize: FontSize.Medium
-                text: device.leftHanded ? Logic.text("Pfeile und Pockets liegen links, nah am linken Daumen.", device.lang) : Logic.text("Pfeile und Pockets liegen rechts, nah am rechten Daumen.", device.lang)
-            }
-        }
-        SectionTitle { title: Logic.text("Design", device.lang); topPadding: ui.du(4); leftPadding: ui.du(3); rightPadding: ui.du(3) }
-        SegmentedControl {
-            id: design
-            horizontalAlignment: HorizontalAlignment.Fill
-            onSelectedIndexChanged: {
-                if (page.ready) {
-                    page.chooseDesign(selectedIndex == 1);
-                }
-            }
-            Option { text: Logic.text("Hell", device.lang) }
-            Option { text: Logic.text("Dunkel", device.lang) }
-        }
-        SectionTitle { title: Logic.text("Sprache", device.lang); topPadding: ui.du(4); leftPadding: ui.du(3); rightPadding: ui.du(3) }
-        Container {
-            horizontalAlignment: HorizontalAlignment.Fill
-            leftPadding: ui.du(3)
-            rightPadding: ui.du(3)
-            FlatButton {
-                text: Logic.LANGUAGE_NAMES[Logic.LANGUAGES.indexOf(device.lang)]
-                onClicked: languages.show()
-            }
+        BottomBar {
+            corner: "language"
+            onMenu: page.menu()
+            onCornerTapped: languages.show()
         }
     }
     attachedObjects: LanguagePanel {

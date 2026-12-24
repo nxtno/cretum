@@ -105,7 +105,7 @@ st.f['sharedkakeibo-auto-2026-01-01.json'] = 'old app'
 e.rootContext().setContextProperty('storage', st); e.rootContext().setContextProperty('donut', dn); dev = Device(); e.rootContext().setContextProperty('device', dev)
 c = QQmlComponent(e, QUrl.fromLocalFile(OUT + '/app/main.qml')); r = c.create()
 if not r: print(c.errorString()); sys.exit(1)
-drv = open(HERE + '/drive.js').read()
+drv = open(HERE + '/drive.js').read() if len(sys.argv) < 3 else open(HERE + '/drive_language.js').read().replace('LANG_TO_TEST', sys.argv[2])
 ctx = QQmlEngine.contextForObject(r)
 from PySide6.QtQml import QQmlExpression
 x = QQmlExpression(ctx, r, '(function(){' + drv + '})()'); v = x.evaluate()

@@ -16,9 +16,9 @@ Page {
         var a = Logic.assetForm(i);
         index = i;
         fixedName = a.fixed;
-        nameText = a.name;
+        nameText = a.fixed ? a.name : Logic.T(a.name);
         standText = a.stand;
-        name.text = a.name;
+        name.text = nameText;
         stand.text = a.stand;
         message = "";
     }

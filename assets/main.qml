@@ -316,6 +316,7 @@ TabbedPane {
         imageSource: "asset:///images/ic_settings.png"
         SettingsPage {
             id: settingsPage
+            onMenu: root.sidebarState = SidebarState.VisibleFull
             onSwiped: root.moveTab(step)
             onChooseLang: {
                 device.lang = lang;

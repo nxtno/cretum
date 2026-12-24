@@ -13,7 +13,8 @@ function setLang(lang) {
 // for the bindings of the pages: they follow device.lang by themselves. Names given by the user stay as they are.
 function text(de, lang) {
   var i = LANGUAGES.indexOf(lang) - 1, all = i < 0 ? null : TEXTS[de];
-  return all && TEXTS.hasOwnProperty(de) ? all[i] : de;
+  if (!all || !TEXTS.hasOwnProperty(de)) { return de; }
+  return lang === 'ar' ? '\u200f' + all[i] : all[i];   // the mark starts the line at the right, also before a number or "Pocket"
 }
 // in Arabic text a mark on both sides keeps the minus and the currency where they belong
 var eurPlain = eur;
@@ -716,7 +717,7 @@ function assetForm(i) {
 }
 function saveAsset(i, name, standText) {
   var a = state.assets[i], stand = numberOf(standText), k;
-  name = assetForm(i).fixed ? a.name : trimmed(name);
+  name = assetForm(i).fixed || trimmed(name) === T(a.name) ? a.name : trimmed(name);   // a built-in name stays German inside
   if (!name) { return T('Name fehlt.'); }
   for (k = 0; k < state.assets.length; k++) { if (k !== i && state.assets[k].name.toLowerCase() === name.toLowerCase()) { return T('Diesen Namen gibt es schon.'); } }
   if (stand < 0) { return T('Der Stand ist keine Zahl, z. B. 500.'); }
@@ -759,7 +760,7 @@ function yearPage(y) {
   for (i = 0; i < 12; i++) { m = d.mo[i]; max = Math.max(max, m.spend + m.saved, m.inc); }
   for (i = 0; i < 12; i++) {
     m = d.mo[i]; bad = m.inc > 0 && m.spend > m.inc; over = over || bad;
-    columns.push({ label: LANG === 'ar' ? String(i + 1) : MONTHS[i].charAt(0).toUpperCase(), ratio: Math.max(0, m.spend / max), more: Math.max(0, m.saved / max), mark: m.inc / max, color: bad ? COLORS.ringBad : COLORS.green,
+    columns.push({ label: LANG === 'ar' || LANG === 'zh' || LANG === 'th' ? String(i + 1) : MONTHS[i].charAt(0).toUpperCase(), ratio: Math.max(0, m.spend / max), more: Math.max(0, m.saved / max), mark: m.inc / max, color: bad ? COLORS.ringBad : COLORS.green,
       text: MONTHS[i] + ': ' + (m.n || m.inc || m.saved ? T('{0} ausgegeben, {1} gespart', eur(m.spend, 0), eur(m.saved, 0)) + '\n' + (m.inc > 0 ? T('von {0} Einnahmen, Sparquote {1}', eur(m.inc, 0), pct(m.saved / m.inc)) : T('keine Einnahmen')) : T('keine Daten') + '\n ') });
   }
   m = 1;

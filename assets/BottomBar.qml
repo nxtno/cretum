@@ -1,14 +1,15 @@
 import bb.cascades 1.3
 import "logic.js" as Logic
 
-// Action bar with the date in the right corner, opposite to the menu. The system keeps that corner
-// for its own overflow button, so pages with a date hide the system bar and use this one.
+// Action bar with the date (or the language) in the right corner, opposite to the menu. The system keeps that corner
+// for its own overflow button, so these pages hide the system bar and use this one.
 Container {
     id: bar
     property bool canBook: false
     signal menu()
     signal book()
-    signal date()
+    property string corner: "date"    // name of the image: date or language
+    signal cornerTapped()
     property bool canSearch: false
     signal search()
 
@@ -31,8 +32,8 @@ Container {
     }
     BarIcon {
         horizontalAlignment: HorizontalAlignment.Right
-        image: device.dark ? "asset:///images/bar_date_dark.png" : "asset:///images/bar_date.png"
-        onTapped: bar.date()
+        image: "asset:///images/bar_" + bar.corner + (device.dark ? "_dark.png" : ".png")
+        onTapped: bar.cornerTapped()
     }
     Container {
         visible: bar.canSearch

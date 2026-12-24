@@ -31,6 +31,10 @@ def dark(name, draw):   # for BottomBar.qml, the system tints only its own icons
     im = Image.new('RGBA', a.size, (38, 38, 38, 0)); im.putalpha(a); im.save(p)
 im = Image.new('RGBA', (576, 576), (119, 153, 51, 0)); d = ImageDraw.Draw(im); d.ellipse((2, 2, 573, 573), fill=(119, 153, 51, 255))
 d.rectangle((188, 276, 388, 300), fill=W); d.rectangle((276, 188, 300, 388), fill=W); im.resize((144, 144), Image.LANCZOS).save(os.path.join(out, 'bar_add.png'))
+def globe(d):   # sign for the language
+    d.ellipse((50, 50, 274, 274), outline=W, width=20); d.ellipse((112, 50, 212, 274), outline=W, width=16)
+    d.line((162, 56, 162, 268), fill=W, width=16); d.line((56, 162, 268, 162), fill=W, width=16)
+dark('bar_language.png', globe); icon('bar_language_dark.png', globe)
 dark('bar_menu.png', menu); dark('bar_date.png', date); dark('bar_search.png', search)
 icon('bar_menu_dark.png', menu); icon('bar_date_dark.png', date); icon('bar_search_dark.png', search)   # for the dark design
 icon('ic_date.png', date); icon('ic_settings.png', settings)

@@ -127,7 +127,7 @@ Page {
             bottomPadding: ui.du(4)
 
             TextLabel {
-                text: Logic.STEPS[page.step - 1]
+                text: Logic.text(Logic.STEPS[page.step - 1], device.lang)
                 textStyle.fontSize: FontSize.Large
                 textStyle.fontWeight: FontWeight.W500
             }

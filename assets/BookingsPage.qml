@@ -129,7 +129,7 @@ Page {
         }
         BottomBar {
             onMenu: page.menu()
-            onDate: stepper.choose()
+            onCornerTapped: stepper.choose()
             canSearch: true
             onSearch: page.search()
         }

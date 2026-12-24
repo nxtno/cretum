@@ -207,7 +207,7 @@ Page {
             canBook: true
             onMenu: page.menu()
             onBook: page.book(0)
-            onDate: stepper.choose()
+            onCornerTapped: stepper.choose()
         }
     }
 }
