@@ -19,7 +19,7 @@ routinePage.editIncome(Logic.state.incomes[0].id); ok(incomePage.incomeId > 0, "
 routinePage.next(); routinePage.balanceText = "x"; routinePage.next(); ok(routinePage.step == 3, "bad balance stays"); routinePage.balanceText = "500"; routinePage.next(); ok(routinePage.step == 4 && Logic.state.balance.amt == 500, "4");
 routinePage.next(); ok(routinePage.goalText == "320", "goal " + routinePage.goalText);
 routinePage.goalText = "300"; routinePage.show(4); routinePage.next(); ok(routinePage.goalText == "300", "goal kept");
-routinePage.vorsatzText = "Test"; routinePage.next(); ok(!routineSheet.isOpen, "done"); ok(Logic.sunday().done, "done2"); ok(startPage.vorsatzText == "Vorsatz: Test", "resolution in the header");
+routinePage.vorsatzText = "Test"; routinePage.next(); ok(!routineSheet.isOpen, "done"); ok(Logic.sunday().done, "done2"); ok(startPage.vorsatzText == "Test", "resolution in the header");
 sundayPage.openMonth(Logic.thisMonth()); ok(monthSheet.isOpen && !monthPage.closed, "month");
 Logic.closeMonth(monthPage.month, monthPage.goalText, "gut"); monthPage.changed(); ok(!monthSheet.isOpen, "closed");
 sundayPage.openMonth(Logic.thisMonth()); ok(monthPage.closed, "is closed"); monthPage.cancelled();
@@ -50,7 +50,7 @@ dp.follow(D, 1000, 700); dp.follow(M, 1000, 500); dp.follow(U, 1000, 500); dp.fo
 dp.follow(D, 1000, 700); dp.follow(M, 1080, 700); ok(dp.offset == 80, "moves along"); dp.follow(U, 1080, 700); ok(dp.isOpen && dp.offset == 0, "springs back"); had = area.asked; dp.follow(D, 1000, 700); dp.follow(M, 1300, 700); dp.follow(U, 1300, 700); ok(!dp.isOpen && area.asked == had + 1, "pushed away");
 area.followScreen(D, 1435, 700); area.followScreen(M, 1310, 700); area.followScreen(U, 1310, 700); ok(!dp.isOpen, "short pull"); area.followScreen(D, 1435, 700); area.followScreen(M, 1300, 700); area.followScreen(TouchType.Cancel, 0, 0); ok(dp.isOpen, "touch taken away"); dp.leave();
 area.followScreen(D, 700, 700); area.followScreen(M, 400, 700); area.followScreen(U, 400, 700); ok(indexOf(activeTab) == 1 && !dp.isOpen, "still a tab swipe"); activeTab = at(0);
-startPage.menu(); ok(sidebarState == SidebarState.VisibleFull, "menu"); var sb = startPage.content.at(1); sb.book(); ok(bookSheet.isOpen, "book from the bar"); bookSheet.close(); sb.date(); ok(dp.isOpen, "date from the bar"); dp.leave(); ok(sb.canBook && !bookingsPage.content.at(1).canBook, "plus only on the overview");
+startPage.menu(); ok(sidebarState == SidebarState.VisibleFull, "menu"); var sb = startPage.content.at(2); sb.book(); ok(bookSheet.isOpen, "book from the bar"); bookSheet.close(); sb.date(); ok(dp.isOpen, "date from the bar"); dp.leave(); ok(Math.abs(startPage.monthProgress - Logic.overview().progress) < 0.001 && startPage.monthProgress > 0, "month in the title line"); ok(sb.canBook && !bookingsPage.content.at(1).canBook, "plus only on the overview");
 var cp = bookPage.categories; cp.start("Tanken"); swipe(cp, -300, 0); ok(cp.group == 1, "next group"); swipe(cp, -300, 0); swipe(cp, -300, 0); ok(cp.group == 2, "last group");
 // keyboard: shorter way, and a scrolling page may take the touch away
 var ca = cp; cp.group = 0; had = ca.asked; ca.follow(D, 700, 100, 10); ca.follow(M, 570, 150, 10); ca.follow(U, 500, 150, 10); ok(cp.group == 1 && ca.asked == had + 1, "keyboard swipe");

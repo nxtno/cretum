@@ -12,7 +12,8 @@ Page {
     signal menu()
     property alias dates: stepper
     property alias swipes: area
-    property alias vorsatzText: vorsatz.text
+    property alias vorsatzText: head.vorsatz
+    property alias monthProgress: head.progress
     property alias dayHeading: dayTitle.title
 
     function focusContent() {
@@ -29,10 +30,10 @@ Page {
         weekRow.value = o.weekFree;
         restRow.value = o.monthRest;
         accountRow.value = o.account;
-        progress.value = o.progress;
+        head.progress = o.progress;
         dayCount.text = o.dayCount;
         planHint.visible = !o.hasPlan;
-        vorsatz.text = o.vorsatz ? "Vorsatz: " + o.vorsatz : "";
+        head.vorsatz = o.vorsatz;
         showWeek();
         hintList.fill(o.hint);
     }
@@ -40,7 +41,7 @@ Page {
     function showWeek() {
         var w = Logic.weekView(weeksBack), i, item;
         stepper.show(w.title, w.info, weeksBack > 0, Math.min(chosenDay || w.days[6].key, Logic.todayKey()));
-        weekNumber.text = w.week;
+        head.week = w.week;
         for (i = 0; i < 7; i++) {
             item = week.at(i);
             item.dayKey = w.days[i].key;
@@ -68,46 +69,7 @@ Page {
         showWeek();
     }
 
-    // like the calendar: page on the left, resolution in the middle, week number in the corner
-    titleBar: TitleBar {
-        kind: TitleBarKind.FreeForm
-        kindProperties: FreeFormTitleBarKindProperties {
-            Container {
-                leftPadding: ui.du(2)
-                rightPadding: ui.du(2)
-                horizontalAlignment: HorizontalAlignment.Fill
-                verticalAlignment: VerticalAlignment.Fill
-                layout: DockLayout {}
-                Label {
-                    text: "Übersicht"
-                    verticalAlignment: VerticalAlignment.Center
-                    textStyle.fontSize: FontSize.XLarge
-                }
-                Container {   // same space on both sides, so the text is in the middle of the screen
-                    horizontalAlignment: HorizontalAlignment.Fill
-                    verticalAlignment: VerticalAlignment.Center
-                    leftPadding: ui.du(20)
-                    rightPadding: ui.du(20)
-                    Label {
-                        id: vorsatz
-                        visible: text != ""
-                        horizontalAlignment: HorizontalAlignment.Center
-                        textStyle.fontSize: FontSize.Small
-                        textStyle.color: Color.create(Logic.COLORS.muted)
-                    }
-                }
-                Label {
-                    id: weekNumber
-                    horizontalAlignment: HorizontalAlignment.Right
-                    verticalAlignment: VerticalAlignment.Center
-                    textStyle.fontSize: FontSize.Small
-                    textStyle.color: Color.create(Logic.COLORS.muted)
-                }
-            }
-        }
-    }
-
-    actionBarVisibility: ChromeVisibility.Hidden    // see BottomBar.qml
+    actionBarVisibility: ChromeVisibility.Hidden    // see BottomBar.qml and HeadBar.qml
 
     Container {
         horizontalAlignment: HorizontalAlignment.Fill
@@ -116,6 +78,7 @@ Page {
         Container {
             horizontalAlignment: HorizontalAlignment.Fill
             verticalAlignment: VerticalAlignment.Fill
+            topPadding: ui.du(11)       // height of the title
             bottomPadding: ui.du(12)    // height of the bar
             layout: DockLayout {}       // keeps the content as high as the free space
             ScrollView {
@@ -176,12 +139,6 @@ Page {
                             textStyle.fontSize: FontSize.PercentageValue
                             textStyle.fontSizeValue: 230
                             textStyle.fontWeight: FontWeight.W300
-                        }
-                        ProgressIndicator {
-                            id: progress
-                            fromValue: 0
-                            toValue: 1
-                            horizontalAlignment: HorizontalAlignment.Fill
                         }
                         Label {
                             id: dayCount
@@ -244,6 +201,7 @@ Page {
                 }
             }
         }
+        HeadBar { id: head }
         BottomBar {
             canBook: true
             onMenu: page.menu()
