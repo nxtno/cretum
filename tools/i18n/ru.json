@@ -547,5 +547,16 @@
 "{0} Buchung gehört zu dieser Kategorie. Blende sie stattdessen aus.": "{0} запись относится к этой категории. Её можно скрыть.",
 "{0} Buchungen gehören zu dieser Kategorie. Blende sie stattdessen aus.": "{0} записи относятся к этой категории. Её можно скрыть.|{0} записей относятся к этой категории. Её можно скрыть.",
 "Pfeile und Pockets liegen links, nah am linken Daumen.": "Стрелки и Pockets слева, у левого большого пальца.",
-"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": "Стрелки и Pockets справа, у правого большого пальца."
+"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": "Стрелки и Pockets справа, у правого большого пальца.",
+"Nur eine Angabe gilt. Leere das Feld, um eine andere zu wählen.": "Действует только одно значение. Очистите поле, чтобы выбрать другое.",
+"Ziel als Betrag": "Цель суммой",
+"Ziel in Monatsgehältern (Netto)": "Цель в чистых зарплатах",
+"z. B. 2500": "напр. 2500",
+"Das sind {0}.": "Это {0}.",
+"Dafür fehlt dein Netto: ☰ Pockets, „Netto und Plan“.": "Не указан чистый доход: ☰ Pockets, «Доход и план».",
+"Fülle eines der drei Felder aus.": "Заполните одно из трёх полей.",
+"Der Betrag ist keine Zahl, z. B. 2500.": "Сумма не является числом, напр. 2500.",
+"fester Betrag": "фиксированная сумма",
+"{0} Monatsgehalt": "{0} месячная зарплата",
+"{0} Monatsgehälter": "{0} месячные зарплаты|{0} месячных зарплат"
 }

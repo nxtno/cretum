@@ -547,5 +547,16 @@
 "{0} Buchung gehört zu dieser Kategorie. Blende sie stattdessen aus.": "{0} entry belongs to this category. Hide it instead.",
 "{0} Buchungen gehören zu dieser Kategorie. Blende sie stattdessen aus.": "{0} entries belong to this category. Hide it instead.",
 "Pfeile und Pockets liegen links, nah am linken Daumen.": "Arrows and pockets are on the left, close to your left thumb.",
-"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": "Arrows and pockets are on the right, close to your right thumb."
+"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": "Arrows and pockets are on the right, close to your right thumb.",
+"Nur eine Angabe gilt. Leere das Feld, um eine andere zu wählen.": "Only one entry counts. Clear the field to choose another.",
+"Ziel als Betrag": "Goal as an amount",
+"Ziel in Monatsgehältern (Netto)": "Goal in monthly net salaries",
+"z. B. 2500": "e.g. 2500",
+"Das sind {0}.": "That is {0}.",
+"Dafür fehlt dein Netto: ☰ Pockets, „Netto und Plan“.": "Your net income is missing: ☰ Pockets, “Net income and plan”.",
+"Fülle eines der drei Felder aus.": "Fill in one of the three fields.",
+"Der Betrag ist keine Zahl, z. B. 2500.": "The amount is not a number, e.g. 2500.",
+"fester Betrag": "fixed amount",
+"{0} Monatsgehalt": "{0} month of net salary",
+"{0} Monatsgehälter": "{0} months of net salary"
 }

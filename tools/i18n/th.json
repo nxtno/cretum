@@ -547,5 +547,16 @@
 "{0} Buchung gehört zu dieser Kategorie. Blende sie stattdessen aus.": "มี {0} รายการอยู่ในหมวดนี้ ให้ซ่อนแทน",
 "{0} Buchungen gehören zu dieser Kategorie. Blende sie stattdessen aus.": "มี {0} รายการอยู่ในหมวดนี้ ให้ซ่อนแทน",
 "Pfeile und Pockets liegen links, nah am linken Daumen.": "ลูกศรและ Pockets อยู่ด้านซ้าย ใกล้นิ้วโป้งซ้าย",
-"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": "ลูกศรและ Pockets อยู่ด้านขวา ใกล้นิ้วโป้งขวา"
+"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": "ลูกศรและ Pockets อยู่ด้านขวา ใกล้นิ้วโป้งขวา",
+"Nur eine Angabe gilt. Leere das Feld, um eine andere zu wählen.": "ใช้ได้เพียงค่าเดียว ล้างช่องเพื่อเลือกค่าอื่น",
+"Ziel als Betrag": "เป้าหมายเป็นจำนวนเงิน",
+"Ziel in Monatsgehältern (Netto)": "เป้าหมายเป็นเงินเดือนสุทธิ (เดือน)",
+"z. B. 2500": "เช่น 2500",
+"Das sind {0}.": "คิดเป็น {0}",
+"Dafür fehlt dein Netto: ☰ Pockets, „Netto und Plan“.": "ยังไม่มีรายได้สุทธิ: ☰ Pockets “รายได้สุทธิและแผน”",
+"Fülle eines der drei Felder aus.": "กรอกหนึ่งในสามช่อง",
+"Der Betrag ist keine Zahl, z. B. 2500.": "จำนวนเงินไม่ใช่ตัวเลข เช่น 2500",
+"fester Betrag": "จำนวนคงที่",
+"{0} Monatsgehalt": "เงินเดือน {0} เดือน",
+"{0} Monatsgehälter": "เงินเดือน {0} เดือน"
 }

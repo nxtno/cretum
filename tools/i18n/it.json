@@ -547,5 +547,16 @@
 "{0} Buchung gehört zu dieser Kategorie. Blende sie stattdessen aus.": "{0} movimento appartiene a questa categoria. Nascondila invece.",
 "{0} Buchungen gehören zu dieser Kategorie. Blende sie stattdessen aus.": "{0} movimenti appartengono a questa categoria. Nascondila invece.",
 "Pfeile und Pockets liegen links, nah am linken Daumen.": "Frecce e pocket a sinistra, vicino al pollice sinistro.",
-"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": "Frecce e pocket a destra, vicino al pollice destro."
+"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": "Frecce e pocket a destra, vicino al pollice destro.",
+"Nur eine Angabe gilt. Leere das Feld, um eine andere zu wählen.": "Vale un solo dato. Svuota il campo per sceglierne un altro.",
+"Ziel als Betrag": "Obiettivo come importo",
+"Ziel in Monatsgehältern (Netto)": "Obiettivo in stipendi netti",
+"z. B. 2500": "ad es. 2500",
+"Das sind {0}.": "Sono {0}.",
+"Dafür fehlt dein Netto: ☰ Pockets, „Netto und Plan“.": "Manca il tuo netto: ☰ Pocket, «Netto e piano».",
+"Fülle eines der drei Felder aus.": "Compila uno dei tre campi.",
+"Der Betrag ist keine Zahl, z. B. 2500.": "L’importo non è un numero, ad es. 2500.",
+"fester Betrag": "importo fisso",
+"{0} Monatsgehalt": "{0} stipendio mensile",
+"{0} Monatsgehälter": "{0} stipendi mensili"
 }

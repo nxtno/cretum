@@ -547,5 +547,16 @@
 "{0} Buchung gehört zu dieser Kategorie. Blende sie stattdessen aus.": "{0} wpis należy do tej kategorii. Możesz ją ukryć.",
 "{0} Buchungen gehören zu dieser Kategorie. Blende sie stattdessen aus.": "{0} wpisy należą do tej kategorii. Możesz ją ukryć.|{0} wpisów należy do tej kategorii. Możesz ją ukryć.",
 "Pfeile und Pockets liegen links, nah am linken Daumen.": "Strzałki i pockety są po lewej, blisko lewego kciuka.",
-"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": "Strzałki i pockety są po prawej, blisko prawego kciuka."
+"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": "Strzałki i pockety są po prawej, blisko prawego kciuka.",
+"Nur eine Angabe gilt. Leere das Feld, um eine andere zu wählen.": "Liczy się tylko jedna wartość. Wyczyść pole, aby wybrać inną.",
+"Ziel als Betrag": "Cel jako kwota",
+"Ziel in Monatsgehältern (Netto)": "Cel w pensjach netto",
+"z. B. 2500": "np. 2500",
+"Das sind {0}.": "To jest {0}.",
+"Dafür fehlt dein Netto: ☰ Pockets, „Netto und Plan“.": "Brakuje twojego netto: ☰ Pockety, „Netto i plan”.",
+"Fülle eines der drei Felder aus.": "Wypełnij jedno z trzech pól.",
+"Der Betrag ist keine Zahl, z. B. 2500.": "Kwota nie jest liczbą, np. 2500.",
+"fester Betrag": "stała kwota",
+"{0} Monatsgehalt": "{0} pensja miesięczna",
+"{0} Monatsgehälter": "{0} pensje miesięczne|{0} pensji miesięcznych"
 }

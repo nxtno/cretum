@@ -909,7 +909,18 @@ var TEXTS = {
 "{0} Buchung gehört zu dieser Kategorie. Blende sie stattdessen aus.": ["{0} entry belongs to this category. Hide it instead.", "{0} movimiento pertenece a esta categoría. Mejor ocúltala.", "{0} opération appartient à cette catégorie. Masque-la plutôt.", "{0} movimento appartiene a questa categoria. Nascondila invece.", "{0} wpis należy do tej kategorii. Możesz ją ukryć.", "{0} запись относится к этой категории. Её можно скрыть.", "Ingizo {0} ni la kundi hili. Lifiche badala yake.", "有 {0} 笔记录属于该类别，可以将其隐藏。", "มี {0} รายการอยู่ในหมวดนี้ ให้ซ่อนแทน", "قيد واحد يتبع هذه الفئة. أخفها بدلًا من ذلك."],
 "{0} Buchungen gehören zu dieser Kategorie. Blende sie stattdessen aus.": ["{0} entries belong to this category. Hide it instead.", "{0} movimientos pertenecen a esta categoría. Mejor ocúltala.", "{0} opérations appartiennent à cette catégorie. Masque-la plutôt.", "{0} movimenti appartengono a questa categoria. Nascondila invece.", "{0} wpisy należą do tej kategorii. Możesz ją ukryć.|{0} wpisów należy do tej kategorii. Możesz ją ukryć.", "{0} записи относятся к этой категории. Её можно скрыть.|{0} записей относятся к этой категории. Её можно скрыть.", "Maingizo {0} ni ya kundi hili. Lifiche badala yake.", "有 {0} 笔记录属于该类别，可以将其隐藏。", "มี {0} รายการอยู่ในหมวดนี้ ให้ซ่อนแทน", "قيدان يتبعان هذه الفئة. أخفها بدلًا من ذلك.|{0} قيود تتبع هذه الفئة. أخفها بدلًا من ذلك.|{0} قيدًا يتبع هذه الفئة. أخفها بدلًا من ذلك."],
 "Pfeile und Pockets liegen links, nah am linken Daumen.": ["Arrows and pockets are on the left, close to your left thumb.", "Flechas y pockets a la izquierda, cerca del pulgar izquierdo.", "Flèches et pockets à gauche, près du pouce gauche.", "Frecce e pocket a sinistra, vicino al pollice sinistro.", "Strzałki i pockety są po lewej, blisko lewego kciuka.", "Стрелки и Pockets слева, у левого большого пальца.", "Mishale na pockets ziko kushoto, karibu na kidole gumba cha kushoto.", "箭头和 Pockets 在左侧，靠近左手拇指。", "ลูกศรและ Pockets อยู่ด้านซ้าย ใกล้นิ้วโป้งซ้าย", "الأسهم وPockets على اليسار، قرب الإبهام الأيسر."],
-"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": ["Arrows and pockets are on the right, close to your right thumb.", "Flechas y pockets a la derecha, cerca del pulgar derecho.", "Flèches et pockets à droite, près du pouce droit.", "Frecce e pocket a destra, vicino al pollice destro.", "Strzałki i pockety są po prawej, blisko prawego kciuka.", "Стрелки и Pockets справа, у правого большого пальца.", "Mishale na pockets ziko kulia, karibu na kidole gumba cha kulia.", "箭头和 Pockets 在右侧，靠近右手拇指。", "ลูกศรและ Pockets อยู่ด้านขวา ใกล้นิ้วโป้งขวา", "الأسهم وPockets على اليمين، قرب الإبهام الأيمن."]
+"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": ["Arrows and pockets are on the right, close to your right thumb.", "Flechas y pockets a la derecha, cerca del pulgar derecho.", "Flèches et pockets à droite, près du pouce droit.", "Frecce e pocket a destra, vicino al pollice destro.", "Strzałki i pockety są po prawej, blisko prawego kciuka.", "Стрелки и Pockets справа, у правого большого пальца.", "Mishale na pockets ziko kulia, karibu na kidole gumba cha kulia.", "箭头和 Pockets 在右侧，靠近右手拇指。", "ลูกศรและ Pockets อยู่ด้านขวา ใกล้นิ้วโป้งขวา", "الأسهم وPockets على اليمين، قرب الإبهام الأيمن."],
+"Nur eine Angabe gilt. Leere das Feld, um eine andere zu wählen.": ["Only one entry counts. Clear the field to choose another.", "Solo vale un dato. Vacía el campo para elegir otro.", "Une seule valeur compte. Vide le champ pour en choisir une autre.", "Vale un solo dato. Svuota il campo per sceglierne un altro.", "Liczy się tylko jedna wartość. Wyczyść pole, aby wybrać inną.", "Действует только одно значение. Очистите поле, чтобы выбрать другое.", "Thamani moja tu hutumika. Futa sehemu ili kuchagua nyingine.", "只有一项有效。清空该栏即可选择另一项。", "ใช้ได้เพียงค่าเดียว ล้างช่องเพื่อเลือกค่าอื่น", "تُحتسب قيمة واحدة فقط. أفرغ الحقل لاختيار أخرى."],
+"Ziel als Betrag": ["Goal as an amount", "Meta como importe", "Objectif en montant", "Obiettivo come importo", "Cel jako kwota", "Цель суммой", "Lengo kama kiasi", "目标金额", "เป้าหมายเป็นจำนวนเงิน", "الهدف كمبلغ"],
+"Ziel in Monatsgehältern (Netto)": ["Goal in monthly net salaries", "Meta en sueldos netos", "Objectif en salaires nets", "Obiettivo in stipendi netti", "Cel w pensjach netto", "Цель в чистых зарплатах", "Lengo kwa mishahara halisi ya mwezi", "目标（按月净工资计）", "เป้าหมายเป็นเงินเดือนสุทธิ (เดือน)", "الهدف بعدد الرواتب الصافية"],
+"z. B. 2500": ["e.g. 2500", "p. ej. 2500", "p. ex. 2500", "ad es. 2500", "np. 2500", "напр. 2500", "k.m. 2500", "例如 2500", "เช่น 2500", "مثل 2500"],
+"Das sind {0}.": ["That is {0}.", "Son {0}.", "Cela fait {0}.", "Sono {0}.", "To jest {0}.", "Это {0}.", "Hiyo ni {0}.", "相当于 {0}。", "คิดเป็น {0}", "أي {0}."],
+"Dafür fehlt dein Netto: ☰ Pockets, „Netto und Plan“.": ["Your net income is missing: ☰ Pockets, “Net income and plan”.", "Falta tu neto: ☰ Pockets, «Neto y plan».", "Il manque ton net : ☰ Pockets, « Net et plan ».", "Manca il tuo netto: ☰ Pocket, «Netto e piano».", "Brakuje twojego netto: ☰ Pockety, „Netto i plan”.", "Не указан чистый доход: ☰ Pockets, «Доход и план».", "Mapato yako halisi hayapo: ☰ Pockets, “Mapato halisi na mpango”.", "缺少净收入：☰ Pockets，“净收入和计划”。", "ยังไม่มีรายได้สุทธิ: ☰ Pockets “รายได้สุทธิและแผน”", "صافي دخلك مفقود: ☰ Pockets، «الصافي والخطة»."],
+"Fülle eines der drei Felder aus.": ["Fill in one of the three fields.", "Rellena uno de los tres campos.", "Remplis l’un des trois champs.", "Compila uno dei tre campi.", "Wypełnij jedno z trzech pól.", "Заполните одно из трёх полей.", "Jaza sehemu moja kati ya tatu.", "请填写三栏中的一栏。", "กรอกหนึ่งในสามช่อง", "املأ أحد الحقول الثلاثة."],
+"Der Betrag ist keine Zahl, z. B. 2500.": ["The amount is not a number, e.g. 2500.", "El importe no es un número, p. ej. 2500.", "Le montant n’est pas un nombre, p. ex. 2500.", "L’importo non è un numero, ad es. 2500.", "Kwota nie jest liczbą, np. 2500.", "Сумма не является числом, напр. 2500.", "Kiasi si nambari, k.m. 2500.", "金额不是数字，例如 2500。", "จำนวนเงินไม่ใช่ตัวเลข เช่น 2500", "المبلغ ليس رقمًا، مثل 2500."],
+"fester Betrag": ["fixed amount", "importe fijo", "montant fixe", "importo fisso", "stała kwota", "фиксированная сумма", "kiasi maalum", "固定金额", "จำนวนคงที่", "مبلغ ثابت"],
+"{0} Monatsgehalt": ["{0} month of net salary", "{0} sueldo mensual", "{0} salaire mensuel", "{0} stipendio mensile", "{0} pensja miesięczna", "{0} месячная зарплата", "mshahara wa mwezi {0}", "{0} 个月工资", "เงินเดือน {0} เดือน", "راتب شهر واحد"],
+"{0} Monatsgehälter": ["{0} months of net salary", "{0} sueldos mensuales", "{0} salaires mensuels", "{0} stipendi mensili", "{0} pensje miesięczne|{0} pensji miesięcznych", "{0} месячные зарплаты|{0} месячных зарплат", "mishahara ya miezi {0}", "{0} 个月工资", "เงินเดือน {0} เดือน", "راتب شهرين|راتب {0} أشهر|راتب {0} شهرًا"]
 };
 
 // ---- languages: the German text is the key, TEXTS comes from tools/i18n/texts.txt ----
@@ -1529,7 +1540,7 @@ function goals() {
   }
   return { trips: trips, debts: debts,
     fund: [item(full ? T('Voll') : (w.ngZiel ? T('Im Aufbau') : T('Ziel fehlt')), eur(w.ngStand, 0) + ' / ' + eur(w.ngZiel, 0), full ? 'ok' : '', { ratio: w.ngZiel ? w.ngStand / w.ngZiel : 0 }),
-      item(T('Es fehlen noch'), eur(w.ngFehlt, 0)), item(T('Ziel'), N(state.cfg.ngMonths, '{0} Monatsausgabe', '{0} Monatsausgaben', percentText(state.cfg.ngMonths)), '', { key: 1 }), item(T('Eine Monatsausgabe'), eur(w.ngMonthly, 0))],
+      item(T('Es fehlen noch'), eur(w.ngFehlt, 0))].concat(fundRows(w)),
     rule: w.schulden > 0 ? T('Die kleinste Schuld zuerst. Ist sie weg, geht ihre Rate an die nächste. Zinsen sind in den Monaten nicht eingerechnet.') : '' };
 }
 function tripForm(id) {
@@ -1576,10 +1587,51 @@ function saveDebt(id, name, restText, interestText, rateText) {
   return '';
 }
 function deleteDebt(id) { return removeIn(state.debts, id); }
-function saveFundMonths(text) {
-  var n = numberOf(text);
-  if (n <= 0 || n > 60) { return T('Bitte eine Zahl von 1 bis 60, z. B. 3.'); }
-  state.cfg.ngMonths = n;
+// The goal of the emergency fund is one of three: months of spending, months of net income, a fixed amount.
+// The HTML app only knows the first, so wealth() gets the other two here.
+function fundMode() { return state.cfg.ngAmount > 0 ? 2 : (state.cfg.ngNets > 0 ? 1 : 0); }
+var wealthPlain = wealth;
+wealth = function () {
+  var w = wealthPlain(), mode = fundMode();
+  if (mode) {
+    w.ngZiel = Math.round(mode === 2 ? state.cfg.ngAmount : state.income * state.cfg.ngNets);
+    w.ngFehlt = Math.max(0, w.ngZiel - w.ngStand);
+    w.ngStatus = w.ngZiel === 0 ? 'Ziel fehlt' : (w.ngStand >= w.ngZiel ? 'VOLL' : 'AUFBAU');
+    w.miles[0][0] = w.ngStatus === 'VOLL';
+  }
+  return w;
+};
+function fundForm() {
+  var mode = fundMode(), c = state.cfg;
+  return { months: mode === 0 ? percentText(c.ngMonths) : '', nets: mode === 1 ? percentText(c.ngNets) : '', amount: mode === 2 ? percentText(c.ngAmount) : '' };
+}
+// rows below the progress: what the goal is made of
+function fundRows(w) {
+  var mode = fundMode(), c = state.cfg;
+  if (mode === 2) { return [item(T('Ziel'), eur(w.ngZiel, 0), '', { key: 1, detail: T('fester Betrag') })]; }
+  if (mode === 1) { return [item(T('Ziel'), N(c.ngNets, '{0} Monatsgehalt', '{0} Monatsgehälter', percentText(c.ngNets)), '', { key: 1 }), item(T('Netto pro Monat'), eur(state.income, 0))]; }
+  return [item(T('Ziel'), N(c.ngMonths, '{0} Monatsausgabe', '{0} Monatsausgaben', percentText(c.ngMonths)), '', { key: 1 }), item(T('Eine Monatsausgabe'), eur(w.ngMonthly, 0))];
+}
+// what the typed goal comes to
+function fundInfo(months, nets, amount) {
+  var m = numberOf(months), n = numberOf(nets);
+  if (trimmed(amount) || (!trimmed(months) && !trimmed(nets))) { return ''; }
+  if (m < 0 || n < 0) { return ''; }
+  if (!(state.income > 0)) { return T('Dafür fehlt dein Netto: ☰ Pockets, „Netto und Plan“.'); }
+  return T('Das sind {0}.', eur(trimmed(months) ? wealthPlain().ngMonthly * m : state.income * n, 0));
+}
+function saveFund(months, nets, amount) {
+  var m = numberOf(months), n = numberOf(nets), a = parseAmount(amount), c = state.cfg;
+  months = trimmed(months); nets = trimmed(nets); amount = trimmed(amount);
+  if (!months && !nets && !amount) { return T('Fülle eines der drei Felder aus.'); }
+  if (amount) {
+    if (numberOf(amount) <= 0) { return T('Der Betrag ist keine Zahl, z. B. 2500.'); }
+    c.ngAmount = a; delete c.ngNets;
+    return '';
+  }
+  if (months ? m <= 0 || m > 60 : n <= 0 || n > 60) { return T('Bitte eine Zahl von 1 bis 60, z. B. 3.'); }
+  delete c.ngAmount; delete c.ngNets;
+  if (months) { c.ngMonths = m; } else { c.ngNets = n; }
   return '';
 }
 

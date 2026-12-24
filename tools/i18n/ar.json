@@ -547,5 +547,16 @@
 "{0} Buchung gehört zu dieser Kategorie. Blende sie stattdessen aus.": "قيد واحد يتبع هذه الفئة. أخفها بدلًا من ذلك.",
 "{0} Buchungen gehören zu dieser Kategorie. Blende sie stattdessen aus.": "قيدان يتبعان هذه الفئة. أخفها بدلًا من ذلك.|{0} قيود تتبع هذه الفئة. أخفها بدلًا من ذلك.|{0} قيدًا يتبع هذه الفئة. أخفها بدلًا من ذلك.",
 "Pfeile und Pockets liegen links, nah am linken Daumen.": "الأسهم وPockets على اليسار، قرب الإبهام الأيسر.",
-"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": "الأسهم وPockets على اليمين، قرب الإبهام الأيمن."
+"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": "الأسهم وPockets على اليمين، قرب الإبهام الأيمن.",
+"Nur eine Angabe gilt. Leere das Feld, um eine andere zu wählen.": "تُحتسب قيمة واحدة فقط. أفرغ الحقل لاختيار أخرى.",
+"Ziel als Betrag": "الهدف كمبلغ",
+"Ziel in Monatsgehältern (Netto)": "الهدف بعدد الرواتب الصافية",
+"z. B. 2500": "مثل 2500",
+"Das sind {0}.": "أي {0}.",
+"Dafür fehlt dein Netto: ☰ Pockets, „Netto und Plan“.": "صافي دخلك مفقود: ☰ Pockets، «الصافي والخطة».",
+"Fülle eines der drei Felder aus.": "املأ أحد الحقول الثلاثة.",
+"Der Betrag ist keine Zahl, z. B. 2500.": "المبلغ ليس رقمًا، مثل 2500.",
+"fester Betrag": "مبلغ ثابت",
+"{0} Monatsgehalt": "راتب شهر واحد",
+"{0} Monatsgehälter": "راتب شهرين|راتب {0} أشهر|راتب {0} شهرًا"
 }

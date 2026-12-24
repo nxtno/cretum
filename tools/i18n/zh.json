@@ -547,5 +547,16 @@
 "{0} Buchung gehört zu dieser Kategorie. Blende sie stattdessen aus.": "有 {0} 笔记录属于该类别，可以将其隐藏。",
 "{0} Buchungen gehören zu dieser Kategorie. Blende sie stattdessen aus.": "有 {0} 笔记录属于该类别，可以将其隐藏。",
 "Pfeile und Pockets liegen links, nah am linken Daumen.": "箭头和 Pockets 在左侧，靠近左手拇指。",
-"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": "箭头和 Pockets 在右侧，靠近右手拇指。"
+"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": "箭头和 Pockets 在右侧，靠近右手拇指。",
+"Nur eine Angabe gilt. Leere das Feld, um eine andere zu wählen.": "只有一项有效。清空该栏即可选择另一项。",
+"Ziel als Betrag": "目标金额",
+"Ziel in Monatsgehältern (Netto)": "目标（按月净工资计）",
+"z. B. 2500": "例如 2500",
+"Das sind {0}.": "相当于 {0}。",
+"Dafür fehlt dein Netto: ☰ Pockets, „Netto und Plan“.": "缺少净收入：☰ Pockets，“净收入和计划”。",
+"Fülle eines der drei Felder aus.": "请填写三栏中的一栏。",
+"Der Betrag ist keine Zahl, z. B. 2500.": "金额不是数字，例如 2500。",
+"fester Betrag": "固定金额",
+"{0} Monatsgehalt": "{0} 个月工资",
+"{0} Monatsgehälter": "{0} 个月工资"
 }

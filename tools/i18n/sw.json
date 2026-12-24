@@ -547,5 +547,16 @@
 "{0} Buchung gehört zu dieser Kategorie. Blende sie stattdessen aus.": "Ingizo {0} ni la kundi hili. Lifiche badala yake.",
 "{0} Buchungen gehören zu dieser Kategorie. Blende sie stattdessen aus.": "Maingizo {0} ni ya kundi hili. Lifiche badala yake.",
 "Pfeile und Pockets liegen links, nah am linken Daumen.": "Mishale na pockets ziko kushoto, karibu na kidole gumba cha kushoto.",
-"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": "Mishale na pockets ziko kulia, karibu na kidole gumba cha kulia."
+"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": "Mishale na pockets ziko kulia, karibu na kidole gumba cha kulia.",
+"Nur eine Angabe gilt. Leere das Feld, um eine andere zu wählen.": "Thamani moja tu hutumika. Futa sehemu ili kuchagua nyingine.",
+"Ziel als Betrag": "Lengo kama kiasi",
+"Ziel in Monatsgehältern (Netto)": "Lengo kwa mishahara halisi ya mwezi",
+"z. B. 2500": "k.m. 2500",
+"Das sind {0}.": "Hiyo ni {0}.",
+"Dafür fehlt dein Netto: ☰ Pockets, „Netto und Plan“.": "Mapato yako halisi hayapo: ☰ Pockets, “Mapato halisi na mpango”.",
+"Fülle eines der drei Felder aus.": "Jaza sehemu moja kati ya tatu.",
+"Der Betrag ist keine Zahl, z. B. 2500.": "Kiasi si nambari, k.m. 2500.",
+"fester Betrag": "kiasi maalum",
+"{0} Monatsgehalt": "mshahara wa mwezi {0}",
+"{0} Monatsgehälter": "mishahara ya miezi {0}"
 }

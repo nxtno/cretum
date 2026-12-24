@@ -547,5 +547,16 @@
 "{0} Buchung gehört zu dieser Kategorie. Blende sie stattdessen aus.": "{0} opération appartient à cette catégorie. Masque-la plutôt.",
 "{0} Buchungen gehören zu dieser Kategorie. Blende sie stattdessen aus.": "{0} opérations appartiennent à cette catégorie. Masque-la plutôt.",
 "Pfeile und Pockets liegen links, nah am linken Daumen.": "Flèches et pockets à gauche, près du pouce gauche.",
-"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": "Flèches et pockets à droite, près du pouce droit."
+"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": "Flèches et pockets à droite, près du pouce droit.",
+"Nur eine Angabe gilt. Leere das Feld, um eine andere zu wählen.": "Une seule valeur compte. Vide le champ pour en choisir une autre.",
+"Ziel als Betrag": "Objectif en montant",
+"Ziel in Monatsgehältern (Netto)": "Objectif en salaires nets",
+"z. B. 2500": "p. ex. 2500",
+"Das sind {0}.": "Cela fait {0}.",
+"Dafür fehlt dein Netto: ☰ Pockets, „Netto und Plan“.": "Il manque ton net : ☰ Pockets, « Net et plan ».",
+"Fülle eines der drei Felder aus.": "Remplis l’un des trois champs.",
+"Der Betrag ist keine Zahl, z. B. 2500.": "Le montant n’est pas un nombre, p. ex. 2500.",
+"fester Betrag": "montant fixe",
+"{0} Monatsgehalt": "{0} salaire mensuel",
+"{0} Monatsgehälter": "{0} salaires mensuels"
 }

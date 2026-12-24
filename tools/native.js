@@ -616,7 +616,7 @@ function goals() {
   }
   return { trips: trips, debts: debts,
     fund: [item(full ? T('Voll') : (w.ngZiel ? T('Im Aufbau') : T('Ziel fehlt')), eur(w.ngStand, 0) + ' / ' + eur(w.ngZiel, 0), full ? 'ok' : '', { ratio: w.ngZiel ? w.ngStand / w.ngZiel : 0 }),
-      item(T('Es fehlen noch'), eur(w.ngFehlt, 0)), item(T('Ziel'), N(state.cfg.ngMonths, '{0} Monatsausgabe', '{0} Monatsausgaben', percentText(state.cfg.ngMonths)), '', { key: 1 }), item(T('Eine Monatsausgabe'), eur(w.ngMonthly, 0))],
+      item(T('Es fehlen noch'), eur(w.ngFehlt, 0))].concat(fundRows(w)),
     rule: w.schulden > 0 ? T('Die kleinste Schuld zuerst. Ist sie weg, geht ihre Rate an die nächste. Zinsen sind in den Monaten nicht eingerechnet.') : '' };
 }
 function tripForm(id) {
@@ -663,10 +663,51 @@ function saveDebt(id, name, restText, interestText, rateText) {
   return '';
 }
 function deleteDebt(id) { return removeIn(state.debts, id); }
-function saveFundMonths(text) {
-  var n = numberOf(text);
-  if (n <= 0 || n > 60) { return T('Bitte eine Zahl von 1 bis 60, z. B. 3.'); }
-  state.cfg.ngMonths = n;
+// The goal of the emergency fund is one of three: months of spending, months of net income, a fixed amount.
+// The HTML app only knows the first, so wealth() gets the other two here.
+function fundMode() { return state.cfg.ngAmount > 0 ? 2 : (state.cfg.ngNets > 0 ? 1 : 0); }
+var wealthPlain = wealth;
+wealth = function () {
+  var w = wealthPlain(), mode = fundMode();
+  if (mode) {
+    w.ngZiel = Math.round(mode === 2 ? state.cfg.ngAmount : state.income * state.cfg.ngNets);
+    w.ngFehlt = Math.max(0, w.ngZiel - w.ngStand);
+    w.ngStatus = w.ngZiel === 0 ? 'Ziel fehlt' : (w.ngStand >= w.ngZiel ? 'VOLL' : 'AUFBAU');
+    w.miles[0][0] = w.ngStatus === 'VOLL';
+  }
+  return w;
+};
+function fundForm() {
+  var mode = fundMode(), c = state.cfg;
+  return { months: mode === 0 ? percentText(c.ngMonths) : '', nets: mode === 1 ? percentText(c.ngNets) : '', amount: mode === 2 ? percentText(c.ngAmount) : '' };
+}
+// rows below the progress: what the goal is made of
+function fundRows(w) {
+  var mode = fundMode(), c = state.cfg;
+  if (mode === 2) { return [item(T('Ziel'), eur(w.ngZiel, 0), '', { key: 1, detail: T('fester Betrag') })]; }
+  if (mode === 1) { return [item(T('Ziel'), N(c.ngNets, '{0} Monatsgehalt', '{0} Monatsgehälter', percentText(c.ngNets)), '', { key: 1 }), item(T('Netto pro Monat'), eur(state.income, 0))]; }
+  return [item(T('Ziel'), N(c.ngMonths, '{0} Monatsausgabe', '{0} Monatsausgaben', percentText(c.ngMonths)), '', { key: 1 }), item(T('Eine Monatsausgabe'), eur(w.ngMonthly, 0))];
+}
+// what the typed goal comes to
+function fundInfo(months, nets, amount) {
+  var m = numberOf(months), n = numberOf(nets);
+  if (trimmed(amount) || (!trimmed(months) && !trimmed(nets))) { return ''; }
+  if (m < 0 || n < 0) { return ''; }
+  if (!(state.income > 0)) { return T('Dafür fehlt dein Netto: ☰ Pockets, „Netto und Plan“.'); }
+  return T('Das sind {0}.', eur(trimmed(months) ? wealthPlain().ngMonthly * m : state.income * n, 0));
+}
+function saveFund(months, nets, amount) {
+  var m = numberOf(months), n = numberOf(nets), a = parseAmount(amount), c = state.cfg;
+  months = trimmed(months); nets = trimmed(nets); amount = trimmed(amount);
+  if (!months && !nets && !amount) { return T('Fülle eines der drei Felder aus.'); }
+  if (amount) {
+    if (numberOf(amount) <= 0) { return T('Der Betrag ist keine Zahl, z. B. 2500.'); }
+    c.ngAmount = a; delete c.ngNets;
+    return '';
+  }
+  if (months ? m <= 0 || m > 60 : n <= 0 || n > 60) { return T('Bitte eine Zahl von 1 bis 60, z. B. 3.'); }
+  delete c.ngAmount; delete c.ngNets;
+  if (months) { c.ngMonths = m; } else { c.ngNets = n; }
   return '';
 }
 

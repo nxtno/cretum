@@ -547,5 +547,16 @@
 "{0} Buchung gehört zu dieser Kategorie. Blende sie stattdessen aus.": "{0} movimiento pertenece a esta categoría. Mejor ocúltala.",
 "{0} Buchungen gehören zu dieser Kategorie. Blende sie stattdessen aus.": "{0} movimientos pertenecen a esta categoría. Mejor ocúltala.",
 "Pfeile und Pockets liegen links, nah am linken Daumen.": "Flechas y pockets a la izquierda, cerca del pulgar izquierdo.",
-"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": "Flechas y pockets a la derecha, cerca del pulgar derecho."
+"Pfeile und Pockets liegen rechts, nah am rechten Daumen.": "Flechas y pockets a la derecha, cerca del pulgar derecho.",
+"Nur eine Angabe gilt. Leere das Feld, um eine andere zu wählen.": "Solo vale un dato. Vacía el campo para elegir otro.",
+"Ziel als Betrag": "Meta como importe",
+"Ziel in Monatsgehältern (Netto)": "Meta en sueldos netos",
+"z. B. 2500": "p. ej. 2500",
+"Das sind {0}.": "Son {0}.",
+"Dafür fehlt dein Netto: ☰ Pockets, „Netto und Plan“.": "Falta tu neto: ☰ Pockets, «Neto y plan».",
+"Fülle eines der drei Felder aus.": "Rellena uno de los tres campos.",
+"Der Betrag ist keine Zahl, z. B. 2500.": "El importe no es un número, p. ej. 2500.",
+"fester Betrag": "importe fijo",
+"{0} Monatsgehalt": "{0} sueldo mensual",
+"{0} Monatsgehälter": "{0} sueldos mensuales"
 }
