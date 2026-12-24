@@ -1,7 +1,7 @@
 # Kakeibo nativ (BlackBerry 10)
 
 Native Version der Kakeibo-App: Oberfläche in QML (Cascades), Dateizugriff in C++, Rechenlogik unverändert aus `Kakeibo-Kompass.html`.
-Stand 0.2.0: Übersicht, Buchen, Buchungen, Sicherung laden und speichern.
+Stand 0.2.1: Übersicht, Buchen, Buchungen, Sicherung laden und speichern.
 
 - `assets/main.qml`: Menü und Speichern; je Seite eine Datei (`StartPage`, `BookPage`, `BookingsPage`, `BackupPage`)
 - `assets/logic.js`: erzeugt aus der HTML-App und `tools/native.js` (`tools/make_logic.py`), nicht von Hand ändern

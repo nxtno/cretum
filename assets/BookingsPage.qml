@@ -65,6 +65,8 @@ Page {
             }
         }
         ListView {
+            // The list has siblings, so the page does not pick it for keyboard scrolling by itself.
+            scrollRole: ScrollRole.Main
             layoutProperties: StackLayoutProperties { spaceQuota: 1 }
             dataModel: ArrayDataModel { id: rows }
             listItemComponents: [
