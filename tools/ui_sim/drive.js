@@ -41,7 +41,7 @@ activeTab = at(0); focusContent(); var area = startPage.swipes;
 function swipe(a, dx, dy) { a.follow(TouchType.Down, 700, 700, 18); a.follow(TouchType.Move, 700 + dx / 2, 700 + dy / 2, 18); a.follow(TouchType.Move, 700 + dx, 700 + dy, 18); a.follow(TouchType.Up, 700 + 2 * dx, 700 + dy, 18); }
 swipe(area, 300, 0); ok(indexOf(activeTab) == 0, "first page"); swipe(area, -300, 40); ok(indexOf(activeTab) == 1, "next page"); swipe(area, 300, 0); ok(indexOf(activeTab) == 0, "back");
 swipe(area, -300, 400); swipe(area, -40, 0); ok(indexOf(activeTab) == 0, "scrolling is no swipe");
-for (var t = 0; t < 9; t++) { at(indexOf(activeTab)).content.swiped(1); focusContent(); } ok(indexOf(activeTab) == count() - 1, "last page"); activeTab = at(0);
+for (var t = 0; t < count() + 1; t++) { at(indexOf(activeTab)).content.swiped(1); focusContent(); } ok(indexOf(activeTab) == count() - 1, "last page"); activeTab = at(0);
 // subscriptions, their dates may lie in the future
 abosPage.edit(0); ok(aboSheet.isOpen, "abo"); aboPage.save(); ok(aboPage.message == "Name fehlt.", "abo name"); aboPage.nameText = "Test"; aboPage.amountText = "9,99"; aboPage.interval = 3; aboPage.setCancel(Logic.moveDay(y, 20)); aboPage.setCancel(0); aboPage.save();
 ok(!aboSheet.isOpen && Logic.state.abos.length == 1 && Logic.state.abos[0].every == 12, "abo saved"); abosPage.edit(Logic.state.abos[0].id); ok(aboPage.amountText == "9,99", "abo edit"); aboPage.finish(Logic.deleteAbo(aboPage.aboId)); ok(Logic.state.abos.length == 0, "abo deleted");
@@ -62,6 +62,8 @@ goalsPage.editFund(); fundPage.monthsText = "4"; fundPage.save(); ok(!fundSheet.
 // wealth
 wealthPage.editDeposit(0); depositPage.save(); ok(depositSheet.isOpen && depositPage.message != "", "amount missing"); depositPage.amountText = "50"; depositPage.save(); ok(!depositSheet.isOpen && Logic.state.deposits.length == 1, "deposit"); wealthPage.editDeposit(Logic.state.deposits[0].id); ok(depositPage.amountText == "50,00", "deposit loaded"); depositPage.finish(Logic.deleteDeposit(depositPage.depositId)); ok(Logic.state.deposits.length == 0, "deposit deleted");
 wealthPage.editAsset(2); assetPage.standText = "100"; assetPage.save(); ok(!assetSheet.isOpen && Logic.state.assets[2].stand == 100, "asset"); Logic.saveAsset(2, assetPage.nameText, ""); wealthPage.editPlan(); planPage.payoutText = "0"; planPage.save(); ok(planSheet.isOpen, "plan refused"); planPage.payoutText = "4"; planPage.save(); ok(!planSheet.isOpen, "plan"); for (i = 0; i < 3; i++) { wealthPage.segment = i; wealthPage.refresh(); }
+// year
+var yn = Logic.thisYear(); ok(yearPage.year == yn && yearPage.dates === undefined, "this year"); yearPage.show(yn - 1); yearPage.show(yn); var sc = yearPage.content.content.at(2).at(1); sc.choose(2); yearPage.refresh(); ok(sc.chosen == 2 && sc.caption.indexOf("M") == 0, "month stays chosen"); yearPage.show(yn - 1); ok(sc.chosen == 11, "last month of an old year"); yearPage.show(yn);
 // PIN: locks at every minimize, shows no amounts, keeps what was open
 lock(); ok(!lockScreen.isOpen, "no lock without PIN"); settingsPage.choosePin(); pinPage.first = "12"; pinPage.second = "12"; pinPage.save(); ok(pinSheet.isOpen && pinPage.message != "", "short PIN");
 pinPage.first = "2468"; pinPage.save(); ok(pinSheet.isOpen, "PINs differ"); pinPage.second = "2468"; pinPage.save(); ok(!pinSheet.isOpen && Logic.hasPin() && !locked, "PIN set");

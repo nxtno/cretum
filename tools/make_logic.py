@@ -18,7 +18,7 @@ for f in ['today0', 'dkey', 'kdate', 'pad', 'dshort', 'catInfo', 'parseAmount', 
           'sorted', 'migrateM5', 'syncCats', 'isHidden', 'ymOf', 'ymName', 'monthClosed', 'addMonths', 'assetType', 'isInvest',
           'invMonth', 'aboNext', 'calc', 'pct', 'dfull', 'stClass', 'stLabel', 'ampelClass', 'routineWeek', 'weekLabel', 'weekDone',
           'serie', 'lastVorsatz', 'monthStats', 'weekStats', 'monthToClose', 'wishInfo', 'wishCounts', 'pinHash', 'intervalName', 'incomeMonth', 'round1',
-          'debtMonths', 'debtRank', 'yearsFree', 'wealth']:
+          'debtMonths', 'debtRank', 'yearsFree', 'wealth', 'yearData']:
     out.append(fn(f))
 out.append(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'native.js'), encoding='utf-8').read())
 open(sys.argv[2], 'w', encoding='utf-8').write('\n'.join(out) + '\n')

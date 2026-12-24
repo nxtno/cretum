@@ -681,3 +681,30 @@ function savePlan(profitText, payoutText, yearText) {
   state.cfg.rendite = r; state.cfg.entnahme = e; state.cfg.jahresManual = y;
   return '';
 }
+
+// ---- year ----
+function thisYear() { return today0().getFullYear(); }
+function yearPage(y) {
+  var d = yearData(y), t = d.tot, now = y === thisYear(), spending = [], saving = [], pockets = [], cats = [], max = 1, most = 0.2, i, m, n, q, any = false;
+  function average(x) { return t.months > 1 ? 'im Schnitt ' + eur(x / t.months, 0) + ' pro Monat' : ''; }
+  for (i = 0; i < 12; i++) {
+    m = d.mo[i]; max = Math.max(max, m.spend, m.inc);
+    if (m.inc > 0) { most = Math.max(most, m.saved / m.inc); }
+    if (m.n || m.inc || m.saved) { any = true; }
+  }
+  for (i = 0; i < 12; i++) {
+    m = d.mo[i]; n = MONTHS[i] + ': '; q = m.inc > 0 ? m.saved / m.inc : 0;
+    spending.push({ label: MONTHS[i].charAt(0), ratio: Math.max(0, m.spend / max), mark: m.inc / max, color: m.inc > 0 && m.spend > m.inc ? COLORS.ringBad : COLORS.green,
+      text: n + (m.n || m.inc ? eur(m.spend, 0) + ' ausgegeben, ' + eur(m.inc, 0) + ' eingenommen' : 'keine Daten') });
+    saving.push({ label: MONTHS[i].charAt(0), ratio: Math.max(0, q / most), mark: 0, color: COLORS.green,
+      text: n + (m.inc > 0 ? pct(q) + ', das sind ' + eur(m.saved, 0) : 'keine Einnahmen') });
+  }
+  max = 1;
+  for (i = 0; i < POCKETS.length; i++) { max = Math.max(max, d.pk[POCKETS[i][0]] || 0); }
+  for (i = 0; i < POCKETS.length; i++) { n = POCKETS[i][0]; q = d.pk[n] || 0; pockets.push(item(n, eur(q, 0), '', { ratio: q / max, detail: q ? average(q) : '' })); }
+  for (i = 0; i < d.cats.length; i++) { cats.push(item((i + 1) + '. ' + d.cats[i][0], eur(d.cats[i][1], 0), '', { ratio: d.cats[i][1] / d.cats[0][1] })); }
+  return { any: any, month: now ? today0().getMonth() : 11, spending: spending, saving: saving, pockets: pockets, categories: cats,
+    info: t.months ? (t.months === 1 ? '1 Monat' : t.months + ' Monate') + ' mit Daten' : 'Keine Daten',
+    facts: !any ? [] : [item('Einnahmen', eur(t.inc, 0)), item('Ausgaben ohne Sparen', eur(t.spend, 0), t.inc > 0 && t.spend > t.inc ? 'bad' : '', { detail: average(t.spend) }),
+      item('Gespart und investiert', eur(t.saved, 0), 'ok'), item('Sparquote', t.inc ? pct(t.saved / t.inc) : '–')] };
+}

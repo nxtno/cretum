@@ -86,6 +86,7 @@ TabbedPane {
         waitPage.refresh();
         goalsPage.refresh();
         wealthPage.refresh();
+        yearPage.refresh();
         abosPage.refresh();
         backupPage.refresh();
         settingsPage.refresh();
@@ -268,6 +269,14 @@ TabbedPane {
                 planPage.start();
                 planSheet.open();
             }
+        }
+    }
+    Tab {
+        title: "Jahresrückblick"
+        imageSource: "asset:///images/ic_year.png"
+        YearPage {
+            id: yearPage
+            onSwiped: root.moveTab(step)
         }
     }
     Tab {

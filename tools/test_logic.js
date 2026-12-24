@@ -123,6 +123,11 @@ assert.ok(L.assetForm(0).fixed && !L.assetForm(1).fixed); assert.ok(L.saveAsset(
 W1 = L.wealthFacts(); assert.strictEqual(W1.history.length, 2); assert.strictEqual(W1.history[1].ratio, -1); L.state.netHist[202612] = 100; assert.ok(L.wealthFacts().history[1].ratio > 0); assert.strictEqual(W1.miles.length, 8); assert.strictEqual(L.wealth().freiheit, 1000 * 0.84 * 12 / 0.04);
 W1 = L.wealthPlan(); assert.strictEqual(W1.scenes.length, 3); assert.ok(W1.scenes[0].ratio === 1 && W1.scenes[2].ratio < 1); assert.ok(L.savePlan('x', '4', '')); assert.ok(L.savePlan('5', '0', '')); assert.strictEqual(L.savePlan('4,5', '4', '12000'), ''); assert.strictEqual(L.wealth().freiheit, 300000); assert.strictEqual(L.planForm().profit, '4,5'); assert.strictEqual(L.deleteDeposit(L.state.deposits[0].id), ''); assert.strictEqual(L.yearsText(L.wealth().years), 'nie');
 L.loadState(W0); same('after wealth');
+// year: the sums belong to every booking, one Pocket each
+var Y = L.yearPage(2027), YD = L.yearData(2027), ys = 0, yk; L.state.bookings.forEach(function (b) { if (Math.floor(b.d / 10000) === 2027) { ys += b.amt; } });
+for (yk in YD.pk) { ys -= YD.pk[yk]; } L.state.deposits.forEach(function (d) { if (Math.floor(d.d / 10000) === 2027 && L.isInvest(d)) { ys += d.amt; } }); assert.ok(Math.abs(ys) < 0.001, 'Pockets of the year ' + ys);
+assert.ok(Y.any && Y.month === 0 && Y.spending.length === 12 && Y.saving.length === 12 && Y.pockets.length === L.POCKETS.length); assert.strictEqual(Y.facts[0].value, L.eur(YD.tot.inc, 0)); assert.ok(Y.spending[0].ratio > 0 && Y.spending[0].ratio <= 1 && Y.spending[0].mark === 1); assert.ok(/keine Daten/.test(Y.spending[5].text)); assert.strictEqual(Y.categories[0].ratio, 1); assert.strictEqual(Y.info, '1 Monat mit Daten');
+Y = L.yearPage(2020); assert.ok(!Y.any && Y.facts.length === 0 && Y.month === 11 && Y.categories.length === 0); assert.strictEqual(Y.info, 'Keine Daten');
 // month close
 L.closeMonth(202701, '100', 'gut'); assert.ok(L.monthView(202701).closed); assert.strictEqual(L.state.months[202701].snap.ok, true);
 assert.ok(/wieder öffnen/.test(L.saveBooking(0, '5', 'Kino', '', 20270113)));
