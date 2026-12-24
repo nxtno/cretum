@@ -4,7 +4,7 @@ var y = Logic.todayKey();
 Logic.state.income = 1000; store();
 openBooking(0, 0); ok(bookSheet.isOpen, "book open");
 bookPage.save(); ok(bookPage.message.indexOf("Betrag") == 0, "msg " + bookPage.message);
-bookPage.amountText = "12,50"; bookPage.pick("Tanken"); bookPage.categories.start("Tanken"); ok(bookPage.categories.group == 0, "group"); bookPage.categories.group = 1; bookPage.categories.picked("Bahn"); ok(bookPage.category == "Bahn", "picked");
+bookPage.amountText = "12,50"; bookPage.pick("Tanken"); bookPage.categories.start("Tanken"); ok(bookPage.categories.group == 0, "group"); bookPage.categories.group = 1; bookPage.categories.tiles.choose("Bahn"); ok(bookPage.category == "Bahn", "picked");
 bookPage.categories.start("Bahn"); ok(bookPage.categories.group == 1, "group of category"); bookPage.pick("Tanken"); bookPage.moveDay(-1); bookPage.moveDay(1); bookPage.save();
 ok(!bookSheet.isOpen && Logic.state.bookings.length == 1, "saved");
 startPage.edit(Logic.state.bookings[0].id); ok(bookPage.amountText == "12,50", "edit"); bookPage.cancelled(); ok(!bookSheet.isOpen, "cancel");
@@ -51,11 +51,11 @@ dp.follow(D, 1000, 700); dp.follow(M, 1080, 700); ok(dp.offset == 80, "moves alo
 area.followScreen(D, 1435, 700); area.followScreen(M, 1310, 700); area.followScreen(U, 1310, 700); ok(!dp.isOpen, "short pull"); area.followScreen(D, 1435, 700); area.followScreen(M, 1300, 700); area.followScreen(TouchType.Cancel, 0, 0); ok(dp.isOpen, "touch taken away"); dp.leave();
 area.followScreen(D, 700, 700); area.followScreen(M, 400, 700); area.followScreen(U, 400, 700); ok(indexOf(activeTab) == 1 && !dp.isOpen, "still a tab swipe"); activeTab = at(0);
 startPage.menu(); ok(sidebarState == SidebarState.VisibleFull, "menu"); var sb = startPage.content.at(1); sb.book(); ok(bookSheet.isOpen, "book from the bar"); bookSheet.close(); sb.date(); ok(dp.isOpen, "date from the bar"); dp.leave(); ok(sb.canBook && !bookingsPage.content.at(1).canBook, "plus only on the overview");
-var cp = bookPage.categories; cp.start("Tanken"); swipe(cp.content, -300, 0); ok(cp.group == 1, "next group"); swipe(cp.content, -300, 0); swipe(cp.content, -300, 0); ok(cp.group == 2, "last group");
+var cp = bookPage.categories; cp.start("Tanken"); swipe(cp, -300, 0); ok(cp.group == 1, "next group"); swipe(cp, -300, 0); swipe(cp, -300, 0); ok(cp.group == 2, "last group");
 // keyboard: shorter way, and a scrolling page may take the touch away
-var ca = cp.content; cp.group = 0; had = ca.asked; ca.follow(D, 700, 100, 10); ca.follow(M, 570, 150, 10); ca.follow(U, 500, 150, 10); ok(cp.group == 1 && ca.asked == had + 1, "keyboard swipe");
+var ca = cp; cp.group = 0; had = ca.asked; ca.follow(D, 700, 100, 10); ca.follow(M, 570, 150, 10); ca.follow(U, 500, 150, 10); ok(cp.group == 1 && ca.asked == had + 1, "keyboard swipe");
 ca.follow(D, 700, 100, 10); ca.follow(M, 625, 110, 10); ca.follow(TouchType.Cancel, 0, 0, 10); ok(cp.group == 2, "touch taken away in a swipe"); ca.follow(D, 700, 100, 10); ca.follow(M, 730, 200, 10); ca.follow(TouchType.Cancel, 0, 0, 10); ca.follow(D, 700, 100, 10); ca.follow(U, 702, 100, 10); ok(cp.group == 2, "scrolling and tapping change nothing");
-var many = [], mg = cp.tiles; for (i = 0; i < 38; i++) many.push("K" + i); mg.fill(many, ""); ok(mg.count() == 13 && mg.count() * (mg.at(0).at(0).units + 1.5) <= 90.01, "many categories fit"); cp.start("");
+var many = [], mg = cp.tiles; for (i = 0; i < 38; i++) many.push("K" + i); mg.fill(many, ""); ok(mg.count() == 10 && mg.at(0).at(0).units == 6, "many categories stay tappable"); mg.fill(many.slice(0, 18), ""); ok(mg.count() == 5 && mg.at(0).at(0).units > 7.8, "18 categories fit"); cp.start(""); var am = bookPage.content.content.at(0).at(0); had = cp.asked; am.input.submitted(); ok(cp.asked == had + 1, "keyboard goes to the categories after the amount");
 ok(!device.leftHanded && settingsPage.handIndex == 1, "right"); settingsPage.handIndex = 0; ok(device.leftHanded, "left"); settingsPage.handIndex = 1; ok(!device.leftHanded, "right again");
 ok(Application.cover === cover, "cover"); cover.refresh();
 var g = pocketsPage.grid, all = Logic.pockets().list, n, list;

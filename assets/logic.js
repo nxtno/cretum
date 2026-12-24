@@ -371,13 +371,7 @@ function weeksBackTo(k) {
   return Math.max(0, Math.round((new Date(t.getFullYear(), t.getMonth(), t.getDate() - (t.getDay() + 6) % 7) - new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7)) / DAY / 7));
 }
 
-// favourites for the booking form, plus the chosen category if it is not one of them
-function catNames(selected) {
-  var names = state.chips.slice();
-  if (selected && names.indexOf(selected) < 0) { names.push(selected); }
-  return names;
-}
-// all categories in three groups, one per segment of CategoryPage.qml
+// all categories in three groups, one per segment of CategoryPicker.qml
 var GROUPS = ['Alltag', 'Fixkosten', 'Sparen'];
 function groupOf(cat) { var ci = catInfo(cat), p = ci ? ci[1] : 'Alltag'; return p === 'Alltag' ? 0 : (p === 'Fixkosten' ? 1 : 2); }
 function groupNames(g) {

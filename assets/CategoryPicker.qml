@@ -1,0 +1,56 @@
+import bb.cascades 1.3
+import "logic.js" as Logic
+
+// All categories inside BookPage.qml, split over three segments. Swipes change the segment, but only
+// here: on the screen in this area, on the keyboard while no text field is in use.
+SwipeArea {
+    id: picker
+    property string category
+    property alias group: segments.selectedIndex
+    property alias tiles: grid
+    signal picked(string value)
+
+    function start(name) {
+        category = name;
+        group = name ? Logic.groupOf(name) : 0;
+        fill();
+    }
+
+    function moveGroup(step) {
+        group = Math.max(0, Math.min(Logic.GROUPS.length - 1, group + step));
+        takeFocus();   // the tiles were replaced
+    }
+
+    function fill() {
+        grid.fill(Logic.groupNames(group), category);
+    }
+
+    minHeight: 0
+    onSwiped: moveGroup(step)
+
+    SegmentedControl {
+        id: segments
+        horizontalAlignment: HorizontalAlignment.Fill
+        onSelectedIndexChanged: picker.fill()
+        Option { text: Logic.GROUPS[0] }
+        Option { text: Logic.GROUPS[1] }
+        Option { text: Logic.GROUPS[2] }
+    }
+    Container {
+        horizontalAlignment: HorizontalAlignment.Fill
+        topMargin: ui.du(1.5)
+        leftPadding: ui.du(3)
+        rightPadding: ui.du(3)
+        minHeight: ui.du(grid.space)    // the part below stays in its place in every segment
+        TileGrid {
+            id: grid
+            compact: true
+            columns: 4
+            space: 47
+            onPicked: {
+                picker.category = value;
+                picker.picked(value);
+            }
+        }
+    }
+}

@@ -10,7 +10,7 @@ Page {
     property string amountText
     property string noteText
     property alias message: hint.text
-    property alias categories: categoryPage
+    property alias categories: picker
     property alias dates: stepper
     signal cancelled()
     signal changed()
@@ -26,7 +26,7 @@ Page {
         amount.text = amountText;
         note.text = noteText;
         message = "";
-        buildTiles();
+        picker.start(category);
         update();
     }
 
@@ -34,10 +34,6 @@ Page {
         if (!bookingId) {
             amount.requestFocus();
         }
-    }
-
-    function buildTiles() {
-        grid.fill(Logic.catNames(category), category);
     }
 
     function pick(name) {
@@ -86,90 +82,80 @@ Page {
         }
     }
 
+    // Everything fits on one screen. The page only scrolls with the finger and only if it has to,
+    // so that swipes on the keyboard reach the categories.
     ScrollView {
+        scrollRole: ScrollRole.None
         Container {
             horizontalAlignment: HorizontalAlignment.Fill
-            leftPadding: ui.du(3)
-            rightPadding: ui.du(3)
             topPadding: ui.du(2)
-            bottomPadding: ui.du(3)
+            bottomPadding: ui.du(1.5)
 
-            TextField {
-                id: amount
-                hintText: "Betrag, z. B. 12,50"
-                textStyle.fontSize: FontSize.XLarge
-                input.submitKey: SubmitKey.Done
-                onTextChanging: {
-                    page.amountText = text;
-                    page.update();
+            Container {
+                horizontalAlignment: HorizontalAlignment.Fill
+                leftPadding: ui.du(3)
+                rightPadding: ui.du(3)
+                TextField {
+                    id: amount
+                    hintText: "Betrag, z. B. 12,50"
+                    textStyle.fontSize: FontSize.XLarge
+                    input {
+                        submitKey: SubmitKey.Done
+                        onSubmitted: picker.takeFocus()
+                    }
+                    onTextChanging: {
+                        page.amountText = text;
+                        page.update();
+                    }
+                }
+                Label {
+                    id: hint
+                    textStyle.fontSize: FontSize.Medium
+                    visible: text != ""
+                    multiline: true
+                    textStyle.color: Color.create(Logic.COLORS.bad)
+                }
+                Label {
+                    id: after
+                    visible: hint.text == ""
+                    textStyle.fontSize: FontSize.Medium
+                    textStyle.color: Color.create(Logic.COLORS.muted)
                 }
             }
-            Label {
-                id: hint
-                textStyle.fontSize: FontSize.Large
-                visible: text != ""
-                multiline: true
-                textStyle.color: Color.create(Logic.COLORS.bad)
-            }
-            Label {
-                id: after
-                textStyle.fontSize: FontSize.Medium
-                textStyle.color: Color.create(Logic.COLORS.muted)
-            }
-            TileGrid {
-                id: grid
-                topMargin: ui.du(2)
+            CategoryPicker {
+                id: picker
+                topMargin: ui.du(1)
                 onPicked: page.pick(value)
             }
-            FlatButton {
+            Container {
+                horizontalAlignment: HorizontalAlignment.Fill
                 topMargin: ui.du(1.5)
-                text: "Alle Kategorien"
-                onClicked: {
-                    categoryPage.start(page.category);
-                    categorySheet.open();
+                leftPadding: ui.du(3)
+                rightPadding: ui.du(3)
+                DateStepper {
+                    id: stepper
+                    onMoved: page.moveDay(step)
+                    onPicked: {
+                        page.day = day;
+                        page.update();
+                    }
                 }
-            }
-            DateStepper {
-                id: stepper
-                topMargin: ui.du(3)
-                onMoved: page.moveDay(step)
-                onPicked: {
-                    page.day = day;
-                    page.update();
+                TextField {
+                    id: note
+                    textStyle.fontSize: FontSize.Large
+                    topMargin: ui.du(1.5)
+                    hintText: "Notiz (optional)"
+                    input.submitKey: SubmitKey.Done
+                    onTextChanging: page.noteText = text
                 }
-            }
-            TextField {
-                id: note
-                textStyle.fontSize: FontSize.Large
-                topMargin: ui.du(3)
-                hintText: "Notiz (optional)"
-                input.submitKey: SubmitKey.Done
-                onTextChanging: page.noteText = text
-            }
-            FlatButton {
-                visible: page.bookingId !== 0
-                topMargin: ui.du(3)
-                text: "Löschen"
-                danger: true
-                onClicked: page.removeBooking()
+                FlatButton {
+                    visible: page.bookingId !== 0
+                    topMargin: ui.du(1.5)
+                    text: "Löschen"
+                    danger: true
+                    onClicked: page.removeBooking()
+                }
             }
         }
     }
-
-    attachedObjects: [
-        Sheet {
-            id: categorySheet
-            peekEnabled: false
-            onOpened: categoryPage.focusContent()
-            content: CategoryPage {
-                id: categoryPage
-                onCancelled: categorySheet.close()
-                onPicked: {
-                    page.pick(value);
-                    page.buildTiles();
-                    categorySheet.close();
-                }
-            }
-        }
-    ]
 }

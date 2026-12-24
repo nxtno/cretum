@@ -1,22 +1,23 @@
 import bb.cascades 1.3
 
-// Choice of names, three per row.
+// Choice of names in rows.
 Container {
     id: grid
     property bool compact: false
-    property real space: 0       // height in du that all rows together may use, 0 = no limit
+    property int columns: 3
+    property real space: 0       // height in du for all rows together, 0 = no limit
     signal picked(string value)
 
     function fill(names, selected) {
         var line, tile, i, j;
         removeAll();
-        for (i = 0; i < names.length; i += 3) {
+        for (i = 0; i < names.length; i += columns) {
             line = lineDefinition.createObject();
-            for (j = i; j < i + 3; j++) {
+            for (j = i; j < i + columns; j++) {
                 tile = tileDefinition.createObject();
                 tile.compact = compact;
                 if (space > 0) {
-                    tile.units = Math.min(tile.units, space / Math.ceil(names.length / 3) - 1.5);
+                    tile.units = Math.max(6, Math.min(tile.units, space / Math.ceil(names.length / columns) - 1.5));
                 }
                 tile.name = j < names.length ? names[j] : "";
                 tile.selected = tile.name != "" && tile.name == selected;

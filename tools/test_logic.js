@@ -37,7 +37,6 @@ assert.strictEqual(L.saveBooking(id, '20.00', 'Lebensmittel', '', 20270112), '')
 assert.strictEqual(L.state.noSpend[20270112], undefined);
 assert.strictEqual(L.monthBookings(202701).rows.length, 5);
 assert.strictEqual(L.deleteBooking(id), ''); same('deleted'); assert.strictEqual(L.state.bookings.length, 4);
-assert.strictEqual(L.catNames('Sport').join(), 'Lebensmittel,Kino,Sport');
 assert.strictEqual(L.groupNames(0).length + L.groupNames(1).length + L.groupNames(2).length, L.CATS.length); assert.strictEqual(L.groupNames(2).length, 3); assert.strictEqual(L.groupOf('Miete'), 1);
 var W0 = L.weekView(0), W1 = L.weekView(1), perDay = L.calc().perDay;
 assert.ok(W0.days.some(function (d) { return d.today; }) && !W1.days.some(function (d) { return d.today || d.future; })); assert.strictEqual(L.dkey(new Date(+L.kdate(W1.days[6].key) + 90000000)), W0.days[0].key);

@@ -44,7 +44,7 @@ def put(name, text, single=False):
     m = 'bb/system' if name.startswith('System') else ('bb/cascades/pickers' if name.startswith('File') else 'bb/cascades')
     os.makedirs(f'{OUT}/{m}', exist_ok=True); open(f'{OUT}/{m}/{name}.qml', 'w').write(('pragma Singleton\n' if single else '') + 'import QtQml\nQtObject {\n' + text + '\n}\n')
     mod[m].append(('singleton ' if single else '') + f'{name} 1.0 {name}.qml')
-for n, b in {'XTs': 'property var color; property var fontWeight; property var fontSize; property var fontSizeValue; property var textAlign', 'XIn': 'property var submitKey', 'SystemXB': 'property string label'}.items(): put(n, b)
+for n, b in {'XTs': 'property var color; property var fontWeight; property var fontSize; property var fontSizeValue; property var textAlign', 'XIn': 'property var submitKey; signal submitted()', 'SystemXB': 'property string label'}.items(): put(n, b)
 for n, b in T.items(): put(n, b if n[:4] in ('Syst', 'File') else base + '\n' + b)
 for e in 'FontSize FontWeight HorizontalAlignment VerticalAlignment LayoutOrientation SubmitKey TextAlign ScalingMethod ScrollAnimation ScrollRole SystemUiResult FileType FilePickerMode TouchType FocusPolicy FocusAutoShow TitleBarKind SidebarState ChromeVisibility TouchPropagationMode'.split():
     b = re.search(r'name: "bb::(?:cascades|system|cascades::pickers)::%s"(.*?)\n    }' % e, q, re.S).group(1)
