@@ -212,6 +212,10 @@ TabbedPane {
             onSwiped: root.moveTab(step)
             onMenu: root.sidebarState = SidebarState.VisibleFull
             onEdit: root.openBooking(bookingId, 0)
+            onSearch: {
+                filterPage.start(filter, month);
+                filterSheet.open();
+            }
         }
     }
     Tab {
@@ -436,6 +440,20 @@ TabbedPane {
                 onCancelled: planSheet.close()
                 onChanged: root.change(planSheet)
             }
+        },
+        Sheet {
+            id: filterSheet
+            peekEnabled: false
+            onClosed: root.focusContent()
+            content: FilterPage {
+                id: filterPage
+                onCancelled: filterSheet.close()
+                onChanged: {
+                    bookingsPage.setFilter(filter());
+                    filterSheet.close();
+                }
+            }
+            onOpened: filterPage.focusSearch()
         },
         Sheet {
             id: routineSheet

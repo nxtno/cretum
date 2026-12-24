@@ -161,8 +161,13 @@ Page {
         SystemDialog {
             id: miles
             title: "Meilensteine"
-            confirmButton.label: "OK"
-            cancelButton.label: undefined    // no second button
+            confirmButton.label: "Annahmen"
+            cancelButton.label: "Schließen"
+            onFinished: {
+                if (value == SystemUiResult.ConfirmButtonSelection) {
+                    page.editPlan();
+                }
+            }
         }
     ]
 }

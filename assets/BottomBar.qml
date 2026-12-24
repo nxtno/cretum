@@ -9,6 +9,8 @@ Container {
     signal menu()
     signal book()
     signal date()
+    property bool canSearch: false
+    signal search()
 
     horizontalAlignment: HorizontalAlignment.Fill
     verticalAlignment: VerticalAlignment.Bottom
@@ -31,6 +33,38 @@ Container {
         horizontalAlignment: HorizontalAlignment.Right
         image: "asset:///images/bar_date.png"
         onTapped: bar.date()
+    }
+    Container {
+        visible: bar.canSearch
+        horizontalAlignment: HorizontalAlignment.Center
+        verticalAlignment: VerticalAlignment.Bottom
+        preferredWidth: ui.du(24)
+        preferredHeight: ui.du(12)
+        topPadding: ui.du(1.5)
+        ImageView {
+            horizontalAlignment: HorizontalAlignment.Center
+            preferredWidth: ui.du(6.75)
+            preferredHeight: ui.du(6.75)
+            bottomMargin: 0
+            scalingMethod: ScalingMethod.AspectFit
+            imageSource: "asset:///images/bar_search.png"
+        }
+        Label {
+            horizontalAlignment: HorizontalAlignment.Center
+            topMargin: ui.du(0.2)
+            text: "Suchen"
+            textStyle.fontSize: FontSize.XSmall
+            textStyle.color: Color.create(Logic.COLORS[""])
+        }
+        gestureHandlers: TapHandler { onTapped: bar.search() }
+        shortcuts: Shortcut {
+            key: "s"
+            onTriggered: {
+                if (bar.canSearch) {
+                    bar.search();
+                }
+            }
+        }
     }
     Container {
         visible: bar.canBook

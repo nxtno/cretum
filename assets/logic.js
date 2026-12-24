@@ -499,11 +499,43 @@ function deleteBooking(id) {
   state.bookings.splice(state.bookings.indexOf(b), 1);
   return '';
 }
-function monthBookings(ym) {
-  var s = sorted(), out = [], sum = 0;
-  for (var i = 0; i < s.length; i++) { if (ymOf(s[i].d) === ym) { out.push(row(s[i])); sum += s[i].amt; } }
-  return { title: ymName(ym), rows: out, sum: eur(sum) };
+// ---- list of bookings with search and filter; same rules as the filter of the HTML app ----
+var AMOUNTS = ['Alle', 'bis 10', '10–50', '50–100', 'über 100'], AMOUNT_FROM = [0, 0, 10, 50, 100], AMOUNT_TO = [1e9, 10, 50, 100, 1e9];
+var ORDERS = ['neueste zuerst', 'älteste zuerst', 'höchste zuerst', 'kleinste zuerst'];
+// period 0 = month, 1 = year, 2 = everything; pocket '' = all; amount and order are indexes of the lists above
+function makeFilter(words, pocket, amount, period, order) { return { words: trimmed(words), pocket: pocket, amount: amount, period: period, order: order }; }
+function filterPockets() { return ['Alle'].concat(POCKETS.map(function (p) { return p[0]; }).filter(function (n) { return n !== 'Investieren'; })); }   // money for Investieren is a deposit, not a booking
+function fits(b, f, words) {
+  var ci = catInfo(b.cat), text, i;
+  if (f.pocket && (!ci || ci[1] !== f.pocket)) { return false; }
+  if (f.amount && (b.amt < AMOUNT_FROM[f.amount] || b.amt >= AMOUNT_TO[f.amount])) { return false; }
+  text = (b.cat + ' ' + (b.note || '') + ' ' + b.amt.toFixed(2) + ' ' + amountText(b.amt) + ' ' + dshort(b.d)).toLowerCase();
+  for (i = 0; i < words.length; i++) { if (text.indexOf(words[i]) < 0) { return false; } }
+  return true;
 }
+function filterText(f) {
+  var out = [];
+  if (f.words) { out.push('„' + f.words + '“'); }
+  if (f.pocket) { out.push(f.pocket); }
+  if (f.amount) { out.push(AMOUNTS[f.amount] + ' ' + CUR); }
+  if (f.order) { out.push(ORDERS[f.order]); }
+  return out.join(' · ');
+}
+function bookingList(ym, f) {
+  var s = sorted(), out = [], sum = 0, y = Math.floor(ym / 100), words = f.words ? f.words.toLowerCase().split(/\s+/) : [], i, k, r;
+  if (f.order === 1) { s.reverse(); }
+  if (f.order > 1) { s.sort(function (a, b) { return f.order === 2 ? b.amt - a.amt : a.amt - b.amt; }); }
+  for (i = 0; i < s.length; i++) {
+    k = ymOf(s[i].d);
+    if ((f.period === 0 && k !== ym) || (f.period === 1 && Math.floor(k / 100) !== y) || !fits(s[i], f, words)) { continue; }
+    r = row(s[i]);
+    if (f.period === 2) { r.day = dfull(s[i].d); }
+    out.push(r); sum += s[i].amt;
+  }
+  return { title: f.period === 0 ? ymName(ym) : (f.period === 1 ? 'Jahr ' + y : 'Alle Buchungen'), rows: out, sum: eur(sum), active: filterText(f),
+    info: out.length ? (out.length === 1 ? '1 Buchung, ' : out.length + ' Buchungen, ') + eur(sum) : 'Keine Buchungen' };
+}
+function monthBookings(ym) { return bookingList(ym, makeFilter('', '', 0, 0, 0)); }
 
 // first row of a day in the list (newest first); without bookings on that day the next older one
 function rowOfDay(rows, k) {

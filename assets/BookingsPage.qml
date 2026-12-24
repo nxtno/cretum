@@ -4,11 +4,13 @@ import "logic.js" as Logic
 Page {
     id: page
     property int month: 0
+    property variant filter: null    // made by makeFilter() in logic.js
     property alias dates: stepper
     property int shownRow: -1    // where the last chosen date is in the list
     signal edit(int bookingId)
     signal swiped(int step)
     signal menu()
+    signal search()
 
     function focusContent() {
         list.requestFocus();
@@ -18,26 +20,40 @@ Page {
         if (!month) {
             month = Logic.thisMonth();
         }
-        var m = Logic.monthBookings(month);
-        stepper.show(m.title, m.rows.length ? m.rows.length + " Buchungen, " + m.sum : "Keine Buchungen",
-            month < Logic.thisMonth(), month < Logic.thisMonth() ? month * 100 + 1 : Logic.todayKey());
+        if (!filter) {
+            filter = Logic.makeFilter("", "", 0, 0, 0);
+        }
+        var now = Logic.thisMonth(), m = Logic.bookingList(month, filter);
+        var next = filter.period == 0 ? month < now : filter.period == 1 && Math.floor(month / 100) < Logic.thisYear();
+        stepper.show(m.title, m.info, next, month < now ? month * 100 + 1 : Logic.todayKey());
+        stepper.backAllowed = filter.period != 2;
+        activeRow.visible = m.active != "";
+        activeLabel.text = "Filter: " + m.active;
         rows.clear();
         for (var i = 0; i < m.rows.length; i++) {
             rows.append(m.rows[i]);
         }
     }
 
+    function setFilter(f) {
+        filter = f;
+        refresh();
+    }
+
+    // A day belongs to a month, so this leaves the list of a year or of everything.
     function showDay(day) {
         month = Logic.ymOf(day);
+        filter = Logic.makeFilter(filter.words, filter.pocket, filter.amount, 0, filter.order);
         refresh();
-        shownRow = Logic.rowOfDay(Logic.monthBookings(month).rows, day);
+        shownRow = filter.order == 0 ? Logic.rowOfDay(Logic.bookingList(month, filter).rows, day) : -1;
         if (shownRow >= 0) {
             list.scrollToItem([shownRow], ScrollAnimation.None);
         }
     }
 
     function moveMonth(n) {
-        month = Logic.addMonths(month, n);
+        var now = Logic.thisMonth();
+        month = Math.min(now, Logic.addMonths(month, filter.period == 1 ? 12 * n : n));
         refresh();
     }
 
@@ -74,6 +90,23 @@ Page {
                             page.showDay(day);
                         }
                     }
+                    Container {
+                        id: activeRow
+                        horizontalAlignment: HorizontalAlignment.Fill
+                        layout: StackLayout { orientation: device.leftHanded ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
+                        Label {
+                            id: activeLabel
+                            verticalAlignment: VerticalAlignment.Center
+                            layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                            textStyle.fontSize: FontSize.Small
+                            textStyle.color: Color.create(Logic.COLORS.warn)
+                        }
+                        Button {
+                            text: "Entfernen"
+                            preferredWidth: ui.du(24)
+                            onClicked: page.setFilter(Logic.makeFilter("", "", 0, page.filter.period, 0))
+                        }
+                    }
                 }
                 ListView {
                     id: list
@@ -97,6 +130,8 @@ Page {
         BottomBar {
             onMenu: page.menu()
             onDate: stepper.choose()
+            canSearch: true
+            onSearch: page.search()
         }
     }
 }
