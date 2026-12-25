@@ -12,6 +12,7 @@ Page {
     property alias languagePanel: languages
     property alias remindText: remind.detail
     signal swiped(int step)
+    property alias swipes: area
     signal menu()
     signal chooseLang(string lang)
     signal chooseDesign(bool dark)
@@ -100,6 +101,7 @@ Page {
                     bottomMargin: ui.du(1.5)
                     SegmentedControl {
                         id: after
+                        focusPolicy: FocusPolicy.None
                         horizontalAlignment: HorizontalAlignment.Fill
                         onSelectedIndexChanged: page.keep("lockAfter", selectedIndex)
                         Option { text: Logic.text("Sofort", device.lang) }
@@ -142,6 +144,7 @@ Page {
                 SectionTitle { title: Logic.text("Bedienung mit einer Hand", device.lang); topPadding: ui.du(2); leftPadding: ui.du(3); rightPadding: ui.du(3) }
                 SegmentedControl {
                     id: hand
+                    focusPolicy: FocusPolicy.None
                     horizontalAlignment: HorizontalAlignment.Fill
                     onSelectedIndexChanged: {
                         if (page.ready) {
@@ -154,6 +157,7 @@ Page {
                 SectionTitle { title: Logic.text("Design", device.lang); topPadding: ui.du(2); leftPadding: ui.du(3); rightPadding: ui.du(3) }
                 SegmentedControl {
                     id: design
+                    focusPolicy: FocusPolicy.None
                     horizontalAlignment: HorizontalAlignment.Fill
                     onSelectedIndexChanged: {
                         if (page.ready) {

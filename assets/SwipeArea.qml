@@ -2,6 +2,8 @@ import bb.cascades 1.3
 
 // Content that reports swipes to the left or right, on the screen and on the touch keyboard.
 // swiped(1) = finger to the left (next), swiped(-1) = finger to the right (previous).
+// With scroller: a finger up or down on the keyboard moves that ScrollView. The ScrollView has to be inside of this
+// area with scrollRole None. Around it, it would take the swipes of the keyboard for itself (tools/test_swipes.js).
 // With edge: true a finger that starts at the right edge of the screen pulls in the date panel instead.
 Container {
     id: area
@@ -11,6 +13,10 @@ Container {
     property real wayY: 0
     property bool tracking: false
     property bool edge: false
+    property ScrollView scroller
+    property bool scrolling: false
+    property real keyY: 0
+    property real topY: 0
     property int edgePull: 0      // 1 = started at the edge, 2 = is pulling
     signal swiped(int step)
     signal pulled(real x)
@@ -33,6 +39,22 @@ Container {
             }
             edgePull = 0;
         }
+    }
+
+    function followKeys(type, x, y) {
+        if (type == TouchType.Down) {
+            scrolling = false;
+            keyY = y;
+            topY = scroller ? scroller.viewableArea.y : 0;
+        } else if (type == TouchType.Move && scroller && tracking) {
+            if (!scrolling && Math.abs(y - keyY) > ui.du(3) && Math.abs(y - keyY) > Math.abs(x - startX)) {
+                scrolling = true;
+            }
+            if (scrolling) {
+                scroller.scrollToPoint(0, Math.max(0, topY + 2 * (keyY - y)), ScrollAnimation.None);   // the keyboard is low
+            }
+        }
+        follow(type, x, y, 10);
     }
 
     // Keyboard touches only reach the focused control and its parents.
@@ -82,7 +104,7 @@ Container {
     onTouch: followScreen(event.touchType, event.windowX, event.windowY)
     eventHandlers: [
         TouchKeyboardHandler {
-            onTouch: area.follow(event.touchType, event.screenX, event.screenY, 10)
+            onTouch: area.followKeys(event.touchType, event.screenX, event.screenY)
         }
     ]
 }

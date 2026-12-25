@@ -140,18 +140,18 @@ TabbedPane {
         return ok;
     }
 
-    // The one way for all swipes: through the segments of a page ("parts"), then to the page beside it,
-    // around without an end. A page opens on its first segment, or backwards on its last one.
+    // The one way for all swipes: through the segments of a page, then to the page beside it, around without an end.
+    // A page opens on its first segment, or backwards on its last one. Pages with segments offer two numbers, segment
+    // and segmentCount: on a Passport the swipe got stuck when this function used the SegmentedControl itself.
     function moveTab(step) {
-        var parts = activeTab.content.parts, next;
-        if (parts && parts.selectedIndex + step >= 0 && parts.selectedIndex + step < parts.count()) {
-            parts.selectedIndex += step;
+        var page = activeTab.content, n = page.segmentCount ? page.segment + step : -1;
+        if (n >= 0 && n < page.segmentCount) {
+            page.segment = n;
             return;
         }
-        next = at((indexOf(activeTab) + step + count()) % count());
-        parts = next.content.parts;
-        if (parts) {
-            parts.selectedIndex = step > 0 ? 0 : parts.count() - 1;
+        var next = at((indexOf(activeTab) + step + count()) % count());
+        if (next.content.segmentCount) {
+            next.content.segment = step > 0 ? 0 : next.content.segmentCount - 1;
         }
         activeTab = next;
     }
@@ -304,7 +304,14 @@ TabbedPane {
             onBook: root.openBooking(0, day)
             onEdit: root.editBooking(bookingId)
             onHold: bookingPanel.show(bookingId)
-            onOpenTask: root.activeTab = key == 2 ? waitTab : sundayTab
+            onOpenTask: {
+                if (key == 3) {
+                    monthPage.start(Logic.monthToClose());
+                    monthSheet.open();
+                } else {
+                    root.activeTab = key == 2 ? waitTab : sundayTab;
+                }
+            }
         }
     }
     Tab {
@@ -334,6 +341,7 @@ TabbedPane {
         SundayPage {
             id: sundayPage
             onSwiped: root.moveTab(step)
+            onMenu: root.sidebarState = SidebarState.VisibleFull
             onStartRoutine: {
                 routinePage.start();
                 routineSheet.open();

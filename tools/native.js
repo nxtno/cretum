@@ -339,7 +339,7 @@ function hint(c) {
   if (!c.basis) { return []; }
   if (!weekDone(w.key)) { return [item(T('Sonntags-Routine offen'), T('>'), 'warn', { key: 1, detail: T('Woche {0}', weekLabel(w)) })]; }
   if (n) { return [item(T('Warteliste: {0} zu entscheiden', n), T('>'), 'warn', { key: 2, detail: T('Wartezeit ist um') })]; }
-  if (mc) { return [item(T('Monatsabschluss offen'), T('>'), 'warn', { key: 1, detail: ymName(mc) })]; }
+  if (mc) { return [item(T('Monatsabschluss offen'), T('>'), 'warn', { key: 3, detail: ymName(mc) })]; }
   return [];
 }
 

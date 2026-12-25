@@ -9,6 +9,7 @@ NavigationPane {
 
     property variant detail: null   // the open page of one Pocket
     signal swiped(int step)
+    property alias swipes: area
     signal edit(string pocket)      // "" = new
     signal editCategories()
     signal editNet()

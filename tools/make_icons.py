@@ -43,6 +43,7 @@ def tour(d):   # sign for the introduction: a book
 dark('bar_tour.png', tour); icon('bar_tour_dark.png', tour)
 dark('bar_menu.png', menu); dark('bar_date.png', date); dark('bar_search.png', search)
 icon('bar_menu_dark.png', menu); icon('bar_date_dark.png', date); icon('bar_search_dark.png', search)   # for the dark design
+dark('bar_month.png', sunday); icon('bar_month_dark.png', sunday)   # month closed
 icon('ic_date.png', date); icon('ic_settings.png', settings)
 icon('ic_pockets.png', pockets); icon('ic_sunday.png', sunday); icon('ic_add.png', add); icon('ic_home.png', home); icon('ic_list.png', lst)
 

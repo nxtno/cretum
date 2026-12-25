@@ -1,6 +1,6 @@
 # So rechnet Kakeibo
 
-Stand: Version 1.1.3. Alle Zahlen sind erfunden. `tools/test_overview.js` rechnet diese Formeln ein zweites Mal nach.
+Stand: Version 1.1.4. Alle Zahlen sind erfunden. `tools/test_overview.js` rechnet diese Formeln ein zweites Mal nach.
 
 ## 1. Plan des Monats
 

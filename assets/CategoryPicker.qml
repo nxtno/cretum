@@ -38,6 +38,7 @@ SwipeArea {
 
     SegmentedControl {
         id: segments
+        focusPolicy: FocusPolicy.None     // keyboard swipes stay with the page
         horizontalAlignment: HorizontalAlignment.Fill
         onSelectedIndexChanged: {
             picker.fill();

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.4
+
+- **Closing a month** has moved from the Sunday page into a black panel, like the calendar of the overview. The sign at the bottom right opens it, or pull it in from the right edge. The month to close is at the top, the closed ones follow. The Sunday page fits without scrolling now.
+- **Swiping** no longer gets stuck on pages with segments: first through the segments, such as emergency fund, trips and debts, then to the next page. Up and down on the keyboard still scrolls long pages.
+- The note "Month to close" on the overview opens that month directly.
+
 ## 1.1.3
 
 - **One word for leaving:** every page and every question is left with "Close". Before, it was "Cancel", "Back" or "Close". Only the steps of the Sunday routine keep "Back", because it leads to the step before.

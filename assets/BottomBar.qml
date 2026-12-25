@@ -8,7 +8,7 @@ Container {
     property bool canBook: false
     signal menu()
     signal book()
-    property string corner: "date"    // name of the image: date or language
+    property string corner: "date"    // name of the image: date, language or month
     signal cornerTapped()
     property string middle            // name of the image in the middle: search or tour, "" = none
     property string middleText

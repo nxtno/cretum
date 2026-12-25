@@ -20,7 +20,7 @@ kids = '''default property list<QtObject> controls; property var arr: []
  function add(c) { if (!c) throw "null"; arr.push(c) } function removeAll() { arr = [] }
  function count() { return controls.length + arr.length } function at(i) { return i < controls.length ? controls[i] : arr[i - controls.length] }'''
 T = {
- 'Container': kids, 'ScrollView': 'default property var content; property int scrollRole; function scrollToPoint(x,y,a) { if (a===undefined) throw "enum" }',
+ 'Container': kids, 'ScrollView': 'default property var content; property int scrollRole; property var viewableArea: ({y: 0}); function scrollToPoint(x,y,a) { if (a===undefined) throw "enum"; viewableArea = {y: y} }',
  'Page': 'default property var content; property var titleBar; property int actionBarVisibility', 'Tab': 'default property var content; property string title; property var imageSource',
  'NavigationPane': 'default property var content; property var pushed: null; property var top: content; signal popTransitionEnded(var page); signal pushTransitionEnded(var page); function push(p) { if (!p) throw "null"; pushed = p; top = p; pushTransitionEnded(p) } function pop() { var p = pushed; pushed = null; top = content; popTransitionEnded(p) }',
  'TabbedPane': 'default property list<QtObject> tabs; property bool showTabsOnActionBar; property int sidebarState; property var activeTab: tabs[0]; signal activePaneTransitionEnded(var p); onActiveTabChanged: activePaneTransitionEnded(activeTab); function count() { return tabs.length } function at(i) { return tabs[i] } function indexOf(t) { for (var i = 0; i < tabs.length; i++) if (tabs[i] === t) return i; return -1 }',

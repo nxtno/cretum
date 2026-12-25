@@ -94,124 +94,130 @@ Page {
             topPadding: ui.du(11)       // height of the title
             bottomPadding: ui.du(12)    // height of the bar
             layout: DockLayout {}       // keeps the content as high as the free space
-            ScrollView {
-                scrollRole: ScrollRole.Main
-                horizontalAlignment: HorizontalAlignment.Fill
+            SwipeArea {
+                id: area
+                onSwiped: page.swiped(step)
+                edge: true
+                onPulled: stepper.pull(x)
+                onReleased: stepper.release(cancelled)
+                scroller: scroll
                 verticalAlignment: VerticalAlignment.Fill
-                SwipeArea {
-                    id: area
-                    onSwiped: page.swiped(step)
-                    edge: true
-                    onPulled: stepper.pull(x)
-                    onReleased: stepper.release(cancelled)
-                    bottomPadding: ui.du(7)    // the round button covers the lower edge
 
+                ScrollView {
+                    id: scroll
+                    scrollRole: ScrollRole.None     // keyboard swipes stay with the page
+                    layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                     Container {
                         horizontalAlignment: HorizontalAlignment.Fill
-                        leftPadding: ui.du(3)
-                        rightPadding: ui.du(3)
-                        topPadding: ui.du(2)
+                        bottomPadding: ui.du(7)    // the round button covers the lower edge
 
-                        PastBar {
-                            id: pastBar
-                            visible: false
-                            onBack: page.show(0)
-                        }
-                        TextLabel {
-                            id: planHint
-                            textStyle.fontSize: FontSize.Medium
-                            visible: false
-                            multiline: true
-                            text: Logic.text("Noch kein Plan: Lade deine Sicherung unter ☰ Einstellungen oder trage unter ☰ Pockets dein Netto ein.", device.lang)
-                            textStyle.color: Color.create(Logic.color("warn", device.dark))
-                        }
-                        RowList {
-                            id: hintList
-                            onTapped: page.openTask(key)
-                        }
-                        ValueRow { id: planRow }    // resolution and traffic light, a row like the ones around it
                         Container {
                             horizontalAlignment: HorizontalAlignment.Fill
-                            topMargin: ui.du(2)
-                            layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
+                            leftPadding: ui.du(3)
+                            rightPadding: ui.du(3)
+                            topPadding: ui.du(2)
+
+                            PastBar {
+                                id: pastBar
+                                visible: false
+                                onBack: page.show(0)
+                            }
+                            TextLabel {
+                                id: planHint
+                                textStyle.fontSize: FontSize.Medium
+                                visible: false
+                                multiline: true
+                                text: Logic.text("Noch kein Plan: Lade deine Sicherung unter ☰ Einstellungen oder trage unter ☰ Pockets dein Netto ein.", device.lang)
+                                textStyle.color: Color.create(Logic.color("warn", device.dark))
+                            }
+                            RowList {
+                                id: hintList
+                                onTapped: page.openTask(key)
+                            }
+                            ValueRow { id: planRow }    // resolution and traffic light, a row like the ones around it
                             Container {
-                                layoutProperties: StackLayoutProperties { spaceQuota: 2 }
-                                TextLabel {
-                                    id: freeTitle
-                                    textStyle.fontSize: FontSize.Medium
-                                    bottomMargin: 0
+                                horizontalAlignment: HorizontalAlignment.Fill
+                                topMargin: ui.du(2)
+                                layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
+                                Container {
+                                    layoutProperties: StackLayoutProperties { spaceQuota: 2 }
+                                    TextLabel {
+                                        id: freeTitle
+                                        textStyle.fontSize: FontSize.Medium
+                                        bottomMargin: 0
+                                    }
+                                    TextLabel {
+                                        id: freeLabel
+                                        topMargin: 0
+                                        textStyle.fontSize: FontSize.PercentageValue
+                                        textStyle.fontSizeValue: 230
+                                        textStyle.fontWeight: FontWeight.W300
+                                    }
+                                    TextLabel {
+                                        id: dayCount
+                                        bottomMargin: ui.du(2)
+                                        textStyle.fontSize: FontSize.Small
+                                        textStyle.color: Color.create(Logic.color("muted", device.dark))
+                                    }
                                 }
-                                TextLabel {
-                                    id: freeLabel
-                                    topMargin: 0
-                                    textStyle.fontSize: FontSize.PercentageValue
-                                    textStyle.fontSizeValue: 230
-                                    textStyle.fontWeight: FontWeight.W300
-                                }
-                                TextLabel {
-                                    id: dayCount
-                                    bottomMargin: ui.du(2)
-                                    textStyle.fontSize: FontSize.Small
-                                    textStyle.color: Color.create(Logic.color("muted", device.dark))
+                                LineChart {
+                                    id: chart
+                                    pixels: 800
+                                    caption: Logic.text("Alltag: Rest und Plan (gestrichelt)", device.lang)
+                                    layoutProperties: StackLayoutProperties { spaceQuota: 3 }
                                 }
                             }
-                            LineChart {
-                                id: chart
-                                pixels: 800
-                                caption: Logic.text("Alltag: Rest und Plan (gestrichelt)", device.lang)
-                                layoutProperties: StackLayoutProperties { spaceQuota: 3 }
+                            ValueRow { id: weekRow }
+                            ValueRow { id: restRow; title: Logic.text("Alltag-Rest im Monat", device.lang) }
+                            ValueRow { id: accountRow; title: Logic.text("Konto verfügbar", device.lang) }
+                        }
+
+                        Container {
+                            horizontalAlignment: HorizontalAlignment.Fill
+                            leftPadding: ui.du(3)
+                            rightPadding: ui.du(3)
+                            topPadding: ui.du(3)
+                            bottomPadding: ui.du(1)
+                            DateStepper {
+                                id: stepper
+                                onClosed: page.focusContent()
+                                onMoved: page.show(Logic.weekStep(page.chosenDay, step))
+                                onPicked: page.show(day)
                             }
                         }
-                        ValueRow { id: weekRow }
-                        ValueRow { id: restRow; title: Logic.text("Alltag-Rest im Monat", device.lang) }
-                        ValueRow { id: accountRow; title: Logic.text("Konto verfügbar", device.lang) }
-                    }
-
-                    Container {
-                        horizontalAlignment: HorizontalAlignment.Fill
-                        leftPadding: ui.du(3)
-                        rightPadding: ui.du(3)
-                        topPadding: ui.du(3)
-                        bottomPadding: ui.du(1)
-                        DateStepper {
-                            id: stepper
-                            onClosed: page.focusContent()
-                            onMoved: page.show(Logic.weekStep(page.chosenDay, step))
-                            onPicked: page.show(day)
+                        Container {
+                            id: week
+                            horizontalAlignment: HorizontalAlignment.Fill
+                            leftPadding: ui.du(3)
+                            rightPadding: ui.du(3)
+                            layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
+                            DayTile { first: true; onTapped: page.book(key) }
+                            DayTile { onTapped: page.book(key) }
+                            DayTile { onTapped: page.book(key) }
+                            DayTile { onTapped: page.book(key) }
+                            DayTile { onTapped: page.book(key) }
+                            DayTile { onTapped: page.book(key) }
+                            DayTile { onTapped: page.book(key) }
                         }
-                    }
-                    Container {
-                        id: week
-                        horizontalAlignment: HorizontalAlignment.Fill
-                        leftPadding: ui.du(3)
-                        rightPadding: ui.du(3)
-                        layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
-                        DayTile { first: true; onTapped: page.book(key) }
-                        DayTile { onTapped: page.book(key) }
-                        DayTile { onTapped: page.book(key) }
-                        DayTile { onTapped: page.book(key) }
-                        DayTile { onTapped: page.book(key) }
-                        DayTile { onTapped: page.book(key) }
-                        DayTile { onTapped: page.book(key) }
-                    }
 
-                    SectionTitle { id: dayTitle; leftPadding: ui.du(3); rightPadding: ui.du(3) }
-                    Container {
-                        horizontalAlignment: HorizontalAlignment.Fill
-                        leftPadding: ui.du(3)
-                        rightPadding: ui.du(3)
-                        TextLabel {
-                            id: nothing
-                            textStyle.fontSize: FontSize.Medium
-                            text: Logic.text("Noch nichts gebucht.", device.lang)
-                            textStyle.color: Color.create(Logic.color("muted", device.dark))
-                        }
-                        RowList {
-                            id: dayList
-                            onTapped: page.edit(key)
-                            onHeld: {
-                                area.stop();
-                                page.hold(key);
+                        SectionTitle { id: dayTitle; leftPadding: ui.du(3); rightPadding: ui.du(3) }
+                        Container {
+                            horizontalAlignment: HorizontalAlignment.Fill
+                            leftPadding: ui.du(3)
+                            rightPadding: ui.du(3)
+                            TextLabel {
+                                id: nothing
+                                textStyle.fontSize: FontSize.Medium
+                                text: Logic.text("Noch nichts gebucht.", device.lang)
+                                textStyle.color: Color.create(Logic.color("muted", device.dark))
+                            }
+                            RowList {
+                                id: dayList
+                                onTapped: page.edit(key)
+                                onHeld: {
+                                    area.stop();
+                                    page.hold(key);
+                                }
                             }
                         }
                     }

@@ -63,9 +63,9 @@ function areaOf(o) { var i, found; if (!o) { return null; } if (o.followScreen) 
 function screen(a, type, x) { a.touch({ touchType: type, windowX: x, windowY: 700 }); }
 function keys(a, type, x) { a.eventHandlers[0].touch({ touchType: type, screenX: x, screenY: 100 }); }
 function move(by, dx) { var a = areaOf(activeTab.content.top || activeTab.content); by(a, TouchType.Down, 700); by(a, TouchType.Move, 700 + dx); by(a, TouchType.Up, 700 + dx); }
-function place() { return indexOf(activeTab) + "/" + (activeTab.content.parts ? activeTab.content.parts.selectedIndex : 0); }
+function place() { return indexOf(activeTab) + "/" + (activeTab.content.segmentCount ? activeTab.content.segment : 0); }
 function focused() { var a = areaOf(activeTab.content.top || activeTab.content); return Application.focused === a || (activeTab.content === bookingsPage && Application.focused === a.at(1)); }
-var places = [], j, t; for (t = 0; t < count(); t++) { for (j = 0; j < (at(t).content.parts ? at(t).content.parts.count() : 1); j++) { places.push(t + "/" + j); } } ok(places.length > count() + 5, "segments counted " + places.length);
+var places = [], j, t; for (t = 0; t < count(); t++) { for (j = 0; j < (at(t).content.segmentCount || 1); j++) { places.push(t + "/" + j); } } ok(places.length > count() + 5, "segments counted " + places.length);
 function around(by, dx, name) {
     var from = places.indexOf(place()), n = places.length, want;
     for (t = 1; t <= n; t++) { move(by, dx); want = places[(from + (dx < 0 ? t : n - t)) % n]; ok(place() == want, name + ": " + place() + " instead of " + want); ok(focused(), name + ": focus on " + want); }
@@ -132,7 +132,7 @@ openBooking(0, 0); ok(Logic.groupNames(0).indexOf("Kino") < 0, "not when booking
 var before = Logic.stateJson(); pocketsPage.editNet(); ok(netSheet.isOpen && netPage.plan == 0, "net"); netPage.netText = ""; netPage.save(); ok(netSheet.isOpen && netPage.message != "", "net missing"); netPage.netText = "2000"; netPage.plan = 1; netPage.save(); ok(!netSheet.isOpen && Logic.state.income == 2000 && Logic.state.shares.Fixkosten == 50, "template"); Logic.loadState(before); store();
 pocketsPage.editNet(); netPage.netText = "2000"; netPage.currencyIndex = 3; netPage.save(); ok(Logic.CUR == "CHF" && Logic.eur(1) == "1,00 CHF", "currency"); netPage.start(); ok(netPage.currencyIndex == 3, "currency kept"); Logic.loadState(before); store(); ok(Logic.CUR == "€", "euro"); backupPage.exportCsv(); ok(/csv/.test(backupPage.message), backupPage.message);
 // every black panel shows what it was given
-[startPage.dates.panel, settingsPage.languagePanel, bookingPanel].forEach(function (p) { var box = p.content.at(1); ok(box.count() == 1 && box.at(0) === p.body && p.body.count() > 0, "content of a panel"); });
+[startPage.dates.panel, settingsPage.languagePanel, bookingPanel, sundayPage.monthsPanel].forEach(function (p) { var box = p.content.at(1); ok(box.count() == 1 && box.at(0) === p.body && p.body.count() > 0, "content of a panel"); });
 // date panel: pulled in from the right edge, follows the finger, months up and down
 var dp = startPage.dates.panel, D = TouchType.Down, M = TouchType.Move, U = TouchType.Up; activeTab = at(0);
 area.followScreen(D, 1435, 700); area.followScreen(M, 1200, 700); ok(dp.isOpen && dp.pulled && dp.offset == 1200 - 744, "follows " + dp.offset); area.followScreen(M, 900, 710); area.followScreen(U, 900, 710); ok(dp.isOpen && dp.offset == 0 && indexOf(activeTab) == 0, "pulled open");
@@ -199,4 +199,13 @@ storage.insertCard(true, false); newDay(); store(); storage.save("sdcard", auto,
 Logic.loadState(""); newDay(); store(); ok(names("sdcard").indexOf(auto) < 0, "no backup without data"); storage.insertCard(false, false);
 // a Pocket that could not be saved: the page behind the form still shows the old one
 pocketsPage.edit(""); pocketForm.nameText = "Boot"; pocketForm.shareText = "5"; pocketForm.save(); pocketsPage.openPocket("Boot"); pocketsPage.edit("Boot"); pocketForm.nameText = "Schiff"; storage.fill(true); pocketForm.save(); ok(pocketSheet.isOpen && pocketsPage.pushed.pocket == "Boot" && Logic.ownPocket("Boot"), "not renamed"); storage.fill(false); pocketForm.save(); ok(!pocketSheet.isOpen && pocketsPage.pushed.pocket == "Schiff", "renamed at the second try"); pocketsPage.pop();
+// months to close in the black panel of the Sunday page
+var mp = sundayPage.monthsPanel, kept = Logic.stateJson(), closedNow = 0; activeTab = sundayTab; sundayPage.content.at(1).menu(); ok(sidebarState == SidebarState.VisibleFull, "menu on Sunday");
+for (i = 1; i <= 8; i++) { Logic.state.months[Logic.addMonths(Logic.thisMonth(), -i)] = { closed: 1, goal: 100, snap: { ok: i % 2, gespart: 90 + i, einnahmen: 900, ausgaben: 700, pillars: {} } }; } sundayPage.refresh(); sundayPage.content.at(1).cornerTapped(); ok(mp.isOpen && mp.months.length == 8 && mp.first == 0, "months panel");
+var box = mp.body.at(3); ok(box.count() == 6 && box.at(0).key == Logic.addMonths(Logic.thisMonth(), -1) && mp.body.at(4).text == "1–6 / 8", "newest first " + mp.body.at(4).text); mp.turn(1); ok(box.at(1).key == Logic.addMonths(Logic.thisMonth(), -8) && !box.at(2).visible, "older months"); mp.turn(1); ok(mp.first == 6, "end"); mp.pick(box.at(0).key); ok(!mp.isOpen && monthSheet.isOpen && monthPage.closed, "a month opens"); monthPage.cancelled(); ok(Application.focused === sundayPage.swipes, "focus is back");
+Logic.loadState(kept); store(); sundayPage.swipes.followScreen(D, 1435, 700); sundayPage.swipes.followScreen(M, 900, 700); sundayPage.swipes.followScreen(U, 900, 700); ok(mp.isOpen && mp.offset == 0 && activeTab === sundayTab, "pulled in from the edge"); mp.leave(); ok(!mp.isOpen && !monthSheet.isOpen, "closed without a choice");
+// up and down on the keyboard scrolls and does not change the page
+function keyWay(dx, dy) { var a = activeTab.content.swipes; [[D, 0], [M, 0.5], [M, 1], [U, 1]].forEach(function (w) { a.eventHandlers[0].touch({ touchType: w[0], screenX: 700 + dx * w[1], screenY: 100 + dy * w[1] }); }); }
+[startPage, sundayPage, waitPage, abosPage, goalsPage, wealthPage].forEach(function (p) { for (i = 0; i < count(); i++) { if (at(i).content === p) { activeTab = at(i); } } focusContent(); var was = place(); keyWay(10, -200); ok(place() == was && p.swipes.scroller.viewableArea.y == 400, "scrolls " + was); keyWay(10, 300); ok(p.swipes.scroller.viewableArea.y == 0, "back to the top"); });
+activeTab = at(0);
 return "OK";

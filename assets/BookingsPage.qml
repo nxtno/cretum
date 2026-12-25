@@ -11,6 +11,7 @@ Page {
     signal edit(int bookingId)
     signal hold(int bookingId)
     signal swiped(int step)
+    property alias swipes: area
     signal menu()
     signal search()
 

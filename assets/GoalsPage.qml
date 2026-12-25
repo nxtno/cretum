@@ -6,8 +6,9 @@ Page {
     id: page
     property bool stale: true   // see refresh() in main.qml
     property alias segment: segments.selectedIndex
-    property alias parts: segments    // see moveTab() in main.qml
+    property int segmentCount: 3    // see moveTab() in main.qml
     signal swiped(int step)
+    property alias swipes: area
     signal editFund()
     signal editTrip(int tripId)    // 0 = new
     signal editDebt(int debtId)    // 0 = new
@@ -58,12 +59,14 @@ Page {
         id: area
         verticalAlignment: VerticalAlignment.Fill
         onSwiped: page.swiped(step)
+        scroller: segments.selectedIndex == 0 ? fundScroll : (segments.selectedIndex == 1 ? tripScroll : debtScroll)
         leftPadding: ui.du(3)
         rightPadding: ui.du(3)
         topPadding: ui.du(2)
 
         SegmentedControl {
             id: segments
+            focusPolicy: FocusPolicy.None     // keyboard swipes stay with the page
             horizontalAlignment: HorizontalAlignment.Fill
             onSelectedIndexChanged: page.focusContent()
             Option { text: Logic.text("Notgroschen", device.lang) }
@@ -71,6 +74,7 @@ Page {
             Option { text: Logic.text("Schulden", device.lang) }
         }
         ScrollView {
+            id: fundScroll
             visible: segments.selectedIndex == 0
             scrollRole: ScrollRole.None     // keyboard swipes stay with the page
             layoutProperties: StackLayoutProperties { spaceQuota: 1 }
@@ -94,6 +98,7 @@ Page {
             }
         }
         ScrollView {
+            id: tripScroll
             visible: segments.selectedIndex == 1
             scrollRole: ScrollRole.None     // keyboard swipes stay with the page
             layoutProperties: StackLayoutProperties { spaceQuota: 1 }
@@ -116,6 +121,7 @@ Page {
             }
         }
         ScrollView {
+            id: debtScroll
             visible: segments.selectedIndex == 2
             scrollRole: ScrollRole.None     // keyboard swipes stay with the page
             layoutProperties: StackLayoutProperties { spaceQuota: 1 }

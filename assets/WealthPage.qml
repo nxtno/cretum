@@ -7,10 +7,11 @@ Page {
     id: page
     property bool stale: true   // see refresh() in main.qml
     property alias segment: segments.selectedIndex
-    property alias parts: segments    // see moveTab() in main.qml
+    property int segmentCount: 4    // see moveTab() in main.qml
     property int month: 0        // of the deposits
     property string milesText
     signal swiped(int step)
+    property alias swipes: area
     signal editAsset(int index)
     signal editDeposit(int depositId)    // 0 = new
     signal editPlan()
@@ -88,12 +89,14 @@ Page {
         id: area
         verticalAlignment: VerticalAlignment.Fill
         onSwiped: page.swiped(step)
+        scroller: segments.selectedIndex == 0 ? standScroll : (segments.selectedIndex == 1 ? assetScroll : (segments.selectedIndex == 2 ? depositScroll : planScroll))
         leftPadding: ui.du(3)
         rightPadding: ui.du(3)
         topPadding: ui.du(2)
 
         SegmentedControl {
             id: segments
+            focusPolicy: FocusPolicy.None     // keyboard swipes stay with the page
             horizontalAlignment: HorizontalAlignment.Fill
             onSelectedIndexChanged: page.focusContent()
             Option { text: Logic.text("Stand", device.lang) }
@@ -102,6 +105,7 @@ Page {
             Option { text: Logic.text("Freiheit", device.lang) }
         }
         ScrollView {
+            id: standScroll
             visible: segments.selectedIndex == 0
             scrollRole: ScrollRole.None     // keyboard swipes stay with the page
             layoutProperties: StackLayoutProperties { spaceQuota: 1 }
@@ -124,6 +128,7 @@ Page {
             }
         }
         ScrollView {
+            id: assetScroll
             visible: segments.selectedIndex == 1
             scrollRole: ScrollRole.None     // keyboard swipes stay with the page
             layoutProperties: StackLayoutProperties { spaceQuota: 1 }
@@ -150,6 +155,7 @@ Page {
             }
         }
         ScrollView {
+            id: depositScroll
             visible: segments.selectedIndex == 2
             scrollRole: ScrollRole.None     // keyboard swipes stay with the page
             layoutProperties: StackLayoutProperties { spaceQuota: 1 }
@@ -183,6 +189,7 @@ Page {
             }
         }
         ScrollView {
+            id: planScroll
             visible: segments.selectedIndex == 3
             scrollRole: ScrollRole.None     // keyboard swipes stay with the page
             layoutProperties: StackLayoutProperties { spaceQuota: 1 }

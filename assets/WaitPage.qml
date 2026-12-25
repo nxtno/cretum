@@ -6,9 +6,10 @@ Page {
     id: page
     property bool stale: true   // see refresh() in main.qml
     property alias segment: segments.selectedIndex
-    property alias parts: segments    // see moveTab() in main.qml
+    property int segmentCount: 2    // see moveTab() in main.qml
     property alias grid: notes
     signal swiped(int step)
+    property alias swipes: area
     signal edit(int wishId)    // 0 = new
     signal rules()
 
@@ -50,62 +51,72 @@ Page {
         }
     ]
 
-    ScrollView {
-        SwipeArea {
-            id: area
-            onSwiped: page.swiped(step)
-            leftPadding: ui.du(3)
-            rightPadding: ui.du(3)
-            topPadding: ui.du(2)
-            bottomPadding: ui.du(3)
+    SwipeArea {
+        id: area
+        onSwiped: page.swiped(step)
+        scroller: scroll
+        verticalAlignment: VerticalAlignment.Fill
 
-            SegmentedControl {
-                id: segments
+        ScrollView {
+            id: scroll
+            scrollRole: ScrollRole.None     // keyboard swipes stay with the page
+            layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+            Container {
                 horizontalAlignment: HorizontalAlignment.Fill
-                Option { text: Logic.text("Offen", device.lang) }
-                Option { text: Logic.text("Erledigt", device.lang) }
-                onSelectedIndexChanged: {
-                    if (Logic.state) {   // also reported while the page is made
-                        page.showNotes();
+                leftPadding: ui.du(3)
+                rightPadding: ui.du(3)
+                topPadding: ui.du(2)
+                bottomPadding: ui.du(3)
+
+                SegmentedControl {
+                    id: segments
+                    focusPolicy: FocusPolicy.None     // keyboard swipes stay with the page
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    Option { text: Logic.text("Offen", device.lang) }
+                    Option { text: Logic.text("Erledigt", device.lang) }
+                    onSelectedIndexChanged: {
+                        if (Logic.state) {   // also reported while the page is made
+                            page.showNotes();
+                        }
+                        page.focusContent();
                     }
-                    page.focusContent();
                 }
-            }
-            RowList { id: saved }
-            ShareBar { id: bar; topMargin: ui.du(1) }
-            Container {    // below the bar: how far it is, and the sum at its right end
-                horizontalAlignment: HorizontalAlignment.Fill
-                topMargin: ui.du(1)
-                layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
+                RowList { id: saved }
+                ShareBar { id: bar; topMargin: ui.du(1) }
+                Container {    // below the bar: how far it is, and the sum at its right end
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    topMargin: ui.du(1)
+                    layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
+                    TextLabel {
+                        id: toMark
+                        layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                        textStyle.fontSize: FontSize.Small
+                        textStyle.color: Color.create(Logic.color("muted", device.dark))
+                    }
+                    TextLabel {
+                        id: mark
+                        textStyle.fontSize: FontSize.Small
+                        textStyle.color: Color.create(Logic.color("muted", device.dark))
+                    }
+                }
                 TextLabel {
-                    id: toMark
-                    layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                    id: rule
+                    topMargin: ui.du(1)
+                    multiline: true
                     textStyle.fontSize: FontSize.Small
                     textStyle.color: Color.create(Logic.color("muted", device.dark))
                 }
                 TextLabel {
-                    id: mark
-                    textStyle.fontSize: FontSize.Small
+                    id: empty
+                    topMargin: ui.du(2)
+                    multiline: true
+                    textStyle.fontSize: FontSize.Medium
                     textStyle.color: Color.create(Logic.color("muted", device.dark))
                 }
-            }
-            TextLabel {
-                id: rule
-                topMargin: ui.du(1)
-                multiline: true
-                textStyle.fontSize: FontSize.Small
-                textStyle.color: Color.create(Logic.color("muted", device.dark))
-            }
-            TextLabel {
-                id: empty
-                topMargin: ui.du(2)
-                multiline: true
-                textStyle.fontSize: FontSize.Medium
-                textStyle.color: Color.create(Logic.color("muted", device.dark))
-            }
-            NoteGrid {
-                id: notes
-                onTapped: page.edit(key)
+                NoteGrid {
+                    id: notes
+                    onTapped: page.edit(key)
+                }
             }
         }
     }
