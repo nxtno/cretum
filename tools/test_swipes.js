@@ -15,5 +15,10 @@ fs.readdirSync(dir).filter(function (f) { return /\.qml$/.test(f); }).forEach(fu
     if ((m[2] || m[1]) === 'ScrollView' && inside.indexOf('SwipeArea') >= 0 && !/^[^{}]*scrollRole: ScrollRole\.None/.test(s.slice(re.lastIndex))) { failed++; console.log('FEHLER ' + f + ': ScrollView without ScrollRole.None'); }
   }
 });
+// the SegmentedControl of the system blocks the swipes on a page that has others beside it
+['Wait', 'Goals', 'Wealth', 'Year'].forEach(function (f) {
+  var s = fs.readFileSync(path.join(dir, f + 'Page.qml'), 'utf8');
+  if (/SegmentedControl \{/.test(s) || !/SegmentBar \{/.test(s)) { failed++; console.log('FEHLER ' + f + 'Page.qml: needs SegmentBar'); }
+});
 console.log(failed || areas < 10 ? 'FEHLER: ' + areas + ' areas' : 'Wischen: ' + areas + ' Seiten OK');
 process.exit(failed || areas < 10 ? 1 : 0);

@@ -94,15 +94,13 @@ Page {
         rightPadding: ui.du(3)
         topPadding: ui.du(2)
 
-        SegmentedControl {
+        SegmentBar {
             id: segments
-            focusPolicy: FocusPolicy.None     // keyboard swipes stay with the page
-            horizontalAlignment: HorizontalAlignment.Fill
             onSelectedIndexChanged: page.focusContent()
-            Option { text: Logic.text("Stand", device.lang) }
-            Option { text: Logic.text("Anlagen", device.lang) }
-            Option { text: Logic.text("Einzahlungen", device.lang) }
-            Option { text: Logic.text("Freiheit", device.lang) }
+            SegmentPart { bar: segments; index: 0; text: Logic.text("Stand", device.lang) }
+            SegmentPart { bar: segments; index: 1; text: Logic.text("Anlagen", device.lang) }
+            SegmentPart { bar: segments; index: 2; text: Logic.text("Einzahlungen", device.lang) }
+            SegmentPart { bar: segments; index: 3; text: Logic.text("Freiheit", device.lang) }
         }
         ScrollView {
             id: standScroll

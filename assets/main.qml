@@ -142,7 +142,7 @@ TabbedPane {
 
     // The one way for all swipes: through the segments of a page, then to the page beside it, around without an end.
     // A page opens on its first segment, or backwards on its last one. Pages with segments offer two numbers, segment
-    // and segmentCount: on a Passport the swipe got stuck when this function used the SegmentedControl itself.
+    // and segmentCount, see SegmentBar.qml.
     function moveTab(step) {
         var page = activeTab.content, n = page.segmentCount ? page.segment + step : -1;
         if (n >= 0 && n < page.segmentCount) {

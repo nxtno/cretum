@@ -6,7 +6,7 @@ Es ist eine echte native App (Cascades, QML und etwas C++), gemacht für den Bla
 
 *Made by nxtno. [English version](README.md), dort sind auch die Bilder.*
 
-> **Bitte beachten:** Version 1.1.2 lief auf einem BlackBerry Passport: Installieren, Starten, die Testnachricht im Hub, die Sicherung auf die SD-Karte, das Laden einer Sicherung und alle Sprachen haben geklappt. Das Wischen von Seite zu Seite blieb auf Seiten mit Reitern hängen, zum Beispiel auf der Warteliste; in 1.1.4 ist es neu gebaut, bisher aber nur am PC geprüft. Über das Menü geht es immer. Noch nicht bestätigt: die Nachricht am Sonntag bei geschlossener App. Rückmeldungen von echten Geräten sind sehr willkommen.
+> **Bitte beachten:** Version 1.1.2 lief auf einem BlackBerry Passport: Installieren, Starten, die Testnachricht im Hub, die Sicherung auf die SD-Karte, das Laden einer Sicherung und alle Sprachen haben geklappt. Das Wischen von Seite zu Seite blieb auf Seiten mit Reitern hängen, zum Beispiel auf der Warteliste; 1.1.5 hat deshalb neue Reiter, bisher aber nur am PC geprüft. Über das Menü geht es immer. Noch nicht bestätigt: die Nachricht am Sonntag bei geschlossener App. Rückmeldungen von echten Geräten sind sehr willkommen.
 
 ## Was die App kann
 
@@ -37,7 +37,7 @@ Die PIN schützt nur vor neugierigen Blicken. Daten und Sicherungen sind **nicht
 
 Auf einem gerooteten Gerät:
 
-1. `kakeibo-1.1.4.bar` laden und mit `SHA256SUMS` vergleichen: `sha256sum -c SHA256SUMS --ignore-missing`
+1. `kakeibo-1.1.5.bar` laden und mit `SHA256SUMS` vergleichen: `sha256sum -c SHA256SUMS --ignore-missing`
 2. Auf das Gerät kopieren, nach `/accounts/1000/shared/downloads/` (per USB, WLAN-Freigabe oder SSH).
 3. Eine Root-Shell auf dem Gerät öffnen, zum Beispiel per SSH, und die Datei mit dem Installationsskript für unsignierte `.bar`-Dateien installieren, das zu deinem Root gehört. So ein Skript ist nicht Teil dieses Projekts.
 
@@ -69,7 +69,7 @@ python3 tools/finish_bar.py build/de.kakeibo.nativ.bar   # ergänzt, was der alt
 
 ## Grenzen
 
-- Noch ist nicht alles auf dem Gerät getestet, siehe oben. Eine [Checkliste](docs/RELEASE_NOTES_1.1.4.md#bitte-auf-dem-gerät-testen) steht in den Release Notes.
+- Noch ist nicht alles auf dem Gerät getestet, siehe oben. Eine [Checkliste](docs/RELEASE_NOTES_1.1.5.md#bitte-auf-dem-gerät-testen) steht in den Release Notes.
 - Gestaltet nur für das quadratische Display mit 1440 x 1440.
 - **Die Übersetzungen sind maschinell erstellt** und nicht von Muttersprachlern geprüft. Korrekturen sind sehr willkommen, am besten in `tools/i18n/<sprache>.json`.
 - Eine Währung zur selben Zeit, keine Umrechnung, keine Verbindung zu einer Bank.

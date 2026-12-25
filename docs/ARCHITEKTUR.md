@@ -1,6 +1,6 @@
 # Architektur von Kakeibo
 
-Stand: Version 1.1.4. So ist der Code aufgebaut, für alle, die mitlesen oder etwas ändern wollen.
+Stand: Version 1.1.5. So ist der Code aufgebaut, für alle, die mitlesen oder etwas ändern wollen.
 
 ## 1. Das Wichtigste zuerst
 
@@ -102,7 +102,7 @@ StartPage.qml     zeigt das Ergebnis
 
 Seiten reden nicht direkt miteinander. Sie senden Signale wie `edit` oder `changed`, und `main.qml` öffnet das passende Fenster.
 
-**Wischen:** `SwipeArea` erkennt Gesten auf Display und Tastatur. `moveTab()` in `main.qml` geht erst durch die Reiter einer Seite, dann zur nächsten Seite, ohne Ende. Die `SwipeArea` liegt immer außen und der Scrollbereich innen, sonst nimmt er der Seite das Wischen auf der Tastatur weg. `test_swipes.js` prüft das.
+**Wischen:** `SwipeArea` erkennt Gesten auf Display und Tastatur. `moveTab()` in `main.qml` geht erst durch die Reiter einer Seite, dann zur nächsten Seite, ohne Ende. Die `SwipeArea` liegt immer außen und der Scrollbereich innen, sonst nimmt er der Seite das Wischen auf der Tastatur weg. Seiten mit Reitern nutzen die eigene `SegmentBar`, weil das Wischen auf dem Passport mit dem `SegmentedControl` von BB10 hängen blieb. `test_swipes.js` prüft das.
 
 ## 6. Die Rechnung
 

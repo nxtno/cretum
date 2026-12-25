@@ -68,12 +68,10 @@ Page {
                 topPadding: ui.du(2)
                 bottomPadding: ui.du(3)
 
-                SegmentedControl {
+                SegmentBar {
                     id: segments
-                    focusPolicy: FocusPolicy.None     // keyboard swipes stay with the page
-                    horizontalAlignment: HorizontalAlignment.Fill
-                    Option { text: Logic.text("Offen", device.lang) }
-                    Option { text: Logic.text("Erledigt", device.lang) }
+                    SegmentPart { bar: segments; index: 0; text: Logic.text("Offen", device.lang) }
+                    SegmentPart { bar: segments; index: 1; text: Logic.text("Erledigt", device.lang) }
                     onSelectedIndexChanged: {
                         if (Logic.state) {   // also reported while the page is made
                             page.showNotes();

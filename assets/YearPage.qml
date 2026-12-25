@@ -58,15 +58,13 @@ Page {
             onMoved: page.show(page.year + step)
             onPicked: page.show(Math.floor(day / 10000))
         }
-        SegmentedControl {
+        SegmentBar {
             id: segments
-            focusPolicy: FocusPolicy.None     // keyboard swipes stay with the page
-            horizontalAlignment: HorizontalAlignment.Fill
             onSelectedIndexChanged: page.focusContent()
-            Option { text: Logic.text("Monate", device.lang) }
-            Option { text: Logic.text("Pockets", device.lang) }
-            Option { text: Logic.text("Kategorien", device.lang) }
-            Option { text: Logic.text("Freude", device.lang) }
+            SegmentPart { bar: segments; index: 0; text: Logic.text("Monate", device.lang) }
+            SegmentPart { bar: segments; index: 1; text: Logic.text("Pockets", device.lang) }
+            SegmentPart { bar: segments; index: 2; text: Logic.text("Kategorien", device.lang) }
+            SegmentPart { bar: segments; index: 3; text: Logic.text("Freude", device.lang) }
         }
         Container {
             visible: segments.selectedIndex == 0
