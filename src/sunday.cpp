@@ -3,6 +3,7 @@
 #include "sunday.h"
 
 #include "notice.h"
+#include "timer.h"
 
 #include <QtCore/QDate>
 #include <QtCore/QSettings>
@@ -33,6 +34,10 @@ void Sunday::onInvoked(const InvokeRequest &request)
             && settings.value("remind", 1).toInt() == 1
             && settings.value("remindDone").toInt() != today.toString("yyyyMMdd").toInt()) {
         postNotice(settings.value("remindTitle").toString(), settings.value("remindBody").toString());
+    }
+    // A timer for one time only is used up now, so the next Sunday is asked for.
+    if (settings.value("remind", 1).toInt() == 1 && settings.value("remindOnce").toInt() == 1) {
+        m_invoke.registerTimer(timerRequest(OnceNextSunday, settings.value("remindAt", 1080).toInt()));
     }
     quitAfter(2000);   // gives the Hub time to take it
 }

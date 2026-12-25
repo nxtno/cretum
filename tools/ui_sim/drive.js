@@ -178,7 +178,7 @@ function rem() { return reminder.last().join("|"); }
 remind(); ok(/^true\|1080\|Zeit für /.test(rem()), "on at 18:00 from the start: " + rem()); ok(settingsPage.remindText == "Jeden Sonntag um 18:00", "line");
 settingsPage.openReminder(); ok(reminderSheet.isOpen && reminderPage.on, "page"); reminderPage.time = new Date(2026, 0, 4, 9, 5); reminderPage.save(); ok(!reminderSheet.isOpen && /^true\|545\|/.test(rem()) && settingsPage.remindText == "Jeden Sonntag um 09:05", "other time");
 settingsPage.openReminder(); ok(reminderPage.time.getHours() == 9 && reminderPage.time.getMinutes() == 5, "kept"); reminderPage.on = false; reminderPage.cancelled(); ok(/^true/.test(rem()), "cancelled"); settingsPage.openReminder(); reminderPage.on = false; reminderPage.save(); ok(/^false/.test(rem()) && settingsPage.remindText == "Aus", "off");
-reminder.answer(false); settingsPage.openReminder(); reminderPage.on = true; reminderPage.save(); ok(settingsPage.remindText == "BB10 hat die Uhrzeit nicht angenommen.", "refused"); reminder.answer(true); remind(); ok(!settingsPage.refused, "accepted again");
+reminder.answer(false); settingsPage.openReminder(); reminderPage.on = true; reminderPage.save(); ok(settingsPage.remindText == "BB10 hat die Uhrzeit nicht angenommen. (2-2-2-5)", "refused"); reminder.answer(true); remind(); ok(!settingsPage.refused, "accepted again");
 setLanguage("en"); ok(rem().indexOf("Time for your Sunday routine") > 0, "text in the chosen language"); setLanguage("de"); activeTab = at(0); reminder.opened(); ok(activeTab === sundayTab, "a tap opens the Sunday page");
 // backups: a page behind the settings, automatic ones on the SD card
 function names(area) { return storage.list(area, "*.json"); }

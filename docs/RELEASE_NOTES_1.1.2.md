@@ -1,4 +1,4 @@
-# Kakeibo 1.1.1
+# Kakeibo 1.1.2
 
 An offline household book for BlackBerry 10, after the Japanese Kakeibo method. Native, no account, no tracking, no internet permission. This is the first public release. *Made by nxtno.*
 
@@ -14,7 +14,7 @@ An offline household book for BlackBerry 10, after the Japanese Kakeibo method. 
 
 **Before you install**
 
-- **This version has not been tested on a phone yet.** It was checked on a PC with a simulator. Only an early version (about 0.9) was confirmed on a BlackBerry Passport.
+- **Only partly tested on a phone.** On a BlackBerry Passport, version 1.1.1 installed and started, the test message reached the Hub and the backup reached the SD card. The changes in 1.1.2, among them the timer for the Sunday message, were only checked on a PC so far.
 - Made for the BlackBerry Passport with BlackBerry 10.3. Other phones are untested.
 - The package is **not signed**, because BlackBerry's signing service no longer exists. It worked on a rooted phone with earlier versions. The README explains how, section "Install".
 - **Save a backup first** if you update, and copy it to your computer. Do not delete the old app.
@@ -23,8 +23,8 @@ An offline household book for BlackBerry 10, after the Japanese Kakeibo method. 
 
 **Files**
 
-- `kakeibo-1.1.1.bar`: the app
-- `kakeibo-1.1.1-source.zip`: the source, MIT license
+- `kakeibo-1.1.2.bar`: the app
+- `kakeibo-1.1.2-source.zip`: the source, MIT license
 - `SHA256SUMS`: checksums of both
 
 **Please test on the device**
@@ -49,7 +49,7 @@ Please report what you find together with your phone model and system version. *
 
 ---
 
-# Kakeibo 1.1.1 (Deutsch)
+# Kakeibo 1.1.2 (Deutsch)
 
 Ein Haushaltsbuch für BlackBerry 10 nach der japanischen Kakeibo-Methode, ganz ohne Internet. Nativ, ohne Konto, ohne Tracking, ohne Berechtigung für das Internet. Das ist die erste öffentliche Version. *Made by nxtno.*
 
@@ -65,7 +65,7 @@ Ein Haushaltsbuch für BlackBerry 10 nach der japanischen Kakeibo-Methode, ganz 
 
 **Vor dem Installieren**
 
-- **Diese Version wurde noch nicht auf einem Gerät getestet.** Geprüft wurde sie am PC mit einem Simulator. Nur eine frühe Version (etwa 0.9) ist auf einem BlackBerry Passport bestätigt.
+- **Erst zum Teil auf einem Gerät getestet.** Auf einem BlackBerry Passport ließ sich 1.1.1 installieren und starten, die Testnachricht kam im Hub an und die Sicherung auf der SD-Karte. Die Änderungen in 1.1.2, darunter der Wecker für die Sonntags-Nachricht, sind bisher nur am PC geprüft.
 - Gemacht für den BlackBerry Passport mit BlackBerry 10.3. Andere Geräte sind nicht getestet.
 - Das Paket ist **nicht signiert**, weil es den Signaturdienst von BlackBerry nicht mehr gibt. Mit früheren Versionen hat es auf einem gerooteten Gerät funktioniert. Wie das geht, steht in README.de.md unter „Installieren“.
 - **Speichere vor einem Update zuerst eine Sicherung** und kopiere sie auf deinen Computer. Lösche die alte App nicht.
@@ -74,8 +74,8 @@ Ein Haushaltsbuch für BlackBerry 10 nach der japanischen Kakeibo-Methode, ganz 
 
 **Dateien**
 
-- `kakeibo-1.1.1.bar`: die App
-- `kakeibo-1.1.1-source.zip`: der Quelltext, MIT-Lizenz
+- `kakeibo-1.1.2.bar`: die App
+- `kakeibo-1.1.2-source.zip`: der Quelltext, MIT-Lizenz
 - `SHA256SUMS`: Prüfsummen von beiden
 
 ## Bitte auf dem Gerät testen

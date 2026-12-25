@@ -1,6 +1,6 @@
 # Architektur von Kakeibo
 
-Stand: Version 1.1.1. So ist der Code aufgebaut, für alle, die mitlesen oder etwas ändern wollen.
+Stand: Version 1.1.2. So ist der Code aufgebaut, für alle, die mitlesen oder etwas ändern wollen.
 
 ## 1. Das Wichtigste zuerst
 
@@ -191,6 +191,7 @@ Eine geschlossene App kann nichts senden. Darum liegt im Paket ein zweites, klei
 Einstellungen     ein/aus, Uhrzeit
      v
 reminder.cpp      stellt den Wecker
+                  (Arten: timer.cpp)
      v
 BlackBerry 10     wartet bis Sonntag
      v
@@ -203,7 +204,8 @@ Tipp darauf       öffnet Seite Sonntag
 ```
 
 - **Texte:** `sunday.cpp` kennt keine Übersetzungen. Die App legt Titel und Text in der gewählten Sprache in den Einstellungen ab.
-- **Akku:** Das Programm läuft nur wenige Sekunden pro Woche.
+- **Wecker:** BlackBerry 10 nimmt nicht jede Art von Wecker an. `timer.cpp` kennt vier: jede Woche, jeden Tag mit fester Stunde, jeden Tag ab einem Start, einmal am nächsten Sonntag. Die App nimmt die erste, die das System annimmt. Lehnt es alle ab, steht das in den Einstellungen, mit den Antworten in Klammern, zum Beispiel `2-2-2-5` (Bedeutung: `InvokeReplyError` im SDK).
+- **Akku:** Das Programm läuft nur wenige Sekunden pro Woche, bei einem täglichen Wecker pro Tag. An anderen Tagen als Sonntag schickt es nichts.
 - **Uhrzeit:** Es gilt die Ortszeit des Geräts, auch auf Reisen.
 - **Paket:** Der Packer im Docker-Image ist älter als BlackBerry 10 und lässt das zweite Programm im Manifest weg. `tools/finish_bar.py` trägt es nach.
 

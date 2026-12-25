@@ -118,9 +118,9 @@ class Donut(QObject):
     def paintLines(self, v, w, h, lines):
         assert v is not None and lines and all(len(x) == 7 and x[4].startswith('#') for x in lines); Donut.lines = lines
 class Reminder(QObject):
-    scheduled = Signal(bool); opened = Signal(); calls = []; texts = []; day = -1; accept = True
+    scheduled = Signal(bool, str); opened = Signal(); calls = []; texts = []; day = -1; accept = True
     @Slot(bool, int)
-    def schedule(self, on, minutes): self.calls.append([on, minutes]); self.scheduled.emit(self.accept or not on)
+    def schedule(self, on, minutes): self.calls.append([on, minutes]); self.scheduled.emit(self.accept or not on, '' if self.accept or not on else '2-2-2-5')
     @Slot(str, str)
     def setTexts(self, t, b): assert t and b; Reminder.texts = [t, b]
     @Slot(int)

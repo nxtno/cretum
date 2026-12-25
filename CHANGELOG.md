@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2
+
+- **Sunday reminder:** BlackBerry 10 refused the timer on a Passport ("BB10 did not accept the time"). The app now removes the earlier timer first and then tries four kinds of timers until one is accepted. If all are refused, Settings shows the answers of the system in brackets.
+- **Settings:** the PIN buttons are as high as the other switches, and there is more space above the bar at the bottom.
+
 ## 1.1.1
 
 All calculations were checked again. `tools/test_pages.js` counts the other pages a second time on 500 made-up households.

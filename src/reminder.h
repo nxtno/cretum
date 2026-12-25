@@ -22,13 +22,20 @@ public:
     Q_INVOKABLE bool postNow();
 
 Q_SIGNALS:
-    void scheduled(bool ok);
+    // answers: InvokeReplyError of every way that was tried, such as 2-2-2-5 (x: not even sent)
+    void scheduled(bool ok, const QString &answers);
     void opened();   // somebody tapped the message in the Hub
 
 private Q_SLOTS:
+    void onRemoved();
     void onReply();
     void onInvoked(const bb::system::InvokeRequest &request);
 
 private:
+    void tryWay(int way);
+
     bb::system::InvokeManager *m_invoke;
+    int m_run;       // counts the calls of schedule(), answers to earlier ones are ignored
+    int m_minutes;
+    QString m_answers;
 };

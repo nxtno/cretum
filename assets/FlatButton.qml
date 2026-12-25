@@ -7,17 +7,18 @@ Container {
     property alias text: label.text
     property bool primary: false
     property bool danger: false
+    property bool low: false      // as high as a SegmentedControl, for pages that have both
     property bool pressed: false
     signal clicked()
 
     horizontalAlignment: HorizontalAlignment.Fill
-    minHeight: ui.du(Logic.tile(12))
+    minHeight: ui.du(low ? 7.7 : Logic.tile(12))
     background: Color.create(primary ? (pressed ? Logic.color("pressed", device.dark) : Logic.color("button", device.dark)) : (pressed ? Logic.color("selected", device.dark) : Logic.color("tile", device.dark)))
     layout: DockLayout {}
 
     Label {
         id: label
-        textStyle.fontSize: FontSize.Large
+        textStyle.fontSize: button.low ? FontSize.Small : FontSize.Large
         horizontalAlignment: HorizontalAlignment.Center
         verticalAlignment: VerticalAlignment.Center
         textStyle.fontWeight: FontWeight.W500

@@ -19,6 +19,7 @@ Page {
     signal openBackup()
     signal openReminder()
     property bool refused: false   // BB10 did not take the time of the reminder
+    property string refusal        // what it answered, see src/reminder.h
     signal choosePin()
     signal removePin()
 
@@ -40,7 +41,7 @@ Page {
 
     function showReminder() {
         var on = device.option("remind", 1) == 1;
-        remind.detail = on && refused ? Logic.text("BB10 hat die Uhrzeit nicht angenommen.", device.lang) : Logic.reminderLine(on, device.option("remindAt", 1080));
+        remind.detail = on && refused ? Logic.text("BB10 hat die Uhrzeit nicht angenommen.", device.lang) + " (" + refusal + ")" : Logic.reminderLine(on, device.option("remindAt", 1080));
     }
 
     function showBackup() {
@@ -96,7 +97,7 @@ Page {
                 Container {
                     id: lockOptions
                     horizontalAlignment: HorizontalAlignment.Fill
-                    bottomMargin: ui.du(3)
+                    bottomMargin: ui.du(1.5)
                     SegmentedControl {
                         id: after
                         horizontalAlignment: HorizontalAlignment.Fill
@@ -119,26 +120,26 @@ Page {
                 }
                 Container {
                     horizontalAlignment: HorizontalAlignment.Fill
-                    leftPadding: ui.du(3)
-                    rightPadding: ui.du(3)
                     layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
-                    topMargin: ui.du(3)
+                    topMargin: ui.du(1.5)
                     FlatButton {
                         id: pinButton
-                        rightMargin: device.rtl ? 0 : ui.du(1.5)
-                        leftMargin: device.rtl ? ui.du(1.5) : 0
+                        low: true
+                        rightMargin: device.rtl ? 0 : ui.du(0.2)
+                        leftMargin: device.rtl ? ui.du(0.2) : 0
                         layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                         onClicked: page.choosePin()
                     }
                     FlatButton {
                         id: pinOff
+                        low: true
                         layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                         text: Logic.text("PIN entfernen", device.lang)
                         danger: true
                         onClicked: page.removePin()
                     }
                 }
-                SectionTitle { title: Logic.text("Bedienung mit einer Hand", device.lang); topPadding: ui.du(3); leftPadding: ui.du(3); rightPadding: ui.du(3) }
+                SectionTitle { title: Logic.text("Bedienung mit einer Hand", device.lang); topPadding: ui.du(2); leftPadding: ui.du(3); rightPadding: ui.du(3) }
                 SegmentedControl {
                     id: hand
                     horizontalAlignment: HorizontalAlignment.Fill
@@ -150,7 +151,7 @@ Page {
                     Option { text: Logic.text("Linkshänder", device.lang) }
                     Option { text: Logic.text("Rechtshänder", device.lang) }
                 }
-                SectionTitle { title: Logic.text("Design", device.lang); topPadding: ui.du(3); leftPadding: ui.du(3); rightPadding: ui.du(3) }
+                SectionTitle { title: Logic.text("Design", device.lang); topPadding: ui.du(2); leftPadding: ui.du(3); rightPadding: ui.du(3) }
                 SegmentedControl {
                     id: design
                     horizontalAlignment: HorizontalAlignment.Fill

@@ -1,52 +1,75 @@
 #include "reminder.h"
 
 #include "notice.h"
+#include "timer.h"
 
-#include <QtCore/QDateTime>
+#include <QtCore/QDate>
 #include <QtCore/QSettings>
-#include <bb/system/InvokeDateTime>
 #include <bb/system/InvokeManager>
-#include <bb/system/InvokeRecurrenceRule>
 #include <bb/system/InvokeReply>
 #include <bb/system/InvokeRequest>
-#include <bb/system/InvokeTimerRequest>
 
 using namespace bb::system;
-
-static const char *const TIMER = "kakeibo-sunday";
-static const char *const TARGET = "de.kakeibo.nativ.sunday";
-
-static QDateTime nextSunday(const QTime &time)
-{
-    const QDateTime now = QDateTime::currentDateTime();
-    QDateTime next(now.date().addDays(7 - now.date().dayOfWeek()), time);
-    return next > now ? next : next.addDays(7);
-}
 
 Reminder::Reminder(QObject *parent)
     : QObject(parent)
     , m_invoke(new InvokeManager(this))
+    , m_run(0)
+    , m_minutes(0)
 {
     connect(m_invoke, SIGNAL(invoked(const bb::system::InvokeRequest &)), this, SLOT(onInvoked(const bb::system::InvokeRequest &)));
 }
 
+// The earlier timer goes first: it is not documented what BB10 does with a second one of the same name.
 void Reminder::schedule(bool on, int minutes)
 {
-    InvokeReply *reply;
-    if (on) {
-        const QDateTime first = nextSunday(QTime(minutes / 60, minutes % 60));
-        // No time zone: the phone's own time counts, also on a journey.
-        const InvokeRecurrenceRule weekly(InvokeRecurrenceRuleFrequency::Weekly, InvokeDateTime(first.date(), first.time()));
-        reply = m_invoke->registerTimer(InvokeTimerRequest(TIMER, weekly, TARGET));   // replaces the earlier one
+    ++m_run;
+    m_minutes = minutes;
+    m_answers.clear();
+    QSettings().setValue("remindOnce", 0);
+    InvokeReply *reply = m_invoke->deregisterTimer(TIMER_ID);
+    if (reply) {
+        reply->setProperty("run", m_run);
+        reply->setProperty("on", on);
+        connect(reply, SIGNAL(finished()), this, SLOT(onRemoved()));
+    } else if (on) {
+        tryWay(0);
     } else {
-        reply = m_invoke->deregisterTimer(TIMER);
+        Q_EMIT scheduled(true, QString());
     }
+}
+
+void Reminder::onRemoved()
+{
+    InvokeReply *reply = qobject_cast<InvokeReply *>(sender());
     if (!reply) {
-        Q_EMIT scheduled(!on);
         return;
     }
-    reply->setProperty("on", on);
-    connect(reply, SIGNAL(finished()), this, SLOT(onReply()));
+    reply->deleteLater();
+    if (reply->property("run").toInt() != m_run) {
+        return;
+    }
+    // Removing a timer that was never there is no failure.
+    if (reply->property("on").toBool()) {
+        tryWay(0);
+    } else {
+        Q_EMIT scheduled(true, QString());
+    }
+}
+
+void Reminder::tryWay(int way)
+{
+    for (; way < TimerWays; ++way) {
+        InvokeReply *reply = m_invoke->registerTimer(timerRequest(way, m_minutes));
+        if (reply) {
+            reply->setProperty("run", m_run);
+            reply->setProperty("way", way);
+            connect(reply, SIGNAL(finished()), this, SLOT(onReply()));
+            return;
+        }
+        m_answers += m_answers.isEmpty() ? "x" : "-x";
+    }
+    Q_EMIT scheduled(false, m_answers);
 }
 
 void Reminder::onReply()
@@ -55,9 +78,18 @@ void Reminder::onReply()
     if (!reply) {
         return;
     }
-    // Switching off something that was never on is no failure.
-    Q_EMIT scheduled(!reply->property("on").toBool() || reply->error() == InvokeReplyError::None);
     reply->deleteLater();
+    if (reply->property("run").toInt() != m_run) {
+        return;
+    }
+    const int way = reply->property("way").toInt();
+    if (reply->error() == InvokeReplyError::None) {
+        QSettings().setValue("remindOnce", way == OnceNextSunday ? 1 : 0);
+        Q_EMIT scheduled(true, m_answers);
+        return;
+    }
+    m_answers += (m_answers.isEmpty() ? "" : "-") + QString::number(int(reply->error()));
+    tryWay(way + 1);
 }
 
 void Reminder::onInvoked(const InvokeRequest &)

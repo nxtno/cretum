@@ -38,7 +38,8 @@ TabbedPane {
         reminder.schedule(device.option("remind", 1) == 1, device.option("remindAt", 1080));
     }
 
-    function reminded(ok) {
+    function reminded(ok, answers) {
+        settingsPage.refusal = answers;
         settingsPage.refused = !ok;
         settingsPage.showReminder();
     }
