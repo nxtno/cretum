@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.6
+
+- **Swiping through the year:** the arrows beside the date are no longer system buttons, because those can take the swipes of the keyboard. The settings use the same segments as the other pages now.
+
 ## 1.1.5
 
 - **Swiping:** 1.1.4 still got stuck on the waiting list. All pages where it got stuck use the segments of BlackBerry 10, so the waiting list, goals, wealth and the year now have segments of their own, with a green line below the chosen one.

@@ -1,4 +1,4 @@
-# Kakeibo 1.1.5
+# Kakeibo 1.1.6
 
 An offline household book for BlackBerry 10, after the Japanese Kakeibo method. Native, no account, no tracking, no internet permission. This is the first public release. *Made by nxtno.*
 
@@ -14,7 +14,7 @@ An offline household book for BlackBerry 10, after the Japanese Kakeibo method. 
 
 **Before you install**
 
-- **Only partly tested on a phone.** On a BlackBerry Passport with version 1.1.2: installing, starting, the test message in the Hub, the backup to the SD card, loading a backup and all languages worked. Swiping from page to page got stuck on pages with segments, such as the waiting list; 1.1.5 has new segments that were only checked on a PC so far, the menu always works. Not confirmed yet: the message on a Sunday with the app closed.
+- **Only partly tested on a phone.** On a BlackBerry Passport with version 1.1.2: installing, starting, the test message in the Hub, the backup to the SD card, loading a backup and all languages worked. Swiping from page to page still got stuck in a few places in 1.1.6; 1.1.6 improves the year and the settings, checked on a PC only so far. The menu always works. Not confirmed yet: the message on a Sunday with the app closed.
 - Made for the BlackBerry Passport with BlackBerry 10.3. Other phones are untested.
 - The package is **not signed**, because BlackBerry's signing service no longer exists. It worked on a rooted phone with earlier versions. The README explains how, section "Install".
 - **Save a backup first** if you update, and copy it to your computer. Do not delete the old app.
@@ -23,8 +23,8 @@ An offline household book for BlackBerry 10, after the Japanese Kakeibo method. 
 
 **Files**
 
-- `kakeibo-1.1.5.bar`: the app
-- `kakeibo-1.1.5-source.zip`: the source, MIT license
+- `kakeibo-1.1.6.bar`: the app
+- `kakeibo-1.1.6-source.zip`: the source, MIT license
 - `SHA256SUMS`: checksums of both
 
 **Please test on the device**
@@ -49,7 +49,7 @@ Please report what you find together with your phone model and system version. *
 
 ---
 
-# Kakeibo 1.1.5 (Deutsch)
+# Kakeibo 1.1.6 (Deutsch)
 
 Ein Haushaltsbuch für BlackBerry 10 nach der japanischen Kakeibo-Methode, ganz ohne Internet. Nativ, ohne Konto, ohne Tracking, ohne Berechtigung für das Internet. Das ist die erste öffentliche Version. *Made by nxtno.*
 
@@ -65,7 +65,7 @@ Ein Haushaltsbuch für BlackBerry 10 nach der japanischen Kakeibo-Methode, ganz 
 
 **Vor dem Installieren**
 
-- **Erst zum Teil auf einem Gerät getestet.** Auf einem BlackBerry Passport mit 1.1.2: Installieren, Starten, die Testnachricht im Hub, die Sicherung auf die SD-Karte, das Laden einer Sicherung und alle Sprachen haben geklappt. Das Wischen von Seite zu Seite blieb auf Seiten mit Reitern hängen, zum Beispiel auf der Warteliste; 1.1.5 hat deshalb neue Reiter, bisher aber nur am PC geprüft. Über das Menü geht es immer. Noch nicht bestätigt: die Nachricht am Sonntag bei geschlossener App.
+- **Erst zum Teil auf einem Gerät getestet.** Auf einem BlackBerry Passport mit 1.1.2: Installieren, Starten, die Testnachricht im Hub, die Sicherung auf die SD-Karte, das Laden einer Sicherung und alle Sprachen haben geklappt. Das Wischen von Seite zu Seite hakte in 1.1.6 noch an einigen Stellen; 1.1.6 verbessert den Jahresrückblick und die Einstellungen, bisher nur am PC geprüft. Über das Menü geht es immer. Noch nicht bestätigt: die Nachricht am Sonntag bei geschlossener App.
 - Gemacht für den BlackBerry Passport mit BlackBerry 10.3. Andere Geräte sind nicht getestet.
 - Das Paket ist **nicht signiert**, weil es den Signaturdienst von BlackBerry nicht mehr gibt. Mit früheren Versionen hat es auf einem gerooteten Gerät funktioniert. Wie das geht, steht in README.de.md unter „Installieren“.
 - **Speichere vor einem Update zuerst eine Sicherung** und kopiere sie auf deinen Computer. Lösche die alte App nicht.
@@ -74,8 +74,8 @@ Ein Haushaltsbuch für BlackBerry 10 nach der japanischen Kakeibo-Methode, ganz 
 
 **Dateien**
 
-- `kakeibo-1.1.5.bar`: die App
-- `kakeibo-1.1.5-source.zip`: der Quelltext, MIT-Lizenz
+- `kakeibo-1.1.6.bar`: die App
+- `kakeibo-1.1.6-source.zip`: der Quelltext, MIT-Lizenz
 - `SHA256SUMS`: Prüfsummen von beiden
 
 ## Bitte auf dem Gerät testen

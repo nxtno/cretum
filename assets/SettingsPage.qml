@@ -99,15 +99,13 @@ Page {
                     id: lockOptions
                     horizontalAlignment: HorizontalAlignment.Fill
                     bottomMargin: ui.du(1.5)
-                    SegmentedControl {
+                    SegmentBar {
                         id: after
-                        focusPolicy: FocusPolicy.None
-                        horizontalAlignment: HorizontalAlignment.Fill
                         onSelectedIndexChanged: page.keep("lockAfter", selectedIndex)
-                        Option { text: Logic.text("Sofort", device.lang) }
-                        Option { text: Logic.text("1 Min.", device.lang) }
-                        Option { text: Logic.text("5 Min.", device.lang) }
-                        Option { text: Logic.text("Nur Start", device.lang) }
+                        SegmentPart { bar: after; index: 0; text: Logic.text("Sofort", device.lang) }
+                        SegmentPart { bar: after; index: 1; text: Logic.text("1 Min.", device.lang) }
+                        SegmentPart { bar: after; index: 2; text: Logic.text("5 Min.", device.lang) }
+                        SegmentPart { bar: after; index: 3; text: Logic.text("Nur Start", device.lang) }
                     }
                     Container {
                         horizontalAlignment: HorizontalAlignment.Fill
@@ -142,30 +140,26 @@ Page {
                     }
                 }
                 SectionTitle { title: Logic.text("Bedienung mit einer Hand", device.lang); topPadding: ui.du(2); leftPadding: ui.du(3); rightPadding: ui.du(3) }
-                SegmentedControl {
+                SegmentBar {
                     id: hand
-                    focusPolicy: FocusPolicy.None
-                    horizontalAlignment: HorizontalAlignment.Fill
                     onSelectedIndexChanged: {
                         if (page.ready) {
                             device.leftHanded = selectedIndex == 0;
                         }
                     }
-                    Option { text: Logic.text("Linkshänder", device.lang) }
-                    Option { text: Logic.text("Rechtshänder", device.lang) }
+                    SegmentPart { bar: hand; index: 0; text: Logic.text("Linkshänder", device.lang) }
+                    SegmentPart { bar: hand; index: 1; text: Logic.text("Rechtshänder", device.lang) }
                 }
                 SectionTitle { title: Logic.text("Design", device.lang); topPadding: ui.du(2); leftPadding: ui.du(3); rightPadding: ui.du(3) }
-                SegmentedControl {
+                SegmentBar {
                     id: design
-                    focusPolicy: FocusPolicy.None
-                    horizontalAlignment: HorizontalAlignment.Fill
                     onSelectedIndexChanged: {
                         if (page.ready) {
                             page.chooseDesign(selectedIndex == 1);
                         }
                     }
-                    Option { text: Logic.text("Hell", device.lang) }
-                    Option { text: Logic.text("Dunkel", device.lang) }
+                    SegmentPart { bar: design; index: 0; text: Logic.text("Hell", device.lang) }
+                    SegmentPart { bar: design; index: 1; text: Logic.text("Dunkel", device.lang) }
                 }
                 Container {
                     horizontalAlignment: HorizontalAlignment.Fill

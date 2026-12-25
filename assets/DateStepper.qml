@@ -9,7 +9,7 @@ Container {
     property int current: 0      // day key shown first in the date panel
     property variant panel: null // made when it is needed for the first time, so the app starts fast
     property bool future: false
-    property alias backAllowed: back.enabled
+    property alias backAllowed: back.usable
     signal moved(int step)       // -1 = earlier, 1 = later
     signal picked(int day)
     signal closed()              // date panel gone or arrow used, the page can take the focus again
@@ -17,11 +17,10 @@ Container {
     function show(title, info, nextAllowed, day) {
         titleLabel.text = title;
         infoLabel.text = info;
-        next.enabled = nextAllowed;
+        next.usable = nextAllowed;
         current = day;
     }
 
-    // An arrow that was used for the last time is switched off and takes the focus with it.
     function arrow(by) {
         moved(by);
         closed();
@@ -84,16 +83,14 @@ Container {
     Container {
         verticalAlignment: VerticalAlignment.Center
         layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
-        Button {
+        ArrowButton {
             id: back
             text: device.rtl ? ">" : "<"
-            preferredWidth: ui.du(Logic.tile(12))
             onClicked: stepper.arrow(-1)
         }
-        Button {
+        ArrowButton {
             id: next
             text: device.rtl ? "<" : ">"
-            preferredWidth: ui.du(Logic.tile(12))
             onClicked: stepper.arrow(1)
         }
     }

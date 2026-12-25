@@ -16,9 +16,10 @@ fs.readdirSync(dir).filter(function (f) { return /\.qml$/.test(f); }).forEach(fu
   }
 });
 // the SegmentedControl of the system blocks the swipes on a page that has others beside it
-['Wait', 'Goals', 'Wealth', 'Year'].forEach(function (f) {
+['Wait', 'Goals', 'Wealth', 'Year', 'Settings'].forEach(function (f) {
   var s = fs.readFileSync(path.join(dir, f + 'Page.qml'), 'utf8');
   if (/SegmentedControl \{/.test(s) || !/SegmentBar \{/.test(s)) { failed++; console.log('FEHLER ' + f + 'Page.qml: needs SegmentBar'); }
 });
+if (/^\s*Button \{/m.test(fs.readFileSync(path.join(dir, 'DateStepper.qml'), 'utf8'))) { failed++; console.log('FEHLER DateStepper.qml: a system Button takes the focus'); }
 console.log(failed || areas < 10 ? 'FEHLER: ' + areas + ' areas' : 'Wischen: ' + areas + ' Seiten OK');
 process.exit(failed || areas < 10 ? 1 : 0);
