@@ -1,4 +1,4 @@
-// Kakeibo for BlackBerry 10, made by nxtno. MIT license.
+// Cretum for BlackBerry 10, made by nxtno. MIT license.
 
 // ---- languages: the German text is the key, TEXTS comes from tools/i18n/*.json ----
 var LANGUAGES = ['de', 'en', 'es', 'fr', 'it', 'pl', 'ru', 'sw', 'zh', 'th', 'ar'];
@@ -1566,7 +1566,7 @@ var TOUR_PAGES = 5;
 // steps: [sign, title, text]
 function tour(n) {
   var pages = [
-    function () { return [T('Willkommen bei Kakeibo'), [
+    function () { return [T('Willkommen bei Cretum'), [
       ['1', T('Bewusst ausgeben'), T('Kakeibo ist ein japanisches Haushaltsbuch: buchen, was du ausgibst, und jede Woche kurz zurückschauen.')],
       ['2', T('Alles bleibt bei dir'), T('Deine Daten liegen nur auf diesem Gerät. Es gibt kein Konto und keinen Server.')]]]; },
     function () { return [T('So hängt alles zusammen'), [

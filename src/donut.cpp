@@ -1,4 +1,4 @@
-// Kakeibo for BlackBerry 10, made by nxtno. MIT license.
+// Cretum for BlackBerry 10, made by nxtno. MIT license.
 #include "donut.h"
 
 #include <QtGui/QColor>

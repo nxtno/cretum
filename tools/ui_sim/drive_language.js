@@ -1,10 +1,10 @@
-// Kakeibo for BlackBerry 10, made by nxtno. MIT license.
+// Cretum for BlackBerry 10, made by nxtno. MIT license.
 // One language on all pages: python3 tools/ui_sim/sim.py <SDK plugins> fr
 // Chooses it in the language panel, fills every page and looks for German text that was left over.
 // A page is only filled while it is open, so this opens all of them and goes back.
 function visit() { var was = activeTab; for (var n = 0; n < count(); n++) { activeTab = at(n); } activeTab = was; }
 function ok(c, m) { if (!c) throw new Error("check: " + m); }
-var lang = "LANG_TO_TEST", y = Logic.todayKey(), left = {}, seen = 0, own = ["Kakeibo", "<", ">"];
+var lang = "LANG_TO_TEST", y = Logic.todayKey(), left = {}, seen = 0, own = ["Cretum", "Kakeibo", "<", ">"];
 var panel = settingsPage.languagePanel;
 panel.show(); ok(panel.offset > 0 || panel.isOpen, "panel open"); panel.pick(lang); panel.close();
 ok(device.lang == lang && device.rtl == (lang == "ar") && Logic.LANG == lang, "language chosen");

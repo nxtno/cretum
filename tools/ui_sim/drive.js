@@ -1,10 +1,10 @@
-// Kakeibo for BlackBerry 10, made by nxtno. MIT license.
+// Cretum for BlackBerry 10, made by nxtno. MIT license.
 var i;
 function ok(c, m) { if (!c) throw new Error("check: " + m); }
 // A page is only filled while it is open, so this opens all of them and goes back.
 function visit() { var was = activeTab; for (var n = 0; n < count(); n++) { activeTab = at(n); } activeTab = was; }
 // first, because deleted tiles stay alive until the end of this script and would still follow the colours
-Application.sceneChanged(root); ok(tourSheet.isOpen && tourPage.number == 0, "introduction on a new phone"); tourPage.turn(-1); ok(tourPage.number == 0, "first page"); tourPage.languagePanel.show(); tourPage.languagePanel.pick("en"); tourPage.languagePanel.close(); ok(device.lang == "en" && tourPage.heading == "Welcome to Kakeibo", "language " + tourPage.heading); setLanguage("de"); tourPage.start();
+Application.sceneChanged(root); ok(tourSheet.isOpen && tourPage.number == 0, "introduction on a new phone"); tourPage.turn(-1); ok(tourPage.number == 0, "first page"); tourPage.languagePanel.show(); tourPage.languagePanel.pick("en"); tourPage.languagePanel.close(); ok(device.lang == "en" && tourPage.heading == "Welcome to Cretum", "language " + tourPage.heading); setLanguage("de"); tourPage.start();
 tourPage.editNet(); ok(netSheet.isOpen, "net from the introduction"); netSheet.close(); for (i = 1; i < 5; i++) { tourPage.turn(1); ok(tourPage.number == i && tourPage.heading != "", "page " + i); } tourPage.turn(1); ok(!tourSheet.isOpen && Logic.state.tour.seen == 1, "introduction done");
 welcomed = false; Application.sceneChanged(root); ok(!tourSheet.isOpen, "only once"); settingsPage.openTour(); ok(tourSheet.isOpen, "again from the settings"); tourPage.closed(); ok(!tourSheet.isOpen, "closed");
 settingsPage.designIndex = 1; ok(device.dark && Logic.COLORS === Logic.DARK, "dark"); settingsPage.designIndex = 0; ok(!device.dark && Logic.COLORS === Logic.BRIGHT, "bright");

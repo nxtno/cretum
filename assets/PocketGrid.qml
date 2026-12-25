@@ -1,4 +1,4 @@
-// Kakeibo for BlackBerry 10, made by nxtno. MIT license.
+// Cretum for BlackBerry 10, made by nxtno. MIT license.
 import bb.cascades 1.3
 
 // All Pockets in one half of the page. The more there are, the more columns and the smaller the rings.

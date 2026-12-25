@@ -1,4 +1,4 @@
-// Kakeibo for BlackBerry 10, made by nxtno. MIT license.
+// Cretum for BlackBerry 10, made by nxtno. MIT license.
 import bb.cascades 1.3
 import "logic.js" as Logic
 
@@ -72,7 +72,7 @@ Dialog {
 
             TextLabel {
                 horizontalAlignment: HorizontalAlignment.Center
-                text: "Kakeibo"
+                text: "Cretum"
                 textStyle.fontSize: FontSize.XLarge
                 textStyle.color: Color.create(Logic.color("", device.dark))
             }

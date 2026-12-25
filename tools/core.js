@@ -1,4 +1,4 @@
-// Kakeibo for BlackBerry 10, made by nxtno. MIT license.
+// Cretum for BlackBerry 10, made by nxtno. MIT license.
 // Calculation of the Kakeibo HTML app that this app grew out of, copied unchanged (only the functions the native app needs).
 // Not loaded by the app: tools/make_logic.py takes the functions from here into assets/logic.js, and tools/test_logic.js
 // runs calc() from here as the reference. Own logic belongs into tools/native.js.

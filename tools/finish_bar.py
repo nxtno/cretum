@@ -1,4 +1,4 @@
-# Kakeibo for BlackBerry 10, made by nxtno. MIT license.
+# Cretum for BlackBerry 10, made by nxtno. MIT license.
 """Adds the second program and the invoke targets to the manifest of the .bar.
 
     python3 tools/finish_bar.py build/de.kakeibo.nativ.bar

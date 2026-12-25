@@ -1,4 +1,4 @@
-// Kakeibo for BlackBerry 10, made by nxtno. MIT license.
+// Cretum for BlackBerry 10, made by nxtno. MIT license.
 import bb.cascades 1.3
 import bb.cascades.pickers 1.0
 import bb.system 1.2
@@ -45,7 +45,7 @@ Page {
     function ask(path) {
         var text = storage.loadFile(path), count = Logic.backupInfo(text);
         if (count < 0) {
-            message = Logic.text("Das ist keine Kakeibo-Sicherung.", device.lang);
+            message = Logic.text("Das ist keine Cretum-Sicherung.", device.lang);
             return;
         }
         pending = text;

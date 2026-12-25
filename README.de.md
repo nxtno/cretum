@@ -1,6 +1,12 @@
-# Kakeibo
+<img src="docs/logo.png" width="96" alt="Logo: eine Münze fällt in das V von CRETVM">
 
-Ein Haushaltsbuch für **BlackBerry 10**, ganz ohne Internet, nach **[Kakeibo](https://en.wikipedia.org/wiki/Kakeibo)**, der japanischen Art, Buch zu führen: aufschreiben, was du ausgibst, einmal pro Woche zurückschauen und bewusst entscheiden, wohin dein Geld geht.
+# CRETVM
+
+**a modern Kakeibo. Sift. Save. Grow.**
+
+Cretum ist ein Haushaltsbuch für **BlackBerry 10**, ganz ohne Internet, nach **[Kakeibo](https://en.wikipedia.org/wiki/Kakeibo)**, der japanischen Art, Buch zu führen: aufschreiben, was du ausgibst, einmal pro Woche zurückschauen und bewusst entscheiden, wohin dein Geld geht.
+
+Der Name ist Latein: *crētum* heißt „gesiebt“ und auch „gewachsen“. Die Römer schrieben U als V.
 
 Es ist eine echte native App (Cascades, QML und etwas C++), gemacht für den BlackBerry Passport.
 
@@ -37,11 +43,11 @@ Die PIN schützt nur vor neugierigen Blicken. Daten und Sicherungen sind **nicht
 
 Auf einem gerooteten Gerät:
 
-1. `kakeibo-1.1.7.bar` laden und mit `SHA256SUMS` vergleichen: `sha256sum -c SHA256SUMS --ignore-missing`
+1. `cretum-1.2.0.bar` laden und mit `SHA256SUMS` vergleichen: `sha256sum -c SHA256SUMS --ignore-missing`
 2. Auf das Gerät kopieren, nach `/accounts/1000/shared/downloads/` (per USB, WLAN-Freigabe oder SSH).
 3. Eine Root-Shell auf dem Gerät öffnen, zum Beispiel per SSH, und die Datei mit dem Installationsskript für unsignierte `.bar`-Dateien installieren, das zu deinem Root gehört. So ein Skript ist nicht Teil dieses Projekts.
 
-**Update von einer älteren Version:** Speichere zuerst eine Sicherung (Einstellungen, Sicherung) und installiere über die alte App. Lösche die alte App nicht, sonst sind ihre Daten weg. Die Paket-ID ist weiterhin `de.kakeibo.nativ`, die Daten sollen also bleiben.
+**Update von einer älteren Version:** Speichere zuerst eine Sicherung (Einstellungen, Sicherung) und installiere über die alte App. Lösche die alte App nicht, sonst sind ihre Daten weg. Bis 1.1.7 hieß die App Kakeibo. Die Paket-ID ist weiterhin `de.kakeibo.nativ`, die Daten sollen also bleiben.
 
 ## Erste Schritte
 
@@ -79,4 +85,4 @@ python3 tools/finish_bar.py build/de.kakeibo.nativ.bar   # ergänzt, was der alt
 
 MIT, siehe [LICENSE](LICENSE). Die Symbole wurden für dieses Projekt gezeichnet, fremde Schriften oder Bibliotheken sind nicht enthalten.
 
-Kakeibo ist ein privates Hobbyprojekt. Es steht in keiner Verbindung zu BlackBerry oder einer Bank. Alle Namen und Marken gehören ihren Inhabern.
+Cretum ist ein privates Hobbyprojekt. Es steht in keiner Verbindung zu BlackBerry oder einer Bank. Alle Namen und Marken gehören ihren Inhabern.

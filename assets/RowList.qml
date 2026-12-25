@@ -1,4 +1,4 @@
-// Kakeibo for BlackBerry 10, made by nxtno. MIT license.
+// Cretum for BlackBerry 10, made by nxtno. MIT license.
 import bb.cascades 1.3
 
 // Rows made by item() in logic.js. Rows with a key can be tapped.

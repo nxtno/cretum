@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <qnx xmlns="http://www.qnx.com/schemas/application/1.0">
     <id>de.kakeibo.nativ</id>
-    <name>Kakeibo</name>
-    <versionNumber>1.1.7</versionNumber>
+    <name>Cretum</name>
+    <versionNumber>1.2.0</versionNumber>
     <buildId>1</buildId>
-    <description>Made by nxtno. Offline household book after the Kakeibo method: Pockets, a Sunday routine and no tracking.</description>
+    <description>Cretum, a modern Kakeibo. Sift. Save. Grow. Offline, no tracking. Made by nxtno.</description>
     <author>Kakeibo contributors</author>
 
     <icon>
@@ -25,17 +25,17 @@
     <asset path="assets">assets</asset>
 
     <entryPoint id="e1">
-        <name>Kakeibo</name>
+        <name>Cretum</name>
         <icon><image>assets/icon.png</image></icon>
     </entryPoint>
     <!-- started by BB10 on Sundays, posts the message in the Hub (src/sunday.cpp) -->
     <entryPoint id="sunday">
-        <name>Kakeibo Sunday</name>
+        <name>Cretum Sunday</name>
         <entryPointType>Qnx/Elf</entryPointType>
     </entryPoint>
     <invoke-target id="de.kakeibo.nativ.sunday">
         <invoke-target-type>application.headless</invoke-target-type>
-        <invoke-target-name>Kakeibo Sunday</invoke-target-name>
+        <invoke-target-name>Cretum Sunday</invoke-target-name>
         <entry-point-id>sunday</entry-point-id>
         <filter>
             <action>bb.action.system.TIMER_FIRED</action>
@@ -45,7 +45,7 @@
     <!-- a tap on the message -->
     <invoke-target id="de.kakeibo.nativ.open">
         <invoke-target-type>application</invoke-target-type>
-        <invoke-target-name>Kakeibo</invoke-target-name>
+        <invoke-target-name>Cretum</invoke-target-name>
         <entry-point-id>e1</entry-point-id>
         <filter>
             <action>bb.action.OPEN</action>

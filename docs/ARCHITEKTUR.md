@@ -1,10 +1,10 @@
-# Architektur von Kakeibo
+# Architektur von Cretum
 
-Stand: Version 1.1.7. So ist der Code aufgebaut, für alle, die mitlesen oder etwas ändern wollen.
+Stand: Version 1.2.0. So ist der Code aufgebaut, für alle, die mitlesen oder etwas ändern wollen.
 
 ## 1. Das Wichtigste zuerst
 
-Kakeibo ist eine native App für BlackBerry 10. Sie besteht aus drei Schichten:
+Cretum ist eine native App für BlackBerry 10. Sie besteht aus drei Schichten:
 
 ```
 +----------------------------------------+
@@ -233,4 +233,4 @@ Der Simulator findet Fehler in den Abläufen, aber nicht alles, was auf dem Ger�
 4. Die Tests laufen lassen.
 5. Mit Docker bauen und `tools/finish_bar.py` ausführen, siehe [README](../README.md#build-it-yourself).
 
-**Nie ändern:** die Paket-ID `de.kakeibo.nativ` und den Autor in `bar-descriptor.xml`. Sonst hält BlackBerry 10 die App für eine andere, und die Daten sind nicht mehr da.
+**Nie ändern:** die Paket-ID `de.kakeibo.nativ` und den Autor in `bar-descriptor.xml`. Sie stammen aus der Zeit, als die App noch Kakeibo hieß. Sonst hält BlackBerry 10 die App für eine andere, und die Daten sind nicht mehr da.

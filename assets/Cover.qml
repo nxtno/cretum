@@ -1,4 +1,4 @@
-// Kakeibo for BlackBerry 10, made by nxtno. MIT license.
+// Cretum for BlackBerry 10, made by nxtno. MIT license.
 import bb.cascades 1.3
 import "logic.js" as Logic
 
@@ -60,7 +60,7 @@ SceneCover {
                     topMargin: 0
                     layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
                     TextLabel {
-                        text: cover.locked ? "Kakeibo" : Logic.text("Heute frei", device.lang)
+                        text: cover.locked ? "Cretum" : Logic.text("Heute frei", device.lang)
                         verticalAlignment: VerticalAlignment.Center
                         layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                         textStyle.fontSize: FontSize.PointValue

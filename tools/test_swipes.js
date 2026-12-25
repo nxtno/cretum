@@ -1,4 +1,4 @@
-// Kakeibo for BlackBerry 10, made by nxtno. MIT license.
+// Cretum for BlackBerry 10, made by nxtno. MIT license.
 // node tools/test_swipes.js: no page may put its SwipeArea inside a ScrollView or ListView. On the phone these take the
 // touches of the keyboard for themselves as soon as the page is longer than the display, and the swipe gets stuck.
 var fs = require('fs'), path = require('path'), dir = path.join(__dirname, '..', 'assets'), failed = 0, areas = 0;

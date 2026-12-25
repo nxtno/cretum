@@ -1,6 +1,8 @@
-# Kakeibo 1.1.7
+# Cretum 1.2.0
 
 An offline household book for BlackBerry 10, after the Japanese Kakeibo method. Native, no account, no tracking, no internet permission.
+
+**New in 1.2.0:** the app is now called Cretum (CRETVM, "a modern Kakeibo") and has a new icon. Everything else works like 1.1.7, and your data is meant to stay.
 
 **Highlights**
 
@@ -23,8 +25,8 @@ An offline household book for BlackBerry 10, after the Japanese Kakeibo method. 
 
 **Files**
 
-- `kakeibo-1.1.7.bar`: the app
-- `kakeibo-1.1.7-source.zip`: the source, MIT license
+- `cretum-1.2.0.bar`: the app
+- `cretum-1.2.0-source.zip`: the source, MIT license
 - `SHA256SUMS`: checksums of both
 
 **Feedback**
@@ -33,9 +35,11 @@ Please report what you find together with your phone model and system version. *
 
 ---
 
-# Kakeibo 1.1.7 (Deutsch)
+# Cretum 1.2.0 (Deutsch)
 
 Ein Haushaltsbuch für BlackBerry 10 nach der japanischen Kakeibo-Methode, ganz ohne Internet. Nativ, ohne Konto, ohne Tracking, ohne Berechtigung für das Internet.
+
+**Neu in 1.2.0:** Die App heißt jetzt Cretum (CRETVM, „a modern Kakeibo“) und hat ein neues Symbol. Alles andere ist wie in 1.1.7, und deine Daten sollen bleiben.
 
 **Das Wichtigste**
 
@@ -58,8 +62,8 @@ Ein Haushaltsbuch für BlackBerry 10 nach der japanischen Kakeibo-Methode, ganz 
 
 **Dateien**
 
-- `kakeibo-1.1.7.bar`: die App
-- `kakeibo-1.1.7-source.zip`: der Quelltext, MIT-Lizenz
+- `cretum-1.2.0.bar`: die App
+- `cretum-1.2.0-source.zip`: der Quelltext, MIT-Lizenz
 - `SHA256SUMS`: Prüfsummen von beiden
 
 **Rückmeldungen**

@@ -1,4 +1,4 @@
-// Kakeibo for BlackBerry 10, made by nxtno. MIT license.
+// Cretum for BlackBerry 10, made by nxtno. MIT license.
 // Checks what the other pages say against sums counted a second time, on made-up households: Pockets, bookings, month,
 // year, wealth, goals and subscriptions. test_overview.js does the same for the overview.
 //   node tools/test_pages.js

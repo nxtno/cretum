@@ -1,4 +1,4 @@
-// Kakeibo for BlackBerry 10, made by nxtno. MIT license.
+// Cretum for BlackBerry 10, made by nxtno. MIT license.
 // Checks assets/logic.js with made-up data. Reference: the ORIGINAL calc() of the HTML app, kept in tools/core.js.
 //   node tools/test_logic.js [core.js or the HTML app] [logic.js]
 var fs = require('fs'), vm = require('vm');

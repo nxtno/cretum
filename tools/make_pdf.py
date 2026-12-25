@@ -1,4 +1,4 @@
-# Kakeibo for BlackBerry 10, made by nxtno. MIT license.
+# Cretum for BlackBerry 10, made by nxtno. MIT license.
 """Makes a PDF of every document, with square pages like the screen of the BlackBerry Passport.
    python3 tools/make_pdf.py [folder]      default: release/pdf. Needs pandoc and Chrome or Chromium."""
 import html, os, re, shutil, subprocess, sys, tempfile
@@ -13,7 +13,7 @@ CSS = '''
 * { box-sizing: border-box; }
 body { margin: 0; font: 16px/1.45 Inter, "DejaVu Sans", sans-serif; color: #262626; overflow-wrap: anywhere; }
 h1 { font-size: 27px; font-weight: 400; line-height: 1.2; margin: 0 0 14px; padding-bottom: 8px; border-bottom: 3px solid #779933; }
-h1:not(:first-child) { break-before: page; }
+h1 ~ h1 { break-before: page; }
 h2 { font-size: 20px; font-weight: 600; color: #4f6a1c; margin: 24px 0 8px; }
 h3 { font-size: 17px; font-weight: 600; margin: 18px 0 6px; }
 h1, h2, h3 { break-after: avoid; line-height: 1.25; }

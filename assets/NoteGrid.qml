@@ -1,4 +1,4 @@
-// Kakeibo for BlackBerry 10, made by nxtno. MIT license.
+// Cretum for BlackBerry 10, made by nxtno. MIT license.
 import bb.cascades 1.3
 
 // Sticky notes in rows: up to six large ones, more of them are smaller, so that twelve fit on the page.

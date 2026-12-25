@@ -1,4 +1,4 @@
-// Kakeibo for BlackBerry 10, made by nxtno. MIT license.
+// Cretum for BlackBerry 10, made by nxtno. MIT license.
 // Small program without a window. BB10 starts it on Sundays at the chosen time, it posts one message and ends.
 
 #include "sunday.h"

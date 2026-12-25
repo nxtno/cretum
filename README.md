@@ -1,6 +1,12 @@
-# Kakeibo
+<img src="docs/logo.png" width="96" alt="Logo: a coin drops into the V of CRETVM">
 
-An offline household book for **BlackBerry 10**, built after **[Kakeibo](https://en.wikipedia.org/wiki/Kakeibo)**, the Japanese way of keeping a budget: write down what you spend, look back once a week, and decide on purpose where your money goes.
+# CRETVM
+
+**a modern Kakeibo. Sift. Save. Grow.**
+
+Cretum is an offline household book for **BlackBerry 10**, built after **[Kakeibo](https://en.wikipedia.org/wiki/Kakeibo)**, the Japanese way of keeping a budget: write down what you spend, look back once a week, and decide on purpose where your money goes.
+
+The name is Latin: *crētum* means both "sifted" and "grown". Romans wrote U as V.
 
 It is a real native app (Cascades, QML and a little C++), made for the BlackBerry Passport.
 
@@ -49,11 +55,11 @@ The PIN only keeps curious eyes away. The data and the backups are **not encrypt
 
 On a rooted phone:
 
-1. Download `kakeibo-1.1.7.bar` and compare it with `SHA256SUMS`: `sha256sum -c SHA256SUMS --ignore-missing`
+1. Download `cretum-1.2.0.bar` and compare it with `SHA256SUMS`: `sha256sum -c SHA256SUMS --ignore-missing`
 2. Copy it to the phone, into `/accounts/1000/shared/downloads/` (over USB, Wi-Fi sharing or SSH).
 3. Open a root shell on the phone, for example over SSH, and install the file with the install script for unsigned `.bar` files that belongs to your root setup. Such a script is not part of this project.
 
-**Update from an older version:** save a backup first (Settings, Backup) and install over the old app. Do not delete the old app, that would delete its data. The package id is still `de.kakeibo.nativ`, so the data is meant to stay.
+**Update from an older version:** save a backup first (Settings, Backup) and install over the old app. Do not delete the old app, that would delete its data. Up to 1.1.7 the app was called Kakeibo. The package id is still `de.kakeibo.nativ`, so the data is meant to stay.
 
 ## First steps
 
@@ -144,4 +150,4 @@ More about the structure, in German: [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md).
 
 MIT, see [LICENSE](LICENSE). The icons were drawn for this project; no fonts or libraries of others are included.
 
-Kakeibo is a private hobby project. It is not affiliated with or endorsed by BlackBerry or any bank. All names and trademarks belong to their owners.
+Cretum is a private hobby project. It is not affiliated with or endorsed by BlackBerry or any bank. All names and trademarks belong to their owners.

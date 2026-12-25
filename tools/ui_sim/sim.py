@@ -1,4 +1,4 @@
-# Kakeibo for BlackBerry 10, made by nxtno. MIT license.
+# Cretum for BlackBerry 10, made by nxtno. MIT license.
 """Runs the app's QML with simple stand-ins for the Cascades types: finds runtime errors in functions and signals (no look)."""
 import fnmatch, os, re, shutil, sys, json
 HERE = os.path.dirname(os.path.abspath(__file__))

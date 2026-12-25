@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- **New name:** Kakeibo is now **Cretum**, "a modern Kakeibo". Sift. Save. Grow. The Latin *crētum* means "sifted" and also "grown". Kakeibo is still the name of the method.
+- **New icon:** a coin drops into the V of CRETVM, and the bowl keeps it.
+- Package id, data and the names of the backup files are unchanged, so the update is meant to keep everything.
+
 ## 1.1.7
 
 - Prepared for GitHub: documents and pictures are up to date, every source file names its origin and license. The app works like 1.1.6.
