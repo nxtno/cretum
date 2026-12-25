@@ -1,4 +1,4 @@
-<img src="docs/banner.png" width="100%" alt="Cretum, a modern Kakeibo: Logo und die App auf einem BlackBerry Passport">
+<img src="docs/banner.png" width="100%" alt="Cretum, a modern Kakeibo: BB10 native app">
 
 # Cretum
 
