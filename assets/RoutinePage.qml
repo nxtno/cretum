@@ -119,7 +119,7 @@ Page {
     titleBar: TitleBar {
         title: Logic.text("Schritt {0} von {1}", device.lang).replace("{0}", page.step == 6 && !page.rating ? 5 : page.step).replace("{1}", page.rating ? 6 : 5)
         dismissAction: ActionItem {
-            title: page.step == 1 ? Logic.text("Abbrechen", device.lang) : Logic.text("Zurück", device.lang)
+            title: page.step == 1 ? Logic.text("Schließen", device.lang) : Logic.text("Zurück", device.lang)
             onTriggered: {
                 if (page.step == 1) {
                     page.cancelled();
@@ -282,7 +282,7 @@ Page {
             id: dayDialog
             body: Logic.text("An diesem Tag ist noch nichts gebucht.", device.lang)
             confirmButton.label: Logic.text("Buchen", device.lang)
-            cancelButton.label: Logic.text("Abbrechen", device.lang)
+            cancelButton.label: Logic.text("Schließen", device.lang)
             onFinished: {
                 if (value == SystemUiResult.ConfirmButtonSelection) {
                     page.bookDay(page.emptyDay);

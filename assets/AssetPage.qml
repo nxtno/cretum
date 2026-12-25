@@ -47,7 +47,7 @@ Page {
     titleBar: TitleBar {
         title: page.fixedName ? Logic.text(page.nameText, device.lang) : Logic.text("Anlage ändern", device.lang)
         dismissAction: ActionItem {
-            title: Logic.text("Abbrechen", device.lang)
+            title: Logic.text("Schließen", device.lang)
             onTriggered: page.cancelled()
         }
         acceptAction: ActionItem {

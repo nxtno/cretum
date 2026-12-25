@@ -41,7 +41,7 @@ Page {
     titleBar: TitleBar {
         title: Logic.text("Suche und Filter", device.lang)
         dismissAction: ActionItem {
-            title: Logic.text("Abbrechen", device.lang)
+            title: Logic.text("Schließen", device.lang)
             onTriggered: page.cancelled()
         }
         acceptAction: ActionItem {

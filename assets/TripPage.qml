@@ -69,7 +69,7 @@ Page {
     titleBar: TitleBar {
         title: page.tripId ? Logic.text("Reise ändern", device.lang) : Logic.text("Neue Reise", device.lang)
         dismissAction: ActionItem {
-            title: Logic.text("Abbrechen", device.lang)
+            title: Logic.text("Schließen", device.lang)
             onTriggered: page.cancelled()
         }
         acceptAction: ActionItem {

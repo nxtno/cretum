@@ -78,7 +78,7 @@ Page {
     titleBar: TitleBar {
         title: page.pocket == "" ? Logic.text("Neues Pocket", device.lang) : Logic.text(page.pocket, device.lang)
         dismissAction: ActionItem {
-            title: Logic.text("Abbrechen", device.lang)
+            title: Logic.text("Schließen", device.lang)
             onTriggered: page.cancelled()
         }
         acceptAction: ActionItem {
@@ -212,7 +212,7 @@ Page {
             id: deleteDialog
             title: Logic.text("Pocket löschen", device.lang)
             confirmButton.label: Logic.text("Löschen", device.lang)
-            cancelButton.label: Logic.text("Abbrechen", device.lang)
+            cancelButton.label: Logic.text("Schließen", device.lang)
             onFinished: {
                 page.deleting = false;
                 if (value == SystemUiResult.ConfirmButtonSelection) {

@@ -141,7 +141,7 @@ Page {
             id: dialog
             title: Logic.text("Sicherung laden?", device.lang)
             confirmButton.label: Logic.text("Ersetzen", device.lang)
-            cancelButton.label: Logic.text("Abbrechen", device.lang)
+            cancelButton.label: Logic.text("Schließen", device.lang)
             onFinished: {
                 if (value == SystemUiResult.ConfirmButtonSelection) {
                     page.apply();

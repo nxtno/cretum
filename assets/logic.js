@@ -366,7 +366,6 @@ var TEXTS = {
 "Kündbar bis": ["Cancel by", "Cancelar antes del", "Résiliable jusqu’au", "Disdire entro il", "Wypowiedzieć do", "Отменить до", "Sitisha kabla ya", "取消截止", "ยกเลิกได้ถึง", "الإلغاء حتى"],
 "Abo ändern": ["Edit subscription", "Editar suscripción", "Modifier l’abonnement", "Modifica abbonamento", "Zmień abonament", "Изменить подписку", "Badilisha usajili", "编辑订阅", "แก้ไขบริการรายเดือน", "تعديل الاشتراك"],
 "Neues Abo": ["New subscription", "Nueva suscripción", "Nouvel abonnement", "Nuovo abbonamento", "Nowy abonament", "Новая подписка", "Usajili mpya", "新订阅", "บริการรายเดือนใหม่", "اشتراك جديد"],
-"Abbrechen": ["Cancel", "Cancelar", "Annuler", "Annulla", "Anuluj", "Отмена", "Ghairi", "取消", "ยกเลิก", "إلغاء"],
 "Speichern": ["Save", "Guardar", "Enregistrer", "Salva", "Zapisz", "Сохранить", "Hifadhi", "保存", "บันทึก", "حفظ"],
 "Name": ["Name", "Nombre", "Nom", "Nome", "Nazwa", "Название", "Jina", "名称", "ชื่อ", "الاسم"],
 "Betrag pro Abbuchung": ["Amount per payment", "Importe por cargo", "Montant par prélèvement", "Importo per addebito", "Kwota jednej płatności", "Сумма одного списания", "Kiasi kwa kila malipo", "每次扣款金额", "จำนวนเงินต่อครั้ง", "المبلغ لكل دفعة"],

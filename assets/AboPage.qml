@@ -60,7 +60,7 @@ Page {
     titleBar: TitleBar {
         title: page.aboId ? Logic.text("Abo ändern", device.lang) : Logic.text("Neues Abo", device.lang)
         dismissAction: ActionItem {
-            title: Logic.text("Abbrechen", device.lang)
+            title: Logic.text("Schließen", device.lang)
             onTriggered: page.cancelled()
         }
         acceptAction: ActionItem {

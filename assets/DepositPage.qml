@@ -58,7 +58,7 @@ Page {
     titleBar: TitleBar {
         title: page.depositId ? Logic.text("Einzahlung ändern", device.lang) : Logic.text("Neue Einzahlung", device.lang)
         dismissAction: ActionItem {
-            title: Logic.text("Abbrechen", device.lang)
+            title: Logic.text("Schließen", device.lang)
             onTriggered: page.cancelled()
         }
         acceptAction: ActionItem {

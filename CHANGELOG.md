@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.3
+
+- **One word for leaving:** every page and every question is left with "Close". Before, it was "Cancel", "Back" or "Close". Only the steps of the Sunday routine keep "Back", because it leads to the step before.
+
 ## 1.1.2
 
 - **Sunday reminder:** BlackBerry 10 refused the timer on a Passport ("BB10 did not accept the time"). The app now removes the earlier timer first and then tries four kinds of timers until one is accepted. If all are refused, Settings shows the answers of the system in brackets.

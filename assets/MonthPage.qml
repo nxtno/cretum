@@ -31,7 +31,7 @@ Page {
     titleBar: TitleBar {
         id: bar
         dismissAction: ActionItem {
-            title: Logic.text("Zurück", device.lang)
+            title: Logic.text("Schließen", device.lang)
             onTriggered: page.cancelled()
         }
         acceptAction: ActionItem {

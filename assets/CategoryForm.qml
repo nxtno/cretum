@@ -53,7 +53,7 @@ Page {
     titleBar: TitleBar {
         title: page.category == "" ? Logic.text("Neue Kategorie", device.lang) : Logic.text("Kategorie ändern", device.lang)
         dismissAction: ActionItem {
-            title: Logic.text("Abbrechen", device.lang)
+            title: Logic.text("Schließen", device.lang)
             onTriggered: page.cancelled()
         }
         acceptAction: ActionItem {

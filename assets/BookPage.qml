@@ -84,7 +84,7 @@ Page {
     titleBar: TitleBar {
         title: page.bookingId ? Logic.text("Buchung ändern", device.lang) : Logic.text("Buchen", device.lang)
         dismissAction: ActionItem {
-            title: Logic.text("Abbrechen", device.lang)
+            title: Logic.text("Schließen", device.lang)
             onTriggered: page.cancelled()
         }
         acceptAction: ActionItem {

@@ -68,7 +68,7 @@ Page {
     titleBar: TitleBar {
         title: page.wishId ? Logic.text("Wunsch ändern", device.lang) : Logic.text("Neuer Wunsch", device.lang)
         dismissAction: ActionItem {
-            title: Logic.text("Abbrechen", device.lang)
+            title: Logic.text("Schließen", device.lang)
             onTriggered: page.cancelled()
         }
         acceptAction: ActionItem {
