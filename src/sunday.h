@@ -1,3 +1,4 @@
+// Kakeibo for BlackBerry 10, made by nxtno. MIT license.
 #pragma once
 
 #include <QtCore/QObject>

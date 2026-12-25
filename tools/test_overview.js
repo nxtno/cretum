@@ -1,3 +1,4 @@
+// Kakeibo for BlackBerry 10, made by nxtno. MIT license.
 // Checks the numbers of the overview and the comparison of weeks against formulas written down a second time, on made-up
 // households. Money is counted in cents here, so nothing is shared with the calculation of the app.
 //   node tools/test_overview.js

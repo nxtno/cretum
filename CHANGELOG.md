@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.7
+
+- Prepared for GitHub: documents and pictures are up to date, every source file names its origin and license. The app works like 1.1.6.
+
 ## 1.1.6
 
 - **Swiping through the year:** the arrows beside the date are no longer system buttons, because those can take the swipes of the keyboard. The settings use the same segments as the other pages now.
@@ -55,7 +59,7 @@ Corrected numbers on the overview. The formulas are in [docs/FORMELN.md](docs/FO
 
 ## 1.0.0
 
-The first public release of **Kakeibo** (before: Kakeibo Nativ). The package id is still `de.kakeibo.nativ`, so an older version is updated and its data is meant to stay. New since 0.20.0:
+The first version named **Kakeibo** (before: Kakeibo Nativ). The package id is still `de.kakeibo.nativ`, so an older version is updated and its data is meant to stay. New since 0.20.0:
 
 ### Overview
 - **Time travel:** choose a past day in the calendar and the whole page shows how things were at the end of that day. A green bar leads back to today.
@@ -89,7 +93,7 @@ The first public release of **Kakeibo** (before: Kakeibo Nativ). The package id 
 ### Project
 - MIT license, README, pictures, and a build that works from a fresh copy of the source.
 
-## Earlier versions (not public)
+## Earlier versions
 
 - **0.17 to 0.20:** eleven languages with Arabic from right to left, own categories, currency, templates for the Pockets, CSV export, introduction, charts on all pages, "Your way" in seven steps.
 - **0.13 to 0.16:** wealth, year in review, search and filters, dark design.

@@ -1,4 +1,5 @@
 #!/bin/sh
+# Kakeibo for BlackBerry 10, made by nxtno. MIT license.
 # Collects the files of a release: the .bar, the source as a zip and their checksums.
 #   sh tools/make_release.sh <built .bar> [folder]     default folder: release/
 # The zip holds exactly the committed files, so no history, build output or caches.

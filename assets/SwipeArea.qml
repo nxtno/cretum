@@ -1,3 +1,4 @@
+// Kakeibo for BlackBerry 10, made by nxtno. MIT license.
 import bb.cascades 1.3
 
 // Content that reports swipes to the left or right, on the screen and on the touch keyboard.

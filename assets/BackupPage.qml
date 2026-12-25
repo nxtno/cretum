@@ -1,3 +1,4 @@
+// Kakeibo for BlackBerry 10, made by nxtno. MIT license.
 import bb.cascades 1.3
 import bb.cascades.pickers 1.0
 import bb.system 1.2

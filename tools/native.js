@@ -1,5 +1,6 @@
+// Kakeibo for BlackBerry 10, made by nxtno. MIT license.
 
-// ---- languages: the German text is the key, TEXTS comes from tools/i18n/texts.txt ----
+// ---- languages: the German text is the key, TEXTS comes from tools/i18n/*.json ----
 var LANGUAGES = ['de', 'en', 'es', 'fr', 'it', 'pl', 'ru', 'sw', 'zh', 'th', 'ar'];
 var LANGUAGE_NAMES = ['Deutsch', 'English', 'Español', 'Français', 'Italiano', 'Polski', 'Русский', 'Kiswahili', '中文', 'ไทย', 'العربية'];
 var GERMAN_MONTHS = MONTHS, GERMAN_DAYS = WD;

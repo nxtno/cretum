@@ -1,3 +1,4 @@
+// Kakeibo for BlackBerry 10, made by nxtno. MIT license.
 #ifndef STORAGE_H
 #define STORAGE_H
 

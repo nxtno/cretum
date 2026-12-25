@@ -1,3 +1,4 @@
+// Kakeibo for BlackBerry 10, made by nxtno. MIT license.
 #ifndef DONUT_H
 #define DONUT_H
 

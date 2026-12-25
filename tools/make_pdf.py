@@ -1,3 +1,4 @@
+# Kakeibo for BlackBerry 10, made by nxtno. MIT license.
 """Makes a PDF of every document, with square pages like the screen of the BlackBerry Passport.
    python3 tools/make_pdf.py [folder]      default: release/pdf. Needs pandoc and Chrome or Chromium."""
 import html, os, re, shutil, subprocess, sys, tempfile

@@ -1,3 +1,4 @@
+# Kakeibo for BlackBerry 10, made by nxtno. MIT license.
 cmake_minimum_required(VERSION 3.20)
 project(kakeibo_nativ LANGUAGES CXX)
 

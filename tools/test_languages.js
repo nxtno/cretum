@@ -1,3 +1,4 @@
+// Kakeibo for BlackBerry 10, made by nxtno. MIT license.
 // One test per language: node tools/test_languages.js   (after make_logic.py)
 // complete, same placeholders, plural forms, right script, numbers and dates, no German left over.
 var fs = require('fs'), vm = require('vm'), path = require('path'), root = path.join(__dirname, '..');

@@ -1,3 +1,4 @@
+// Kakeibo for BlackBerry 10, made by nxtno. MIT license.
 // One language on all pages: python3 tools/ui_sim/sim.py <SDK plugins> fr
 // Chooses it in the language panel, fills every page and looks for German text that was left over.
 // A page is only filled while it is open, so this opens all of them and goes back.

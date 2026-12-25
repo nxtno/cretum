@@ -1,3 +1,4 @@
+# Kakeibo for BlackBerry 10, made by nxtno. MIT license.
 """Draws the white action and menu icons (81 px)."""
 from PIL import Image, ImageDraw
 import os

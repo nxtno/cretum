@@ -1,3 +1,4 @@
+// Kakeibo for BlackBerry 10, made by nxtno. MIT license.
 var i;
 function ok(c, m) { if (!c) throw new Error("check: " + m); }
 // A page is only filled while it is open, so this opens all of them and goes back.
