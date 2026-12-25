@@ -1,8 +1,6 @@
-<img src="docs/logo.png" width="96" alt="Logo: a coin drops into the V of CRETVM">
+<img src="docs/banner.png" width="100%" alt="Cretum, a modern Kakeibo: logo and two pages of the app">
 
-# CRETVM
-
-**a modern Kakeibo. Sift. Save. Grow.**
+# Cretum
 
 Cretum is an offline household book for **BlackBerry 10**, built after **[Kakeibo](https://en.wikipedia.org/wiki/Kakeibo)**, the Japanese way of keeping a budget: write down what you spend, look back once a week, and decide on purpose where your money goes.
 
@@ -55,7 +53,7 @@ The PIN only keeps curious eyes away. The data and the backups are **not encrypt
 
 On a rooted phone:
 
-1. Download `cretum-1.2.0.bar` and compare it with `SHA256SUMS`: `sha256sum -c SHA256SUMS --ignore-missing`
+1. Download `cretum-1.2.1.bar` and compare it with `SHA256SUMS`: `sha256sum -c SHA256SUMS --ignore-missing`
 2. Copy it to the phone, into `/accounts/1000/shared/downloads/` (over USB, Wi-Fi sharing or SSH).
 3. Open a root shell on the phone, for example over SSH, and install the file with the install script for unsigned `.bar` files that belongs to your root setup. Such a script is not part of this project.
 
@@ -135,7 +133,8 @@ More about the structure, in German: [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md).
 | `tools/i18n/*.json` | translations, the German text is the key |
 | `src/` | C++: files and backups (`storage`), settings of the phone (`device`), rings and line charts (`donut`), the Sunday message (`reminder`, `timer`, `notice`, `sunday`) |
 | `tools/ui_sim/` | the simulator for the pages |
-| `tools/make_icons.py` | draws the icons (needs `pip install Pillow`) |
+| `tools/make_icons.py` | draws the icons and the logo (needs `pip install Pillow`) |
+| `tools/make_banner.py` | draws the banner and the social preview for GitHub |
 | `bar-descriptor.xml` | name, version, permissions, second program for the Sunday message |
 
 ## Limits and known issues

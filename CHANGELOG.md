@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+
+- **New icon:** a green C in four parts, one for each question of Kakeibo, around a coin. It is turned a little to the right.
+- **Banner** for the README and a picture for links to the repository, both drawn by `tools/make_banner.py`.
+
 ## 1.2.0
 
 - **New name:** Kakeibo is now **Cretum**, "a modern Kakeibo". Sift. Save. Grow. The Latin *crētum* means "sifted" and also "grown". Kakeibo is still the name of the method.

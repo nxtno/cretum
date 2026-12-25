@@ -50,20 +50,19 @@ icon('ic_pockets.png', pockets); icon('ic_sunday.png', sunday); icon('ic_add.png
 
 icon('ic_abos.png', abos); icon('ic_edit.png', edit); icon('ic_wait.png', wait); icon('ic_goals.png', goals); icon('ic_wealth.png', wealth); icon('ic_year.png', year); icon('ic_delete.png', delete)
 
-def logo():   # app icon: a coin drops into the V of CRETVM, the bowl keeps it
+def logo():   # app icon: the C of Cretum in four parts, one for each question of Kakeibo, around a coin
     import math
-    n = 8; mid = 96; im = Image.new('RGBA', (192 * n, 192 * n), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.rounded_rectangle((0, 0, 192 * n - 1, 192 * n - 1), 36 * n, fill=(95, 150, 70, 255))
-    bowl = (246, 246, 240, 255); radius = 62; middle = 93; tip = 105; half = math.radians(45); coin = 21; gap = 6.5; soft = 4.5   # soft: radius of the corners
-    r = radius - soft; low = tip + soft / math.sin(half)   # the form without its soft edge, which the round brush adds again
-    k = low - middle; side = k * math.cos(half) + math.sqrt((k * math.cos(half)) ** 2 - k * k + r * r)
-    a = math.atan2(low - side * math.cos(half) - middle, side * math.sin(half))
-    line = [(mid + r * math.cos(a + (math.pi - 2 * a) * i / 400), middle + r * math.sin(a + (math.pi - 2 * a) * i / 400)) for i in range(401)] + [(mid, low)]
-    d.polygon([(x * n, y * n) for x, y in line], fill=bowl); line.append(line[0])
-    def spot(x, y, size, colour): d.ellipse(((x - size) * n, (y - size) * n, (x + size) * n, (y + size) * n), fill=colour)
-    for (x, y), (u, v) in zip(line, line[1:]):
-        m = max(1, int(math.hypot(u - x, v - y) * 2))
-        for j in range(m): spot(x + (u - x) * j / m, y + (v - y) * j / m, soft, bowl)
-    spot(mid, tip - (coin + gap) / math.sin(half), coin, (28, 28, 28, 255))
+    n = 8; mid = 96 * n; green = (110, 192, 120, 255); im = Image.new('RGBA', (192 * n, 192 * n), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, 192 * n - 1, 192 * n - 1), 36 * n, fill=(28, 28, 28, 255))
+    outer = 65 * n; inner = 39 * n; gap = 7 * n; soft = 5 * n   # soft: radius of the corners
+    def edge(radius, a, b):   # an arc that keeps the same distance to both cuts, so the gaps have straight sides
+        cut = math.degrees(math.asin((gap / 2 + soft) / radius)); a += cut; b -= cut
+        return [(mid + radius * math.cos(math.radians(a + (b - a) * k / 200)), mid + radius * math.sin(math.radians(a + (b - a) * k / 200))) for k in range(201)]
+    turn = 8   # degrees to the right
+    for a, b in ((38 + turn, 109 + turn), (109 + turn, 180 + turn), (180 + turn, 251 + turn), (251 + turn, 322 + turn)):
+        line = edge(outer - soft, a, b) + edge(inner + soft, a, b)[::-1]; d.polygon(line, fill=green); line.append(line[0])
+        for (x, y), (u, v) in zip(line, line[1:]):
+            d.line((x, y, u, v), fill=green, width=2 * soft); d.ellipse((x - soft, y - soft, x + soft, y + soft), fill=green)
+    d.ellipse((mid - 16 * n, mid - 16 * n, mid + 16 * n, mid + 16 * n), fill=(236, 236, 230, 255))
     im.resize((192, 192), Image.LANCZOS).save(os.path.join(out, '..', 'icon.png')); im.resize((512, 512), Image.LANCZOS).save(os.path.join(out, '..', '..', 'docs', 'logo.png'))
 logo()
