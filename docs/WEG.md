@@ -1,6 +1,6 @@
 # Der Weg von Cretum
 
-Von der ersten Testseite bis Version 1.2.1: was wann entstand, was schiefging und was daraus wurde. Jede Version hat im Git-Verlauf einen eigenen Tag.
+Von der ersten Testseite bis Version 1.2.2: was wann entstand, was schiefging und was daraus wurde. Jede Version hat im Git-Verlauf einen eigenen Tag.
 
 ```
 21.12.  0.0.1   Testseite im Browser
@@ -71,7 +71,7 @@ Die Oberfläche entstand neu in QML, dazu etwas C++. Die Rechnung der HTML-App z
 | 0.19.0, 0.19.1 | Einführung, schnellere Seiten |
 | 0.20.0 | Diagramme überall, „Dein Weg“ in sieben Schritten |
 
-## 3. Die fertige App (1.0.0 bis 1.2.1)
+## 3. Die fertige App (1.0.0 bis 1.2.2)
 
 | Version | Was neu war |
 |---|---|
@@ -87,6 +87,7 @@ Die Oberfläche entstand neu in QML, dazu etwas C++. Die Rechnung der HTML-App z
 | 1.1.7 | Unterlagen und Bilder für GitHub |
 | 1.2.0 | neuer Name Cretum, neues Symbol |
 | 1.2.1 | Symbol: das C aus vier Teilen |
+| 1.2.2 | das C steht wieder gerade |
 
 Die Einzelheiten stehen im [Changelog](../CHANGELOG.md).
 

@@ -1,4 +1,4 @@
-# Cretum 1.2.1
+# Cretum 1.2.2
 
 An offline household book for BlackBerry 10, after the Japanese Kakeibo method. Native, no account, no tracking, no internet permission.
 
@@ -25,8 +25,8 @@ An offline household book for BlackBerry 10, after the Japanese Kakeibo method. 
 
 **Files**
 
-- `cretum-1.2.1.bar`: the app
-- `cretum-1.2.1-source.zip`: the source, MIT license
+- `cretum-1.2.2.bar`: the app
+- `cretum-1.2.2-source.zip`: the source, MIT license
 - `SHA256SUMS`: checksums of both
 
 **Feedback**
@@ -35,7 +35,7 @@ Please report what you find together with your phone model and system version. *
 
 ---
 
-# Cretum 1.2.1 (Deutsch)
+# Cretum 1.2.2 (Deutsch)
 
 Ein Haushaltsbuch für BlackBerry 10 nach der japanischen Kakeibo-Methode, ganz ohne Internet. Nativ, ohne Konto, ohne Tracking, ohne Berechtigung für das Internet.
 
@@ -62,8 +62,8 @@ Ein Haushaltsbuch für BlackBerry 10 nach der japanischen Kakeibo-Methode, ganz 
 
 **Dateien**
 
-- `cretum-1.2.1.bar`: die App
-- `cretum-1.2.1-source.zip`: der Quelltext, MIT-Lizenz
+- `cretum-1.2.2.bar`: die App
+- `cretum-1.2.2-source.zip`: der Quelltext, MIT-Lizenz
 - `SHA256SUMS`: Prüfsummen von beiden
 
 **Rückmeldungen**

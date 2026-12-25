@@ -2,7 +2,7 @@
 <qnx xmlns="http://www.qnx.com/schemas/application/1.0">
     <id>de.kakeibo.nativ</id>
     <name>Cretum</name>
-    <versionNumber>1.2.1</versionNumber>
+    <versionNumber>1.2.2</versionNumber>
     <buildId>1</buildId>
     <description>Cretum, a modern Kakeibo. Sift. Save. Grow. Offline, no tracking. Made by nxtno.</description>
     <author>Kakeibo contributors</author>

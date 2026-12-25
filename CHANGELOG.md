@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2
+
+- The C of the logo stands straight again, in the icon and on the banners.
+
 ## 1.2.1
 
 - **New icon:** a green C in four parts, one for each question of Kakeibo, around a coin. It is turned a little to the right.

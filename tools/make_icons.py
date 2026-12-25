@@ -58,8 +58,7 @@ def logo():   # app icon: the C of Cretum in four parts, one for each question o
     def edge(radius, a, b):   # an arc that keeps the same distance to both cuts, so the gaps have straight sides
         cut = math.degrees(math.asin((gap / 2 + soft) / radius)); a += cut; b -= cut
         return [(mid + radius * math.cos(math.radians(a + (b - a) * k / 200)), mid + radius * math.sin(math.radians(a + (b - a) * k / 200))) for k in range(201)]
-    turn = 8   # degrees to the right
-    for a, b in ((38 + turn, 109 + turn), (109 + turn, 180 + turn), (180 + turn, 251 + turn), (251 + turn, 322 + turn)):
+    for a, b in ((38, 109), (109, 180), (180, 251), (251, 322)):
         line = edge(outer - soft, a, b) + edge(inner + soft, a, b)[::-1]; d.polygon(line, fill=green); line.append(line[0])
         for (x, y), (u, v) in zip(line, line[1:]):
             d.line((x, y, u, v), fill=green, width=2 * soft); d.ellipse((x - soft, y - soft, x + soft, y + soft), fill=green)
