@@ -45,6 +45,10 @@ None of this is a photo. The demo and the pages were made on a PC from the real 
 - **BlackBerry style:** swipe on the screen or on the keyboard, live tile, dark design, left-handed layout, optional PIN.
 - **Eleven languages:** German, English, Spanish, French, Italian, Polish, Russian, Swahili, Chinese, Thai and Arabic (right to left).
 
+## Website
+
+[website/](website/README.md) runs the real pages of the app in the browser, on a drawn Passport and with made-up numbers. So you can try Cretum without a BlackBerry. The finished page is in the branch `gh-pages`.
+
 ## Privacy
 
 No account, no server, no tracking, no ads. The app does not ask for the internet permission. Your data stays on the phone and on your SD card.
@@ -145,6 +149,7 @@ More about the structure, in German: [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md).
 | `tools/make_icons.py` | draws the icons and the logo (needs `pip install Pillow`) |
 | `tools/make_passport.py` | draws the Passport and puts the pages of `docs/screenshots/` on it |
 | `tools/make_banner.py` | draws the banner and the social preview for GitHub |
+| `website/` | the page that shows the app in the browser |
 | `bar-descriptor.xml` | name, version, permissions, second program for the Sunday message |
 
 ## Limits and known issues
@@ -157,6 +162,6 @@ More about the structure, in German: [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md).
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The icons were drawn for this project; no fonts or libraries of others are included.
+MIT, see [LICENSE](LICENSE). The icons were drawn for this project; the app contains no fonts or libraries of others. The website brings the fonts Inter and IBM Plex Sans, both under the SIL Open Font License (`website/src/fonts/`).
 
 Cretum is a private hobby project. It is not affiliated with or endorsed by BlackBerry or any bank. All names and trademarks belong to their owners.

@@ -1,6 +1,7 @@
 # build output and finished packages
 build/
 release/
+website/dist/
 *.bar
 # QML type descriptions taken out of the BlackBerry SDK, see README.md; not ours to share
 sdk-imports/

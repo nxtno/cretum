@@ -28,6 +28,10 @@ Das Menü, die Pockets und die ganze Sonntags-Routine. Der orange Punkt zeigt, w
 - **BlackBerry-Gefühl:** Wischen auf dem Display oder auf der Tastatur, Kachel, dunkles Design, Linkshänder-Modus, PIN auf Wunsch.
 - **Elf Sprachen:** Deutsch, Englisch, Spanisch, Französisch, Italienisch, Polnisch, Russisch, Kiswahili, Chinesisch, Thai und Arabisch (von rechts nach links).
 
+## Website
+
+[website/](website/README.md) zeigt die echten Seiten der App im Browser, auf einem gezeichneten Passport und mit erfundenen Zahlen. So kann man Cretum auch ohne BlackBerry ausprobieren. Die fertige Seite liegt im Zweig `gh-pages`.
+
 ## Datenschutz
 
 Kein Konto, kein Server, kein Tracking, keine Werbung. Die App verlangt keine Berechtigung für das Internet. Deine Daten bleiben auf dem Gerät und auf deiner SD-Karte.
@@ -85,6 +89,6 @@ python3 tools/finish_bar.py build/de.kakeibo.nativ.bar   # ergänzt, was der alt
 
 ## Lizenz
 
-MIT, siehe [LICENSE](LICENSE). Die Symbole wurden für dieses Projekt gezeichnet, fremde Schriften oder Bibliotheken sind nicht enthalten.
+MIT, siehe [LICENSE](LICENSE). Die Symbole wurden für dieses Projekt gezeichnet, die App enthält keine fremden Schriften oder Bibliotheken. Die Website bringt die Schriften Inter und IBM Plex Sans mit, beide unter der SIL Open Font License (`website/src/fonts/`).
 
 Cretum ist ein privates Hobbyprojekt. Es steht in keiner Verbindung zu BlackBerry oder einer Bank. Alle Namen und Marken gehören ihren Inhabern.

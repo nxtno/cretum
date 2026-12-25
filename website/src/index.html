@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cretum on a BlackBerry Passport</title>
+<meta name="claude:search" content="Website of Cretum, a household book app after the Kakeibo method for BlackBerry 10. A drawn BlackBerry Passport Silver Edition on a calm grey page; scrolling presents menu, Pockets, Sunday routine, wish list, languages and dark design, then the visitor uses the whole app in the browser. Interactive phone simulator, budget app landing page.">
+<meta name="description" content="Cretum, a modern Kakeibo for BlackBerry 10. See it on a Passport, then try the whole app in your browser.">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<noscript><style>#lock, .bar, #hold, .say { display: none !important; } #track, #stage { height: auto !important; } .end { position: static !important; visibility: visible !important; clip-path: none !important; }</style></noscript>
+</head>
+<body class="locked" data-scene="start">
+<div id="lock"><div><!--LOGO--><i></i></div></div>
+<main id="track"><div id="stage">
+  <section class="say on" data-scene="start">
+    <h1>CRETVM</h1>
+    <p class="kind">a modern Kakeibo</p>
+    <p data-de="Dein Geld. Dein Handy. Deine Regeln.">Your money. Your phone. Your rules.</p>
+    <div class="do"><button class="go try" type="button" data-de="Selbst ausprobieren">Try it yourself</button><a data-repo>GitHub</a></div>
+  </section>
+  <section class="say" data-scene="menu" data-name-de="Menü" data-name-en="Menu"><h2 data-de="Alles an einem Ort.">Everything in one place.</h2><p data-de="Zehn Seiten, ein Menü. Wischen geht auch.">Ten pages, one menu. Or just swipe.</p></section>
+  <section class="say" data-scene="pockets" data-name-de="Pockets" data-name-en="Pockets"><h2 data-de="Jeder Euro bekommt eine Aufgabe.">Every euro gets a job.</h2><p data-de="Dein Netto verteilt sich auf sechs Pockets, zusammen immer 100 %.">Your income is split into six Pockets, always 100% in total.</p></section>
+  <section class="say" data-scene="sunday" data-name-de="Sonntag" data-name-en="Sunday"><h2 data-de="Zehn Minuten am Sonntag, dann weißt du Bescheid.">Ten minutes on Sunday, and you know where you stand.</h2><p data-de="Die Routine führt dich Schritt für Schritt durch deine Woche.">The routine walks you through your week, step by step.</p></section>
+  <section class="say" data-scene="wait" data-name-de="Warteliste" data-name-en="Wish list"><h2 data-de="Erst warten, dann entscheiden.">Wait first, then decide.</h2><p data-de="Größere Wünsche hängen ein paar Tage als Zettel an der Wand. Was du streichst, zählt als gespart.">Bigger wishes stay on a note for a few days. What you cross out counts as saved.</p></section>
+  <section class="say" data-scene="language" data-name-de="Sprachen" data-name-en="Languages"><h2 data-de="Elf Sprachen.">Eleven languages.</h2><p data-de="Tippe eine an, die App wechselt sofort.">Pick one, the app changes at once.</p><div id="langs"></div></section>
+  <section class="say" data-scene="dark" data-name-de="Dunkel" data-name-en="Dark"><h2 data-de="Und abends dunkel.">And dark at night.</h2><p data-de="Ein Tippen in den Einstellungen, und Handy und Seite gehen zusammen schlafen.">One tap in the settings, and phone and page dim together.</p></section>
+  <section class="say" data-scene="why" data-name-de="Warum" data-name-en="Why"><h2 data-de="Du brauchst niemanden, der dein Geld für dich sortiert.">You don’t need anyone to sort your money for you.</h2><p data-de="Das kannst du heute selbst. Ohne Konto, ohne Server, ohne Werbung. Deine Zahlen bleiben auf deinem Handy.">Today you can do it yourself. No account, no server, no ads. Your numbers stay on your phone.</p></section>
+  <section class="say live" data-scene="live" data-name-de="Ausprobieren" data-name-en="Try it"><h2 data-de="Jetzt du.">Your turn.</h2><p data-de="Tippe, wische und schreib auf den Tasten. Die Zahlen sind erfunden, nach dem Neuladen ist alles wieder wie vorher.">Tap, swipe and type on the keys. The numbers are made up, and a reload puts everything back.</p>
+    <div class="do"><button id="do-show" type="button" data-start-en="Watch the demo" data-stop-en="Stop the demo" data-start-de="Vorführung ansehen" data-stop-de="Vorführung anhalten">Watch the demo</button><button id="do-size" type="button" aria-pressed="false" data-de="Originalgröße">Real size</button><button id="do-home" type="button" data-de="App minimieren">Minimize the app</button><button id="do-reset" type="button" data-de="Neu starten">Start over</button></div>
+  </section>
+  <div id="hold"><div id="phone"><div id="screen"></div><div id="keys"></div><!--PHONE--><!--FINISH--><div id="off"></div></div></div>
+<footer class="end" id="end"><div class="closing">
+  <h2 data-de="Hol sie dir auf deinen Passport.">Get it on your Passport.</h2>
+  <div><p data-de="Für den BlackBerry Passport mit BlackBerry 10.3, getestet auf einem gerooteten Gerät. Download und Anleitung liegen auf GitHub.">For the BlackBerry Passport with BlackBerry 10.3, tested on a rooted phone. Download and instructions are on GitHub.</p>
+  <a class="more" data-repo data-de="Auf GitHub ansehen">View on GitHub</a></div>
+  <p class="fine" data-de="MIT-Lizenz. Made by nxtno. Ein freies Projekt, nicht von BlackBerry. Schrift und Tempo sind auf dem echten Gerät etwas anders.">MIT license. Made by nxtno. An independent project, not made by BlackBerry. Font and speed are a little different on the real phone.</p>
+</div></footer>
+</div></main>
+<header class="bar">
+  <button type="button" id="to-top"><!--LOGO-->CRETVM</button>
+  <nav id="scenes" aria-label="Cretum"></nav>
+  <button type="button" id="to-lang"></button>
+  <button type="button" id="to-dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A9 9 0 0 1 9.5 3.5a9 9 0 1 0 11 11Z"/></svg><span class="off" data-de="Dunkel">Dark</span></button>
+  <a data-repo>GitHub</a>
+</header>
+<script>
+// Cretum for BlackBerry 10, made by nxtno. MIT license.
+// Loads everything the page needs while the lock is shown. The bar is the share of the bytes that have arrived.
+(function () {
+  var files = /*FILES*/, all = 0, got = 0, bar = document.querySelector('#lock i'), de = /^de/.test((/[?&]lang=(\w\w)/.exec(location.search) || [])[1] || navigator.language);
+  document.documentElement.lang = de ? 'de' : 'en';
+  if (/[?&]plain=1/.test(location.search)) { document.body.className = 'plain'; }
+  if ('scrollRestoration' in history) { history.scrollRestoration = 'manual'; }
+  files.forEach(function (f) { all += f[1]; });
+  function add(n) { got += n; bar.style.transform = 'scaleX(' + Math.min(1, got / all) + ')'; }
+  function load(f) {
+    var seen = 0;
+    return fetch(f[0]).then(function (r) {
+      if (!r.ok || !r.body) { throw r; }
+      var reader = r.body.getReader();
+      return (function next() { return reader.read().then(function (part) { if (part.done) { return; } seen += part.value.length; add(part.value.length); return next(); }); })();
+    }).catch(function () { /* the page asks for it again when it needs it */ }).then(function () { add(f[1] - seen); });
+  }
+  Promise.all((location.protocol === 'file:' || !window.fetch ? [] : files).map(load)).then(function () {
+    var s = document.createElement('script'); s.src = 'cretum.js';
+    s.onerror = function () { var p = document.createElement('p'); p.innerHTML = de ? 'Das Laden hat nicht geklappt. <a href="">Noch einmal</a>' : 'Loading did not work. <a href="">Try again</a>'; document.querySelector('#lock > div').appendChild(p); };
+    document.body.appendChild(s);
+  });
+})();
+</script>
+</body>
+</html>
