@@ -1,4 +1,4 @@
-<img src="docs/banner.png" width="100%" alt="Cretum, a modern Kakeibo: logo and the app on two BlackBerry Passports">
+<img src="docs/banner.png" width="100%" alt="Cretum, a modern Kakeibo: logo and the app on a BlackBerry Passport">
 
 # Cretum
 
@@ -10,6 +10,13 @@ It is a real native app (Cascades, QML and a little C++), made for the BlackBerr
 
 [Deutsche Fassung](README.de.md)
 
+<p align="center"><img src="docs/demo/sunday-en.gif" width="600" alt="The app in use on a BlackBerry Passport: menu, Pockets, then the Sunday routine step by step. An orange dot shows every tap."></p>
+
+The menu, the Pockets and the whole Sunday routine. The orange dot shows where the finger taps.
+
+<details>
+<summary><b>More pages</b></summary>
+
 | Overview | Time travel | Add expense |
 |---|---|---|
 | ![Overview](docs/passport/overview.png) | ![Overview of a past day](docs/passport/time-travel.png) | ![Add expense](docs/passport/add-expense.png) |
@@ -20,7 +27,9 @@ It is a real native app (Cascades, QML and a little C++), made for the BlackBerr
 
 An Arabic page, mirrored from right to left: [Pockets in Arabic](docs/passport/pockets-arabic.png).
 
-These pictures are not photos. The pages are previews drawn on a PC, with made-up numbers, and the phone is our own drawing of a BlackBerry Passport Silver Edition. Fonts and system controls look a little different on a real phone.
+</details>
+
+None of this is a photo. The demo and the pages were made on a PC from the real pages of the app, with made-up numbers, and the phone is our own drawing of a BlackBerry Passport Silver Edition. Fonts and system controls look a little different on a real phone.
 
 > **Tested on:** BlackBerry Passport, BlackBerry 10.3, rooted. Not confirmed yet: the message in the Hub on a Sunday with the app closed. The test message works. Reports from other devices are very welcome.
 

@@ -26,5 +26,5 @@ def picture(w, h, name, logo, left, top, big, pages):
     y += small * 9 // 4; d.text((left * N, y * N), 'Native app for the BlackBerry Passport', font=font('Regular', small * 3 // 4), fill=SOFT)
     for n, size, x, top_of in pages: put(im, screen(n, size), x, top_of)
     im.resize((w, h), Image.LANCZOS).save(os.path.join(docs, name), optimize=True)
-picture(1280, 420, 'banner.png', 104, 70, 50, 62, [('pockets', 272, 966, 21), ('overview', 272, 672, 21)])
-picture(1280, 640, 'social-preview.png', 144, 80, 92, 82, [('pockets', 312, 942, 104), ('overview', 312, 612, 104)])
+picture(1280, 420, 'banner.png', 104, 70, 50, 62, [('pockets', 272, 966, 21)])
+picture(1280, 640, 'social-preview.png', 144, 80, 92, 82, [('pockets', 312, 942, 104)])

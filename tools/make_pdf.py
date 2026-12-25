@@ -17,6 +17,7 @@ h1 ~ h1 { break-before: page; }
 h2 { font-size: 20px; font-weight: 600; color: #4f6a1c; margin: 24px 0 8px; }
 h3 { font-size: 17px; font-weight: 600; margin: 18px 0 6px; }
 h1, h2, h3 { break-after: avoid; line-height: 1.25; }
+p img { max-width: 100%; max-height: 366px; width: auto; break-inside: avoid; }
 p, ul, ol { margin: 0 0 11px; } ul, ol { padding-left: 22px; } li { margin-bottom: 6px; }
 p, li { orphans: 2; widows: 2; } li, tr, figure, blockquote { break-inside: avoid; }
 a { color: #4f6a1c; }
@@ -45,6 +46,7 @@ def make(path):
     folder, name = os.path.split(os.path.join(ROOT, path))
     body = subprocess.check_output(['pandoc', '-f', 'gfm', '-t', 'html', '--no-highlight', os.path.join(folder, name)], text=True)
     body = re.sub(r'<table.*?</table>', lambda m: pictures(m.group(0)) if '<img' in m.group(0) else m.group(0), body, flags=re.S)
+    body = re.sub(r'</?details>|<summary>.*?</summary>', '', body, flags=re.S)   # paper has nothing to unfold
     body = re.sub(r'<colgroup>.*?</colgroup>', '', body, flags=re.S)
     body = re.sub(r'<a\s+href="(?!https?:)[^"]*"[^>]*>(.*?)</a>', r'\1', body, flags=re.S)   # other files are not beside a PDF
     title = html.unescape(re.sub('<[^>]+>', '', re.search(r'<h1.*?>(.*?)</h1>', body, re.S).group(1)))

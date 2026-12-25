@@ -1,4 +1,4 @@
-<img src="docs/banner.png" width="100%" alt="Cretum, a modern Kakeibo: Logo und die App auf zwei BlackBerry Passports">
+<img src="docs/banner.png" width="100%" alt="Cretum, a modern Kakeibo: Logo und die App auf einem BlackBerry Passport">
 
 # Cretum
 
@@ -8,7 +8,11 @@ Der Name ist Latein: *crētum* heißt „gesiebt“ und auch „gewachsen“. Di
 
 Es ist eine echte native App (Cascades, QML und etwas C++), gemacht für den BlackBerry Passport.
 
-[English version](README.md), dort sind auch die Bilder.
+[English version](README.md), dort sind auch Bilder von weiteren Seiten.
+
+<p align="center"><img src="docs/demo/sunday-de.gif" width="600" alt="Die App auf einem BlackBerry Passport: Menü, Pockets, dann die Sonntags-Routine Schritt für Schritt. Ein oranger Punkt zeigt jedes Tippen."></p>
+
+Das Menü, die Pockets und die ganze Sonntags-Routine. Der orange Punkt zeigt, wo der Finger tippt. Aufgenommen am PC mit den echten Seiten der App und erfundenen Zahlen, der Passport ist gezeichnet. Auf dem Gerät sehen Schriften und Systemknöpfe etwas anders aus.
 
 > **Getestet auf:** BlackBerry Passport, BlackBerry 10.3, gerootet. Noch nicht bestätigt: die Nachricht im Hub am Sonntag bei geschlossener App. Die Testnachricht klappt. Rückmeldungen von anderen Geräten sind sehr willkommen.
 
