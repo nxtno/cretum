@@ -4,7 +4,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const APP = path.resolve(process.argv[2] || path.join(__dirname, '..', 'assets')), OUT = path.resolve(process.argv[3] || path.join(__dirname, 'dist'));
-const REPO = '';   // address of the repository, for the links on the page. Empty: on <user>.github.io/<repository>/ the page finds it by itself (src/story.js)
+const REPO = 'https://github.com/nxtno/kakeibo';   // address of the repository, for the links on the page. On <user>.github.io/<repository>/ the page finds it by itself (src/story.js)
 const SRC = path.join(__dirname, 'src');
 
 // ---- a small QML parser, only for what this app uses ----

@@ -2,7 +2,7 @@
 
 ## Website
 
-- **Try Cretum in the browser:** [website/](website/README.md) shows the real pages of the app on a drawn Passport and lets you use them. The app itself is unchanged.
+- **[Try Cretum in the browser](https://nxtno.github.io/kakeibo/):** [website/](website/README.md) shows the real pages of the app on a drawn Passport and lets you use them. The app itself is unchanged.
 
 ## 1.2.2
 
