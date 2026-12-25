@@ -118,7 +118,7 @@ This puts the `.bar`, the source as a zip and `SHA256SUMS` into `release/`. `pyt
 
 ## How it is organised
 
-More about the structure, in German: [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md). The formulas: [docs/FORMELN.md](docs/FORMELN.md).
+More about the structure, in German: [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md). The formulas: [docs/FORMELN.md](docs/FORMELN.md). How the app came about, version by version: [docs/WEG.md](docs/WEG.md).
 
 | Path | What it is |
 |---|---|

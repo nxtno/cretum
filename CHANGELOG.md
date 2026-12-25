@@ -3,6 +3,7 @@
 ## 1.1.7
 
 - Prepared for GitHub: documents and pictures are up to date, every source file names its origin and license. The app works like 1.1.6.
+- The Git history holds the whole way since the first test page, with a tag for every version: [docs/WEG.md](docs/WEG.md) (German).
 
 ## 1.1.6
 
@@ -95,8 +96,37 @@ The first version named **Kakeibo** (before: Kakeibo Nativ). The package id is s
 
 ## Earlier versions
 
-- **0.17 to 0.20:** eleven languages with Arabic from right to left, own categories, currency, templates for the Pockets, CSV export, introduction, charts on all pages, "Your way" in seven steps.
-- **0.13 to 0.16:** wealth, year in review, search and filters, dark design.
-- **0.9 to 0.12:** subscriptions, PIN, own Pockets, wish list, goals with emergency fund, trips and debts.
-- **0.5 to 0.8:** Pockets on one page, week strip, black date panel, swiping, left-handed layout.
-- **0.1 to 0.4:** first native version: overview, entries, backup, Pockets, Sunday routine.
+All of them have a tag. The whole story, in German: [docs/WEG.md](docs/WEG.md).
+
+### Native app, 0.1.0 to 0.20.0 (24 December 2026)
+
+- **0.20.0:** charts on all pages, "Your way" in seven steps.
+- **0.19.0, 0.19.1:** introduction in five pages; only the page in view is filled; a failed save is taken back.
+- **0.18.0, 0.18.1:** manage categories, currency, templates for the Pockets, CSV export, goal of the emergency fund.
+- **0.17.0, 0.17.1:** eleven languages with Arabic from right to left; the tile shows no numbers before the first PIN.
+- **0.16.0:** dark design.
+- **0.15.0, 0.15.1:** search and filter for the entries.
+- **0.14.0, 0.14.1:** year in review.
+- **0.13.0:** wealth.
+- **0.12.0, 0.12.1:** goals with emergency fund, trips and debts; the shares always add up to 100 %.
+- **0.11.0:** wish list with waiting time.
+- **0.10.0 to 0.10.2:** PIN, subscriptions, own Pockets, settings for the lock.
+- **0.9.0:** all categories inside the booking form.
+- **0.8.0 to 0.8.3:** black date panel from the right edge, own bar at the bottom.
+- **0.7.0 to 0.7.3:** swiping between pages, one date control, left-handed layout.
+- **0.6.0:** category page with segments, browse weeks.
+- **0.5.0:** Pockets on one page.
+- **0.4.0:** quieter colours, larger text, live tile.
+- **0.3.0:** Pockets with rings, Sunday routine, income, closing a month.
+- **0.2.0, 0.2.1:** overview, entries, backup.
+- **0.1.0:** test whether an unsigned native app runs.
+
+### HTML app, 0.0.1 to 0.0.18 (21 and 22 December 2026)
+
+The app started as one HTML file, later packed as an Android app. Its versions had other numbers then, they stand in brackets.
+
+- **0.0.14 to 0.0.18** (4.0 to 4.4): charts on all pages, time line of the subscriptions, the routine keeps its step.
+- **0.0.10 to 0.0.13** (3.0 to 3.4): four languages, PIN, year in review, dark design, CSV export, web app.
+- **0.0.6 to 0.0.9** (1.4 to 2.13): Android app, backup, bright design, side menu, filters, introduction.
+- **0.0.2 to 0.0.5** (M2 to M5): prototype, calculation, Sunday routine, wish list, goals, wealth.
+- **0.0.1** (M0): what can the browser of the Passport do?

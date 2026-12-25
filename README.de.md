@@ -60,7 +60,7 @@ Die Sprache änderst du unter **☰ Einstellungen** mit der Weltkugel unten rech
 
 ## Selbst bauen, testen, mitmachen
 
-Der Aufbau des Codes steht in [ARCHITEKTUR.md](docs/ARCHITEKTUR.md), die Rechnung in [FORMELN.md](docs/FORMELN.md). Die Befehle stehen in der [englischen Fassung](README.md#build-it-yourself). Kurz: Docker genügt.
+Der Aufbau des Codes steht in [ARCHITEKTUR.md](docs/ARCHITEKTUR.md), die Rechnung in [FORMELN.md](docs/FORMELN.md), der Weg von der ersten Testseite bis heute in [WEG.md](docs/WEG.md). Die Befehle stehen in der [englischen Fassung](README.md#build-it-yourself). Kurz: Docker genügt.
 
 ```sh
 docker run --rm -v "$PWD:/src" ghcr.io/xiazy/blackberry10-toolchain:latest bb10-build /src
