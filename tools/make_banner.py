@@ -1,5 +1,5 @@
 # Cretum for BlackBerry 10, made by nxtno. MIT license.
-"""Draws the pictures for GitHub from the logo and the screenshots: docs/banner.png for the README
+"""Draws the pictures for GitHub from the logo and the phones of tools/make_passport.py (run that first): docs/banner.png for the README
 and docs/social-preview.png for the settings of the repository. Needs Pillow and the font Inter."""
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 import os, subprocess
@@ -12,10 +12,8 @@ def font(style, size):
 def spaced(d, x, y, text, f, gap):
     for c in text: d.text((x, y), c, font=f, fill=INK); x += d.textlength(c, font=f) + gap * N
     return x
-def screen(name, size):   # a page with round corners and a thin frame
-    im = Image.open(os.path.join(docs, 'screenshots', name + '.png')).convert('RGB'); im = im.resize((size * N, size * N * im.height // im.width), Image.LANCZOS)
-    mask = Image.new('L', im.size, 0); ImageDraw.Draw(mask).rounded_rectangle((0, 0, im.width - 1, im.height - 1), 14 * N, fill=255)
-    im.putalpha(mask); ImageDraw.Draw(im).rounded_rectangle((0, 0, im.width - 1, im.height - 1), 14 * N, outline=(70, 72, 70), width=N); return im
+def screen(name, size):   # a phone, so wide
+    im = Image.open(os.path.join(docs, 'passport', name + '.png')); return im.resize((size * N, size * N * im.height // im.width), Image.LANCZOS)
 def put(im, part, x, y):
     shade = Image.new('L', im.size, 0); shade.paste(part.getchannel('A').point(lambda v: v * 6 // 10), (x * N, (y + 8) * N)); shade = shade.filter(ImageFilter.GaussianBlur(12 * N))
     im.paste((0, 0, 0), (0, 0), shade); im.paste(part, (x * N, y * N), part)
@@ -28,5 +26,5 @@ def picture(w, h, name, logo, left, top, big, pages):
     y += small * 9 // 4; d.text((left * N, y * N), 'Native app for the BlackBerry Passport', font=font('Regular', small * 3 // 4), fill=SOFT)
     for n, size, x, top_of in pages: put(im, screen(n, size), x, top_of)
     im.resize((w, h), Image.LANCZOS).save(os.path.join(docs, name), optimize=True)
-picture(1280, 420, 'banner.png', 104, 70, 50, 62, [('pockets', 310, 910, 40), ('overview', 330, 650, 58)])
-picture(1280, 640, 'social-preview.png', 144, 80, 92, 82, [('pockets', 420, 820, 60), ('overview', 440, 640, 140)])
+picture(1280, 420, 'banner.png', 104, 70, 50, 62, [('pockets', 272, 966, 21), ('overview', 272, 672, 21)])
+picture(1280, 640, 'social-preview.png', 144, 80, 92, 82, [('pockets', 312, 942, 104), ('overview', 312, 612, 104)])

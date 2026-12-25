@@ -1,4 +1,4 @@
-<img src="docs/banner.png" width="100%" alt="Cretum, a modern Kakeibo: logo and two pages of the app">
+<img src="docs/banner.png" width="100%" alt="Cretum, a modern Kakeibo: logo and the app on two BlackBerry Passports">
 
 # Cretum
 
@@ -12,15 +12,15 @@ It is a real native app (Cascades, QML and a little C++), made for the BlackBerr
 
 | Overview | Time travel | Add expense |
 |---|---|---|
-| ![Overview](docs/screenshots/overview.png) | ![Overview of a past day](docs/screenshots/time-travel.png) | ![Add expense](docs/screenshots/add-expense.png) |
+| ![Overview](docs/passport/overview.png) | ![Overview of a past day](docs/passport/time-travel.png) | ![Add expense](docs/passport/add-expense.png) |
 | **Pockets** | **Wish list** | **Way to freedom** |
-| ![Pockets](docs/screenshots/pockets.png) | ![Wish list](docs/screenshots/waiting-list.png) | ![Freedom chart](docs/screenshots/freedom.png) |
+| ![Pockets](docs/passport/pockets.png) | ![Wish list](docs/passport/waiting-list.png) | ![Freedom chart](docs/passport/freedom.png) |
 | **Your way** | **Joy score** | **Subscriptions, dark design** |
-| ![Seven steps](docs/screenshots/your-way.png) | ![Year in review with joy score](docs/screenshots/joy.png) | ![Subscriptions in the dark design](docs/screenshots/subscriptions-dark.png) |
+| ![Seven steps](docs/passport/your-way.png) | ![Year in review with joy score](docs/passport/joy.png) | ![Subscriptions in the dark design](docs/passport/subscriptions-dark.png) |
 
-An Arabic page, mirrored from right to left: [Pockets in Arabic](docs/screenshots/pockets-arabic.png).
+An Arabic page, mirrored from right to left: [Pockets in Arabic](docs/passport/pockets-arabic.png).
 
-These pictures are previews drawn on a PC from the real pages, with made-up numbers. They are not photos of a phone: fonts and system controls look a little different there, and the action bar at the bottom of some pages is left out.
+These pictures are not photos. The pages are previews drawn on a PC, with made-up numbers, and the phone is our own drawing of a BlackBerry Passport Silver Edition. Fonts and system controls look a little different on a real phone.
 
 > **Tested on:** BlackBerry Passport, BlackBerry 10.3, rooted. Not confirmed yet: the message in the Hub on a Sunday with the app closed. The test message works. Reports from other devices are very welcome.
 
@@ -134,6 +134,7 @@ More about the structure, in German: [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md).
 | `src/` | C++: files and backups (`storage`), settings of the phone (`device`), rings and line charts (`donut`), the Sunday message (`reminder`, `timer`, `notice`, `sunday`) |
 | `tools/ui_sim/` | the simulator for the pages |
 | `tools/make_icons.py` | draws the icons and the logo (needs `pip install Pillow`) |
+| `tools/make_passport.py` | draws the Passport and puts the pages of `docs/screenshots/` on it |
 | `tools/make_banner.py` | draws the banner and the social preview for GitHub |
 | `bar-descriptor.xml` | name, version, permissions, second program for the Sunday message |
 
