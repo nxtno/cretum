@@ -1,6 +1,6 @@
 # Architektur von Kakeibo
 
-Stand: Version 1.1.2. So ist der Code aufgebaut, für alle, die mitlesen oder etwas ändern wollen.
+Stand: Version 1.1.3. So ist der Code aufgebaut, für alle, die mitlesen oder etwas ändern wollen.
 
 ## 1. Das Wichtigste zuerst
 

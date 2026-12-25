@@ -18,7 +18,7 @@ An Arabic page, mirrored from right to left: [Pockets in Arabic](docs/screenshot
 
 These pictures are previews drawn on a PC from the real pages, with made-up numbers. They are not photos of a phone: fonts and system controls look a little different there, and the action bar at the bottom of some pages is left out.
 
-> **Please note:** version 1.1.1 ran on a BlackBerry Passport: installing, starting, the test message in the Hub and the backup to the SD card worked. The changes in 1.1.2, among them the timer for the Sunday message, were only checked on a PC so far. Reports from real devices are very welcome.
+> **Please note:** version 1.1.2 ran on a BlackBerry Passport: installing, starting, the test message in the Hub, the backup to the SD card, loading a backup and all languages worked. Known problem: swiping from page to page gets stuck on some pages, such as the waiting list; the menu always works. Not confirmed yet: the message on a Sunday with the app closed. Reports from real devices are very welcome.
 
 ## What it does
 
@@ -49,7 +49,7 @@ The PIN only keeps curious eyes away. The data and the backups are **not encrypt
 
 On a rooted phone:
 
-1. Download `kakeibo-1.1.2.bar` and compare it with `SHA256SUMS`: `sha256sum -c SHA256SUMS --ignore-missing`
+1. Download `kakeibo-1.1.3.bar` and compare it with `SHA256SUMS`: `sha256sum -c SHA256SUMS --ignore-missing`
 2. Copy it to the phone, into `/accounts/1000/shared/downloads/` (over USB, Wi-Fi sharing or SSH).
 3. Open a root shell on the phone, for example over SSH, and install the file with the install script for unsigned `.bar` files that belongs to your root setup. Such a script is not part of this project.
 
@@ -133,9 +133,9 @@ More about the structure, in German: [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md).
 
 ## Limits and known issues
 
-- Not everything has been tested on the device, see above. The release notes have a [checklist](docs/RELEASE_NOTES_1.1.2.md).
+- Not everything has been tested on the device, see above. The release notes have a [checklist](docs/RELEASE_NOTES_1.1.3.md).
 - Laid out for the square 1440 x 1440 screen only.
-- **The translations are machine-made** and have not been checked by native speakers. Corrections are very welcome: change the text in `tools/i18n/<language>.json` or open an issue. Whether the phone has fitting letters for Chinese, Thai and Arabic is not confirmed.
+- **The translations are machine-made** and have not been checked by native speakers. Corrections are very welcome: change the text in `tools/i18n/<language>.json` or open an issue.
 - One currency at a time, no conversion, no connection to a bank.
 - The charts and the "way to freedom" are simple calculations without taxes and inflation. **This is not financial advice.**
 
