@@ -17,7 +17,7 @@ node website/build.js        # writes website/dist
 | `src/demo.js` | made-up household around today's date |
 | `src/index.html`, `src/style.css` | the page around the phone |
 
-The website: <https://nxtno.github.io/kakeibo/>. The GitHub buttons lead to `REPO` at the top of `build.js`. In a fork on GitHub Pages they find the fork by themselves.
+The website: <https://nxtno.github.io/cretum/>. The GitHub buttons lead to `REPO` at the top of `build.js`. In a fork on GitHub Pages they find the fork by themselves.
 
 The branch `gh-pages` holds the finished page. After a change, build again and put it there:
 

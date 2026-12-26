@@ -8,7 +8,7 @@ The name is Latin: *crētum* means both "sifted" and "grown". Romans wrote U as 
 
 It is a real native app (Cascades, QML and a little C++), made for the BlackBerry Passport.
 
-**[Try it in the browser](https://nxtno.github.io/kakeibo/)**, no BlackBerry needed. [Deutsche Fassung](README.de.md)
+**[Try it in the browser](https://nxtno.github.io/cretum/)**, no BlackBerry needed. [Deutsche Fassung](README.de.md)
 
 <p align="center"><img src="docs/demo/sunday-en.gif" width="600" alt="The app in use on a BlackBerry Passport: menu, Pockets, then the Sunday routine step by step. An orange dot shows every tap."></p>
 

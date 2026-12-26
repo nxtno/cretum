@@ -8,7 +8,7 @@ Der Name ist Latein: *crētum* heißt „gesiebt“ und auch „gewachsen“. Di
 
 Es ist eine echte native App (Cascades, QML und etwas C++), gemacht für den BlackBerry Passport.
 
-**[Im Browser ausprobieren](https://nxtno.github.io/kakeibo/)**, ganz ohne BlackBerry. [English version](README.md), dort sind auch Bilder von weiteren Seiten.
+**[Im Browser ausprobieren](https://nxtno.github.io/cretum/)**, ganz ohne BlackBerry. [English version](README.md), dort sind auch Bilder von weiteren Seiten.
 
 <p align="center"><img src="docs/demo/sunday-de.gif" width="600" alt="Die App auf einem BlackBerry Passport: Menü, Pockets, dann die Sonntags-Routine Schritt für Schritt. Ein oranger Punkt zeigt jedes Tippen."></p>
 
