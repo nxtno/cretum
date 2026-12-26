@@ -11,6 +11,16 @@ var small = window.matchMedia && matchMedia('(pointer: coarse)').matches && !!wi
 if (small < 1) { page.style.zoom = small; if (Math.abs(page.getBoundingClientRect().width - 1696) < 9) { unit = small; } }
 // where an element of the phone is in the window: older versions of Safari answer in the units of the zoomed element
 function inWindow(e) { var r = e.getBoundingClientRect(), f = unit; return f === 1 ? r : { left: r.left * f, top: r.top * f, right: r.right * f, bottom: r.bottom * f, width: r.width * f, height: r.height * f }; }
+// Safari on the iPhone leaves the letters at their full size when text-size-adjust and zoom meet. Measured, not assumed: newer versions do it right.
+// Line heights inside the phone are numbers, not px, Safari would shrink those twice.
+function letters() {
+  var a = document.createElement('span'), b, wide;
+  a.textContent = 'MMMMMMMM'; a.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:400 40px/1 monospace';
+  b = a.cloneNode(true); page.appendChild(a); document.body.appendChild(b);
+  wide = inWindow(a).width / b.getBoundingClientRect().width; page.removeChild(a); document.body.removeChild(b);
+  if (wide > (1 + small) / 2) { page.style.webkitTextSizeAdjust = small * 100 + '%'; }
+}
+if (small < 1) { letters(); }
 function fit() {
   var room = document.getElementById('stage'), w = room.clientWidth, h = room.clientHeight - 48, k, x, y;   // 48: the line at the top
   if (w > 860 || w > room.clientHeight) {   // beside the words
