@@ -4,15 +4,12 @@
 
 Cretum is an offline household book for **BlackBerry 10**, built after **[Kakeibo](https://en.wikipedia.org/wiki/Kakeibo)**, the Japanese way of keeping a budget: write down what you spend, look back once a week, and decide on purpose where your money goes.
 
-The name is Latin: *crētum* means both "sifted" and "grown". Romans wrote U as V.
-
-It is a real native app (Cascades, QML and a little C++), made for the BlackBerry Passport.
+It is a real native BB10 app (Cascades, QML and a little C++), made for the BlackBerry Passport.
 
 **[Try it in the browser](https://nxtno.github.io/cretum/)**, no BlackBerry needed. [Deutsche Fassung](README.de.md)
 
 <p align="center"><img src="docs/demo/sunday-en.gif" width="600" alt="The app in use on a BlackBerry Passport: menu, Pockets, then the Sunday routine step by step. An orange dot shows every tap."></p>
 
-The menu, the Pockets and the whole Sunday routine. The orange dot shows where the finger taps.
 
 <details>
 <summary><b>More pages</b></summary>
@@ -29,8 +26,6 @@ An Arabic page, mirrored from right to left: [Pockets in Arabic](docs/passport/p
 
 </details>
 
-None of this is a photo. The demo and the pages were made on a PC from the real pages of the app, with made-up numbers, and the phone is our own drawing of a BlackBerry Passport Silver Edition. Fonts and system controls look a little different on a real phone.
-
 > **Tested on:** BlackBerry Passport, BlackBerry 10.3, rooted. Not confirmed yet: the message in the Hub on a Sunday with the app closed. The test message works. Reports from other devices are very welcome.
 
 ## What it does
@@ -44,10 +39,6 @@ None of this is a photo. The demo and the pages were made on a PC from the real 
 - **Subscriptions**, search and filters, own categories, CSV export.
 - **BlackBerry style:** swipe on the screen or on the keyboard, live tile, dark design, left-handed layout, optional PIN.
 - **Eleven languages:** German, English, Spanish, French, Italian, Polish, Russian, Swahili, Chinese, Thai and Arabic (right to left).
-
-## Website
-
-[website/](website/README.md) runs the real pages of the app in the browser, on a drawn Passport and with made-up numbers. So you can try Cretum without a BlackBerry. The finished page is in the branch `gh-pages`.
 
 ## Privacy
 
@@ -154,7 +145,7 @@ More about the structure, in German: [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md).
 
 ## Limits and known issues
 
-- Tested on a BlackBerry Passport only, see above.
+- Tested on a BlackBerry Passport SE only, see above.
 - Laid out for the square 1440 x 1440 screen only.
 - **The translations are machine-made** and have not been checked by native speakers. Corrections are very welcome: change the text in `tools/i18n/<language>.json` or open an issue.
 - One currency at a time, no conversion, no connection to a bank.
