@@ -76,7 +76,7 @@
     if (live && page.inert !== out) { page.inert = out; if (out) { show.stop(); var e = typing(); if (e) { e.blur(); } } }
     last.style.visibility = g ? 'visible' : 'hidden'; last.inert = g < 0.98; says[says.length - 1].inert = g > 0.5;
     if (!g) { body.classList.remove('ending'); return; }
-    r = screen.getBoundingClientRect(); s = Math.min(r.width / w, r.height / h); s += (1 - s) * g;
+    r = inWindow(screen); s = Math.min(r.width / w, r.height / h); s += (1 - s) * g;
     last.style.clipPath = 'inset(' + r.top * (1 - g) + 'px ' + (w - r.right) * (1 - g) + 'px ' + (h - r.bottom) * (1 - g) + 'px ' + r.left * (1 - g) + 'px)';
     inside.style.transform = 'translate(' + ((r.left + r.right) / 2 * (1 - g) + w / 2 * g - w * s / 2) + 'px,' + ((r.top + r.bottom) / 2 * (1 - g) + h / 2 * g - h * s / 2) + 'px) scale(' + s + ')';
     inside.style.opacity = part(g, 0.35, 0.9);
@@ -99,7 +99,7 @@
   function onTap(sel, f) { document.querySelectorAll(sel).forEach(function (e) { e.addEventListener('click', f); }); }
   onTap('.try', function () { go(says.length - 1); }); onTap('#to-top', function () { go(0); });
   // the phone in the story does not answer, a tap on it leads to the scene where it does
-  stage.addEventListener('click', function (ev) { var r = page.getBoundingClientRect(); if (!live && !ev.target.closest('.say') && ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top) { go(says.length - 1); } });
+  stage.addEventListener('click', function (ev) { var r = inWindow(page); if (!live && !ev.target.closest('.say') && ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top) { go(says.length - 1); } });
   onTap('#to-lang', function () { var l = root.lang === 'de' ? 'en' : 'de'; hush(); speak(l); lang = l; if (names[now] === 'live') { app.setLanguage(l); flush(); } else { again(); } });
   onTap('#to-dark', function () { dark = !device.dark; device.dark = dark; Logic.setDark(dark); app.refresh(); flush(); });
   function again() { var i = now; now = -1; enter(i); }
@@ -107,12 +107,12 @@
 
   // ---- the lock becomes the screen of the phone and slides away ----
   function unlock() {
-    var r = screen.getBoundingClientRect(), wide = window.innerWidth, high = window.innerHeight, ease = 'cubic-bezier(.4,.14,.3,1)', inner = lock.firstElementChild;
+    var r = inWindow(screen), wide = window.innerWidth, high = window.innerHeight, ease = 'cubic-bezier(.4,.14,.3,1)', inner = lock.firstElementChild;
     lock.querySelector('i').style.opacity = 0;
     function open() { lock.remove(); body.classList.remove('locked'); body.classList.add('move'); if (now === 0) { acts.start(); } }
     if (calm || !lock.animate) { open(); return; }
     var rest = page.style.transform;
-    page.animate([{ transform: 'translateY(64px) ' + rest, opacity: 0 }, { transform: rest, opacity: 1 }], { duration: 620, delay: 480, easing: 'cubic-bezier(0,0,.3,1)', fill: 'backwards' });
+    page.animate([{ transform: 'translateY(' + 64 / small + 'px) ' + rest, opacity: 0 }, { transform: rest, opacity: 1 }], { duration: 620, delay: 480, easing: 'cubic-bezier(0,0,.3,1)', fill: 'backwards' });
     lock.animate([{ left: 0, top: 0, right: 0, bottom: 0 }, { left: r.left + 'px', top: r.top + 'px', right: wide - r.right + 'px', bottom: high - r.bottom + 'px' }], { duration: 1000, easing: ease, fill: 'forwards' }).onfinish = function () {
       inner.animate([{ transform: 'none' }, { transform: 'translateY(-101%)' }], { duration: 420, delay: 120, easing: ease, fill: 'forwards' }).onfinish = open;
     };

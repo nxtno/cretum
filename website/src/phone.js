@@ -4,13 +4,20 @@ var page = document.getElementById('phone'), app = null, frame = document.getEle
 screen = document.getElementById('screen');
 
 var real = false, live = false;   // real: 90.3 mm wide, as far as the browser knows the size of a millimetre. live: the visitor holds the phone
+// A phone browser keeps a scaled element in memory at its full size (1696 x 2424 units, times the density of the display squared,
+// for every layer) and iOS ends the page for that. There the phone is laid out smaller with zoom, the rest is scaled. Not smaller
+// than this, Safari draws no letters below 9 px.
+var small = window.matchMedia && matchMedia('(pointer: coarse)').matches && !!window.CSS && CSS.supports('zoom', '0.5') ? 0.42 : 1, unit = 1;
+if (small < 1) { page.style.zoom = small; if (Math.abs(page.getBoundingClientRect().width - 1696) < 9) { unit = small; } }
+// where an element of the phone is in the window: older versions of Safari answer in the units of the zoomed element
+function inWindow(e) { var r = e.getBoundingClientRect(), f = unit; return f === 1 ? r : { left: r.left * f, top: r.top * f, right: r.right * f, bottom: r.bottom * f, width: r.width * f, height: r.height * f }; }
 function fit() {
   var room = document.getElementById('stage'), w = room.clientWidth, h = room.clientHeight - 48, k, x, y;   // 48: the line at the top
   if (w > 860 || w > room.clientHeight) {   // beside the words
     k = Math.min(h * (live ? 0.93 : 0.84) / 2368, w * 0.42 / 1614); x = w * 0.73; y = 48 + (h - 2368 * k) / 2;
   } else if (live) { k = Math.min(w / 1472, (h - 150) / 2368); x = w / 2; y = 52; } else { k = Math.min((w - 32) / 1614, h * 0.58 / 2368); x = w / 2; y = 48 + h * 0.03; }
   if (real) { k = 90.3 * 96 / 25.4 / 1614; }
-  page.style.transform = 'translate(' + (x - 848 * k) + 'px,' + y + 'px) scale(' + k + ')';
+  page.style.transform = 'translate(' + (x - 848 * k) / small + 'px,' + y / small + 'px) scale(' + k / small + ')';
 }
 window.addEventListener('resize', fit); fit();
 
@@ -22,7 +29,7 @@ function send(list, type, x, y, field) {
 
 // ---- the screen ----
 var finger = null;
-function place(ev) { var r = screen.getBoundingClientRect(); return { x: (ev.clientX - r.left) * 1440 / r.width, y: (ev.clientY - r.top) * 1440 / r.height }; }
+function place(ev) { var r = inWindow(screen); return { x: (ev.clientX - r.left) * 1440 / r.width, y: (ev.clientY - r.top) * 1440 / r.height }; }
 screen.addEventListener('pointerdown', function (ev) {
   if (finger || ev.button) { return; }
   var p = place(ev), list = [], e = ev.target, f;
@@ -63,7 +70,7 @@ function chain() { var list = [], o = focused; for (; o; o = o.$in) { if (o.$key
 // While the story plays, the phone is inert and no field can have the real focus: then it is the one the app asked for.
 function typing() {
   var e = page.inert ? focused && focused.$input : document.activeElement;
-  return e && e.tagName === 'INPUT' && screen.contains(e) && (!page.inert || e.getBoundingClientRect().width) ? e : null;
+  return e && e.tagName === 'INPUT' && screen.contains(e) && (!page.inert || inWindow(e).width) ? e : null;
 }
 function insert(e, text) {
   var a = e.selectionStart, b = e.selectionEnd;
@@ -84,7 +91,7 @@ function press(key) {
   if (key === 'backspace') { insert(e, null); } else if (key === 'enter') { focused.$submit(); } else { insert(e, key === 'space' ? ' ' : key); }
 }
 var stroke = null;
-function onKeys(ev) { var r = frame.getBoundingClientRect(); return { x: (ev.clientX - r.left) * 1696 / r.width - 128, y: (ev.clientY - r.top) * 2424 / r.height }; }
+function onKeys(ev) { var r = inWindow(frame); return { x: (ev.clientX - r.left) * 1696 / r.width - 128, y: (ev.clientY - r.top) * 2424 / r.height }; }
 // the drawing lets touches between the keys through to the strip behind it
 [frame, document.getElementById('keys')].forEach(function (area) {
   area.addEventListener('mousedown', function (ev) { ev.preventDefault(); });
@@ -114,7 +121,7 @@ numbers = div('numbers', page); numbers.style.display = 'none';
 '1234567890,.-'.split('').forEach(function (c) { var b = div('', numbers); b.textContent = c; b.addEventListener('pointerdown', function (ev) { ev.preventDefault(); var e = typing(); if (e) { insert(e, c); } }); });
 numbers.addEventListener('mousedown', function (ev) { ev.preventDefault(); });
 function digits() { var e = typing(), on = !!e; [].forEach.call(screen.querySelectorAll('.busy'), function (b) { if (b !== e) { b.classList.remove('busy'); } }); if (on) { e.classList.add('busy'); } numbers.style.display = on ? '' : 'none'; screen.classList.toggle('typing', on); }
-screen.addEventListener('focusin', function (ev) { ev.target.setAttribute('inputmode', 'none'); digits(); setTimeout(function () { if (ev.target.scrollIntoView) { var s = above(ev.target, function (o) { return o.$scroller; }), r, b; if (s) { r = ev.target.getBoundingClientRect(); b = s.el.getBoundingClientRect(); if (r.bottom > b.bottom) { s.el.scrollTop += (r.bottom - b.bottom) * 1440 / screen.getBoundingClientRect().width + 20; } } } screen.scrollTop = 0; }, 30); });
+screen.addEventListener('focusin', function (ev) { ev.target.setAttribute('inputmode', 'none'); digits(); setTimeout(function () { if (ev.target.scrollIntoView) { var s = above(ev.target, function (o) { return o.$scroller; }), r, b; if (s) { r = inWindow(ev.target); b = inWindow(s.el); if (r.bottom > b.bottom) { s.el.scrollTop += (r.bottom - b.bottom) * 1440 / inWindow(screen).width + 20; } } } screen.scrollTop = 0; }, 30); });
 screen.addEventListener('focusout', function () { setTimeout(digits, 0); });
 
 // the keyboard of the computer

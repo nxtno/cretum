@@ -8,13 +8,13 @@ var show = (function () {
   // the last visible control with that text, on the topmost layer
   function find(text) {
     var layers = screen.querySelectorAll(':scope > .layer'), root = layers[layers.length - 1] || screen, all = root.querySelectorAll('div'), i, hit = null;
-    for (i = 0; i < all.length; i++) { if (!all[i].children.length && all[i].textContent === text && all[i].getBoundingClientRect().width) { hit = all[i]; } }
+    for (i = 0; i < all.length; i++) { if (!all[i].children.length && all[i].textContent === text && inWindow(all[i]).width) { hit = all[i]; } }
     return hit;
   }
-  function field(n) { var layers = screen.querySelectorAll(':scope > .layer'), all = [].filter.call(layers[layers.length - 1].querySelectorAll('input'), function (e) { return e.getBoundingClientRect().width; }); return all[n < 0 ? all.length + n : n]; }
-  function middle(e) { var r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
-  function point(x, y) { var r = screen.getBoundingClientRect(); return { x: r.left + x * r.width / 1440, y: r.top + y * r.height / 1440 }; }
-  function put(p) { var r = page.getBoundingClientRect(), k = r.width / 1696; mark.style.left = (p.x - r.left) / k + 'px'; mark.style.top = (p.y - r.top) / k + 'px'; }
+  function field(n) { var layers = screen.querySelectorAll(':scope > .layer'), all = [].filter.call(layers[layers.length - 1].querySelectorAll('input'), function (e) { return inWindow(e).width; }); return all[n < 0 ? all.length + n : n]; }
+  function middle(e) { var r = inWindow(e); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+  function point(x, y) { var r = inWindow(screen); return { x: r.left + x * r.width / 1440, y: r.top + y * r.height / 1440 }; }
+  function put(p) { var r = inWindow(page), k = r.width / 1696; mark.style.left = (p.x - r.left) / k + 'px'; mark.style.top = (p.y - r.top) / k + 'px'; }
   // plays a list of steps with the marked finger until the next one begins. make gets the kinds of steps there are.
   function play(make, x, y) {
     var id = ++run;
@@ -38,7 +38,7 @@ var show = (function () {
     function tap(de) { return function () { return press(find(word(de))); }; }
     function look(ms) { return function () { return wait(ms); }; }
     // icons without a text: the control that lies at this place
-    function icon(x, y) { return function () { var p = point(x, y), all = [].filter.call(screen.querySelectorAll('.stage *'), function (e) { var r = e.getBoundingClientRect(); return e.$o && e.$o.$tap && r.width && r.left <= p.x && r.right >= p.x && r.top <= p.y && r.bottom >= p.y; }); return press(all[all.length - 1]); }; }
+    function icon(x, y) { return function () { var p = point(x, y), all = [].filter.call(screen.querySelectorAll('.stage *'), function (e) { var r = inWindow(e); return e.$o && e.$o.$tap && r.width && r.left <= p.x && r.right >= p.x && r.top <= p.y && r.bottom >= p.y; }); return press(all[all.length - 1]); }; }
     function write(text, finish) {   // on the drawn keys and the row of digits, \n is Enter. finish: runs just before Enter
       return function () {
         digits();
@@ -61,7 +61,7 @@ var show = (function () {
         function step() { n++; box.scrollTop = from + by * n / 24; put(point(1150, 950 - Math.min(by, box.scrollHeight - box.clientHeight - from) * n / 24)); return wait(20).then(n < 24 ? step : function () { mark.classList.remove('press', 'drag'); return wait(700); }); }
       };
     }
-    function answer(row, de) { return function () { var all = [].filter.call(screen.querySelectorAll('.sheet .label'), function (e) { return e.textContent === word(de) && e.getBoundingClientRect().width; }); return all[row] ? press(all[row]) : wait(0); }; }
+    function answer(row, de) { return function () { var all = [].filter.call(screen.querySelectorAll('.sheet .label'), function (e) { return e.textContent === word(de) && inWindow(e).width; }); return all[row] ? press(all[row]) : wait(0); }; }
     return make({ tap: tap, touch: function (text) { return function () { return press(find(text)); }; }, look: look, icon: icon, write: write, scroll: scroll, answer: answer, press: press, field: field }).reduce(function (before, step) { return before.then(step); }, wait(300)).catch(function (e) { if (e !== show) { problem(e); } return Promise.reject(e); });
   }
   function start() {
