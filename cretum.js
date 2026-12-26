@@ -8202,13 +8202,20 @@ var page = document.getElementById('phone'), app = null, frame = document.getEle
 screen = document.getElementById('screen');
 
 var real = false, live = false;   // real: 90.3 mm wide, as far as the browser knows the size of a millimetre. live: the visitor holds the phone
+// A phone browser keeps a scaled element in memory at its full size (1696 x 2424 units, times the density of the display squared,
+// for every layer) and iOS ends the page for that. There the phone is laid out smaller with zoom, the rest is scaled. Not smaller
+// than this, Safari draws no letters below 9 px.
+var small = window.matchMedia && matchMedia('(pointer: coarse)').matches && !!window.CSS && CSS.supports('zoom', '0.5') ? 0.42 : 1, unit = 1;
+if (small < 1) { page.style.zoom = small; if (Math.abs(page.getBoundingClientRect().width - 1696) < 9) { unit = small; } }
+// where an element of the phone is in the window: older versions of Safari answer in the units of the zoomed element
+function inWindow(e) { var r = e.getBoundingClientRect(), f = unit; return f === 1 ? r : { left: r.left * f, top: r.top * f, right: r.right * f, bottom: r.bottom * f, width: r.width * f, height: r.height * f }; }
 function fit() {
   var room = document.getElementById('stage'), w = room.clientWidth, h = room.clientHeight - 48, k, x, y;   // 48: the line at the top
   if (w > 860 || w > room.clientHeight) {   // beside the words
     k = Math.min(h * (live ? 0.93 : 0.84) / 2368, w * 0.42 / 1614); x = w * 0.73; y = 48 + (h - 2368 * k) / 2;
   } else if (live) { k = Math.min(w / 1472, (h - 150) / 2368); x = w / 2; y = 52; } else { k = Math.min((w - 32) / 1614, h * 0.58 / 2368); x = w / 2; y = 48 + h * 0.03; }
   if (real) { k = 90.3 * 96 / 25.4 / 1614; }
-  page.style.transform = 'translate(' + (x - 848 * k) + 'px,' + y + 'px) scale(' + k + ')';
+  page.style.transform = 'translate(' + (x - 848 * k) / small + 'px,' + y / small + 'px) scale(' + k / small + ')';
 }
 window.addEventListener('resize', fit); fit();
 
@@ -8220,7 +8227,7 @@ function send(list, type, x, y, field) {
 
 // ---- the screen ----
 var finger = null;
-function place(ev) { var r = screen.getBoundingClientRect(); return { x: (ev.clientX - r.left) * 1440 / r.width, y: (ev.clientY - r.top) * 1440 / r.height }; }
+function place(ev) { var r = inWindow(screen); return { x: (ev.clientX - r.left) * 1440 / r.width, y: (ev.clientY - r.top) * 1440 / r.height }; }
 screen.addEventListener('pointerdown', function (ev) {
   if (finger || ev.button) { return; }
   var p = place(ev), list = [], e = ev.target, f;
@@ -8261,7 +8268,7 @@ function chain() { var list = [], o = focused; for (; o; o = o.$in) { if (o.$key
 // While the story plays, the phone is inert and no field can have the real focus: then it is the one the app asked for.
 function typing() {
   var e = page.inert ? focused && focused.$input : document.activeElement;
-  return e && e.tagName === 'INPUT' && screen.contains(e) && (!page.inert || e.getBoundingClientRect().width) ? e : null;
+  return e && e.tagName === 'INPUT' && screen.contains(e) && (!page.inert || inWindow(e).width) ? e : null;
 }
 function insert(e, text) {
   var a = e.selectionStart, b = e.selectionEnd;
@@ -8282,7 +8289,7 @@ function press(key) {
   if (key === 'backspace') { insert(e, null); } else if (key === 'enter') { focused.$submit(); } else { insert(e, key === 'space' ? ' ' : key); }
 }
 var stroke = null;
-function onKeys(ev) { var r = frame.getBoundingClientRect(); return { x: (ev.clientX - r.left) * 1696 / r.width - 128, y: (ev.clientY - r.top) * 2424 / r.height }; }
+function onKeys(ev) { var r = inWindow(frame); return { x: (ev.clientX - r.left) * 1696 / r.width - 128, y: (ev.clientY - r.top) * 2424 / r.height }; }
 // the drawing lets touches between the keys through to the strip behind it
 [frame, document.getElementById('keys')].forEach(function (area) {
   area.addEventListener('mousedown', function (ev) { ev.preventDefault(); });
@@ -8312,7 +8319,7 @@ numbers = div('numbers', page); numbers.style.display = 'none';
 '1234567890,.-'.split('').forEach(function (c) { var b = div('', numbers); b.textContent = c; b.addEventListener('pointerdown', function (ev) { ev.preventDefault(); var e = typing(); if (e) { insert(e, c); } }); });
 numbers.addEventListener('mousedown', function (ev) { ev.preventDefault(); });
 function digits() { var e = typing(), on = !!e; [].forEach.call(screen.querySelectorAll('.busy'), function (b) { if (b !== e) { b.classList.remove('busy'); } }); if (on) { e.classList.add('busy'); } numbers.style.display = on ? '' : 'none'; screen.classList.toggle('typing', on); }
-screen.addEventListener('focusin', function (ev) { ev.target.setAttribute('inputmode', 'none'); digits(); setTimeout(function () { if (ev.target.scrollIntoView) { var s = above(ev.target, function (o) { return o.$scroller; }), r, b; if (s) { r = ev.target.getBoundingClientRect(); b = s.el.getBoundingClientRect(); if (r.bottom > b.bottom) { s.el.scrollTop += (r.bottom - b.bottom) * 1440 / screen.getBoundingClientRect().width + 20; } } } screen.scrollTop = 0; }, 30); });
+screen.addEventListener('focusin', function (ev) { ev.target.setAttribute('inputmode', 'none'); digits(); setTimeout(function () { if (ev.target.scrollIntoView) { var s = above(ev.target, function (o) { return o.$scroller; }), r, b; if (s) { r = inWindow(ev.target); b = inWindow(s.el); if (r.bottom > b.bottom) { s.el.scrollTop += (r.bottom - b.bottom) * 1440 / inWindow(screen).width + 20; } } } screen.scrollTop = 0; }, 30); });
 screen.addEventListener('focusout', function () { setTimeout(digits, 0); });
 
 // the keyboard of the computer
@@ -8374,13 +8381,13 @@ var show = (function () {
   // the last visible control with that text, on the topmost layer
   function find(text) {
     var layers = screen.querySelectorAll(':scope > .layer'), root = layers[layers.length - 1] || screen, all = root.querySelectorAll('div'), i, hit = null;
-    for (i = 0; i < all.length; i++) { if (!all[i].children.length && all[i].textContent === text && all[i].getBoundingClientRect().width) { hit = all[i]; } }
+    for (i = 0; i < all.length; i++) { if (!all[i].children.length && all[i].textContent === text && inWindow(all[i]).width) { hit = all[i]; } }
     return hit;
   }
-  function field(n) { var layers = screen.querySelectorAll(':scope > .layer'), all = [].filter.call(layers[layers.length - 1].querySelectorAll('input'), function (e) { return e.getBoundingClientRect().width; }); return all[n < 0 ? all.length + n : n]; }
-  function middle(e) { var r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
-  function point(x, y) { var r = screen.getBoundingClientRect(); return { x: r.left + x * r.width / 1440, y: r.top + y * r.height / 1440 }; }
-  function put(p) { var r = page.getBoundingClientRect(), k = r.width / 1696; mark.style.left = (p.x - r.left) / k + 'px'; mark.style.top = (p.y - r.top) / k + 'px'; }
+  function field(n) { var layers = screen.querySelectorAll(':scope > .layer'), all = [].filter.call(layers[layers.length - 1].querySelectorAll('input'), function (e) { return inWindow(e).width; }); return all[n < 0 ? all.length + n : n]; }
+  function middle(e) { var r = inWindow(e); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+  function point(x, y) { var r = inWindow(screen); return { x: r.left + x * r.width / 1440, y: r.top + y * r.height / 1440 }; }
+  function put(p) { var r = inWindow(page), k = r.width / 1696; mark.style.left = (p.x - r.left) / k + 'px'; mark.style.top = (p.y - r.top) / k + 'px'; }
   // plays a list of steps with the marked finger until the next one begins. make gets the kinds of steps there are.
   function play(make, x, y) {
     var id = ++run;
@@ -8404,7 +8411,7 @@ var show = (function () {
     function tap(de) { return function () { return press(find(word(de))); }; }
     function look(ms) { return function () { return wait(ms); }; }
     // icons without a text: the control that lies at this place
-    function icon(x, y) { return function () { var p = point(x, y), all = [].filter.call(screen.querySelectorAll('.stage *'), function (e) { var r = e.getBoundingClientRect(); return e.$o && e.$o.$tap && r.width && r.left <= p.x && r.right >= p.x && r.top <= p.y && r.bottom >= p.y; }); return press(all[all.length - 1]); }; }
+    function icon(x, y) { return function () { var p = point(x, y), all = [].filter.call(screen.querySelectorAll('.stage *'), function (e) { var r = inWindow(e); return e.$o && e.$o.$tap && r.width && r.left <= p.x && r.right >= p.x && r.top <= p.y && r.bottom >= p.y; }); return press(all[all.length - 1]); }; }
     function write(text, finish) {   // on the drawn keys and the row of digits, \n is Enter. finish: runs just before Enter
       return function () {
         digits();
@@ -8427,7 +8434,7 @@ var show = (function () {
         function step() { n++; box.scrollTop = from + by * n / 24; put(point(1150, 950 - Math.min(by, box.scrollHeight - box.clientHeight - from) * n / 24)); return wait(20).then(n < 24 ? step : function () { mark.classList.remove('press', 'drag'); return wait(700); }); }
       };
     }
-    function answer(row, de) { return function () { var all = [].filter.call(screen.querySelectorAll('.sheet .label'), function (e) { return e.textContent === word(de) && e.getBoundingClientRect().width; }); return all[row] ? press(all[row]) : wait(0); }; }
+    function answer(row, de) { return function () { var all = [].filter.call(screen.querySelectorAll('.sheet .label'), function (e) { return e.textContent === word(de) && inWindow(e).width; }); return all[row] ? press(all[row]) : wait(0); }; }
     return make({ tap: tap, touch: function (text) { return function () { return press(find(text)); }; }, look: look, icon: icon, write: write, scroll: scroll, answer: answer, press: press, field: field }).reduce(function (before, step) { return before.then(step); }, wait(300)).catch(function (e) { if (e !== show) { problem(e); } return Promise.reject(e); });
   }
   function start() {
@@ -8535,7 +8542,7 @@ var show = (function () {
     if (live && page.inert !== out) { page.inert = out; if (out) { show.stop(); var e = typing(); if (e) { e.blur(); } } }
     last.style.visibility = g ? 'visible' : 'hidden'; last.inert = g < 0.98; says[says.length - 1].inert = g > 0.5;
     if (!g) { body.classList.remove('ending'); return; }
-    r = screen.getBoundingClientRect(); s = Math.min(r.width / w, r.height / h); s += (1 - s) * g;
+    r = inWindow(screen); s = Math.min(r.width / w, r.height / h); s += (1 - s) * g;
     last.style.clipPath = 'inset(' + r.top * (1 - g) + 'px ' + (w - r.right) * (1 - g) + 'px ' + (h - r.bottom) * (1 - g) + 'px ' + r.left * (1 - g) + 'px)';
     inside.style.transform = 'translate(' + ((r.left + r.right) / 2 * (1 - g) + w / 2 * g - w * s / 2) + 'px,' + ((r.top + r.bottom) / 2 * (1 - g) + h / 2 * g - h * s / 2) + 'px) scale(' + s + ')';
     inside.style.opacity = part(g, 0.35, 0.9);
@@ -8558,7 +8565,7 @@ var show = (function () {
   function onTap(sel, f) { document.querySelectorAll(sel).forEach(function (e) { e.addEventListener('click', f); }); }
   onTap('.try', function () { go(says.length - 1); }); onTap('#to-top', function () { go(0); });
   // the phone in the story does not answer, a tap on it leads to the scene where it does
-  stage.addEventListener('click', function (ev) { var r = page.getBoundingClientRect(); if (!live && !ev.target.closest('.say') && ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top) { go(says.length - 1); } });
+  stage.addEventListener('click', function (ev) { var r = inWindow(page); if (!live && !ev.target.closest('.say') && ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top) { go(says.length - 1); } });
   onTap('#to-lang', function () { var l = root.lang === 'de' ? 'en' : 'de'; hush(); speak(l); lang = l; if (names[now] === 'live') { app.setLanguage(l); flush(); } else { again(); } });
   onTap('#to-dark', function () { dark = !device.dark; device.dark = dark; Logic.setDark(dark); app.refresh(); flush(); });
   function again() { var i = now; now = -1; enter(i); }
@@ -8566,12 +8573,12 @@ var show = (function () {
 
   // ---- the lock becomes the screen of the phone and slides away ----
   function unlock() {
-    var r = screen.getBoundingClientRect(), wide = window.innerWidth, high = window.innerHeight, ease = 'cubic-bezier(.4,.14,.3,1)', inner = lock.firstElementChild;
+    var r = inWindow(screen), wide = window.innerWidth, high = window.innerHeight, ease = 'cubic-bezier(.4,.14,.3,1)', inner = lock.firstElementChild;
     lock.querySelector('i').style.opacity = 0;
     function open() { lock.remove(); body.classList.remove('locked'); body.classList.add('move'); if (now === 0) { acts.start(); } }
     if (calm || !lock.animate) { open(); return; }
     var rest = page.style.transform;
-    page.animate([{ transform: 'translateY(64px) ' + rest, opacity: 0 }, { transform: rest, opacity: 1 }], { duration: 620, delay: 480, easing: 'cubic-bezier(0,0,.3,1)', fill: 'backwards' });
+    page.animate([{ transform: 'translateY(' + 64 / small + 'px) ' + rest, opacity: 0 }, { transform: rest, opacity: 1 }], { duration: 620, delay: 480, easing: 'cubic-bezier(0,0,.3,1)', fill: 'backwards' });
     lock.animate([{ left: 0, top: 0, right: 0, bottom: 0 }, { left: r.left + 'px', top: r.top + 'px', right: wide - r.right + 'px', bottom: high - r.bottom + 'px' }], { duration: 1000, easing: ease, fill: 'forwards' }).onfinish = function () {
       inner.animate([{ transform: 'none' }, { transform: 'translateY(-101%)' }], { duration: 420, delay: 120, easing: ease, fill: 'forwards' }).onfinish = open;
     };
