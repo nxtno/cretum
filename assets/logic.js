@@ -1105,7 +1105,8 @@ var TEXTS = {
 "Schätzen reicht. Die Prozente rechnet die App aus.": ["An estimate is enough. The app works out the percentages.", "Basta con estimar. La app calcula los porcentajes.", "Une estimation suffit. L’app calcule les pourcentages.", "Basta una stima. L’app calcola le percentuali.", "Wystarczy szacunek. Procenty obliczy aplikacja.", "Достаточно оценки. Проценты посчитает приложение.", "Makadirio yanatosha. Programu inahesabu asilimia.", "估算就够了。百分比由应用计算。", "ประมาณก็พอ แอปคำนวณเปอร์เซ็นต์ให้", "التقدير يكفي. التطبيق يحسب النسب."],
 "Tippe eine Zeile an, um den Anteil zu ändern. Es bleiben immer 100 %.": ["Tap a row to change its share. It always stays at 100 %.", "Toca una fila para cambiar su parte. Siempre queda en 100 %.", "Touche une ligne pour modifier sa part. Le total reste toujours à 100 %.", "Tocca una riga per cambiare la quota. Il totale resta sempre 100 %.", "Dotknij wiersza, aby zmienić udział. Zawsze zostaje 100 %.", "Нажми на строку, чтобы изменить долю. Всегда остаётся 100 %.", "Gusa mstari ili kubadilisha sehemu yake. Daima inabaki 100 %.", "点一行可更改份额。总和始终是 100 %。", "แตะแถวเพื่อเปลี่ยนส่วนแบ่ง รวมเป็น 100 % เสมอ", "المس سطرًا لتغيير حصته. يبقى المجموع دائمًا 100 %."],
 "Geschätzt nach dem heutigen Datum. Ändere die Zahl, wenn du es genauer weißt.": ["Estimated from today’s date. Change the number if you know better.", "Estimado según la fecha de hoy. Cambia el número si lo sabes mejor.", "Estimé d’après la date du jour. Change le nombre si tu le connais mieux.", "Stimato in base alla data di oggi. Cambia il numero se lo sai meglio.", "Szacunek według dzisiejszej daty. Zmień liczbę, jeśli znasz dokładną.", "Оценка по сегодняшней дате. Измени число, если знаешь точнее.", "Imekadiriwa kwa tarehe ya leo. Badilisha nambari ukijua zaidi.", "按今天的日期估算。如果你知道更准确的数字，请更改。", "ประมาณจากวันที่วันนี้ เปลี่ยนตัวเลขได้ถ้ารู้แน่ชัดกว่า", "تقدير حسب تاريخ اليوم. غيّر الرقم إن كنت تعرفه بدقة."],
-"Deine Buchungen bleiben. Gespeichert wird erst nach dem letzten Schritt.": ["Your bookings stay. Nothing is saved before the last step.", "Tus apuntes se quedan. No se guarda nada hasta el último paso.", "Tes écritures restent. Rien n’est enregistré avant la dernière étape.", "Le tue registrazioni restano. Si salva solo dopo l’ultimo passo.", "Twoje wpisy zostają. Zapis nastąpi dopiero po ostatnim kroku.", "Твои записи останутся. Сохранение только после последнего шага.", "Rekodi zako zinabaki. Hakuna kinachohifadhiwa kabla ya hatua ya mwisho.", "你的记录会保留。最后一步之后才会保存。", "รายการของคุณยังอยู่ จะบันทึกหลังขั้นตอนสุดท้ายเท่านั้น", "قيودك تبقى. لا يُحفظ شيء قبل الخطوة الأخيرة."]
+"Deine Buchungen bleiben. Gespeichert wird erst nach dem letzten Schritt.": ["Your bookings stay. Nothing is saved before the last step.", "Tus apuntes se quedan. No se guarda nada hasta el último paso.", "Tes écritures restent. Rien n’est enregistré avant la dernière étape.", "Le tue registrazioni restano. Si salva solo dopo l’ultimo passo.", "Twoje wpisy zostają. Zapis nastąpi dopiero po ostatnim kroku.", "Твои записи останутся. Сохранение только после последнего шага.", "Rekodi zako zinabaki. Hakuna kinachohifadhiwa kabla ya hatua ya mwisho.", "你的记录会保留。最后一步之后才会保存。", "รายการของคุณยังอยู่ จะบันทึกหลังขั้นตอนสุดท้ายเท่านั้น", "قيودك تبقى. لا يُحفظ شيء قبل الخطوة الأخيرة."],
+"Ab nächstem Monat wächst hier deine Linie.": ["Your line grows here from next month.", "Tu línea crecerá aquí a partir del próximo mes.", "Ta courbe grandira ici dès le mois prochain.", "Dal prossimo mese la tua linea crescerà qui.", "Od następnego miesiąca będzie tu rosła Twoja linia.", "Со следующего месяца здесь будет расти твоя линия.", "Kuanzia mwezi ujao mstari wako utakua hapa.", "从下个月开始，你的曲线会在这里延伸。", "ตั้งแต่เดือนหน้า เส้นกราฟของคุณจะเติบโตตรงนี้", "ابتداءً من الشهر القادم سينمو خطك هنا."]
 };
 // Cretum for BlackBerry 10, made by nxtno. MIT license.
 
@@ -2215,19 +2216,21 @@ function percent1(x) { return percentText(Math.round(x * 1000) / 10) + ' %'; }
 function yearsText(y) { return y === 'nie' ? T('nie') : N(y, '{0} Jahr', '{0} Jahre', percentText(y)); }
 function hasStand(a) { return a.stand !== null && a.stand !== undefined; }
 function wealthFacts() {   // segment 0
-  var w = wealth(), keys = [], pts = [], scale = [], low = 0, high = 1, max = Math.max(1, w.verm, w.schulden), k, i, v, g;
+  var w = wealth(), keys = [], pts = [], scale = [], low = 0, high = 1, max = Math.max(1, w.verm, w.schulden), k, i, v, g, first;
   rememberNet();
   for (k in state.netHist) { if (state.netHist.hasOwnProperty(k)) { keys.push(+k); } }
   keys.sort(function (a, b) { return a - b; });
   keys = keys.slice(-12);
   for (i = 0; i < keys.length; i++) { v = state.netHist[keys[i]]; low = Math.min(low, v); high = Math.max(high, v); pts.push([i + 0.5, v]); scale.push(monthLetter(keys[i])); }
-  g = plot(0, keys.length, low, high);
-  if (keys.length > 1) {
-    g.add([0, 0], [keys.length, 0], COLORS.muted, 3, true);
+  first = keys.length === 1 && (w.verm !== 0 || w.schulden !== 0);
+  while (first && scale.length < 6) { scale.push(''); }   // the first point stands on the left, with room for the line
+  g = plot(0, scale.length, low, high);
+  if (keys.length > 1 || first) {
+    g.add([0, 0], [scale.length, 0], COLORS.muted, 3, true);
     g.path(pts, COLORS.green, 7);
     for (i = 0; i < pts.length; i++) { g.add(pts[i], pts[i], pts[i][1] < 0 ? COLORS.ringBad : COLORS.green, 19); }
   }
-  return { lines: g.lines, scale: scale,
+  return { lines: g.lines, scale: scale, first: first,
     balance: [item(T('Vermögen'), eur(w.verm, 0), '', { ratio: part(w.verm / max) }), item(T('Schulden'), eur(w.schulden, 0), w.schulden > 0 ? 'bad' : '', { ratio: part(w.schulden / max) })],
     facts: [item(T('Nettovermögen'), eur(w.netto, 0), w.netto < 0 ? 'bad' : 'ok'),
       item(T('Freiheitszahl'), eur(w.freiheit, 0), '', { ratio: w.fort, detail: T('{0} geschafft', percent1(w.fort < 1 ? Math.min(0.999, w.fort) : 1)) })] };

@@ -57,7 +57,7 @@ The PIN only keeps curious eyes away. The data and the backups are **not encrypt
 
 On a rooted phone:
 
-1. Download `cretum-1.3.0.bar` and compare it with `SHA256SUMS`: `sha256sum -c SHA256SUMS --ignore-missing`
+1. Download `cretum-1.3.1.bar` and compare it with `SHA256SUMS`: `sha256sum -c SHA256SUMS --ignore-missing`
 2. Copy it to the phone, into `/accounts/1000/shared/downloads/` (over USB, Wi-Fi sharing or SSH).
 3. Open a root shell on the phone, for example over SSH, and install the file with the install script for unsigned `.bar` files that belongs to your root setup. Such a script is not part of this project.
 

@@ -32,6 +32,7 @@ Page {
         balance.fill(f.balance);
         facts.fill(f.facts);
         history.show(f.lines, f.scale, true);
+        firstMonth.visible = f.first;
         shares.fill(a.shares);
         noShares.visible = a.shares.length == 0;
         assets.fill(a.rows);
@@ -123,6 +124,13 @@ Page {
                     topMargin: ui.du(3)
                     space: 28
                     caption: Logic.text("Nettovermögen im Verlauf", device.lang)
+                }
+                TextLabel {
+                    id: firstMonth
+                    multiline: true
+                    text: Logic.text("Ab nächstem Monat wächst hier deine Linie.", device.lang)
+                    textStyle.fontSize: FontSize.Small
+                    textStyle.color: Color.create(Logic.color("muted", device.dark))
                 }
             }
         }

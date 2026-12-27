@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1
+
+- **Wealth:** the chart of the net worth starts with a point in the first month and says that the line grows from the next one. Before, it stayed hidden without a word until there were two months.
+
 ## 1.3.0
 
 - **Setup at the first start:** five short pages ask for the language, the net income, the fixed costs as amounts and what is already spent this month. The app works out the plan. At the end it shows what is free today and offers a PIN.
