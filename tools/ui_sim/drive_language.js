@@ -43,6 +43,7 @@ pocketsPage.openPocket("Alltag"); look(pocketsPage.pushed, "pocket");
 wishPage.start(Logic.state.wishes[0].id); look(wishPage, "wish"); waitRules.start(); look(waitRules, "rules");
 tripPage.start(Logic.state.trips[0].id); look(tripPage, "trip"); debtPage.start(Logic.state.debts[0].id); look(debtPage, "debt"); fundPage.start(); look(fundPage, "fund");
 Logic.state.assets[2].hist = { 202611: 60 }; Logic.saveAsset(2, "ETF Welt", "84"); assetPage.start(2); look(assetPage, "asset"); for (var ws = 0; ws < 7; ws++) { wayPage.show(ws); look(wayPage, "way" + ws); } depositPage.start(0); look(depositPage, "deposit"); planPage.start(); look(planPage, "plan");
+for (var st = 1; st < 7; st++) { setupPage.show(st); setupPage.message = Logic.saveCosts(["9999", "", "", ""]); look(setupPage, "setup" + st); } setupPage.trial = true; setupPage.show(1); look(setupPage, "setup again"); setupPage.trial = false; tourPage.start(); look(tourPage, "tour");
 sundayPage.startRoutine(); for (var i = 0; i < 6; i++) { look(routinePage, "step" + (i + 1)); if (routinePage.step < 6) { routinePage.next(); } }
 cover.refresh(); look(cover, "cover");
 left = Object.keys(left);

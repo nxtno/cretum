@@ -6,13 +6,14 @@ import "logic.js" as Logic
 Page {
     id: page
     property int number: 0
+    property bool setup: false      // closed to repeat the setup
     property alias heading: headingLabel.text
     property alias languagePanel: languages
     signal closed()
     signal chooseLang(string lang)
-    signal editNet()
 
     function start() {
+        setup = false;
         show(0);
     }
 
@@ -94,8 +95,11 @@ Page {
             FlatButton {
                 visible: page.number == 0
                 topMargin: ui.du(2)
-                text: Logic.text("Netto und Plan", device.lang)
-                onClicked: page.editNet()
+                text: Logic.text("Einrichtung wiederholen", device.lang)
+                onClicked: {
+                    page.setup = true;
+                    page.closed();
+                }
             }
         }
         Label {

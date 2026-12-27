@@ -8,7 +8,8 @@ TabbedPane {
     showTabsOnActionBar: false
     property bool locked: false    // the data is hidden until the PIN is right
     property bool entered: false   // the PIN was right once since the start, or there is none
-    property bool touring: false   // the introduction is open
+    property bool settingUp: false // the setup is open
+    property bool bookNext: false  // the setup ends with the first booking
     property bool welcomed: false  // the introduction opens by itself only once
     property bool asking: false    // the lock is open
     property bool minimized: false
@@ -124,7 +125,12 @@ TabbedPane {
 
     // Saves the state after every change. If the phone does not accept the file, the change is
     // taken back, so that a second try does not book twice.
+    // While the setup is repeated nothing is saved before its last step.
     function store() {
+        if (setupPage.trial) {
+            refresh();
+            return true;
+        }
         var due = backupDue(), text = Logic.stateJson(), ok = storage.save("private", "kakeibo.json", text);
         if (ok) {
             savedText = text;
@@ -177,17 +183,54 @@ TabbedPane {
     }
 
     function openTour() {
-        touring = true;
         tourPage.start();
         tourSheet.open();
     }
 
     // on a new phone, as soon as a sheet can open
     function welcome() {
-        if (!welcomed && Logic.tourDue()) {
-            openTour();
+        if (!welcomed && Logic.setupDue()) {
+            openSetup(false);
         }
         welcomed = true;
+    }
+
+    function openSetup(repeated) {
+        settingUp = true;
+        bookNext = false;
+        setupPage.start(repeated);
+        setupSheet.open();
+    }
+
+    // a sheet that can also be open above the setup
+    function sheetClosed() {
+        if (settingUp) {
+            if (setupPage.imported) {
+                setupSheet.close();
+            } else {
+                setupPage.refresh();
+                setupPage.focusContent();
+            }
+        } else {
+            focusContent();
+        }
+    }
+
+    function setupClosed() {
+        settingUp = false;
+        if (setupPage.trial) {   // left before the last step: as if nothing happened
+            setupPage.trial = false;
+            Logic.loadState(savedText);
+            refresh();
+        } else {
+            Logic.setupDone();
+            store();
+        }
+        if (bookNext) {
+            openBooking(0, 0);
+        } else {
+            focusContent();
+        }
     }
 
     function openBooking(id, day) {
@@ -683,7 +726,7 @@ TabbedPane {
         Sheet {
             id: pocketSheet
             peekEnabled: false
-            onClosed: root.focusContent()
+            onClosed: root.sheetClosed()
             content: PocketForm {
                 id: pocketForm
                 onCancelled: pocketSheet.close()
@@ -728,31 +771,65 @@ TabbedPane {
             peekEnabled: false
             onOpened: tourPage.focusContent()
             onClosed: {
-                root.touring = false;
                 Logic.tourSeen();
                 root.store();
-                root.focusContent();
+                if (tourPage.setup) {
+                    root.openSetup(true);
+                } else {
+                    root.focusContent();
+                }
             }
             content: TourPage {
                 id: tourPage
                 onClosed: tourSheet.close()
                 onChooseLang: root.setLanguage(lang)
-                onEditNet: {
-                    netPage.start();
-                    netSheet.open();
+            }
+        },
+        Sheet {
+            id: setupSheet
+            peekEnabled: false
+            onOpened: setupPage.focusContent()
+            onClosed: root.setupClosed()
+            content: SetupPage {
+                id: setupPage
+                onCancelled: setupSheet.close()
+                onReached: root.store()
+                onCompleted: {
+                    var repeated = trial;
+                    trial = false;
+                    Logic.setupDone();
+                    if (root.change(null)) {
+                        show(6);
+                    } else {
+                        trial = repeated;
+                    }
+                }
+                onClosed: {
+                    root.bookNext = booking;
+                    setupSheet.close();
+                }
+                onChooseLang: {
+                    root.setLanguage(lang);
+                    refresh();
+                }
+                onLoadBackup: {
+                    backupPage.start();
+                    backupSheet.open();
+                }
+                onEditPocket: {
+                    pocketForm.start(pocket);
+                    pocketSheet.open();
+                }
+                onChoosePin: {
+                    pinPage.start();
+                    pinSheet.open();
                 }
             }
         },
         Sheet {
             id: netSheet
             peekEnabled: false
-            onClosed: {
-                if (root.touring) {
-                    tourPage.focusContent();
-                } else {
-                    root.focusContent();
-                }
-            }
+            onClosed: root.focusContent()
             content: NetPage {
                 id: netPage
                 onCancelled: netSheet.close()
@@ -762,7 +839,7 @@ TabbedPane {
         Sheet {
             id: pinSheet
             peekEnabled: false
-            onClosed: root.focusContent()
+            onClosed: root.sheetClosed()
             content: PinPage {
                 id: pinPage
                 onCancelled: pinSheet.close()
@@ -783,13 +860,15 @@ TabbedPane {
         },
         Sheet {
             id: backupSheet
-            onClosed: root.focusContent()
+            onClosed: root.sheetClosed()
             content: BackupPage {
                 id: backupPage
                 onClosed: backupSheet.close()
                 onImported: {
                     if (!root.store()) {
                         backupPage.message = Logic.text("Speichern ging nicht.", device.lang);
+                    } else if (root.settingUp) {
+                        setupPage.imported = true;
                     }
                 }
             }

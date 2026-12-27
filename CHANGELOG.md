@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0
+
+- **Setup at the first start:** five short pages ask for the language, the net income, the fixed costs as amounts and what is already spent this month. The app works out the plan. At the end it shows what is free today and offers a PIN.
+- Every page can be skipped, and the app remembers the page if you close it. The setup can be repeated from the introduction in the settings; nothing is saved before its last page.
+- **"Free today" was too high** for people who started in the middle of a month, because their earlier spending was missing. The setup asks for it now.
+- The Sunday message in the Hub is confirmed on the Passport, also with the app closed.
+
 ## Website
 
 - **[Try Cretum in the browser](https://nxtno.github.io/cretum/):** [website/](website/README.md) shows the real pages of the app on a drawn Passport and lets you use them. The app itself is unchanged.

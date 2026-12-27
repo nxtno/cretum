@@ -1517,13 +1517,14 @@ var PLANS = [null,   // 0 = the own shares stay
   [{ Fixkosten: 50, Notgroschen: 10, Jahreskosten: 0, Reisen: 0, Investieren: 10 }, { Fixkosten: 0, Notgroschen: 50, Jahreskosten: 0, Reisen: 0, Investieren: 30 }],
   [{ Fixkosten: 60, Notgroschen: 10, Jahreskosten: 5, Reisen: 0, Investieren: 10 }, { Fixkosten: 0, Notgroschen: 50, Jahreskosten: 0, Reisen: 0, Investieren: 40 }]];
 // shares after choosing a template; own Pockets keep theirs and take it from their source, Alltag is the rest
-function planShares(index, part) {
-  var from = part ? state.extra || {} : state.shares, map = {}, i, n;
-  for (i = 0; i < POCKETS.length; i++) { n = POCKETS[i][0]; map[n] = index && PLANS[index][part].hasOwnProperty(n) ? PLANS[index][part][n] : from[n] || 0; }
-  (index ? state.customPockets || [] : []).forEach(function (p) {
-    if (p.source !== 'Alltag' && PLANS[index][part].hasOwnProperty(p.source)) { map[p.source] = Math.max(0, Math.round((map[p.source] - map[p.name]) * 10) / 10); }
+function planShares(index, part) { return sharesOf(index ? PLANS[index][part] : null, part ? state.extra || {} : state.shares); }
+function sharesOf(plan, from) {
+  var map = {}, i, n;
+  for (i = 0; i < POCKETS.length; i++) { n = POCKETS[i][0]; map[n] = plan && plan.hasOwnProperty(n) ? plan[n] : from[n] || 0; }
+  (plan ? state.customPockets || [] : []).forEach(function (p) {
+    if (p.source !== 'Alltag' && plan.hasOwnProperty(p.source)) { map[p.source] = Math.max(0, Math.round((map[p.source] - map[p.name]) * 10) / 10); }
   });
-  if (index) { map.Alltag = sourceAfter(map, '', 0, 'Alltag'); }
+  if (plan) { map.Alltag = sourceAfter(map, '', 0, 'Alltag'); }
   return map;
 }
 function planText(index) {
@@ -1594,6 +1595,93 @@ function tour(n) {
   return { title: p[0], steps: p[1], dots: dots.replace(/ $/, '') };
 }
 // only on a new phone, not for someone who already has data
+// ---- setup on a new phone, see SetupPage.qml ----
+// It asks for three numbers: net, fixed costs, and what the month already cost. state.setup keeps the step
+// (the app may be closed in between) and the typed costs.
+function setupDue() { return tourDue() || !!(state.setup && state.setup.step > 1 && !state.setup.done); }
+function setupData() { if (!state.setup) { state.setup = {}; } return state.setup; }
+function setupStep() { var s = state.setup; return s && !s.done && s.step > 1 ? s.step : 1; }
+function rememberStep(n) { var s = setupData(); if (!s.done) { s.step = n; } }
+function setupDone() { setupData().done = 1; tourSeen(); }
+var SETUP_TITLES = ['Willkommen bei Cretum', 'Was kommt jeden Monat aufs Konto?', 'Was geht jeden Monat sicher weg?', 'So könnte dein Geld arbeiten',
+  'Was hast du diesen Monat im Alltag schon ausgegeben?', 'Geschafft'];
+var SETUP_HELP = ['In zwei Minuten weißt du, was heute noch frei ist. Alles bleibt auf diesem Gerät.', 'Schwankt es? Nimm einen schwachen Monat. Du kannst alles später ändern.',
+  'Schätzen reicht. Die Prozente rechnet die App aus.', 'Tippe eine Zeile an, um den Anteil zu ändern. Es bleiben immer 100 %.',
+  'Geschätzt nach dem heutigen Datum. Ändere die Zahl, wenn du es genauer weißt.', '', 'Deine Buchungen bleiben. Gespeichert wird erst nach dem letzten Schritt.'];
+function setupTitle(step, lang) { return text(SETUP_TITLES[step - 1], lang); }
+function setupHelp(step, trial, lang) { var s = SETUP_HELP[step === 1 && trial ? 6 : step - 1]; return s && text(s, lang); }
+function setupParts(step) {
+  var out = [], i;
+  for (i = 1; i < 6; i++) { out.push({ ratio: 1, color: COLORS[i <= step ? 'green' : 'track'] }); }
+  return out;
+}
+// Without a net there is nothing to divide. The month is only asked for when it has begun and is still empty.
+function setupNext(step) { return step === 2 && !(state.income > 0) ? 6 : (step === 4 && !spentDue() ? 6 : step + 1); }
+function setupCosts() { return (state.setup && state.setup.costs) || ['', '', '', '']; }
+// sum of the typed costs, -1 = one of them is not a number
+function costSum(texts) {
+  var sum = 0, i, n;
+  for (i = 0; i < texts.length; i++) { n = numberOf(texts[i]); if (n < 0) { return -1; } sum += n; }
+  return Math.round(sum * 100) / 100;
+}
+function costPercent(sum) { return Math.ceil(sum / state.income * 100 - 1e-9); }
+function costsText(texts) {
+  var sum = costSum(texts);
+  return sum > 0 && state.income > 0 ? T('Zusammen {0}, das sind {1} % vom Netto.', eur(sum, 0), costPercent(sum)) : '';
+}
+// The rest is divided like the Kakeibo template. When little is left, it goes to everyday life and the first reserve.
+function planFor(fixed) {
+  var base = PLANS[1][0], rest = 100 - fixed, tight = fixed > 65, map = { Fixkosten: fixed }, n;
+  for (n in base) { if (base.hasOwnProperty(n) && n !== 'Fixkosten') { map[n] = tight ? 0 : Math.round(base[n] * rest / 50); } }
+  if (tight) { map.Notgroschen = Math.round(rest / 5); map.Jahreskosten = Math.round(rest / 10); }
+  return map;
+}
+// Shares that were changed by hand only go when the costs or the net are different.
+function saveCosts(texts) {
+  var s = setupData(), sum = costSum(texts), key = sum + '/' + state.income, shares;
+  if (sum < 0) { return T('Bitte nur Beträge eintragen, z. B. 800.'); }
+  if (sum > 0 && s.key !== key) {
+    if (costPercent(sum) >= 100) { return T('Das ist so viel wie dein Netto oder mehr. Prüfe die Beträge oder tippe auf „Später“.'); }
+    shares = sharesOf(planFor(costPercent(sum)), state.shares);
+    if (shares.Alltag < 0) { return T('Mit deinen eigenen Pockets sind das mehr als 100 %.'); }
+    state.shares = shares; s.key = key;
+  }
+  s.costs = texts;
+  return '';
+}
+function setupRows() {
+  var names = ['Fixkosten', 'Alltag'], c = calc();
+  POCKETS.forEach(function (p) { if (names.indexOf(p[0]) < 0) { names.push(p[0]); } });
+  return names.map(function (n) {
+    return item(T(n), percentText(state.shares[n]) + ' %', '', { pocket: n, ratio: part((state.shares[n] || 0) / 100), detail: eur(c.soll[n], 0) });
+  });
+}
+function setupNote() { return state.shares.Fixkosten > 65 ? T('Die Fixkosten brauchen viel Platz. Fang klein an, auch wenig Gespartes zählt.') : ''; }
+// Everyday bookings of this month, null = none. A start on the 1st needs no question either.
+function spentDue() {
+  var ym = thisMonth(), i, c;
+  if (!(state.income > 0) || todayKey() % 100 === 1 || monthClosed(ym)) { return false; }
+  for (i = 0; i < state.bookings.length; i++) { c = catInfo(state.bookings[i].cat); if (ymOf(state.bookings[i].d) === ym && (!c || c[1] === 'Alltag')) { return false; } }
+  return true;
+}
+function spentGuess() { var c = calc(); return String(Math.round(c.soll.Alltag * (c.day - 1) / c.daysInMonth)); }
+function spentText(typed) {
+  var c = calc(), n = numberOf(typed), left = c.soll.Alltag - n;
+  if (n < 0) { return ''; }
+  return left > 0 ? T('Dann bleiben {0} bis zum Monatsende, etwa {1} pro Tag.', eur(left, 0), eur(left / (c.daysInMonth - c.day + 1), 0)) :
+    T('Das Geld für den Alltag ist diesen Monat schon weg. Nächsten Monat geht es frisch los.');
+}
+// One booking for everything before the start. It lies before this week if it can, so the week starts empty.
+function saveSpent(typed) {
+  var n = numberOf(typed), t = todayKey(), before = moveDay(t, -((kdate(t).getDay() + 6) % 7) - 1);
+  if (n < 0) { return T('Betrag fehlt, z. B. 12,50.'); }
+  return n ? putBooking(0, n, 'Sonstiges', T('Vor dem Start'), ymOf(before) === ymOf(t) ? before : moveDay(t, -1)) : '';
+}
+function setupResult() {
+  if (!(state.income > 0)) { return { free: '', text: T('Dein Netto kannst du jederzeit unter Pockets eintragen.') }; }
+  return { free: eur(Math.max(0, calc().dayFree)), text: T('Nächster Schritt: am Sonntag kurz zurückschauen, etwa 10 Minuten.') };
+}
+
 function tourDue() { return !(state.tour && state.tour.seen) && !state.bookings.length && !(state.income > 0) && !hasPin(); }
 function tourSeen() { if (!state.tour) { state.tour = {}; } state.tour.seen = 1; }
 

@@ -1,6 +1,6 @@
 # Architektur von Cretum
 
-Stand: Version 1.2.2. So ist der Code aufgebaut, für alle, die mitlesen oder etwas ändern wollen.
+Stand: Version 1.3.0. So ist der Code aufgebaut, für alle, die mitlesen oder etwas ändern wollen.
 
 ## 1. Das Wichtigste zuerst
 
@@ -60,6 +60,8 @@ PIN gesetzt?  ja: LockScreen
   v
 Übersicht
 ```
+
+Ist die App noch leer, öffnet `main.qml` davor die Einrichtung (`SetupPage.qml`). Welche Seite dran ist, merkt sich `state.setup`. Wird sie aus den Einstellungen wiederholt, speichert sie erst nach dem letzten Schritt.
 
 Ist die Datei beschädigt, wird sie als `kakeibo-defekt.json` aufgehoben und nie überschrieben. Lädt das QML nicht, zeigt `main.cpp` den Fehler an, statt sich zu schließen.
 

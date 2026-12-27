@@ -6,12 +6,14 @@ import "logic.js" as Logic
 Container {
     id: bar
     property real gap: 0     // between the parts, in design units
+    property real thick: 5
 
     // parts: ratio = width, color, full = filled share of the part (default 1)
     function fill(parts) {
         removeAll();
         for (var i = 0; i < parts.length; i++) {
             var p = partDefinition.createObject();
+            p.thick = thick;
             p.show(parts[i], i > 0 ? ui.du(gap) : 0);
             add(p);
         }

@@ -194,6 +194,30 @@ L.setLang('ar'); assert.ok(!/[\u200e\u200f]/.test(L.csvText())); assert.ok(/,123
 // introduction: only without data
 L.loadState(''); assert.ok(L.tourDue()); L.tourSeen(); assert.ok(!L.tourDue()); L.loadState(L.stateJson()); assert.ok(!L.tourDue()); L.loadState(''); L.state.income = 1; assert.ok(!L.tourDue()); L.state.income = 0; L.saveBooking(0, '1', 'Kino', '', L.todayKey()); assert.ok(!L.tourDue());
 for (var tp = 0; tp < L.TOUR_PAGES; tp++) { var tq = L.tour(tp); assert.ok(tq.title && tq.dots.split(' ').length === 5 && tq.dots.split(' ')[tp] === '●'); tq.steps.forEach(function (x) { assert.ok(x[0] && x[1] && x[2]); }); }
+// setup: three numbers are enough for "free today"
+var dayWas = L.window.KK_TODAY;
+L.window.KK_TODAY = '2026-06-10'; L.loadState(''); assert.ok(L.setupDue()); assert.strictEqual(L.setupStep(), 1);
+assert.strictEqual(L.setupNext(2), 6); assert.ok(L.saveNet('', 0)); assert.strictEqual(L.saveNet('2000', 0), ''); assert.strictEqual(L.setupNext(2), 3);
+L.rememberStep(3); L.loadState(L.stateJson()); assert.ok(L.setupDue()); assert.strictEqual(L.setupStep(), 3);
+assert.ok(L.saveCosts(['x', '', '', ''])); assert.ok(L.saveCosts(['2000', '', '', '']));
+assert.strictEqual(L.saveCosts(['800', '120', '50', '30']), ''); assert.strictEqual(L.costsText(['800', '120', '50', '30']).indexOf('Zusammen 1.000'), 0);
+assert.strictEqual(JSON.stringify(L.setupRows().map(function (r) { return r.pocket + r.value; })), '["Fixkosten50 %","Alltag22 %","Notgroschen10 %","Jahreskosten5 %","Reisen7 %","Investieren6 %"]');
+assert.strictEqual(L.spentGuess(), '132'); assert.ok(L.spentText('132').indexOf('308') > 0 && L.spentText('132').indexOf('15') > 0); assert.strictEqual(L.setupNext(4), 5);
+assert.strictEqual(L.saveSpent('132'), ''); assert.strictEqual(L.state.bookings[0].d, 20260607); assert.ok(Math.abs(L.calc().dayFree - 308 / 21) < 1e-9); assert.strictEqual(L.setupNext(4), 6);
+L.setupDone(); assert.ok(!L.setupDue()); assert.ok(L.setupResult().free.indexOf('14,67') === 0);
+// changed by hand: only other costs or another net replace the shares
+L.state.shares.Alltag = 20; L.state.shares.Reisen = 9; L.saveCosts(['800', '120', '50', '30']); assert.strictEqual(L.state.shares.Reisen, 9); L.saveCosts(['', '', '', '']); assert.strictEqual(L.state.shares.Reisen, 9);
+L.saveCosts(['810', '', '', '']); assert.notStrictEqual(L.state.shares.Reisen, 9);
+// every percentage gives a plan of 100 % with something left for everyday life
+for (var fp = 1; fp < 100; fp++) {
+  L.saveCosts([String(fp * 20), '', '', '']); var sh = L.state.shares, su = 0; Object.keys(sh).forEach(function (k) { assert.ok(sh[k] >= 0, k + fp); su += sh[k]; });
+  assert.ok(Math.abs(su - 100) < 1e-9 && sh.Fixkosten === fp && sh.Alltag > 0, fp + ' ' + JSON.stringify(sh));
+}
+// an own Pocket keeps its share; the first days of a month; a month that is over budget
+L.saveCosts(['1000', '', '', '']); assert.strictEqual(L.savePocket('', 'Hund', '4', '0', 'Alltag'), ''); L.saveCosts(['1020', '', '', '']); assert.strictEqual(L.state.shares.Hund, 4); assert.strictEqual(L.state.shares.Alltag, 17);
+L.loadState(''); L.saveNet('2000', 0); L.window.KK_TODAY = '2026-07-01'; assert.strictEqual(L.setupNext(4), 6); L.window.KK_TODAY = '2026-07-02'; assert.strictEqual(L.setupNext(4), 5);
+assert.strictEqual(L.saveSpent('900'), ''); assert.strictEqual(L.state.bookings[0].d, 20260701); assert.ok(L.setupResult().free.indexOf('0,00') === 0);
+L.window.KK_TODAY = dayWas; L.loadState('');
 // line chart: starts full, ends at what is left, changes colour at the plan
 L.setLang('de'); assert.ok(L.loadState(JSON.stringify(S)));
 var bc = L.calc(), bl = L.burnLines(), dot = bl[bl.length - 1];

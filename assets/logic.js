@@ -1076,7 +1076,36 @@ var TEXTS = {
 "Testnachricht senden": ["Send a test message", "Enviar mensaje de prueba", "Envoyer un message test", "Invia messaggio di prova", "Wyślij wiadomość testową", "Отправить тестовое сообщение", "Tuma ujumbe wa majaribio", "发送测试消息", "ส่งข้อความทดสอบ", "إرسال رسالة تجريبية"],
 "Gesendet. Schau in den Hub.": ["Sent. Have a look at the Hub.", "Enviado. Mira en el Hub.", "Envoyé. Regarde dans le Hub.", "Inviato. Guarda nell’Hub.", "Wysłano. Zajrzyj do Huba.", "Отправлено. Загляни в Hub.", "Umetumwa. Angalia kwenye Hub.", "已发送。请查看 Hub。", "ส่งแล้ว ดูใน Hub ได้เลย", "تم الإرسال. انظر في Hub."],
 "Der Hub hat die Nachricht nicht angenommen.": ["The Hub did not accept the message.", "El Hub no ha aceptado el mensaje.", "Le Hub n’a pas accepté le message.", "L’Hub non ha accettato il messaggio.", "Hub nie przyjął wiadomości.", "Hub не принял сообщение.", "Hub haikukubali ujumbe.", "Hub 未接受该消息。", "Hub ไม่รับข้อความ", "لم يقبل Hub الرسالة."],
-"{0} entnommen": ["{0} taken out", "{0} retirados", "{0} retirés", "{0} prelevati", "wypłacono {0}", "снято {0}", "{0} zimetolewa", "已取出 {0}", "ถอนแล้ว {0}", "سُحب {0}"]
+"{0} entnommen": ["{0} taken out", "{0} retirados", "{0} retirés", "{0} prelevati", "wypłacono {0}", "снято {0}", "{0} zimetolewa", "已取出 {0}", "ถอนแล้ว {0}", "سُحب {0}"],
+"Einrichtung": ["Setup", "Configuración", "Configuration", "Configurazione", "Konfiguracja", "Настройка", "Usanidi", "设置", "การตั้งค่าเริ่มต้น", "الإعداد"],
+"Passt so": ["Looks good", "Me parece bien", "Ça me va", "Va bene così", "Pasuje", "Подходит", "Inafaa", "就这样", "ใช้ตามนี้", "مناسب"],
+"Miete und Strom": ["Rent and power", "Alquiler y luz", "Loyer et électricité", "Affitto e luce", "Czynsz i prąd", "Аренда и свет", "Kodi na umeme", "房租和电费", "ค่าเช่าและค่าไฟ", "الإيجار والكهرباء"],
+"Versicherungen": ["Insurance", "Seguros", "Assurances", "Assicurazioni", "Ubezpieczenia", "Страховки", "Bima", "保险", "ประกัน", "التأمينات"],
+"Handy und Internet": ["Phone and internet", "Móvil e internet", "Mobile et internet", "Cellulare e internet", "Telefon i internet", "Телефон и интернет", "Simu na intaneti", "手机和网络", "มือถือและเน็ต", "الهاتف والإنترنت"],
+"Erste Ausgabe buchen": ["Add the first expense", "Añadir el primer gasto", "Ajouter la première dépense", "Aggiungi la prima spesa", "Dodaj pierwszy wydatek", "Добавить первый расход", "Ongeza matumizi ya kwanza", "记第一笔支出", "เพิ่มรายจ่ายแรก", "إضافة أول مصروف"],
+"PIN einrichten (freiwillig)": ["Set a PIN (optional)", "Crear un PIN (opcional)", "Créer un code PIN (facultatif)", "Imposta un PIN (facoltativo)", "Ustaw PIN (opcjonalnie)", "Задать PIN (по желанию)", "Weka PIN (si lazima)", "设置 PIN（可选）", "ตั้ง PIN (ไม่บังคับ)", "إعداد PIN (اختياري)"],
+"Später": ["Later", "Más tarde", "Plus tard", "Più tardi", "Później", "Позже", "Baadaye", "以后再说", "ภายหลัง", "لاحقًا"],
+"Einrichtung wiederholen": ["Repeat the setup", "Repetir la configuración", "Refaire la configuration", "Ripeti la configurazione", "Powtórz konfigurację", "Повторить настройку", "Rudia usanidi", "重新设置", "ตั้งค่าเริ่มต้นอีกครั้ง", "إعادة الإعداد"],
+"Zusammen {0}, das sind {1} % vom Netto.": ["Together {0}, that is {1} % of your net income.", "En total {0}, es el {1} % de tu neto.", "Au total {0}, soit {1} % de ton net.", "In totale {0}, cioè il {1} % del tuo netto.", "Razem {0}, to {1} % twojego netto.", "Всего {0}, это {1} % от чистого дохода.", "Jumla {0}, hiyo ni {1} % ya mapato halisi.", "合计 {0}，占净收入的 {1} %。", "รวม {0} คิดเป็น {1} % ของรายได้สุทธิ", "المجموع {0}، أي {1} % من الصافي."],
+"Bitte nur Beträge eintragen, z. B. 800.": ["Please enter amounts only, e.g. 800.", "Escribe solo importes, p. ej. 800.", "Saisis seulement des montants, p. ex. 800.", "Inserisci solo importi, ad es. 800.", "Wpisz tylko kwoty, np. 800.", "Вводи только суммы, напр. 800.", "Andika kiasi tu, mfano 800.", "请只输入金额，如 800。", "ใส่เฉพาะจำนวนเงิน เช่น 800", "أدخل مبالغ فقط، مثلًا 800."],
+"Das ist so viel wie dein Netto oder mehr. Prüfe die Beträge oder tippe auf „Später“.": ["That is as much as your net income or more. Check the amounts or tap “Later”.", "Es tanto como tu neto o más. Revisa los importes o toca «Más tarde».", "C’est autant que ton net ou plus. Vérifie les montants ou touche « Plus tard ».", "È pari al tuo netto o di più. Controlla gli importi o tocca «Più tardi».", "To tyle co twoje netto lub więcej. Sprawdź kwoty albo dotknij „Później”.", "Это столько же, сколько чистый доход, или больше. Проверь суммы или нажми «Позже».", "Hiyo ni sawa na mapato yako halisi au zaidi. Kagua kiasi au gusa “Baadaye”.", "这已达到或超过你的净收入。请检查金额，或点“以后再说”。", "เท่ากับหรือมากกว่ารายได้สุทธิของคุณ ตรวจดูจำนวนเงินหรือแตะ “ภายหลัง”", "هذا يساوي الصافي أو أكثر. راجع المبالغ أو المس «لاحقًا»."],
+"Die Fixkosten brauchen viel Platz. Fang klein an, auch wenig Gespartes zählt.": ["The fixed costs need a lot of room. Start small, even little savings count.", "Los gastos fijos ocupan mucho. Empieza poco a poco, ahorrar poco también cuenta.", "Les charges fixes prennent beaucoup de place. Commence petit, même une petite épargne compte.", "I costi fissi occupano molto spazio. Inizia in piccolo, anche un piccolo risparmio conta.", "Koszty stałe zajmują dużo miejsca. Zacznij od małych kwot, każda oszczędność się liczy.", "Постоянные расходы занимают много места. Начни с малого, даже небольшие сбережения важны.", "Gharama za kudumu zinachukua nafasi kubwa. Anza kidogo, hata akiba ndogo ina maana.", "固定支出占得很多。从小处开始，存一点也算数。", "ค่าใช้จ่ายคงที่กินส่วนมาก เริ่มทีละน้อย ออมนิดเดียวก็มีค่า", "التكاليف الثابتة تأخذ مساحة كبيرة. ابدأ بالقليل، فكل ادخار له قيمة."],
+"Dann bleiben {0} bis zum Monatsende, etwa {1} pro Tag.": ["That leaves {0} until the end of the month, about {1} a day.", "Quedan {0} hasta fin de mes, unos {1} al día.", "Il reste {0} jusqu’à la fin du mois, environ {1} par jour.", "Restano {0} fino a fine mese, circa {1} al giorno.", "Zostaje {0} do końca miesiąca, około {1} dziennie.", "Остаётся {0} до конца месяца, примерно {1} в день.", "Zinabaki {0} hadi mwisho wa mwezi, kama {1} kwa siku.", "到月底还剩 {0}，每天约 {1}。", "เหลือ {0} จนถึงสิ้นเดือน ประมาณ {1} ต่อวัน", "يبقى {0} حتى نهاية الشهر، نحو {1} في اليوم."],
+"Das Geld für den Alltag ist diesen Monat schon weg. Nächsten Monat geht es frisch los.": ["The everyday money for this month is already gone. Next month is a fresh start.", "El dinero del día a día de este mes ya se ha gastado. El próximo mes empiezas de nuevo.", "L’argent du quotidien de ce mois est déjà dépensé. Le mois prochain, on repart à neuf.", "Il denaro quotidiano di questo mese è già finito. Il mese prossimo si riparte.", "Pieniądze na co dzień w tym miesiącu już się skończyły. W następnym zaczynasz od nowa.", "Деньги на повседневное в этом месяце уже закончились. В следующем месяце начнём заново.", "Pesa za kila siku za mwezi huu zimekwisha. Mwezi ujao unaanza upya.", "本月的日常用钱已经花完。下个月重新开始。", "เงินประจำวันของเดือนนี้หมดแล้ว เดือนหน้าเริ่มใหม่ได้", "مال اليوميات لهذا الشهر انتهى. الشهر القادم بداية جديدة."],
+"Vor dem Start": ["Before the start", "Antes de empezar", "Avant le début", "Prima dell’inizio", "Przed startem", "До начала", "Kabla ya kuanza", "开始之前", "ก่อนเริ่มใช้", "قبل البداية"],
+"Dein Netto kannst du jederzeit unter Pockets eintragen.": ["You can enter your net income under Pockets at any time.", "Puedes escribir tu neto cuando quieras en Pockets.", "Tu peux saisir ton net à tout moment sous Pockets.", "Puoi inserire il tuo netto in qualsiasi momento in Pocket.", "Swoje netto możesz wpisać w każdej chwili w Pocketach.", "Чистый доход можно ввести в любое время в разделе Pockets.", "Unaweza kuandika mapato yako halisi wakati wowote kwenye Pockets.", "你可以随时在 Pockets 中填写净收入。", "คุณใส่รายได้สุทธิได้ทุกเมื่อใน Pockets", "يمكنك إدخال الصافي في أي وقت ضمن Pockets."],
+"Nächster Schritt: am Sonntag kurz zurückschauen, etwa 10 Minuten.": ["Next step: a short look back on Sunday, about 10 minutes.", "Siguiente paso: el domingo, un breve repaso de unos 10 minutos.", "Prochaine étape : dimanche, un bref retour en arrière, environ 10 minutes.", "Prossimo passo: domenica un breve sguardo indietro, circa 10 minuti.", "Następny krok: w niedzielę krótkie podsumowanie, około 10 minut.", "Следующий шаг: в воскресенье короткий взгляд назад, около 10 минут.", "Hatua inayofuata: Jumapili angalia nyuma kwa ufupi, kama dakika 10.", "下一步：星期日简短回顾，大约 10 分钟。", "ขั้นต่อไป: ทบทวนสั้น ๆ ในวันอาทิตย์ ประมาณ 10 นาที", "الخطوة التالية: نظرة قصيرة إلى الوراء يوم الأحد، نحو 10 دقائق."],
+"Was kommt jeden Monat aufs Konto?": ["What arrives in your account every month?", "¿Cuánto llega a tu cuenta cada mes?", "Combien arrive sur ton compte chaque mois ?", "Quanto arriva sul conto ogni mese?", "Ile wpływa co miesiąc na konto?", "Сколько приходит на счёт каждый месяц?", "Kiasi gani huingia kwenye akaunti kila mwezi?", "每月有多少钱到账？", "แต่ละเดือนมีเงินเข้าบัญชีเท่าไร", "كم يصل إلى حسابك كل شهر؟"],
+"Was geht jeden Monat sicher weg?": ["What do you have to pay every month?", "¿Qué pagas seguro cada mes?", "Que dois-tu payer chaque mois ?", "Che cosa paghi di sicuro ogni mese?", "Co musisz płacić co miesiąc?", "Что точно нужно платить каждый месяц?", "Unalazimika kulipa nini kila mwezi?", "每月有哪些固定要付的钱？", "แต่ละเดือนต้องจ่ายอะไรแน่นอนบ้าง", "ما الذي تدفعه حتمًا كل شهر؟"],
+"So könnte dein Geld arbeiten": ["How your money could work", "Así podría trabajar tu dinero", "Ton argent pourrait travailler ainsi", "Così potrebbe lavorare il tuo denaro", "Tak mogą pracować twoje pieniądze", "Так могут работать твои деньги", "Hivi ndivyo pesa zako zinaweza kufanya kazi", "你的钱可以这样安排", "เงินของคุณอาจแบ่งแบบนี้", "هكذا يمكن أن يعمل مالك"],
+"Was hast du diesen Monat im Alltag schon ausgegeben?": ["What have you spent on everyday things this month?", "¿Cuánto has gastado este mes en el día a día?", "Combien as-tu déjà dépensé ce mois-ci au quotidien ?", "Quanto hai già speso questo mese per il quotidiano?", "Ile wydano już w tym miesiącu na co dzień?", "Сколько уже потрачено в этом месяце на повседневное?", "Umetumia kiasi gani kwa mambo ya kila siku mwezi huu?", "这个月日常已经花了多少？", "เดือนนี้ใช้จ่ายประจำวันไปแล้วเท่าไร", "كم أنفقت هذا الشهر على اليوميات؟"],
+"Geschafft": ["Done", "Listo", "C’est fait", "Fatto", "Gotowe", "Готово", "Imekamilika", "完成", "เสร็จแล้ว", "تم"],
+"In zwei Minuten weißt du, was heute noch frei ist. Alles bleibt auf diesem Gerät.": ["In two minutes you know what is free today. Everything stays on this device.", "En dos minutos sabrás cuánto te queda libre hoy. Todo se queda en este dispositivo.", "En deux minutes, tu sais ce qui est libre aujourd’hui. Tout reste sur cet appareil.", "In due minuti sai quanto è libero oggi. Tutto resta su questo dispositivo.", "Za dwie minuty będziesz wiedzieć, ile dziś zostało. Wszystko zostaje na tym urządzeniu.", "Через две минуты станет ясно, сколько сегодня свободно. Всё остаётся на этом устройстве.", "Baada ya dakika mbili utajua kiasi kilicho huru leo. Kila kitu kinabaki kwenye kifaa hiki.", "两分钟后你就知道今天还能花多少。所有数据都留在此设备上。", "ภายในสองนาทีคุณจะรู้ว่าวันนี้ยังใช้ได้เท่าไร ข้อมูลทั้งหมดอยู่ในเครื่องนี้", "خلال دقيقتين ستعرف كم يبقى لك اليوم. كل شيء يبقى على هذا الجهاز."],
+"Schwankt es? Nimm einen schwachen Monat. Du kannst alles später ändern.": ["Does it vary? Take a weak month. You can change everything later.", "¿Varía? Toma un mes flojo. Puedes cambiarlo todo más tarde.", "Ça varie ? Prends un mois faible. Tu pourras tout changer plus tard.", "Varia? Prendi un mese debole. Puoi cambiare tutto più tardi.", "Kwota się zmienia? Weź słabszy miesiąc. Wszystko możesz później zmienić.", "Доход меняется? Возьми слабый месяц. Всё можно изменить позже.", "Hubadilika? Chukua mwezi dhaifu. Unaweza kubadilisha yote baadaye.", "收入不固定？按较少的月份填写。以后都可以更改。", "รายได้ไม่แน่นอนใช่ไหม ใช้เดือนที่ได้น้อย เปลี่ยนทุกอย่างได้ภายหลัง", "هل يتغير الدخل؟ خذ شهرًا ضعيفًا. يمكنك تغيير كل شيء لاحقًا."],
+"Schätzen reicht. Die Prozente rechnet die App aus.": ["An estimate is enough. The app works out the percentages.", "Basta con estimar. La app calcula los porcentajes.", "Une estimation suffit. L’app calcule les pourcentages.", "Basta una stima. L’app calcola le percentuali.", "Wystarczy szacunek. Procenty obliczy aplikacja.", "Достаточно оценки. Проценты посчитает приложение.", "Makadirio yanatosha. Programu inahesabu asilimia.", "估算就够了。百分比由应用计算。", "ประมาณก็พอ แอปคำนวณเปอร์เซ็นต์ให้", "التقدير يكفي. التطبيق يحسب النسب."],
+"Tippe eine Zeile an, um den Anteil zu ändern. Es bleiben immer 100 %.": ["Tap a row to change its share. It always stays at 100 %.", "Toca una fila para cambiar su parte. Siempre queda en 100 %.", "Touche une ligne pour modifier sa part. Le total reste toujours à 100 %.", "Tocca una riga per cambiare la quota. Il totale resta sempre 100 %.", "Dotknij wiersza, aby zmienić udział. Zawsze zostaje 100 %.", "Нажми на строку, чтобы изменить долю. Всегда остаётся 100 %.", "Gusa mstari ili kubadilisha sehemu yake. Daima inabaki 100 %.", "点一行可更改份额。总和始终是 100 %。", "แตะแถวเพื่อเปลี่ยนส่วนแบ่ง รวมเป็น 100 % เสมอ", "المس سطرًا لتغيير حصته. يبقى المجموع دائمًا 100 %."],
+"Geschätzt nach dem heutigen Datum. Ändere die Zahl, wenn du es genauer weißt.": ["Estimated from today’s date. Change the number if you know better.", "Estimado según la fecha de hoy. Cambia el número si lo sabes mejor.", "Estimé d’après la date du jour. Change le nombre si tu le connais mieux.", "Stimato in base alla data di oggi. Cambia il numero se lo sai meglio.", "Szacunek według dzisiejszej daty. Zmień liczbę, jeśli znasz dokładną.", "Оценка по сегодняшней дате. Измени число, если знаешь точнее.", "Imekadiriwa kwa tarehe ya leo. Badilisha nambari ukijua zaidi.", "按今天的日期估算。如果你知道更准确的数字，请更改。", "ประมาณจากวันที่วันนี้ เปลี่ยนตัวเลขได้ถ้ารู้แน่ชัดกว่า", "تقدير حسب تاريخ اليوم. غيّر الرقم إن كنت تعرفه بدقة."],
+"Deine Buchungen bleiben. Gespeichert wird erst nach dem letzten Schritt.": ["Your bookings stay. Nothing is saved before the last step.", "Tus apuntes se quedan. No se guarda nada hasta el último paso.", "Tes écritures restent. Rien n’est enregistré avant la dernière étape.", "Le tue registrazioni restano. Si salva solo dopo l’ultimo passo.", "Twoje wpisy zostają. Zapis nastąpi dopiero po ostatnim kroku.", "Твои записи останутся. Сохранение только после последнего шага.", "Rekodi zako zinabaki. Hakuna kinachohifadhiwa kabla ya hatua ya mwisho.", "你的记录会保留。最后一步之后才会保存。", "รายการของคุณยังอยู่ จะบันทึกหลังขั้นตอนสุดท้ายเท่านั้น", "قيودك تبقى. لا يُحفظ شيء قبل الخطوة الأخيرة."]
 };
 // Cretum for BlackBerry 10, made by nxtno. MIT license.
 
@@ -2597,13 +2626,14 @@ var PLANS = [null,   // 0 = the own shares stay
   [{ Fixkosten: 50, Notgroschen: 10, Jahreskosten: 0, Reisen: 0, Investieren: 10 }, { Fixkosten: 0, Notgroschen: 50, Jahreskosten: 0, Reisen: 0, Investieren: 30 }],
   [{ Fixkosten: 60, Notgroschen: 10, Jahreskosten: 5, Reisen: 0, Investieren: 10 }, { Fixkosten: 0, Notgroschen: 50, Jahreskosten: 0, Reisen: 0, Investieren: 40 }]];
 // shares after choosing a template; own Pockets keep theirs and take it from their source, Alltag is the rest
-function planShares(index, part) {
-  var from = part ? state.extra || {} : state.shares, map = {}, i, n;
-  for (i = 0; i < POCKETS.length; i++) { n = POCKETS[i][0]; map[n] = index && PLANS[index][part].hasOwnProperty(n) ? PLANS[index][part][n] : from[n] || 0; }
-  (index ? state.customPockets || [] : []).forEach(function (p) {
-    if (p.source !== 'Alltag' && PLANS[index][part].hasOwnProperty(p.source)) { map[p.source] = Math.max(0, Math.round((map[p.source] - map[p.name]) * 10) / 10); }
+function planShares(index, part) { return sharesOf(index ? PLANS[index][part] : null, part ? state.extra || {} : state.shares); }
+function sharesOf(plan, from) {
+  var map = {}, i, n;
+  for (i = 0; i < POCKETS.length; i++) { n = POCKETS[i][0]; map[n] = plan && plan.hasOwnProperty(n) ? plan[n] : from[n] || 0; }
+  (plan ? state.customPockets || [] : []).forEach(function (p) {
+    if (p.source !== 'Alltag' && plan.hasOwnProperty(p.source)) { map[p.source] = Math.max(0, Math.round((map[p.source] - map[p.name]) * 10) / 10); }
   });
-  if (index) { map.Alltag = sourceAfter(map, '', 0, 'Alltag'); }
+  if (plan) { map.Alltag = sourceAfter(map, '', 0, 'Alltag'); }
   return map;
 }
 function planText(index) {
@@ -2674,6 +2704,93 @@ function tour(n) {
   return { title: p[0], steps: p[1], dots: dots.replace(/ $/, '') };
 }
 // only on a new phone, not for someone who already has data
+// ---- setup on a new phone, see SetupPage.qml ----
+// It asks for three numbers: net, fixed costs, and what the month already cost. state.setup keeps the step
+// (the app may be closed in between) and the typed costs.
+function setupDue() { return tourDue() || !!(state.setup && state.setup.step > 1 && !state.setup.done); }
+function setupData() { if (!state.setup) { state.setup = {}; } return state.setup; }
+function setupStep() { var s = state.setup; return s && !s.done && s.step > 1 ? s.step : 1; }
+function rememberStep(n) { var s = setupData(); if (!s.done) { s.step = n; } }
+function setupDone() { setupData().done = 1; tourSeen(); }
+var SETUP_TITLES = ['Willkommen bei Cretum', 'Was kommt jeden Monat aufs Konto?', 'Was geht jeden Monat sicher weg?', 'So könnte dein Geld arbeiten',
+  'Was hast du diesen Monat im Alltag schon ausgegeben?', 'Geschafft'];
+var SETUP_HELP = ['In zwei Minuten weißt du, was heute noch frei ist. Alles bleibt auf diesem Gerät.', 'Schwankt es? Nimm einen schwachen Monat. Du kannst alles später ändern.',
+  'Schätzen reicht. Die Prozente rechnet die App aus.', 'Tippe eine Zeile an, um den Anteil zu ändern. Es bleiben immer 100 %.',
+  'Geschätzt nach dem heutigen Datum. Ändere die Zahl, wenn du es genauer weißt.', '', 'Deine Buchungen bleiben. Gespeichert wird erst nach dem letzten Schritt.'];
+function setupTitle(step, lang) { return text(SETUP_TITLES[step - 1], lang); }
+function setupHelp(step, trial, lang) { var s = SETUP_HELP[step === 1 && trial ? 6 : step - 1]; return s && text(s, lang); }
+function setupParts(step) {
+  var out = [], i;
+  for (i = 1; i < 6; i++) { out.push({ ratio: 1, color: COLORS[i <= step ? 'green' : 'track'] }); }
+  return out;
+}
+// Without a net there is nothing to divide. The month is only asked for when it has begun and is still empty.
+function setupNext(step) { return step === 2 && !(state.income > 0) ? 6 : (step === 4 && !spentDue() ? 6 : step + 1); }
+function setupCosts() { return (state.setup && state.setup.costs) || ['', '', '', '']; }
+// sum of the typed costs, -1 = one of them is not a number
+function costSum(texts) {
+  var sum = 0, i, n;
+  for (i = 0; i < texts.length; i++) { n = numberOf(texts[i]); if (n < 0) { return -1; } sum += n; }
+  return Math.round(sum * 100) / 100;
+}
+function costPercent(sum) { return Math.ceil(sum / state.income * 100 - 1e-9); }
+function costsText(texts) {
+  var sum = costSum(texts);
+  return sum > 0 && state.income > 0 ? T('Zusammen {0}, das sind {1} % vom Netto.', eur(sum, 0), costPercent(sum)) : '';
+}
+// The rest is divided like the Kakeibo template. When little is left, it goes to everyday life and the first reserve.
+function planFor(fixed) {
+  var base = PLANS[1][0], rest = 100 - fixed, tight = fixed > 65, map = { Fixkosten: fixed }, n;
+  for (n in base) { if (base.hasOwnProperty(n) && n !== 'Fixkosten') { map[n] = tight ? 0 : Math.round(base[n] * rest / 50); } }
+  if (tight) { map.Notgroschen = Math.round(rest / 5); map.Jahreskosten = Math.round(rest / 10); }
+  return map;
+}
+// Shares that were changed by hand only go when the costs or the net are different.
+function saveCosts(texts) {
+  var s = setupData(), sum = costSum(texts), key = sum + '/' + state.income, shares;
+  if (sum < 0) { return T('Bitte nur Beträge eintragen, z. B. 800.'); }
+  if (sum > 0 && s.key !== key) {
+    if (costPercent(sum) >= 100) { return T('Das ist so viel wie dein Netto oder mehr. Prüfe die Beträge oder tippe auf „Später“.'); }
+    shares = sharesOf(planFor(costPercent(sum)), state.shares);
+    if (shares.Alltag < 0) { return T('Mit deinen eigenen Pockets sind das mehr als 100 %.'); }
+    state.shares = shares; s.key = key;
+  }
+  s.costs = texts;
+  return '';
+}
+function setupRows() {
+  var names = ['Fixkosten', 'Alltag'], c = calc();
+  POCKETS.forEach(function (p) { if (names.indexOf(p[0]) < 0) { names.push(p[0]); } });
+  return names.map(function (n) {
+    return item(T(n), percentText(state.shares[n]) + ' %', '', { pocket: n, ratio: part((state.shares[n] || 0) / 100), detail: eur(c.soll[n], 0) });
+  });
+}
+function setupNote() { return state.shares.Fixkosten > 65 ? T('Die Fixkosten brauchen viel Platz. Fang klein an, auch wenig Gespartes zählt.') : ''; }
+// Everyday bookings of this month, null = none. A start on the 1st needs no question either.
+function spentDue() {
+  var ym = thisMonth(), i, c;
+  if (!(state.income > 0) || todayKey() % 100 === 1 || monthClosed(ym)) { return false; }
+  for (i = 0; i < state.bookings.length; i++) { c = catInfo(state.bookings[i].cat); if (ymOf(state.bookings[i].d) === ym && (!c || c[1] === 'Alltag')) { return false; } }
+  return true;
+}
+function spentGuess() { var c = calc(); return String(Math.round(c.soll.Alltag * (c.day - 1) / c.daysInMonth)); }
+function spentText(typed) {
+  var c = calc(), n = numberOf(typed), left = c.soll.Alltag - n;
+  if (n < 0) { return ''; }
+  return left > 0 ? T('Dann bleiben {0} bis zum Monatsende, etwa {1} pro Tag.', eur(left, 0), eur(left / (c.daysInMonth - c.day + 1), 0)) :
+    T('Das Geld für den Alltag ist diesen Monat schon weg. Nächsten Monat geht es frisch los.');
+}
+// One booking for everything before the start. It lies before this week if it can, so the week starts empty.
+function saveSpent(typed) {
+  var n = numberOf(typed), t = todayKey(), before = moveDay(t, -((kdate(t).getDay() + 6) % 7) - 1);
+  if (n < 0) { return T('Betrag fehlt, z. B. 12,50.'); }
+  return n ? putBooking(0, n, 'Sonstiges', T('Vor dem Start'), ymOf(before) === ymOf(t) ? before : moveDay(t, -1)) : '';
+}
+function setupResult() {
+  if (!(state.income > 0)) { return { free: '', text: T('Dein Netto kannst du jederzeit unter Pockets eintragen.') }; }
+  return { free: eur(Math.max(0, calc().dayFree)), text: T('Nächster Schritt: am Sonntag kurz zurückschauen, etwa 10 Minuten.') };
+}
+
 function tourDue() { return !(state.tour && state.tour.seen) && !state.bookings.length && !(state.income > 0) && !hasPin(); }
 function tourSeen() { if (!state.tour) { state.tour = {}; } state.tour.seen = 1; }
 

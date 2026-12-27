@@ -1,6 +1,6 @@
 # Der Weg von Cretum
 
-Von der ersten Testseite bis Version 1.2.2: was wann entstand, was schiefging und was daraus wurde. Jede Version hat im Git-Verlauf einen eigenen Tag.
+Von der ersten Testseite bis Version 1.3.0: was wann entstand, was schiefging und was daraus wurde. Jede Version hat im Git-Verlauf einen eigenen Tag.
 
 ```
 21.12.  0.0.1   Testseite im Browser
@@ -13,6 +13,7 @@ Von der ersten Testseite bis Version 1.2.2: was wann entstand, was schiefging un
         1.1.0   Nachricht im Hub
 25.12.  1.1.7   bereit für GitHub
         1.2.0   aus Kakeibo wird Cretum
+27.12.  1.3.0   Einrichtung beim ersten Start
 ```
 
 Alle Daten sind aus dem Jahr 2026.
@@ -71,7 +72,7 @@ Die Oberfläche entstand neu in QML, dazu etwas C++. Die Rechnung der HTML-App z
 | 0.19.0, 0.19.1 | Einführung, schnellere Seiten |
 | 0.20.0 | Diagramme überall, „Dein Weg“ in sieben Schritten |
 
-## 3. Die fertige App (1.0.0 bis 1.2.2)
+## 3. Die fertige App (1.0.0 bis 1.3.0)
 
 | Version | Was neu war |
 |---|---|
@@ -88,6 +89,7 @@ Die Oberfläche entstand neu in QML, dazu etwas C++. Die Rechnung der HTML-App z
 | 1.2.0 | neuer Name Cretum, neues Symbol |
 | 1.2.1 | Symbol: das C aus vier Teilen |
 | 1.2.2 | das C steht wieder gerade |
+| 1.3.0 | Einrichtung beim ersten Start |
 
 Die Einzelheiten stehen im [Changelog](../CHANGELOG.md).
 
@@ -97,8 +99,8 @@ Die Einzelheiten stehen im [Changelog](../CHANGELOG.md).
 - **Der Wecker, den BB10 ablehnte (1.1.2):** Warum, stand nirgends. Die App probiert jetzt vier Arten von Weckern und nimmt die erste, die das System annimmt.
 - **Das Wischen, das hängen blieb (1.1.4 bis 1.1.6):** Am PC lief es, auf dem Passport nicht. Der erste Umbau half nicht. Erst der Vergleich der Seiten zeigte: Es hing dort, wo Reiter oder Knöpfe von BB10 saßen. Seit eigene an ihrer Stelle sind, geht es.
 - **Übersicht 2 (kam und ging mit 1.0.0):** Eine zweite Übersicht mit Tagen statt Geld. Sie war zu viel und flog wieder raus.
-
 - **Der Name (1.2.0):** Viele Apps heißen einfach „Kakeibo“. Erste Idee war „Creatum“, das Erschaffene. Kürzer und treffender ist „Cretum“: Es heißt gesiebt und auch gewachsen.
+- **Fragen statt erklären (1.3.0):** Der erste Start zeigte nur Text und endete auf einer leeren Übersicht. Jetzt fragt er drei Zahlen ab. Dabei fiel auf: Wer mitten im Monat anfing, sah „Heute frei“ zu hoch, weil die Ausgaben davor fehlten.
 
 ## 5. Den Weg selbst ansehen
 

@@ -5,6 +5,7 @@ import "logic.js" as Logic
 // One part of ShareBar.qml.
 Container {
     id: part
+    property real thick: 5     // in design units
 
     function show(p, space) {
         var f = p.full === undefined ? 1 : p.full;
@@ -25,14 +26,14 @@ Container {
         id: full
         leftMargin: 0
         rightMargin: 0
-        preferredHeight: ui.du(5)
+        preferredHeight: ui.du(part.thick)
         layoutProperties: StackLayoutProperties { id: fullPart; spaceQuota: 1 }
     }
     Container {
         id: empty
         leftMargin: 0
         rightMargin: 0
-        preferredHeight: ui.du(5)
+        preferredHeight: ui.du(part.thick)
         background: Color.create(Logic.color("track", device.dark))
         layoutProperties: StackLayoutProperties { id: emptyPart; spaceQuota: 1 }
     }

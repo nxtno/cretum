@@ -1,6 +1,6 @@
 # So rechnet Cretum
 
-Stand: Version 1.2.2. Alle Zahlen sind erfunden. `tools/test_overview.js` rechnet diese Formeln ein zweites Mal nach.
+Stand: Version 1.3.0. Alle Zahlen sind erfunden. `tools/test_overview.js` rechnet diese Formeln ein zweites Mal nach.
 
 ## 1. Plan des Monats
 
@@ -160,4 +160,26 @@ Notgroschen, noch ... Monate
 - Ein Bonus zählt nicht zum Tempo des Notgroschens, er kommt nicht jeden Monat.
 - Ein Abo vom 31. wird in kürzeren Monaten am letzten Tag fällig.
 
-`tools/test_pages.js` rechnet diese Formeln ein zweites Mal nach.
+## 8. Einrichtung beim ersten Start
+
+```
+Fixkosten %  = Summe / Netto, aufgerundet
+Rest         = 100 - Fixkosten %
+
+Fixkosten bis 65 %
+  Notgroschen, Reisen, Investieren und
+  Jahreskosten behalten ihr Verhältnis
+Fixkosten über 65 %
+  Notgroschen  = Rest / 5
+  Jahreskosten = Rest / 10
+  Reisen, Investieren = 0
+Alltag       = was bis 100 % übrig ist
+
+Schon ausgegeben (Vorschlag)
+  = Alltag x vergangene Tage
+  / Tage im Monat
+```
+
+Der Betrag wird als eine Ausgabe „Vor dem Start“ gebucht.
+
+`tools/test_pages.js` rechnet die Formeln aus Abschnitt 6 und 7 ein zweites Mal nach.
