@@ -75,7 +75,7 @@ L.window.KK_TODAY = '2027-01-17'; assert.strictEqual(L.overview().hint[0].title,
 var W = L.state.wishes; L.state.wishes = [{ name: 'Lampe', price: 80, d: 20261201, status: '' }]; assert.ok(/^Warteliste/.test(L.overview().hint[0].title)); assert.strictEqual(L.overview().vorsatz, 'weniger Lieferdienst'); L.state.wishes = W;
 // date panel: January 2027 starts on a Friday, today is the 13th
 var G = L.monthGrid(202701); assert.strictEqual(G.days.length, 42); assert.strictEqual(G.days[3].key, 0); assert.strictEqual(G.days[4].key, 20270101); assert.ok(G.days[16].today && G.days[16].open && !G.days[17].open);
-assert.strictEqual(G.days[34].key, 20270131); assert.strictEqual(G.days[35].key, 0); assert.strictEqual(G.later, false); assert.strictEqual(L.monthGrid(202612).later, true);
+assert.ok(G.year === '2027' && G.name === 'Januar' && !G.laterYear && L.monthGrid(202612).laterYear && L.monthGrid(202701, true).laterYear); assert.strictEqual(G.days[34].key, 20270131); assert.strictEqual(G.days[35].key, 0); assert.strictEqual(G.later, false); assert.strictEqual(L.monthGrid(202612).later, true);
 G = L.monthGrid(202608); assert.strictEqual(G.days[5].text, '1'); assert.strictEqual(G.days[35].text, '31'); assert.strictEqual(L.monthGrid(202802).days[29].text, '29');
 assert.ok(L.monthGrid(202701, true).days[34].open && L.monthGrid(202701, true).later); assert.strictEqual(L.moveDay(20270131, 1), 20270201);
 // subscriptions

@@ -7,6 +7,8 @@ SidePanel {
     id: dialog
     property int month: 0
     property int chosen: 0
+    property alias years: yearLine
+    property alias months: monthLine
     property bool future: false       // days after today can be picked too
     signal picked(int day)
 
@@ -31,8 +33,10 @@ SidePanel {
 
     function fill() {
         var m = Logic.monthGrid(month, future), i, j, week, cell, d;
-        monthLabel.text = m.title;
-        later.active = m.later;
+        yearLine.text = m.year;
+        yearLine.later = m.laterYear;
+        monthLine.text = m.name;
+        monthLine.later = m.later;
         for (i = 0; i < 6; i++) {
             week = weeks.at(i);
             for (j = 0; j < 7; j++) {
@@ -55,6 +59,13 @@ SidePanel {
         }
     }
 
+    // The same month of another year, but never a month after today where only the past can be picked.
+    function turnYear(step) {
+        var m = Logic.addMonths(month, step * 12);
+        month = future ? m : Math.min(m, Logic.thisMonth());
+        fill();
+    }
+
     function pick(day) {
         if (still()) {
             picked(day);
@@ -68,29 +79,13 @@ SidePanel {
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Center
 
-        Container {
-            horizontalAlignment: HorizontalAlignment.Fill
-            layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
-            PanelLabel {
-                text: device.rtl ? ">" : "<"
-                preferredWidth: ui.du(10)
-                onTapped: dialog.turn(-1)
-            }
-            TextLabel {
-                id: monthLabel
-                verticalAlignment: VerticalAlignment.Center
-                layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                textStyle.textAlign: TextAlign.Center
-                textStyle.fontSize: FontSize.Large
-                textStyle.fontWeight: FontWeight.W500
-                textStyle.color: Color.create("#FFFFFF")
-            }
-            PanelLabel {
-                id: later
-                text: device.rtl ? "<" : ">"
-                preferredWidth: ui.du(10)
-                onTapped: dialog.turn(1)
-            }
+        PanelStep {
+            id: yearLine
+            onTurned: dialog.turnYear(step)
+        }
+        PanelStep {
+            id: monthLine
+            onTurned: dialog.turn(step)
         }
         Container {
             horizontalAlignment: HorizontalAlignment.Fill

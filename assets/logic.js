@@ -1254,7 +1254,7 @@ function monthGrid(ym, future) {
     d = i - lead + 1; k = d > 0 && d <= n ? ym * 100 + d : 0;
     out.push({ key: k, text: k ? String(d) : '', open: k > 0 && (future || k <= t), today: k === t });
   }
-  return { title: ymName(ym), later: !!future || ym < ymOf(t), days: out };
+  return { name: MONTHS[m], year: String(y), later: !!future || ym < ymOf(t), laterYear: !!future || y < Math.floor(t / 10000), days: out };
 }
 function dayRows(k) {
   var out = [], s = sorted(), i;

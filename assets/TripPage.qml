@@ -12,6 +12,7 @@ Page {
     property string costText
     property string savedText
     property alias message: hint.text
+    property alias dates: untilStepper
     signal cancelled()
     signal changed()
 
