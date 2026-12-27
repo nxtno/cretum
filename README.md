@@ -57,7 +57,7 @@ The PIN only keeps curious eyes away. The data and the backups are **not encrypt
 
 On a rooted phone:
 
-1. Download `cretum-1.4.0.bar` and compare it with `SHA256SUMS`: `sha256sum -c SHA256SUMS --ignore-missing`
+1. Download `cretum-1.4.1.bar` and compare it with `SHA256SUMS`: `sha256sum -c SHA256SUMS --ignore-missing`
 2. Copy it to the phone, into `/accounts/1000/shared/downloads/` (over USB, Wi-Fi sharing or SSH).
 3. Open a root shell on the phone, for example over SSH, and install the file with the install script for unsigned `.bar` files that belongs to your root setup. Such a script is not part of this project.
 
@@ -67,7 +67,7 @@ On a rooted phone:
 
 The first start leads you through a short setup:
 
-1. The app starts in German. Tap **Sprache** (language) on the first page and pick yours. Or load a backup there.
+1. The app starts in the language of your phone, or in English. You can pick another one on the first page, or load a backup there.
 2. Enter your monthly net income and what surely goes out each month, such as rent. The app turns that into a plan for your Pockets, and you can change every share.
 3. Say roughly how much you have already spent this month. At the end you see what is free today, and you can set a PIN if you like.
 4. Tap the green **+** for your next expenses. On Sunday open **☰ Sunday** and start the routine.

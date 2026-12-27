@@ -49,7 +49,7 @@ Die PIN schützt nur vor neugierigen Blicken. Daten und Sicherungen sind **nicht
 
 Auf einem gerooteten Gerät:
 
-1. `cretum-1.4.0.bar` laden und mit `SHA256SUMS` vergleichen: `sha256sum -c SHA256SUMS --ignore-missing`
+1. `cretum-1.4.1.bar` laden und mit `SHA256SUMS` vergleichen: `sha256sum -c SHA256SUMS --ignore-missing`
 2. Auf das Gerät kopieren, nach `/accounts/1000/shared/downloads/` (per USB, WLAN-Freigabe oder SSH).
 3. Eine Root-Shell auf dem Gerät öffnen, zum Beispiel per SSH, und die Datei mit dem Installationsskript für unsignierte `.bar`-Dateien installieren, das zu deinem Root gehört. So ein Skript ist nicht Teil dieses Projekts.
 
@@ -59,7 +59,7 @@ Auf einem gerooteten Gerät:
 
 Beim ersten Start führt dich die App durch eine kurze Einrichtung:
 
-1. Wähle deine Sprache oder lade eine Sicherung.
+1. Die App startet in der Sprache deines Geräts, sonst auf Englisch. Auf der ersten Seite kannst du eine andere wählen oder eine Sicherung laden.
 2. Trage dein monatliches Netto ein und was jeden Monat sicher weggeht, zum Beispiel die Miete. Daraus macht die App einen Plan für deine Pockets, jeden Anteil kannst du ändern.
 3. Schätze, was du diesen Monat schon ausgegeben hast. Am Ende siehst du, was heute frei ist, und kannst auf Wunsch eine PIN einrichten.
 4. Weitere Ausgaben buchst du mit dem grünen **+**. Am Sonntag öffnest du **☰ Sonntag** und startest die Routine.

@@ -1125,7 +1125,7 @@ var LANGUAGE_NAMES = ['Deutsch', 'English', 'Español', 'Français', 'Italiano',
 var GERMAN_MONTHS = MONTHS, GERMAN_DAYS = WD;
 NUMFMT.it = ['.', ',']; NUMFMT.sw = NUMFMT.zh = NUMFMT.th = [',', '.']; NUMFMT.pl = NUMFMT.ru = ['\u00a0', ',']; NUMFMT.ar = [',', '.'];
 function setLang(lang) {
-  LANG = LANGUAGES.indexOf(lang) < 0 ? 'de' : lang;
+  LANG = LANGUAGES.indexOf(lang) < 0 ? 'en' : lang;
   MONTHS = GERMAN_MONTHS.map(function (m) { return text(m, LANG); });
   WD = GERMAN_DAYS.map(function (d) { return text(d, LANG); });
   WDL = [WD[6]].concat(WD.slice(0, 6));

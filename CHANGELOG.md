@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1
+
+- **Language of the phone:** a new installation starts in the language of the phone, and in English if the app has no translation for it. Before, it always started in German. A language chosen in the app stays, and so does German for everyone who already uses the app without having chosen one.
+
 ## 1.4.0
 
 - **Currencies:** 15 to choose from (EUR, USD, GBP, CHF, PLN, RUB, CNY, JPY, THB, KES, TZS, EGP, MAD, SAR, AED) or a sign of your own. The setup asks on its first page and suggests one that fits the language. Later it is under Settings.

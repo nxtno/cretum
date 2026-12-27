@@ -1,6 +1,6 @@
 # Architektur von Cretum
 
-Stand: Version 1.4.0. So ist der Code aufgebaut, für alle, die mitlesen oder etwas ändern wollen.
+Stand: Version 1.4.1. So ist der Code aufgebaut, für alle, die mitlesen oder etwas ändern wollen.
 
 ## 1. Das Wichtigste zuerst
 

@@ -30,6 +30,8 @@ var COUNT = {   // {0} Tage with 1, 2, 5, 21
 function holes(s) { return (s.match(/\{\d\}/g) || []).sort().join(); }
 
 var failed = 0;
+// the phone's language is looked up in C++, which needs the same list
+if (fs.readFileSync(root + '/src/device.cpp', 'utf8').indexOf('QString("' + run('LANGUAGES').join(' ') + '")') < 0) { console.log('FEHLER src/device.cpp has other languages'); failed++; }
 run('LANGUAGES').forEach(function (lang, n) {
   if (lang === 'de') { return; }
   var bad = [], i = n - 1, texts = run('TEXTS'), count = 0;

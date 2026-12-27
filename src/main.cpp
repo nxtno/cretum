@@ -16,7 +16,7 @@ using namespace bb::cascades;
 // Shows why the QML did not load, instead of an app that closes at once.
 static AbstractPane *errorPage(QmlDocument *document)
 {
-    QString text = "Die App konnte nicht starten.\n";
+    QString text = "The app could not start.\n";
     foreach (const QDeclarativeError &error, document->errors()) {
         text += error.toString() + "\n";
     }
