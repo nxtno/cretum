@@ -2,19 +2,21 @@
 import bb.cascades 1.3
 import "logic.js" as Logic
 
-// One language in LanguagePanel.qml, the current one is green. lang "" = empty place.
+// One language in LanguagePanel.qml or one currency in CurrencyPanel.qml, the current one is green. lang "" = empty place.
 Container {
     id: box
     property string lang
+    property bool chosen: lang == device.lang
+    property real tall: 13
     property alias text: label.text
     signal tapped(string lang)
 
     layoutProperties: StackLayoutProperties { spaceQuota: 1 }
     leftMargin: ui.du(1.5)
     rightMargin: ui.du(1.5)
-    preferredHeight: ui.du(13)
+    preferredHeight: ui.du(tall)
     opacity: lang == "" ? 0 : 1
-    background: Color.create(lang == device.lang ? Logic.color("green", device.dark) : Logic.color("panelBox", device.dark))
+    background: Color.create(chosen ? Logic.color("green", device.dark) : Logic.color("panelBox", device.dark))
     layout: DockLayout {}
     Label {
         id: label

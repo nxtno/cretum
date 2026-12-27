@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.0
+
+- **Currencies:** 15 to choose from (EUR, USD, GBP, CHF, PLN, RUB, CNY, JPY, THB, KES, TZS, EGP, MAD, SAR, AED) or a sign of your own. The setup asks on its first page and suggests one that fits the language. Later it is under Settings.
+- Changing the currency changes the sign only, amounts are not converted. The app asks first.
+- Yen and Tanzanian shillings have no decimals. In Chinese, Thai and Swahili the sign stands before the amount, as in English.
+- The milestones and the price limit of the wish list start with round values in every currency.
+- The CSV export has a column for the currency.
+- **Fixed:** the milestones under Wealth always showed euros, whatever currency was chosen.
+
 ## 1.3.5
 
 - **PIN on the keyboard:** the keyboard of the phone types the PIN at once, without a tap on the field. The keys on the display stay closed; a swipe up opens them, a swipe down closes them, and both work together.

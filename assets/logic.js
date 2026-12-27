@@ -47,10 +47,10 @@ var BUILTIN_N = CATS.length;
   }
   function eur(n, dec) {
     var f = NUMFMT[LANG] || NUMFMT.de;
-    var neg = n < -0.004, s = Math.abs(n).toFixed(dec === 0 ? 0 : 2), parts = s.split('.'), ip = parts[0], out = '';
+    var neg = n < -0.004, s = Math.abs(n).toFixed(dec === 0 ? 0 : currency().decimals), parts = s.split('.'), ip = parts[0], out = '';
     while (ip.length > 3) { out = f[0] + ip.substr(ip.length - 3) + out; ip = ip.substr(0, ip.length - 3); }
     var num = ip + out + (parts[1] ? f[1] + parts[1] : '');
-    return (neg ? '-' : '') + (LANG === 'en' ? CUR + (CUR.length > 1 ? ' ' : '') + num : num + ' ' + CUR);
+    return (neg ? '-' : '') + (SIGN_FIRST[LANG] ? CUR + (CUR.length > 1 ? ' ' : '') + num : num + ' ' + CUR);
   }
   function nextId() { return state.nextId++; }
   function emptyState(keep) {
@@ -337,8 +337,9 @@ var BUILTIN_N = CATS.length;
     // Notgroschen goal (Ziele B4:B8)
     var ngMonthly = state.income * (sh.Fixkosten + sh.Jahreskosten + sh.Alltag) / 100, ngZiel = Math.round(ngMonthly * cfg.ngMonths), ngStand = assets[0] ? assets[0].wert : 0;
     var ngStatus = ngZiel === 0 ? 'Ziel fehlt' : (ngStand >= ngZiel ? 'VOLL' : 'AUFBAU');
-    var miles = [[ngStatus === 'VOLL', 'Notgroschen voll'], [schulden === 0 && verm > 0, 'Schuldenfrei'], [inv >= 1000, '1.000 € investiert'], [inv >= 10000, '10.000 € investiert'],
-      [netto >= 50000, '50.000 € Nettovermögen'], [freiheit > 0 && fort >= 0.25, '25 % der Freiheitszahl'], [freiheit > 0 && fort >= 0.5, '50 % der Freiheitszahl'], [freiheit > 0 && fort >= 1, 'FINANZIELL FREI']];
+    var big = currency().scale;   // round marks for every currency, see CURRENCIES in native.js
+    var miles = [[ngStatus === 'VOLL', 'Notgroschen voll'], [schulden === 0 && verm > 0, 'Schuldenfrei'], [inv >= 1000 * big, T('{0} investiert', eur(1000 * big, 0))], [inv >= 10000 * big, T('{0} investiert', eur(10000 * big, 0))],
+      [netto >= 50000 * big, T('{0} Nettovermögen', eur(50000 * big, 0))], [freiheit > 0 && fort >= 0.25, '25 % der Freiheitszahl'], [freiheit > 0 && fort >= 0.5, '50 % der Freiheitszahl'], [freiheit > 0 && fort >= 1, 'FINANZIELL FREI']];
     return { assets: assets, verm: verm, schulden: schulden, rateSum: rateSum, netto: netto, jahres: jahres, freiheit: freiheit, fort: fort, inv: inv, einz: einz,
       soll: soll, ist: ist, schnitt: schnitt, sparJahr: sparJahr, years: years, sc: sc, rend: rend, entn: entn,
       ngMonthly: ngMonthly, ngZiel: ngZiel, ngStand: ngStand, ngStatus: ngStatus, ngFehlt: Math.max(0, ngZiel - ngStand), miles: miles };
@@ -845,9 +846,6 @@ var TEXTS = {
 "Die 4 Kakeibo-Fragen": ["The 4 Kakeibo questions", "Las 4 preguntas Kakeibo", "Les 4 questions Kakeibo", "Le 4 domande Kakeibo", "4 pytania Kakeibo", "4 вопроса Kakeibo", "Maswali 4 ya Kakeibo", "Kakeibo 四问", "4 คำถาม Kakeibo", "أسئلة Kakeibo الأربعة"],
 "Notgroschen voll": ["Emergency fund full", "Fondo de emergencia completo", "Fonds d’urgence plein", "Fondo d’emergenza pieno", "Fundusz awaryjny pełny", "Резерв полный", "Akiba ya dharura imejaa", "应急金已满", "เงินฉุกเฉินเต็มแล้ว", "صندوق الطوارئ مكتمل"],
 "Schuldenfrei": ["Debt-free", "Sin deudas", "Sans dettes", "Senza debiti", "Bez długów", "Без долгов", "Bila madeni", "无债务", "ปลอดหนี้", "بلا ديون"],
-"1.000 € investiert": ["€1,000 invested", "1.000 € invertidos", "1 000 € investis", "1.000 € investiti", "1 000 € zainwestowane", "1 000 € вложено", "€1,000 zimewekezwa", "已投资 €1,000", "ลงทุนแล้ว €1,000", "استثمار €1,000"],
-"10.000 € investiert": ["€10,000 invested", "10.000 € invertidos", "10 000 € investis", "10.000 € investiti", "10 000 € zainwestowane", "10 000 € вложено", "€10,000 zimewekezwa", "已投资 €10,000", "ลงทุนแล้ว €10,000", "استثمار €10,000"],
-"50.000 € Nettovermögen": ["€50,000 net worth", "50.000 € de patrimonio neto", "50 000 € de patrimoine net", "50.000 € di patrimonio netto", "50 000 € majątku netto", "50 000 € чистого капитала", "€50,000 utajiri halisi", "净资产 €50,000", "ทรัพย์สินสุทธิ €50,000", "صافي ثروة €50,000"],
 "25 % der Freiheitszahl": ["25 % of the freedom number", "25 % del número de libertad", "25 % du chiffre de liberté", "25 % del numero della libertà", "25 % liczby wolności", "25 % числа свободы", "25 % ya namba ya uhuru", "自由数字的 25 %", "25 % ของตัวเลขอิสรภาพ", "25 % من رقم الحرية"],
 "50 % der Freiheitszahl": ["50 % of the freedom number", "50 % del número de libertad", "50 % du chiffre de liberté", "50 % del numero della libertà", "50 % liczby wolności", "50 % числа свободы", "50 % ya namba ya uhuru", "自由数字的 50 %", "50 % ของตัวเลขอิสรภาพ", "50 % من رقم الحرية"],
 "FINANZIELL FREI": ["FINANCIALLY FREE", "LIBERTAD FINANCIERA", "LIBERTÉ FINANCIÈRE", "LIBERTÀ FINANZIARIA", "WOLNOŚĆ FINANSOWA", "ФИНАНСОВАЯ СВОБОДА", "UHURU WA KIFEDHA", "财务自由", "อิสรภาพทางการเงิน", "الحرية المالية"],
@@ -1109,7 +1107,15 @@ var TEXTS = {
 "Jeden Tag von selbst, am besten auf eine SD-Karte. Laden kannst du sie unter ☰ Einstellungen.": ["Every day by itself, best on an SD card. You can load it under ☰ Settings.", "Cada día automáticamente, mejor en una tarjeta SD. Puedes cargarla en ☰ Ajustes.", "Chaque jour toute seule, de préférence sur une carte SD. À charger sous ☰ Réglages.", "Ogni giorno da solo, meglio su una scheda SD. Lo carichi in ☰ Impostazioni.", "Codziennie sama, najlepiej na kartę SD. Wczytasz ją w ☰ Ustawienia.", "Каждый день сама, лучше на SD-карту. Загрузить можно в ☰ Настройки.", "Kila siku yenyewe, vizuri zaidi kwenye kadi ya SD. Unaipakia kwenye ☰ Mipangilio.", "每天自动进行，最好存到 SD 卡。可在 ☰ 设置 中载入。", "สำรองเองทุกวัน ดีที่สุดบนการ์ด SD โหลดได้ที่ ☰ ตั้งค่า", "تلقائيًا كل يوم، والأفضل على بطاقة SD. تُحمّل من ☰ الإعدادات."],
 "Weniger Kram, mehr Freiheit": ["Less clutter, more freedom", "Menos cosas, más libertad", "Moins de superflu, plus de liberté", "Meno cose, più libertà", "Mniej rzeczy, więcej wolności", "Меньше лишнего, больше свободы", "Vitu vichache, uhuru zaidi", "少一点杂物，多一点自由", "ของน้อยลง อิสระมากขึ้น", "أشياء أقل، حرية أكثر"],
 "Cretum ist Latein und steht für Auswählen und Wachsen. Was du heute weglässt, wird morgen deine Freiheit.": ["Cretum is Latin and stands for choosing and growing. What you leave out today becomes your freedom tomorrow.", "Cretum es latín y significa elegir y crecer. Lo que hoy dejas de lado será mañana tu libertad.", "Cretum est du latin et évoque choisir et grandir. Ce que tu laisses de côté aujourd’hui sera ta liberté demain.", "Cretum è latino e sta per scegliere e crescere. Ciò a cui rinunci oggi sarà la tua libertà domani.", "Cretum to łacina i oznacza wybieranie i wzrost. To, z czego dziś rezygnujesz, jutro da ci wolność.", "Cretum — латинское слово: выбирать и расти. То, от чего вы откажетесь сегодня, завтра станет вашей свободой.", "Cretum ni Kilatini, na maana yake ni kuchagua na kukua. Unachoacha leo kitakuwa uhuru wako kesho.", "Cretum 是拉丁语，意为选择与成长。今天舍弃的，明天会成为你的自由。", "Cretum เป็นภาษาละติน หมายถึงการเลือกและการเติบโต สิ่งที่คุณตัดออกวันนี้จะเป็นอิสรภาพของคุณในวันพรุ่งนี้", "Cretum كلمة لاتينية تعني الاختيار والنمو. ما تستغني عنه اليوم يصبح حريتك غدًا."],
-"Hochwischen zeigt die Tasten": ["Swipe up to show the keys", "Desliza hacia arriba para ver las teclas", "Glisse vers le haut pour voir les touches", "Scorri verso l’alto per i tasti", "Przesuń w górę, aby pokazać klawisze", "Проведите вверх, чтобы показать клавиши", "Telezesha juu kuonyesha vitufe", "向上滑动显示按键", "ปัดขึ้นเพื่อแสดงปุ่ม", "اسحب لأعلى لإظهار المفاتيح"]
+"Hochwischen zeigt die Tasten": ["Swipe up to show the keys", "Desliza hacia arriba para ver las teclas", "Glisse vers le haut pour voir les touches", "Scorri verso l’alto per i tasti", "Przesuń w górę, aby pokazać klawisze", "Проведите вверх, чтобы показать клавиши", "Telezesha juu kuonyesha vitufe", "向上滑动显示按键", "ปัดขึ้นเพื่อแสดงปุ่ม", "اسحب لأعلى لإظهار المفاتيح"],
+"{0} investiert": ["{0} invested", "{0} invertidos", "{0} investis", "{0} investiti", "{0} zainwestowane", "{0} вложено", "{0} zimewekezwa", "已投资 {0}", "ลงทุนแล้ว {0}", "استثمار {0}"],
+"{0} Nettovermögen": ["{0} net worth", "{0} de patrimonio neto", "{0} de patrimoine net", "{0} di patrimonio netto", "{0} majątku netto", "{0} чистого капитала", "{0} utajiri halisi", "净资产 {0}", "ทรัพย์สินสุทธิ {0}", "صافي ثروة {0}"],
+"Währung wechseln?": ["Change the currency?", "¿Cambiar la moneda?", "Changer de devise ?", "Cambiare la valuta?", "Zmienić walutę?", "Сменить валюту?", "Ubadilishe sarafu?", "要更换货币吗？", "เปลี่ยนสกุลเงินไหม", "هل تريد تغيير العملة؟"],
+"Es ändert sich nur das Zeichen. Deine Beträge werden nicht umgerechnet.": ["Only the sign changes. Your amounts are not converted.", "Solo cambia el símbolo. Tus importes no se convierten.", "Seul le symbole change. Tes montants ne sont pas convertis.", "Cambia solo il simbolo. I tuoi importi non vengono convertiti.", "Zmienia się tylko symbol. Twoje kwoty nie są przeliczane.", "Изменится только знак. Твои суммы не пересчитываются.", "Alama tu inabadilika. Kiasi chako hakibadilishwi kwa kiwango cha ubadilishaji.", "只会更改符号，金额不会换算。", "เปลี่ยนเฉพาะสัญลักษณ์ จำนวนเงินของคุณจะไม่ถูกแปลงค่า", "يتغير الرمز فقط، ولا يتم تحويل مبالغك."],
+"Wechseln": ["Change", "Cambiar", "Changer", "Cambia", "Zmień", "Сменить", "Badilisha", "更换", "เปลี่ยน", "تغيير"],
+"Eigene Währung": ["Own currency", "Moneda propia", "Autre devise", "Altra valuta", "Inna waluta", "Другая валюта", "Sarafu nyingine", "其他货币", "สกุลเงินอื่น", "عملة أخرى"],
+"Zeichen oder Kürzel, höchstens 4 Zeichen, z. B. kr": ["Sign or short name, up to 4 characters, e.g. kr", "Símbolo o abreviatura, máximo 4 caracteres, p. ej. kr", "Symbole ou abréviation, 4 caractères au maximum, p. ex. kr", "Simbolo o sigla, al massimo 4 caratteri, ad es. kr", "Symbol lub skrót, najwyżej 4 znaki, np. kr", "Знак или сокращение, не более 4 символов, напр. kr", "Alama au kifupi, herufi 4 zaidi, k.m. kr", "符号或缩写，最多 4 个字符，例如 kr", "สัญลักษณ์หรือตัวย่อ ไม่เกิน 4 ตัวอักษร เช่น kr", "رمز أو اختصار، 4 أحرف على الأكثر، مثل kr"],
+"Bitte 1 bis 4 Zeichen, ohne Ziffern und Punkt.": ["Please use 1 to 4 characters, no digits and no full stop.", "Usa de 1 a 4 caracteres, sin cifras ni punto.", "Utilise 1 à 4 caractères, sans chiffre ni point.", "Usa da 1 a 4 caratteri, senza cifre né punto.", "Podaj od 1 do 4 znaków, bez cyfr i kropki.", "Введи от 1 до 4 символов, без цифр и точки.", "Tumia herufi 1 hadi 4, bila tarakimu wala nukta.", "请输入 1 到 4 个字符，不含数字和句点。", "ใช้ 1 ถึง 4 ตัวอักษร ไม่มีตัวเลขและจุด", "استخدم من 1 إلى 4 أحرف، بلا أرقام ولا نقطة."]
 };
 // Cretum for BlackBerry 10, made by nxtno. MIT license.
 
@@ -1155,7 +1161,7 @@ function loadState(text) {
   fillAlltag(state.shares);
   if (state.extra) { fillAlltag(state.extra); }
   followStands();
-  CUR = state.cfg.cur || '€';
+  readCurrency();
   return ok;
 }
 // A file from somewhere else may lack whole parts. Loading must not stop halfway because of that.
@@ -1361,7 +1367,7 @@ function findBooking(id) { for (var i = 0; i < state.bookings.length; i++) { if 
 // An amount as it is typed: "3.999,50", "-3999", "\u221220 €". A minus may come from any keyboard. A point or comma before
 // exactly three last digits separates thousands. NaN = not a number.
 function amountOf(text) {
-  var s = String(text === null || text === undefined ? '' : text).replace(/CHF|[\s\u00a0\u200e\u200f€$£]/g, '').replace(/[\u2212\u2013]/g, '-');
+  var s = String(text === null || text === undefined ? '' : text).split(CUR).join('').replace(SIGNS, '').replace(/[\u2212\u2013]/g, '-');
   if (/^-?[1-9]\d{0,2}(\.\d{3})+(,\d*)?$/.test(s) || /^-?[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/.test(s)) {
     s = s.replace(s.charAt(s.search(/[.,]/)) === '.' ? /\./g : /,/g, '');
   }
@@ -1369,7 +1375,7 @@ function amountOf(text) {
   return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? Math.round(s * 100) / 100 : NaN;
 }
 parseAmount = function (text) { return Math.max(0, amountOf(text) || 0); };   // only above 0, everything else is 0
-function amountText(n) { return n.toFixed(2).replace('.', NUMFMT[LANG][1]); }
+function amountText(n) { return n.toFixed(n % 1 ? 2 : currency().decimals).replace('.', NUMFMT[LANG][1]); }
 function closedText(k) { return monthClosed(ymOf(k)) ? T('{0} ist abgeschlossen. Unter Sonntag wieder öffnen.', ymName(ymOf(k))) : ''; }
 // what is left today after this booking: calculated as if it were saved, so it is right for every day and every Pocket
 function afterText(id, amtText, cat, k) {
@@ -1895,10 +1901,10 @@ function saveWish(id, name, priceText, day, status) {
 function wishBought(id) { var w = findWish(id); if (w) { w.status = 'gekauft'; } }
 function deleteWish(id) { var w = findWish(id); if (w) { state.wishes.splice(state.wishes.indexOf(w), 1); } return ''; }
 function saveWaitRules(days, limit) {
-  days = trimmed(days); limit = trimmed(limit).replace(',', '.');
+  days = trimmed(days); limit = amountOf(limit);
   if (!/^\d{1,3}$/.test(days)) { return T('Die Wartezeit ist eine ganze Zahl, z. B. 5.'); }
-  if (!/^\d+(\.\d+)?$/.test(limit)) { return T('Der Preis fehlt, z. B. 50.'); }
-  state.cfg.waitDays = +days; state.cfg.waitLimit = +limit;
+  if (!(limit >= 0)) { return T('Der Preis fehlt, z. B. 50.'); }
+  state.cfg.waitDays = +days; state.cfg.waitLimit = limit;
   return '';
 }
 
@@ -2670,21 +2676,65 @@ function saveNet(text, index) {
 }
 
 // ---- currency and export ----
-var CURRENCIES = ['€', '$', '£', 'CHF'];
-function currencyIndex() { return Math.max(0, CURRENCIES.indexOf(state.cfg.cur || '€')); }
-function setCurrency(index) { CUR = state.cfg.cur = CURRENCIES[index]; }
+// One currency for the whole app. Changing it changes the sign, amounts are never converted: the app is offline.
+// code, sign, decimals, and a scale that keeps the start values round (price limit of the wishes, milestones).
+// The scale is not an exchange rate. A code stands where the sign may be missing in the fonts of the phone.
+var CURRENCIES = [['EUR', '€', 2, 1], ['USD', '$', 2, 1], ['GBP', '£', 2, 1], ['CHF', 'CHF', 2, 1], ['PLN', 'zł', 2, 4], ['RUB', 'RUB', 2, 100],
+  ['CNY', '¥', 2, 10], ['JPY', '¥', 0, 100], ['THB', '฿', 2, 40], ['KES', 'KSh', 2, 100], ['TZS', 'TSh', 0, 2000], ['EGP', 'EGP', 2, 50],
+  ['MAD', 'MAD', 2, 10], ['SAR', 'SAR', 2, 4], ['AED', 'AED', 2, 4]];
+var OWN_CURRENCY = 'OWN';                                  // a sign typed by the user
+var SIGN_FIRST = { en: 1, zh: 1, th: 1, sw: 1 };           // "€5", all others "5 €"
+var SIGNS = /EUR|USD|GBP|CHF|PLN|RUB|CNY|JPY|THB|KES|TZS|EGP|MAD|SAR|AED|KSh|TSh|zł|[\s\u00a0\u200e\u200f'\u2019€$£¥฿₽]/gi;
+var FIRST_CURRENCY = { en: 'USD', pl: 'PLN', ru: 'RUB', sw: 'KES', zh: 'CNY', th: 'THB', ar: 'EGP' };   // all others: EUR
+var active = CURRENCIES[0];
+function currency() { return { code: active[0], decimals: active[2], scale: active[3] }; }
+function findCurrency(at, value) { return CURRENCIES.filter(function (c) { return c[at] === value; })[0]; }
+// files from before 1.4.0 only hold the sign
+function readCurrency() {
+  var cur = state.cfg.cur || '€';
+  active = (state.cfg.curCode !== OWN_CURRENCY && (findCurrency(0, state.cfg.curCode) || findCurrency(1, cur))) || [OWN_CURRENCY, cur, 2, 1];
+  CUR = active[1];
+}
+// The price limit of the wishes follows as long as it still is the start value.
+function setCurrency(code, sign) {
+  var untouched = state.cfg.waitLimit === CFG_DEFAULT.waitLimit * active[3];
+  state.cfg.curCode = code; state.cfg.cur = code === OWN_CURRENCY ? sign : findCurrency(0, code)[1];
+  delete state.cfg.curGuess;
+  readCurrency();
+  if (untouched) { state.cfg.waitLimit = CFG_DEFAULT.waitLimit * active[3]; }
+}
+function hasAmounts() {
+  return state.income > 0 || state.balance !== null || ['bookings', 'incomes', 'abos', 'deposits', 'wishes', 'trips', 'debts'].some(function (k) { return (state[k] || []).length > 0; }) ||
+    state.assets.some(function (a) { return a.stand !== null; });
+}
+// on a new phone the currency follows the language until one is chosen
+function guessCurrency(lang) {
+  if (hasAmounts() || (state.cfg.cur && !state.cfg.curGuess)) { return; }
+  setCurrency(FIRST_CURRENCY[lang] || 'EUR');
+  state.cfg.curGuess = 1;
+}
+function currencyLabel(c) { return c[0] === c[1] ? c[0] : c[0] + ' ' + c[1]; }
+function currencyName() { return active[0] === OWN_CURRENCY ? CUR : currencyLabel(active); }
+// for CurrencyPanel.qml: [code, text, chosen]
+function currencyChoices() {
+  var own = active[0] === OWN_CURRENCY;
+  return CURRENCIES.map(function (c) { return [c[0], currencyLabel(c), c === active]; }).concat([[OWN_CURRENCY, T('Eigene') + (own ? ' ' + CUR : ''), own]]);
+}
+function ownSign() { return active[0] === OWN_CURRENCY ? CUR : ''; }
+// returns the sign, or '' when it cannot stand beside an amount
+function checkedSign(typed) { typed = trimmed(typed); return /^[^\s\d.,;"'+\-\u2212\u2013]{1,4}$/.test(typed) ? typed : ''; }
 // for Excel and LibreOffice: expenses, income and deposits, sorted by date
 function csvText() {
-  var comma = NUMFMT[LANG][1] === ',', sep = comma ? ';' : ',', rows = [], i, b, ci;
+  var comma = NUMFMT[LANG][1] === ',', sep = comma ? ';' : ',', code = active[0] === OWN_CURRENCY ? CUR : active[0], rows = [], i, b, ci;
   function plain(v) { return String(v === null || v === undefined ? '' : v).replace(/[\u200e\u200f]/g, ''); }
   function quoted(v) { v = plain(v); return v.indexOf(sep) >= 0 || /["\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
   function number(x) { var t = (Math.round(x * 100) / 100).toFixed(2); return comma ? t.replace('.', ',') : t; }
   function date(k) { return Math.floor(k / 10000) + '-' + pad(Math.floor(k / 100) % 100) + '-' + pad(k % 100); }
-  for (i = 0; i < state.bookings.length; i++) { b = state.bookings[i]; ci = catInfo(b.cat); rows.push([date(b.d), T('Ausgabe'), T(b.cat), ci ? T(ci[1]) : '', number(b.amt), b.note]); }
-  for (i = 0; i < state.incomes.length; i++) { b = state.incomes[i]; rows.push([date(b.d), T('Einnahme'), T(b.art), '', number(b.amt), b.note]); }
-  for (i = 0; i < (state.deposits || []).length; i++) { b = state.deposits[i]; rows.push([date(b.d), T('Einzahlung'), T(b.asset), T('Investieren'), number(b.amt), b.note]); }
+  for (i = 0; i < state.bookings.length; i++) { b = state.bookings[i]; ci = catInfo(b.cat); rows.push([date(b.d), T('Ausgabe'), T(b.cat), ci ? T(ci[1]) : '', number(b.amt), code, b.note]); }
+  for (i = 0; i < state.incomes.length; i++) { b = state.incomes[i]; rows.push([date(b.d), T('Einnahme'), T(b.art), '', number(b.amt), code, b.note]); }
+  for (i = 0; i < (state.deposits || []).length; i++) { b = state.deposits[i]; rows.push([date(b.d), T('Einzahlung'), T(b.asset), T('Investieren'), number(b.amt), code, b.note]); }
   rows.sort(function (x, y) { return x[0] < y[0] ? -1 : (x[0] > y[0] ? 1 : 0); });
-  rows.unshift([T('Datum'), T('Typ'), T('Kategorie'), T('Pocket'), T('Betrag'), T('Notiz')]);
+  rows.unshift([T('Datum'), T('Typ'), T('Kategorie'), T('Pocket'), T('Betrag'), T('Währung'), T('Notiz')]);
   return '\ufeff' + rows.map(function (r) { return r.map(quoted).join(sep); }).join('\r\n') + '\r\n';
 }
 

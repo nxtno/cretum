@@ -13,7 +13,7 @@ Page {
 
     function start() {
         daysText = String(Logic.state.cfg.waitDays);
-        limitText = String(Logic.state.cfg.waitLimit).replace(".", ",");
+        limitText = Logic.percentText(Logic.state.cfg.waitLimit);
         days.text = daysText;
         limit.text = limitText;
         message = "";

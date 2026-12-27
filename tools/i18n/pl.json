@@ -482,9 +482,6 @@
 "Die 4 Kakeibo-Fragen": "4 pytania Kakeibo",
 "Notgroschen voll": "Fundusz awaryjny pełny",
 "Schuldenfrei": "Bez długów",
-"1.000 € investiert": "1 000 € zainwestowane",
-"10.000 € investiert": "10 000 € zainwestowane",
-"50.000 € Nettovermögen": "50 000 € majątku netto",
 "25 % der Freiheitszahl": "25 % liczby wolności",
 "50 % der Freiheitszahl": "50 % liczby wolności",
 "FINANZIELL FREI": "WOLNOŚĆ FINANSOWA",
@@ -746,5 +743,13 @@
 "Jeden Tag von selbst, am besten auf eine SD-Karte. Laden kannst du sie unter ☰ Einstellungen.": "Codziennie sama, najlepiej na kartę SD. Wczytasz ją w ☰ Ustawienia.",
 "Weniger Kram, mehr Freiheit": "Mniej rzeczy, więcej wolności",
 "Cretum ist Latein und steht für Auswählen und Wachsen. Was du heute weglässt, wird morgen deine Freiheit.": "Cretum to łacina i oznacza wybieranie i wzrost. To, z czego dziś rezygnujesz, jutro da ci wolność.",
-"Hochwischen zeigt die Tasten": "Przesuń w górę, aby pokazać klawisze"
+"Hochwischen zeigt die Tasten": "Przesuń w górę, aby pokazać klawisze",
+"{0} investiert": "{0} zainwestowane",
+"{0} Nettovermögen": "{0} majątku netto",
+"Währung wechseln?": "Zmienić walutę?",
+"Es ändert sich nur das Zeichen. Deine Beträge werden nicht umgerechnet.": "Zmienia się tylko symbol. Twoje kwoty nie są przeliczane.",
+"Wechseln": "Zmień",
+"Eigene Währung": "Inna waluta",
+"Zeichen oder Kürzel, höchstens 4 Zeichen, z. B. kr": "Symbol lub skrót, najwyżej 4 znaki, np. kr",
+"Bitte 1 bis 4 Zeichen, ohne Ziffern und Punkt.": "Podaj od 1 do 4 znaków, bez cyfr i kropki."
 }

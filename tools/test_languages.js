@@ -17,12 +17,12 @@ find(native, /\bT\('([^']*)'/g, function (m) { keys[m[1]] = 'native.js'; });
 find(native, /\bN\([^']*'([^']*)', '([^']*)'/g, function (m) { keys[m[1]] = keys[m[2]] = 'native.js'; plural[m[2]] = m[1]; });
 run("loadState(''); [].concat(GERMAN_MONTHS, GERMAN_DAYS, INCOME_ARTS, CATS.map(function (c) { return c[0]; }), POCKETS.map(function (c) { return c[0]; })," +
   "ASSET_DEFAULT.map(function (c) { return c[0]; }), INTERVALS.map(function (c) { return c[1]; }), GROUPS, AMOUNTS, ORDERS, STEPS, ANSWERS, SETUP_TITLES, SETUP_HELP.filter(Boolean)," +
-  "wealth().miles.map(function (m) { return m[1]; }), ['Notwendig', 'Wunsch', 'Kultur', 'Unerwartet', 'GRÜN', 'GELB', 'ROT', 'fertig', 'offen', 'gekauft', 'gestrichen'])")
+  "wealth().miles.map(function (m) { return m[1]; }).filter(function (m) { return !/\\d{3}/.test(m); }), ['{0} investiert', '{0} Nettovermögen'], ['Notwendig', 'Wunsch', 'Kultur', 'Unerwartet', 'GRÜN', 'GELB', 'ROT', 'fertig', 'offen', 'gekauft', 'gestrichen'])")
   .forEach(function (k) { keys[k] = 'built-in name'; });
 
 var SCRIPT = { ru: /[а-яё]/i, zh: /[\u4e00-\u9fff]/, th: /[\u0e00-\u0e7f]/, ar: /[\u0600-\u06ff]/ };
 var SAME = /^(Name|Typ|Pocket|Pockets|Status|Bonus|Extras|Filter: \{0\}|Internet|Restaurant|Sport|Hobby|Kino|Auto|Kredit|Design|Krypto|ETF.*|Ø |>|10–50|50–100|\{0\} .*|1 Min\.|5 Min\.|April|August|September|November|Rest|Notiz.*|Mo|Mi|So|Di|Do|Kultur|Netto|Stand|Status|Miete|Reisen|Plan|Bis.*|Juni)$/;
-var EUR = { en: '€1,234.50', es: '1.234,50 €', fr: '1\u00a0234,50 €', it: '1.234,50 €', pl: '1\u00a0234,50 €', ru: '1\u00a0234,50 €', sw: '1,234.50 €', zh: '1,234.50 €', th: '1,234.50 €', ar: '\u200e1,234.50 €\u200e' };
+var EUR = { en: '€1,234.50', es: '1.234,50 €', fr: '1\u00a0234,50 €', it: '1.234,50 €', pl: '1\u00a0234,50 €', ru: '1\u00a0234,50 €', sw: '€1,234.50', zh: '€1,234.50', th: '€1,234.50', ar: '\u200e1,234.50 €\u200e' };
 var FORMS = { pl: 2, ru: 2, ar: 3 };
 var COUNT = {   // {0} Tage with 1, 2, 5, 21
   en: '1 day,2 days,5 days,21 days', es: '1 día,2 días,5 días,21 días', fr: '1 jour,2 jours,5 jours,21 jours', it: '1 giorno,2 giorni,5 giorni,21 giorni',
@@ -52,6 +52,11 @@ run('LANGUAGES').forEach(function (lang, n) {
   if (run("[1, 2, 5, 21].map(daysText).join()").replace(/\u200f/g, '') !== COUNT[lang]) { bad.push('days: ' + run("[1, 2, 5, 21].map(daysText).join()")); }
   if (run('MONTHS.length') !== 12 || run('WD.concat(MONTHS)').some(function (x) { return !x; })) { bad.push('months or weekdays'); }
   if (run("parseAmount('12,50')") !== 12.5 || run("parseAmount('12.50')") !== 12.5) { bad.push('typed amount'); }
+  run('CURRENCIES').forEach(function (c) {
+    run("setCurrency('" + c[0] + "')");
+    if (run('parseAmount(eur(1234567))') !== 1234567 || run('parseAmount(amountText(1250))') !== 1250) { bad.push('currency ' + c[0]); }
+  });
+  run("setCurrency('EUR')");
   if (run('new Set ? new Set(INCOME_ARTS.map(function (a) { return T(a); })).size : 0') !== run('INCOME_ARTS.length')) { bad.push('two income types with the same name'); }
   if (run('new Set(CATS.map(function (c) { return T(c[0]); })).size') !== run('CATS.length')) { bad.push('two categories with the same name'); }
   console.log((bad.length ? 'FEHLER ' : 'OK     ') + lang + '  ' + count + ' Texte' + (bad.length ? '\n  ' + bad.join('\n  ') : ''));

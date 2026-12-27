@@ -49,7 +49,7 @@ Die PIN schützt nur vor neugierigen Blicken. Daten und Sicherungen sind **nicht
 
 Auf einem gerooteten Gerät:
 
-1. `cretum-1.3.5.bar` laden und mit `SHA256SUMS` vergleichen: `sha256sum -c SHA256SUMS --ignore-missing`
+1. `cretum-1.4.0.bar` laden und mit `SHA256SUMS` vergleichen: `sha256sum -c SHA256SUMS --ignore-missing`
 2. Auf das Gerät kopieren, nach `/accounts/1000/shared/downloads/` (per USB, WLAN-Freigabe oder SSH).
 3. Eine Root-Shell auf dem Gerät öffnen, zum Beispiel per SSH, und die Datei mit dem Installationsskript für unsignierte `.bar`-Dateien installieren, das zu deinem Root gehört. So ein Skript ist nicht Teil dieses Projekts.
 
@@ -89,7 +89,7 @@ python3 tools/finish_bar.py build/de.kakeibo.nativ.bar   # ergänzt, was der alt
 - Getestet nur auf einem BlackBerry Passport, siehe oben.
 - Gestaltet nur für das quadratische Display mit 1440 x 1440.
 - **Die Übersetzungen sind maschinell erstellt** und nicht von Muttersprachlern geprüft. Korrekturen sind sehr willkommen, am besten in `tools/i18n/<sprache>.json`.
-- Eine Währung zur selben Zeit, keine Umrechnung, keine Verbindung zu einer Bank.
+- Eine Währung für die ganze App (15 zur Auswahl oder ein eigenes Zeichen), keine Umrechnung, keine Verbindung zu einer Bank.
 - Die Diagramme und „Dein Weg“ sind einfache Rechnungen ohne Steuern und Inflation. **Das ist keine Finanzberatung.**
 
 ## Lizenz

@@ -12,11 +12,11 @@ Page {
     property bool imported: false   // a backup was loaded instead
     property string netText
     property string spentText
-    property alias currencyIndex: currency.selectedIndex
     property alias message: hint.text
     property alias costs: costRows
     property alias planRows: plan
     property alias languagePanel: languages
+    property alias currencyPanel: currencies
     signal cancelled()
     signal reached()                // a step was passed, its values can be saved
     signal completed()              // the last question is answered
@@ -39,7 +39,7 @@ Page {
         if (n == 2) {
             netText = Logic.netText();
             net.text = netText;
-            currencyIndex = Logic.currencyIndex();
+            net.hintText = Logic.amountText(0);
         } else if (n == 3) {
             var texts = Logic.setupCosts();
             for (var i = 0; i < costRows.count(); i++) {
@@ -48,6 +48,7 @@ Page {
         } else if (n == 5) {
             spentText = Logic.spentGuess();
             spent.text = spentText;
+            spent.hintText = Logic.amountText(0);
         }
         refresh();
         focusContent();
@@ -55,7 +56,12 @@ Page {
 
     // also after a sheet above this page
     function refresh() {
-        if (step == 3) {
+        if (step == 1) {
+            if (!trial) {
+                Logic.guessCurrency(device.lang);
+            }
+            currencyButton.text = Logic.text("Währung", device.lang) + ": " + Logic.currencyName();
+        } else if (step == 3) {
             updateCosts();
         } else if (step == 4) {
             plan.fill(Logic.setupRows());
@@ -102,9 +108,6 @@ Page {
         var error = "";
         if (step == 2) {
             error = Logic.saveNet(netText, 0);
-            if (error == "") {
-                Logic.setCurrency(currencyIndex);
-            }
         } else if (step == 3) {
             error = Logic.saveCosts(costTexts());
         } else if (step == 5) {
@@ -194,7 +197,7 @@ Page {
                         textStyle.color: Color.create(Logic.color("bad", device.dark))
                     }
 
-                    // 1: language, or everything from a backup
+                    // 1: language and currency, or everything from a backup
                     Container {
                         visible: page.step == 1
                         horizontalAlignment: HorizontalAlignment.Fill
@@ -204,6 +207,11 @@ Page {
                             onClicked: languages.show()
                         }
                         FlatButton {
+                            id: currencyButton
+                            topMargin: ui.du(2)
+                            onClicked: currencies.show()
+                        }
+                        FlatButton {
                             visible: !page.trial
                             topMargin: ui.du(2)
                             text: Logic.text("Sicherung laden", device.lang)
@@ -211,7 +219,7 @@ Page {
                         }
                     }
 
-                    // 2: net and currency
+                    // 2: net
                     Container {
                         visible: page.step == 2
                         horizontalAlignment: HorizontalAlignment.Fill
@@ -219,7 +227,6 @@ Page {
                         TextField {
                             id: net
                             textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
-                            hintText: "0,00"
                             inputMode: TextFieldInputMode.NumbersAndPunctuation
                             textStyle.fontSize: FontSize.XLarge
                             input {
@@ -227,15 +234,6 @@ Page {
                                 onSubmitted: page.next()
                             }
                             onTextChanging: page.netText = text
-                        }
-                        SegmentedControl {
-                            id: currency
-                            topMargin: ui.du(3)
-                            horizontalAlignment: HorizontalAlignment.Fill
-                            Option { text: "€" }
-                            Option { text: "$" }
-                            Option { text: "£" }
-                            Option { text: "CHF" }
                         }
                     }
 
@@ -288,7 +286,6 @@ Page {
                         TextField {
                             id: spent
                             textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
-                            hintText: "0,00"
                             inputMode: TextFieldInputMode.NumbersAndPunctuation
                             textStyle.fontSize: FontSize.XLarge
                             input {
@@ -368,6 +365,13 @@ Page {
             id: languages
             onPicked: page.chooseLang(lang)
             onClosed: page.focusContent()
+        },
+        CurrencyPanel {
+            id: currencies
+            onChanged: {
+                page.reached();
+                page.refresh();
+            }
         }
     ]
 }

@@ -42,7 +42,7 @@ function loadState(text) {
   fillAlltag(state.shares);
   if (state.extra) { fillAlltag(state.extra); }
   followStands();
-  CUR = state.cfg.cur || '€';
+  readCurrency();
   return ok;
 }
 // A file from somewhere else may lack whole parts. Loading must not stop halfway because of that.
@@ -248,7 +248,7 @@ function findBooking(id) { for (var i = 0; i < state.bookings.length; i++) { if 
 // An amount as it is typed: "3.999,50", "-3999", "\u221220 €". A minus may come from any keyboard. A point or comma before
 // exactly three last digits separates thousands. NaN = not a number.
 function amountOf(text) {
-  var s = String(text === null || text === undefined ? '' : text).replace(/CHF|[\s\u00a0\u200e\u200f€$£]/g, '').replace(/[\u2212\u2013]/g, '-');
+  var s = String(text === null || text === undefined ? '' : text).split(CUR).join('').replace(SIGNS, '').replace(/[\u2212\u2013]/g, '-');
   if (/^-?[1-9]\d{0,2}(\.\d{3})+(,\d*)?$/.test(s) || /^-?[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/.test(s)) {
     s = s.replace(s.charAt(s.search(/[.,]/)) === '.' ? /\./g : /,/g, '');
   }
@@ -256,7 +256,7 @@ function amountOf(text) {
   return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? Math.round(s * 100) / 100 : NaN;
 }
 parseAmount = function (text) { return Math.max(0, amountOf(text) || 0); };   // only above 0, everything else is 0
-function amountText(n) { return n.toFixed(2).replace('.', NUMFMT[LANG][1]); }
+function amountText(n) { return n.toFixed(n % 1 ? 2 : currency().decimals).replace('.', NUMFMT[LANG][1]); }
 function closedText(k) { return monthClosed(ymOf(k)) ? T('{0} ist abgeschlossen. Unter Sonntag wieder öffnen.', ymName(ymOf(k))) : ''; }
 // what is left today after this booking: calculated as if it were saved, so it is right for every day and every Pocket
 function afterText(id, amtText, cat, k) {
@@ -782,10 +782,10 @@ function saveWish(id, name, priceText, day, status) {
 function wishBought(id) { var w = findWish(id); if (w) { w.status = 'gekauft'; } }
 function deleteWish(id) { var w = findWish(id); if (w) { state.wishes.splice(state.wishes.indexOf(w), 1); } return ''; }
 function saveWaitRules(days, limit) {
-  days = trimmed(days); limit = trimmed(limit).replace(',', '.');
+  days = trimmed(days); limit = amountOf(limit);
   if (!/^\d{1,3}$/.test(days)) { return T('Die Wartezeit ist eine ganze Zahl, z. B. 5.'); }
-  if (!/^\d+(\.\d+)?$/.test(limit)) { return T('Der Preis fehlt, z. B. 50.'); }
-  state.cfg.waitDays = +days; state.cfg.waitLimit = +limit;
+  if (!(limit >= 0)) { return T('Der Preis fehlt, z. B. 50.'); }
+  state.cfg.waitDays = +days; state.cfg.waitLimit = limit;
   return '';
 }
 
@@ -1557,21 +1557,65 @@ function saveNet(text, index) {
 }
 
 // ---- currency and export ----
-var CURRENCIES = ['€', '$', '£', 'CHF'];
-function currencyIndex() { return Math.max(0, CURRENCIES.indexOf(state.cfg.cur || '€')); }
-function setCurrency(index) { CUR = state.cfg.cur = CURRENCIES[index]; }
+// One currency for the whole app. Changing it changes the sign, amounts are never converted: the app is offline.
+// code, sign, decimals, and a scale that keeps the start values round (price limit of the wishes, milestones).
+// The scale is not an exchange rate. A code stands where the sign may be missing in the fonts of the phone.
+var CURRENCIES = [['EUR', '€', 2, 1], ['USD', '$', 2, 1], ['GBP', '£', 2, 1], ['CHF', 'CHF', 2, 1], ['PLN', 'zł', 2, 4], ['RUB', 'RUB', 2, 100],
+  ['CNY', '¥', 2, 10], ['JPY', '¥', 0, 100], ['THB', '฿', 2, 40], ['KES', 'KSh', 2, 100], ['TZS', 'TSh', 0, 2000], ['EGP', 'EGP', 2, 50],
+  ['MAD', 'MAD', 2, 10], ['SAR', 'SAR', 2, 4], ['AED', 'AED', 2, 4]];
+var OWN_CURRENCY = 'OWN';                                  // a sign typed by the user
+var SIGN_FIRST = { en: 1, zh: 1, th: 1, sw: 1 };           // "€5", all others "5 €"
+var SIGNS = /EUR|USD|GBP|CHF|PLN|RUB|CNY|JPY|THB|KES|TZS|EGP|MAD|SAR|AED|KSh|TSh|zł|[\s\u00a0\u200e\u200f'\u2019€$£¥฿₽]/gi;
+var FIRST_CURRENCY = { en: 'USD', pl: 'PLN', ru: 'RUB', sw: 'KES', zh: 'CNY', th: 'THB', ar: 'EGP' };   // all others: EUR
+var active = CURRENCIES[0];
+function currency() { return { code: active[0], decimals: active[2], scale: active[3] }; }
+function findCurrency(at, value) { return CURRENCIES.filter(function (c) { return c[at] === value; })[0]; }
+// files from before 1.4.0 only hold the sign
+function readCurrency() {
+  var cur = state.cfg.cur || '€';
+  active = (state.cfg.curCode !== OWN_CURRENCY && (findCurrency(0, state.cfg.curCode) || findCurrency(1, cur))) || [OWN_CURRENCY, cur, 2, 1];
+  CUR = active[1];
+}
+// The price limit of the wishes follows as long as it still is the start value.
+function setCurrency(code, sign) {
+  var untouched = state.cfg.waitLimit === CFG_DEFAULT.waitLimit * active[3];
+  state.cfg.curCode = code; state.cfg.cur = code === OWN_CURRENCY ? sign : findCurrency(0, code)[1];
+  delete state.cfg.curGuess;
+  readCurrency();
+  if (untouched) { state.cfg.waitLimit = CFG_DEFAULT.waitLimit * active[3]; }
+}
+function hasAmounts() {
+  return state.income > 0 || state.balance !== null || ['bookings', 'incomes', 'abos', 'deposits', 'wishes', 'trips', 'debts'].some(function (k) { return (state[k] || []).length > 0; }) ||
+    state.assets.some(function (a) { return a.stand !== null; });
+}
+// on a new phone the currency follows the language until one is chosen
+function guessCurrency(lang) {
+  if (hasAmounts() || (state.cfg.cur && !state.cfg.curGuess)) { return; }
+  setCurrency(FIRST_CURRENCY[lang] || 'EUR');
+  state.cfg.curGuess = 1;
+}
+function currencyLabel(c) { return c[0] === c[1] ? c[0] : c[0] + ' ' + c[1]; }
+function currencyName() { return active[0] === OWN_CURRENCY ? CUR : currencyLabel(active); }
+// for CurrencyPanel.qml: [code, text, chosen]
+function currencyChoices() {
+  var own = active[0] === OWN_CURRENCY;
+  return CURRENCIES.map(function (c) { return [c[0], currencyLabel(c), c === active]; }).concat([[OWN_CURRENCY, T('Eigene') + (own ? ' ' + CUR : ''), own]]);
+}
+function ownSign() { return active[0] === OWN_CURRENCY ? CUR : ''; }
+// returns the sign, or '' when it cannot stand beside an amount
+function checkedSign(typed) { typed = trimmed(typed); return /^[^\s\d.,;"'+\-\u2212\u2013]{1,4}$/.test(typed) ? typed : ''; }
 // for Excel and LibreOffice: expenses, income and deposits, sorted by date
 function csvText() {
-  var comma = NUMFMT[LANG][1] === ',', sep = comma ? ';' : ',', rows = [], i, b, ci;
+  var comma = NUMFMT[LANG][1] === ',', sep = comma ? ';' : ',', code = active[0] === OWN_CURRENCY ? CUR : active[0], rows = [], i, b, ci;
   function plain(v) { return String(v === null || v === undefined ? '' : v).replace(/[\u200e\u200f]/g, ''); }
   function quoted(v) { v = plain(v); return v.indexOf(sep) >= 0 || /["\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
   function number(x) { var t = (Math.round(x * 100) / 100).toFixed(2); return comma ? t.replace('.', ',') : t; }
   function date(k) { return Math.floor(k / 10000) + '-' + pad(Math.floor(k / 100) % 100) + '-' + pad(k % 100); }
-  for (i = 0; i < state.bookings.length; i++) { b = state.bookings[i]; ci = catInfo(b.cat); rows.push([date(b.d), T('Ausgabe'), T(b.cat), ci ? T(ci[1]) : '', number(b.amt), b.note]); }
-  for (i = 0; i < state.incomes.length; i++) { b = state.incomes[i]; rows.push([date(b.d), T('Einnahme'), T(b.art), '', number(b.amt), b.note]); }
-  for (i = 0; i < (state.deposits || []).length; i++) { b = state.deposits[i]; rows.push([date(b.d), T('Einzahlung'), T(b.asset), T('Investieren'), number(b.amt), b.note]); }
+  for (i = 0; i < state.bookings.length; i++) { b = state.bookings[i]; ci = catInfo(b.cat); rows.push([date(b.d), T('Ausgabe'), T(b.cat), ci ? T(ci[1]) : '', number(b.amt), code, b.note]); }
+  for (i = 0; i < state.incomes.length; i++) { b = state.incomes[i]; rows.push([date(b.d), T('Einnahme'), T(b.art), '', number(b.amt), code, b.note]); }
+  for (i = 0; i < (state.deposits || []).length; i++) { b = state.deposits[i]; rows.push([date(b.d), T('Einzahlung'), T(b.asset), T('Investieren'), number(b.amt), code, b.note]); }
   rows.sort(function (x, y) { return x[0] < y[0] ? -1 : (x[0] > y[0] ? 1 : 0); });
-  rows.unshift([T('Datum'), T('Typ'), T('Kategorie'), T('Pocket'), T('Betrag'), T('Notiz')]);
+  rows.unshift([T('Datum'), T('Typ'), T('Kategorie'), T('Pocket'), T('Betrag'), T('Währung'), T('Notiz')]);
   return '\ufeff' + rows.map(function (r) { return r.map(quoted).join(sep); }).join('\r\n') + '\r\n';
 }
 

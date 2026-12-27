@@ -39,6 +39,7 @@ T = {
  'ListView': 'property var dataModel; property list<QtObject> listItemComponents; property int scrollRole; property int shownRow: -1; function scrollToItem(p, a) { if (a === undefined) throw "enum"; shownRow = p[0] } signal triggered(var indexPath)',
  'ArrayDataModel': 'property var d: []; function clear() { d = [] } function append(x) { d.push(x) } function data(i) { return d[i[0]] } function size() { return d.length }',
  'ListItemComponent': 'default property Component content', 'StandardListItem': 'property string title; property string description; property string status',
+ 'SystemPrompt': 'property string title; property string body; property int shown: 0; property string typed; property SystemXB confirmButton: SystemXB {} property SystemXB cancelButton: SystemXB {} property QtObject inputField: QtObject { property string defaultText; property string emptyText; property int maximumLength } signal finished(int value); function show() { shown++ } function inputFieldTextEntry() { return typed }',
  'SystemDialog': 'property string title; property string body; property int shown: 0; property SystemXB confirmButton: SystemXB {} property SystemXB cancelButton: SystemXB {} property SystemXB customButton: SystemXB {} signal finished(int value); function show() { shown++ }',
  'DateTimePicker': 'property string title; property int mode; property var value; property int minuteInterval; property bool expanded',
  'SceneCover': 'property var content', 'ToggleButton': 'property bool checked: false',

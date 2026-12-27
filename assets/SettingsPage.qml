@@ -11,6 +11,8 @@ Page {
     property alias afterIndex: after.selectedIndex
     property alias asleepOn: asleep.checked
     property alias languagePanel: languages
+    property alias currencyPanel: currencies
+    signal currencyChanged()
     property alias remindText: remind.detail
     signal swiped(int step)
     property alias swipes: area
@@ -37,6 +39,7 @@ Page {
         lockOptions.visible = on;
         pinButton.text = on ? Logic.text("PIN ändern", device.lang) : Logic.text("PIN festlegen", device.lang);
         pinOff.visible = on;
+        currencyRow.value = Logic.currencyName();
         showBackup();
         showReminder();
     }
@@ -168,6 +171,12 @@ Page {
                     leftPadding: ui.du(3)
                     rightPadding: ui.du(3)
                     ValueRow {
+                        id: currencyRow
+                        key: 3
+                        title: Logic.text("Währung", device.lang)
+                        onTapped: currencies.show()
+                    }
+                    ValueRow {
                         id: remind
                         key: 2
                         title: Logic.text("Sonntags-Erinnerung", device.lang)
@@ -193,9 +202,16 @@ Page {
             onCornerTapped: languages.show()
         }
     }
-    attachedObjects: LanguagePanel {
-        id: languages
-        onPicked: page.chooseLang(lang)
-        onClosed: page.focusContent()
-    }
+    attachedObjects: [
+        LanguagePanel {
+            id: languages
+            onPicked: page.chooseLang(lang)
+            onClosed: page.focusContent()
+        },
+        CurrencyPanel {
+            id: currencies
+            onChanged: page.currencyChanged()
+            onClosed: page.focusContent()
+        }
+    ]
 }

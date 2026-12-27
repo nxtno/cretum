@@ -47,10 +47,10 @@
   var NUMFMT = { de: ['.', ','], en: [',', '.'], es: ['.', ','], fr: ['\u00a0', ','] };
   function eur(n, dec) {
     var f = NUMFMT[LANG] || NUMFMT.de;
-    var neg = n < -0.004, s = Math.abs(n).toFixed(dec === 0 ? 0 : 2), parts = s.split('.'), int = parts[0], out = '';
+    var neg = n < -0.004, s = Math.abs(n).toFixed(dec === 0 ? 0 : currency().decimals), parts = s.split('.'), int = parts[0], out = '';
     while (int.length > 3) { out = f[0] + int.substr(int.length - 3) + out; int = int.substr(0, int.length - 3); }
     var num = int + out + (parts[1] ? f[1] + parts[1] : '');
-    return (neg ? '-' : '') + (LANG === 'en' ? CUR + (CUR.length > 1 ? ' ' : '') + num : num + ' ' + CUR);
+    return (neg ? '-' : '') + (SIGN_FIRST[LANG] ? CUR + (CUR.length > 1 ? ' ' : '') + num : num + ' ' + CUR);
   }
   function pct(n) { return Math.round(n * 100) + (LANG === 'en' ? '%' : ' %'); }
   function nextId() { return state.nextId++; }
@@ -261,8 +261,9 @@
     // Notgroschen goal (Ziele B4:B8)
     var ngMonthly = state.income * (sh.Fixkosten + sh.Jahreskosten + sh.Alltag) / 100, ngZiel = Math.round(ngMonthly * cfg.ngMonths), ngStand = assets[0] ? assets[0].wert : 0;
     var ngStatus = ngZiel === 0 ? 'Ziel fehlt' : (ngStand >= ngZiel ? 'VOLL' : 'AUFBAU');
-    var miles = [[ngStatus === 'VOLL', 'Notgroschen voll'], [schulden === 0 && verm > 0, 'Schuldenfrei'], [inv >= 1000, '1.000 € investiert'], [inv >= 10000, '10.000 € investiert'],
-      [netto >= 50000, '50.000 € Nettovermögen'], [freiheit > 0 && fort >= 0.25, '25 % der Freiheitszahl'], [freiheit > 0 && fort >= 0.5, '50 % der Freiheitszahl'], [freiheit > 0 && fort >= 1, 'FINANZIELL FREI']];
+    var big = currency().scale;   // round marks for every currency, see CURRENCIES in native.js
+    var miles = [[ngStatus === 'VOLL', 'Notgroschen voll'], [schulden === 0 && verm > 0, 'Schuldenfrei'], [inv >= 1000 * big, T('{0} investiert', eur(1000 * big, 0))], [inv >= 10000 * big, T('{0} investiert', eur(10000 * big, 0))],
+      [netto >= 50000 * big, T('{0} Nettovermögen', eur(50000 * big, 0))], [freiheit > 0 && fort >= 0.25, '25 % der Freiheitszahl'], [freiheit > 0 && fort >= 0.5, '50 % der Freiheitszahl'], [freiheit > 0 && fort >= 1, 'FINANZIELL FREI']];
     return { assets: assets, verm: verm, schulden: schulden, rateSum: rateSum, netto: netto, jahres: jahres, freiheit: freiheit, fort: fort, inv: inv, einz: einz,
       soll: soll, ist: ist, schnitt: schnitt, sparJahr: sparJahr, years: years, sc: sc, rend: rend, entn: entn,
       ngMonthly: ngMonthly, ngZiel: ngZiel, ngStand: ngStand, ngStatus: ngStatus, ngFehlt: Math.max(0, ngZiel - ngStand), miles: miles };

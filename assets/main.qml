@@ -516,6 +516,7 @@ TabbedPane {
             onMenu: root.sidebarState = SidebarState.VisibleFull
             onSwiped: root.moveTab(step)
             onChooseLang: root.setLanguage(lang)
+            onCurrencyChanged: root.change(null)
             onOpenTour: root.openTour()
             onOpenReminder: {
                 reminderPage.start(device.option("remind", 1) == 1, device.option("remindAt", 1080));

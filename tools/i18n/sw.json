@@ -482,9 +482,6 @@
 "Die 4 Kakeibo-Fragen": "Maswali 4 ya Kakeibo",
 "Notgroschen voll": "Akiba ya dharura imejaa",
 "Schuldenfrei": "Bila madeni",
-"1.000 € investiert": "€1,000 zimewekezwa",
-"10.000 € investiert": "€10,000 zimewekezwa",
-"50.000 € Nettovermögen": "€50,000 utajiri halisi",
 "25 % der Freiheitszahl": "25 % ya namba ya uhuru",
 "50 % der Freiheitszahl": "50 % ya namba ya uhuru",
 "FINANZIELL FREI": "UHURU WA KIFEDHA",
@@ -746,5 +743,13 @@
 "Jeden Tag von selbst, am besten auf eine SD-Karte. Laden kannst du sie unter ☰ Einstellungen.": "Kila siku yenyewe, vizuri zaidi kwenye kadi ya SD. Unaipakia kwenye ☰ Mipangilio.",
 "Weniger Kram, mehr Freiheit": "Vitu vichache, uhuru zaidi",
 "Cretum ist Latein und steht für Auswählen und Wachsen. Was du heute weglässt, wird morgen deine Freiheit.": "Cretum ni Kilatini, na maana yake ni kuchagua na kukua. Unachoacha leo kitakuwa uhuru wako kesho.",
-"Hochwischen zeigt die Tasten": "Telezesha juu kuonyesha vitufe"
+"Hochwischen zeigt die Tasten": "Telezesha juu kuonyesha vitufe",
+"{0} investiert": "{0} zimewekezwa",
+"{0} Nettovermögen": "{0} utajiri halisi",
+"Währung wechseln?": "Ubadilishe sarafu?",
+"Es ändert sich nur das Zeichen. Deine Beträge werden nicht umgerechnet.": "Alama tu inabadilika. Kiasi chako hakibadilishwi kwa kiwango cha ubadilishaji.",
+"Wechseln": "Badilisha",
+"Eigene Währung": "Sarafu nyingine",
+"Zeichen oder Kürzel, höchstens 4 Zeichen, z. B. kr": "Alama au kifupi, herufi 4 zaidi, k.m. kr",
+"Bitte 1 bis 4 Zeichen, ohne Ziffern und Punkt.": "Tumia herufi 1 hadi 4, bila tarakimu wala nukta."
 }

@@ -482,9 +482,6 @@
 "Die 4 Kakeibo-Fragen": "Kakeibo 四问",
 "Notgroschen voll": "应急金已满",
 "Schuldenfrei": "无债务",
-"1.000 € investiert": "已投资 €1,000",
-"10.000 € investiert": "已投资 €10,000",
-"50.000 € Nettovermögen": "净资产 €50,000",
 "25 % der Freiheitszahl": "自由数字的 25 %",
 "50 % der Freiheitszahl": "自由数字的 50 %",
 "FINANZIELL FREI": "财务自由",
@@ -746,5 +743,13 @@
 "Jeden Tag von selbst, am besten auf eine SD-Karte. Laden kannst du sie unter ☰ Einstellungen.": "每天自动进行，最好存到 SD 卡。可在 ☰ 设置 中载入。",
 "Weniger Kram, mehr Freiheit": "少一点杂物，多一点自由",
 "Cretum ist Latein und steht für Auswählen und Wachsen. Was du heute weglässt, wird morgen deine Freiheit.": "Cretum 是拉丁语，意为选择与成长。今天舍弃的，明天会成为你的自由。",
-"Hochwischen zeigt die Tasten": "向上滑动显示按键"
+"Hochwischen zeigt die Tasten": "向上滑动显示按键",
+"{0} investiert": "已投资 {0}",
+"{0} Nettovermögen": "净资产 {0}",
+"Währung wechseln?": "要更换货币吗？",
+"Es ändert sich nur das Zeichen. Deine Beträge werden nicht umgerechnet.": "只会更改符号，金额不会换算。",
+"Wechseln": "更换",
+"Eigene Währung": "其他货币",
+"Zeichen oder Kürzel, höchstens 4 Zeichen, z. B. kr": "符号或缩写，最多 4 个字符，例如 kr",
+"Bitte 1 bis 4 Zeichen, ohne Ziffern und Punkt.": "请输入 1 到 4 个字符，不含数字和句点。"
 }

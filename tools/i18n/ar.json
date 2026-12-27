@@ -482,9 +482,6 @@
 "Die 4 Kakeibo-Fragen": "أسئلة Kakeibo الأربعة",
 "Notgroschen voll": "صندوق الطوارئ مكتمل",
 "Schuldenfrei": "بلا ديون",
-"1.000 € investiert": "استثمار €1,000",
-"10.000 € investiert": "استثمار €10,000",
-"50.000 € Nettovermögen": "صافي ثروة €50,000",
 "25 % der Freiheitszahl": "25 % من رقم الحرية",
 "50 % der Freiheitszahl": "50 % من رقم الحرية",
 "FINANZIELL FREI": "الحرية المالية",
@@ -746,5 +743,13 @@
 "Jeden Tag von selbst, am besten auf eine SD-Karte. Laden kannst du sie unter ☰ Einstellungen.": "تلقائيًا كل يوم، والأفضل على بطاقة SD. تُحمّل من ☰ الإعدادات.",
 "Weniger Kram, mehr Freiheit": "أشياء أقل، حرية أكثر",
 "Cretum ist Latein und steht für Auswählen und Wachsen. Was du heute weglässt, wird morgen deine Freiheit.": "Cretum كلمة لاتينية تعني الاختيار والنمو. ما تستغني عنه اليوم يصبح حريتك غدًا.",
-"Hochwischen zeigt die Tasten": "اسحب لأعلى لإظهار المفاتيح"
+"Hochwischen zeigt die Tasten": "اسحب لأعلى لإظهار المفاتيح",
+"{0} investiert": "استثمار {0}",
+"{0} Nettovermögen": "صافي ثروة {0}",
+"Währung wechseln?": "هل تريد تغيير العملة؟",
+"Es ändert sich nur das Zeichen. Deine Beträge werden nicht umgerechnet.": "يتغير الرمز فقط، ولا يتم تحويل مبالغك.",
+"Wechseln": "تغيير",
+"Eigene Währung": "عملة أخرى",
+"Zeichen oder Kürzel, höchstens 4 Zeichen, z. B. kr": "رمز أو اختصار، 4 أحرف على الأكثر، مثل kr",
+"Bitte 1 bis 4 Zeichen, ohne Ziffern und Punkt.": "استخدم من 1 إلى 4 أحرف، بلا أرقام ولا نقطة."
 }

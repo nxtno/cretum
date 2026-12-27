@@ -1,6 +1,6 @@
 # Architektur von Cretum
 
-Stand: Version 1.3.5. So ist der Code aufgebaut, für alle, die mitlesen oder etwas ändern wollen.
+Stand: Version 1.4.0. So ist der Code aufgebaut, für alle, die mitlesen oder etwas ändern wollen.
 
 ## 1. Das Wichtigste zuerst
 
@@ -97,7 +97,7 @@ StartPage.qml     zeigt das Ergebnis
 |---|---|
 | Hauptseiten | `StartPage`, `PocketsPage`, `WealthPage` |
 | Eingabefenster | `BookPage`, `AboPage`, `TripPage` |
-| Schwarze Leisten | `SidePanel` als Grundlage, darauf `DatePanel`, `LanguagePanel`, `BookingPanel` |
+| Schwarze Leisten | `SidePanel` als Grundlage, darauf `DatePanel`, `LanguagePanel`, `CurrencyPanel`, `BookingPanel` |
 | Diagramme | `DonutTile`, `LineChart`, `ColumnChart`, `ShareBar` |
 | Bausteine | `ValueRow`, `RowList`, `SectionTitle`, `TextLabel` |
 | Minimierte App | `Cover` |

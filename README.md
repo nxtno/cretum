@@ -57,7 +57,7 @@ The PIN only keeps curious eyes away. The data and the backups are **not encrypt
 
 On a rooted phone:
 
-1. Download `cretum-1.3.5.bar` and compare it with `SHA256SUMS`: `sha256sum -c SHA256SUMS --ignore-missing`
+1. Download `cretum-1.4.0.bar` and compare it with `SHA256SUMS`: `sha256sum -c SHA256SUMS --ignore-missing`
 2. Copy it to the phone, into `/accounts/1000/shared/downloads/` (over USB, Wi-Fi sharing or SSH).
 3. Open a root shell on the phone, for example over SSH, and install the file with the install script for unsigned `.bar` files that belongs to your root setup. Such a script is not part of this project.
 
@@ -153,7 +153,7 @@ More about the structure, in German: [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md).
 - Tested on a BlackBerry Passport SE only, see above.
 - Laid out for the square 1440 x 1440 screen only.
 - **The translations are machine-made** and have not been checked by native speakers. Corrections are very welcome: change the text in `tools/i18n/<language>.json` or open an issue.
-- One currency at a time, no conversion, no connection to a bank.
+- One currency for the whole app (15 to choose from, or your own sign), no conversion, no connection to a bank.
 - The charts and the "way to freedom" are simple calculations without taxes and inflation. **This is not financial advice.**
 
 ## License

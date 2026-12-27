@@ -190,8 +190,24 @@ assert.ok(L.saveFund('', '', 'x')); assert.ok(L.saveFund('', '', '0')); assert.s
 L.loadState(L.stateJson()); assert.strictEqual(L.wealth().ngZiel, 2500); assert.strictEqual(L.saveFund('', '1,5', ''), ''); assert.strictEqual(L.wealth().ngZiel, 1500); assert.strictEqual(L.fundForm().nets, '1,5'); assert.ok(L.saveFund('', '61', '')); assert.strictEqual(L.fundInfo('', '2', ''), 'Das sind 2.000 €.'); assert.strictEqual(L.fundInfo('', '', '5'), '');
 L.saveBooking(0, '1500', 'Notgroschen', '', L.todayKey()); assert.ok(L.wealth().miles[0][0]); L.saveFund('', '', '99999'); assert.ok(!L.wealth().miles[0][0]); assert.strictEqual(L.saveFund('3', '', ''), ''); assert.strictEqual(L.fundMode(), 0); L.deleteBooking(L.state.bookings[L.state.bookings.length - 1].id);
 // currency and export
-L.setCurrency(1); assert.strictEqual(L.eur(5), '5,00 $'); assert.strictEqual(L.currencyIndex(), 1); L.loadState(L.stateJson()); assert.strictEqual(L.eur(5), '5,00 $'); L.setCurrency(0);
-L.saveBooking(0, '1234,5', 'Kino', 'a;"b"', 20260105); var CSV = L.csvText(); assert.strictEqual(CSV.charAt(0), '\ufeff'); assert.strictEqual(CSV.split('\r\n')[1], '2026-01-05;Ausgabe;Kino;Alltag;1234,50;"a;""b"""'); assert.strictEqual(CSV.split('\r\n').length, 4);
+function money(code, sign) { L.setCurrency(code, sign); return L.eur(-1234567.5); }
+assert.strictEqual(money('USD'), '-1.234.567,50 $'); assert.strictEqual(L.currencyName(), 'USD $'); L.loadState(L.stateJson()); assert.strictEqual(L.eur(5), '5,00 $');
+assert.strictEqual(money('CNY'), '-1.234.567,50 ¥'); L.loadState(L.stateJson()); assert.strictEqual(L.currency().code, 'CNY');
+assert.strictEqual(money('JPY'), '-1.234.568 ¥'); L.loadState(L.stateJson()); assert.strictEqual(L.currency().code, 'JPY'); assert.strictEqual(L.amountText(1500), '1500'); assert.strictEqual(L.amountText(12.5), '12,50');
+L.setLang('en'); assert.strictEqual(L.eur(-5), '-¥5'); L.setCurrency('TZS'); assert.strictEqual(L.eur(1250000), 'TSh 1,250,000'); L.setLang('de');
+// the start values follow the currency, a price limit chosen by the user stays
+var LIMIT = L.state.cfg.waitLimit; L.setCurrency('EUR'); L.state.cfg.waitLimit = 50; L.setCurrency('JPY'); assert.strictEqual(L.state.cfg.waitLimit, 5000); assert.strictEqual(L.wealth().miles[4][1], '5.000.000 ¥ Nettovermögen'); L.setCurrency('EUR'); assert.strictEqual(L.state.cfg.waitLimit, 50);
+L.state.cfg.waitLimit = 70; L.setCurrency('PLN'); assert.strictEqual(L.state.cfg.waitLimit, 70); L.setCurrency('EUR'); L.state.cfg.waitLimit = LIMIT;
+// typed with its sign, in every currency
+L.CURRENCIES.forEach(function (c) { L.setCurrency(c[0]); ['de', 'en', 'pl', 'ar'].forEach(function (l) { L.setLang(l); assert.strictEqual(L.parseAmount(L.eur(1250)), 1250, c[0]); assert.strictEqual(L.parseAmount(c[0] + ' 1250'), 1250, c[0]); }); L.setLang('de'); });
+// an own sign, and files from before 1.4.0 that only hold the sign
+assert.strictEqual(money('OWN', 'Kč'), '-1.234.567,50 Kč'); L.loadState(L.stateJson()); assert.strictEqual(L.currency().code, 'OWN'); assert.strictEqual(L.parseAmount('20 Kč'), 20); assert.strictEqual(L.currencyChoices()[15][1], 'Eigene Kč');
+assert.strictEqual(L.checkedSign(' kr '), 'kr'); ['', '1', 'k.', 'abcde', 'a b', '-'].forEach(function (x) { assert.strictEqual(L.checkedSign(x), ''); });
+delete L.state.cfg.curCode; ['€', '$', '£', 'CHF'].forEach(function (x, i) { L.state.cfg.cur = x; L.loadState(L.stateJson()); assert.strictEqual(L.currency().code, ['EUR', 'USD', 'GBP', 'CHF'][i]); });
+L.guessCurrency('pl'); assert.strictEqual(L.currency().code, 'CHF', 'amounts are there'); L.setCurrency('EUR');
+// on a new phone it follows the language until one is chosen
+var KEPT = L.stateJson(); L.loadState(''); L.guessCurrency('pl'); assert.strictEqual(L.eur(5), '5,00 zł'); assert.strictEqual(L.state.cfg.waitLimit, 200); L.guessCurrency('fr'); assert.strictEqual(L.currency().code, 'EUR'); assert.strictEqual(L.state.cfg.waitLimit, 50); L.setCurrency('GBP'); L.guessCurrency('pl'); assert.strictEqual(L.currency().code, 'GBP'); L.loadState(KEPT);
+L.saveBooking(0, '1234,5', 'Kino', 'a;"b"', 20260105); var CSV = L.csvText(); assert.strictEqual(CSV.charAt(0), '\ufeff'); assert.strictEqual(CSV.split('\r\n')[1], '2026-01-05;Ausgabe;Kino;Alltag;1234,50;EUR;"a;""b"""'); assert.strictEqual(CSV.split('\r\n').length, 4);
 L.setLang('ar'); assert.ok(!/[\u200e\u200f]/.test(L.csvText())); assert.ok(/,1234\.50,/.test(L.csvText())); L.setLang('de');
 // introduction: only without data
 L.loadState(''); assert.ok(L.tourDue()); L.tourSeen(); assert.ok(!L.tourDue()); L.loadState(L.stateJson()); assert.ok(!L.tourDue()); L.loadState(''); L.state.income = 1; assert.ok(!L.tourDue()); L.state.income = 0; L.saveBooking(0, '1', 'Kino', '', L.todayKey()); assert.ok(!L.tourDue());
@@ -382,7 +398,7 @@ done(L.saveWish(0, 'Lampe', '80', 20270101, 0), 'wish'); done(L.saveBooking(0, '
 done(L.saveFund('', '2', ''), 'fund in net incomes'); done(L.saveFund('', '', '5000'), 'fund as an amount'); done(L.saveFund('3', '', ''), 'fund in months'); done(L.savePlan('6', '3,5', ''), 'plan'); done(L.savePlan('5', '4', '20.000'), 'own yearly spending'); done(L.savePlan('5', '4', ''), 'plan again'); L.finishRoutine('350', 'weniger', 'x.json'); check('routine'); L.fillNoSpend(); check('days without spending');
 [0, 1, 2, 3].forEach(function (i) { done(L.saveNet('2000', i), 'template ' + i); }); assert.strictEqual(JSON.stringify(L.monthView(202612)), DEC, 'a closed month never changes');
 L.reopenMonth(202612); check('December open again'); done(L.saveBooking(0, '10', 'Kino', '', 20261230), 'late booking'); L.closeMonth(202612, '', ''); check('December closed again'); L.closeMonth(202701, '', ''); check('this month closed'); L.reopenMonth(202701);
-L.setCurrency(3); check('francs'); L.setCurrency(0); L.LANGUAGES.forEach(function (lang) { L.setLang(lang); clean(JSON.parse(JSON.stringify(allPages())), lang); }); L.setLang('de');
+L.CURRENCIES.forEach(function (c) { L.setCurrency(c[0]); check(c[0]); }); L.setCurrency('EUR'); L.LANGUAGES.forEach(function (lang) { L.setLang(lang); clean(JSON.parse(JSON.stringify(allPages())), lang); }); L.setLang('de');
 ['2027-02-28', '2028-02-29', '2027-12-31', '2027-01-01', '2027-01-31'].forEach(function (d) { L.window.KK_TODAY = d; check(d); }); L.window.KK_TODAY = '2027-01-13'; L.state.incomes = []; L.state.income = 0; check('no income');
 // the number below the amount is the one on the overview after saving, for every day and every Pocket
 L.loadState(''); L.saveNet('2000', 1); L.saveBalance('900'); L.saveBooking(0, '30', 'Kino', '', 20270112); var PV = L.state.bookings[0].id;

@@ -2,12 +2,11 @@
 import bb.cascades 1.3
 import "logic.js" as Logic
 
-// Planned net income per month, the currency, and a template for the shares of the Pockets.
+// Planned net income per month and a template for the shares of the Pockets.
 Page {
     id: page
     property string netText
     property alias plan: plans.selectedIndex
-    property alias currencyIndex: currency.selectedIndex
     property alias message: hint.text
     signal cancelled()
     signal changed()
@@ -16,7 +15,7 @@ Page {
         netText = Logic.netText();
         net.text = netText;
         plan = 0;
-        currencyIndex = Logic.currencyIndex();
+        net.hintText = Logic.amountText(0);
         message = "";
         update();
     }
@@ -30,7 +29,6 @@ Page {
         if (error) {
             message = error;
         } else {
-            Logic.setCurrency(currencyIndex);
             changed();
         }
     }
@@ -64,7 +62,6 @@ Page {
         TextField {
             textStyle.textAlign: device.rtl ? TextAlign.Right : TextAlign.Left
             id: net
-            hintText: "0,00"
             inputMode: TextFieldInputMode.NumbersAndPunctuation
             textStyle.fontSize: FontSize.Large
             input.submitKey: SubmitKey.Done
@@ -75,15 +72,6 @@ Page {
             text: Logic.text("Gilt, bis das echte Gehalt des Monats unter Einnahmen steht.", device.lang)
             textStyle.fontSize: FontSize.Small
             textStyle.color: Color.create(Logic.color("muted", device.dark))
-        }
-        SectionTitle { title: Logic.text("Währung", device.lang) }
-        SegmentedControl {
-            id: currency
-            horizontalAlignment: HorizontalAlignment.Fill
-            Option { text: "€" }
-            Option { text: "$" }
-            Option { text: "£" }
-            Option { text: "CHF" }
         }
         SectionTitle { title: Logic.text("Vorlage für die Pockets", device.lang) }
         SegmentedControl {
