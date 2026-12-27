@@ -16,7 +16,7 @@ An offline household book for BlackBerry 10, after the Japanese Kakeibo method. 
 
 **Before you install**
 
-- **Tested on a BlackBerry Passport** with BlackBerry 10.3. Not confirmed yet: the message on a Sunday with the app closed. The test message works.
+- **Tested on a BlackBerry Passport** with BlackBerry 10.3. The Sunday message in the Hub also arrives with the app closed.
 - Other phones and screen sizes are untested.
 - The package is **not signed**, because BlackBerry's signing service no longer exists. It was installed on a rooted phone. The README explains how, section "Install".
 - **Save a backup first** if you update, and copy it to your computer. Do not delete the old app.
@@ -53,7 +53,7 @@ Ein Haushaltsbuch für BlackBerry 10 nach der japanischen Kakeibo-Methode, ganz 
 
 **Vor dem Installieren**
 
-- **Getestet auf einem BlackBerry Passport** mit BlackBerry 10.3. Noch nicht bestätigt: die Nachricht am Sonntag bei geschlossener App. Die Testnachricht klappt.
+- **Getestet auf einem BlackBerry Passport** mit BlackBerry 10.3. Die Sonntags-Nachricht im Hub kommt auch bei geschlossener App.
 - Andere Geräte und Displaygrößen sind nicht getestet.
 - Das Paket ist **nicht signiert**, weil es den Signaturdienst von BlackBerry nicht mehr gibt. Installiert wurde es auf einem gerooteten Gerät. Wie das geht, steht in README.de.md unter „Installieren“.
 - **Speichere vor einem Update zuerst eine Sicherung** und kopiere sie auf deinen Computer. Lösche die alte App nicht.

@@ -26,7 +26,7 @@ An Arabic page, mirrored from right to left: [Pockets in Arabic](docs/passport/p
 
 </details>
 
-> **Tested on:** BlackBerry Passport, BlackBerry 10.3, rooted. Not confirmed yet: the message in the Hub on a Sunday with the app closed. The test message works. Reports from other devices are very welcome.
+> **Tested on:** BlackBerry Passport, BlackBerry 10.3, rooted. The Sunday message in the Hub also arrives with the app closed, and a tap on it opens the Sunday routine. Reports from other devices are very welcome.
 
 ## What it does
 

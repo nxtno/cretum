@@ -14,7 +14,7 @@ Es ist eine echte native App (Cascades, QML und etwas C++), gemacht für den Bla
 
 Das Menü, die Pockets und die ganze Sonntags-Routine. Der orange Punkt zeigt, wo der Finger tippt. Aufgenommen am PC mit den echten Seiten der App und erfundenen Zahlen, der Passport ist gezeichnet. Auf dem Gerät sehen Schriften und Systemknöpfe etwas anders aus.
 
-> **Getestet auf:** BlackBerry Passport, BlackBerry 10.3, gerootet. Noch nicht bestätigt: die Nachricht im Hub am Sonntag bei geschlossener App. Die Testnachricht klappt. Rückmeldungen von anderen Geräten sind sehr willkommen.
+> **Getestet auf:** BlackBerry Passport, BlackBerry 10.3, gerootet. Die Sonntags-Nachricht im Hub kommt auch bei geschlossener App, und ein Tippen darauf öffnet die Sonntags-Routine. Rückmeldungen von anderen Geräten sind sehr willkommen.
 
 ## Was die App kann
 
