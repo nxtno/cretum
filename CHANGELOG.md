@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.4
+
+- **Introduction:** a better first line about the name: "Less clutter, more freedom".
+
 ## 1.3.3
 
 - **Date panel:** the year has its own line with arrows, so a trip in two years is two taps away instead of 24. It works everywhere a date is chosen.

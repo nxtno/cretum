@@ -1570,7 +1570,7 @@ var TOUR_PAGES = 5;
 function tour(n) {
   var pages = [
     function () { return [T('Willkommen bei Cretum'), [
-      ['1', T('Cretum: gesiebt, gewachsen'), T('Das Wort ist Latein. Du siebst aus, was dir nichts bringt, und dein Erspartes wächst.')],
+      ['1', T('Weniger Kram, mehr Freiheit'), T('Cretum ist Latein und steht für Auswählen und Wachsen. Was du heute weglässt, wird morgen deine Freiheit.')],
       ['2', T('Inspiriert von Kakeibo'), T('So heißt das Haushaltsbuch aus Japan: buchen, was du ausgibst, und jede Woche kurz zurückschauen.')],
       ['3', T('Alles bleibt bei dir'), T('Deine Daten liegen nur auf diesem Gerät. Es gibt kein Konto und keinen Server.')]]]; },
     function () { return [T('So hängt alles zusammen'), [
