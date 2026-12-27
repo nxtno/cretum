@@ -26,7 +26,7 @@ An Arabic page, mirrored from right to left: [Pockets in Arabic](docs/passport/p
 
 </details>
 
-> **Tested on:** BlackBerry Passport, BlackBerry 10.3, rooted. The Sunday message in the Hub also arrives with the app closed, and a tap on it opens the Sunday routine. Reports from other devices are very welcome.
+> **Tested on:** BlackBerry Passport, BlackBerry 10.3, rooted. The Sunday message in the Hub also arrives with the app closed, and a tap on it opens the Sunday routine. Since 1.3.2 the routine opens as a card inside the Hub; this has only been tested on a PC so far. Reports from other devices are very welcome.
 
 ## What it does
 
@@ -57,7 +57,7 @@ The PIN only keeps curious eyes away. The data and the backups are **not encrypt
 
 On a rooted phone:
 
-1. Download `cretum-1.3.1.bar` and compare it with `SHA256SUMS`: `sha256sum -c SHA256SUMS --ignore-missing`
+1. Download `cretum-1.3.2.bar` and compare it with `SHA256SUMS`: `sha256sum -c SHA256SUMS --ignore-missing`
 2. Copy it to the phone, into `/accounts/1000/shared/downloads/` (over USB, Wi-Fi sharing or SSH).
 3. Open a root shell on the phone, for example over SSH, and install the file with the install script for unsigned `.bar` files that belongs to your root setup. Such a script is not part of this project.
 
@@ -134,6 +134,7 @@ More about the structure, in German: [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md).
 
 | Path | What it is |
 |---|---|
+| `assets/Card.qml` | the Sunday routine as a card, opened from the message in the Hub |
 | `assets/main.qml` | menu, saving, swiping; every page has its own file next to it |
 | `assets/logic.js` | **generated**, do not edit |
 | `tools/native.js` | the logic of this app, also all colours |

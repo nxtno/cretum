@@ -8,7 +8,9 @@ Dialog {
     id: lockScreen
     property alias message: hint.text
     property bool leaving: false
+    property bool closable: false   // in a card there is nothing else to go back with
     signal unlocked()
+    signal left()
 
     function show() {
         fade.stop();
@@ -104,6 +106,12 @@ Dialog {
                 horizontalAlignment: HorizontalAlignment.Center
                 textStyle.fontSize: FontSize.Medium
                 textStyle.color: Color.create(Logic.color("bad", device.dark))
+            }
+            FlatButton {
+                visible: lockScreen.closable
+                topMargin: ui.du(2)
+                text: Logic.text("Schließen", device.lang)
+                onClicked: lockScreen.left()
             }
         }
     }

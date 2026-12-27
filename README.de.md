@@ -14,7 +14,7 @@ Es ist eine echte native App (Cascades, QML und etwas C++), gemacht für den Bla
 
 Das Menü, die Pockets und die ganze Sonntags-Routine. Der orange Punkt zeigt, wo der Finger tippt. Aufgenommen am PC mit den echten Seiten der App und erfundenen Zahlen, der Passport ist gezeichnet. Auf dem Gerät sehen Schriften und Systemknöpfe etwas anders aus.
 
-> **Getestet auf:** BlackBerry Passport, BlackBerry 10.3, gerootet. Die Sonntags-Nachricht im Hub kommt auch bei geschlossener App, und ein Tippen darauf öffnet die Sonntags-Routine. Rückmeldungen von anderen Geräten sind sehr willkommen.
+> **Getestet auf:** BlackBerry Passport, BlackBerry 10.3, gerootet. Die Sonntags-Nachricht im Hub kommt auch bei geschlossener App, und ein Tippen darauf öffnet die Sonntags-Routine. Seit 1.3.2 öffnet sie sich als Karte direkt im Hub; das ist bisher nur am PC getestet. Rückmeldungen von anderen Geräten sind sehr willkommen.
 
 ## Was die App kann
 
@@ -49,7 +49,7 @@ Die PIN schützt nur vor neugierigen Blicken. Daten und Sicherungen sind **nicht
 
 Auf einem gerooteten Gerät:
 
-1. `cretum-1.3.1.bar` laden und mit `SHA256SUMS` vergleichen: `sha256sum -c SHA256SUMS --ignore-missing`
+1. `cretum-1.3.2.bar` laden und mit `SHA256SUMS` vergleichen: `sha256sum -c SHA256SUMS --ignore-missing`
 2. Auf das Gerät kopieren, nach `/accounts/1000/shared/downloads/` (per USB, WLAN-Freigabe oder SSH).
 3. Eine Root-Shell auf dem Gerät öffnen, zum Beispiel per SSH, und die Datei mit dem Installationsskript für unsignierte `.bar`-Dateien installieren, das zu deinem Root gehört. So ein Skript ist nicht Teil dieses Projekts.
 

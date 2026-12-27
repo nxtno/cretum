@@ -12,7 +12,7 @@ static const char *const KEY = "sunday";   // the same key: a new message replac
 bool postNotice(const QString &title, const QString &body)
 {
     bb::system::InvokeRequest open;   // what a tap in the Hub does, see <invoke-target> in bar-descriptor.xml
-    open.setTarget("de.kakeibo.nativ.open");
+    open.setTarget("de.kakeibo.nativ.card");
     open.setAction("bb.action.OPEN");
     open.setMimeType("application/vnd.kakeibo.sunday");
 

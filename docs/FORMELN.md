@@ -1,6 +1,6 @@
 # So rechnet Cretum
 
-Stand: Version 1.3.1. Alle Zahlen sind erfunden. `tools/test_overview.js` rechnet diese Formeln ein zweites Mal nach.
+Stand: Version 1.3.2. Alle Zahlen sind erfunden. `tools/test_overview.js` rechnet diese Formeln ein zweites Mal nach.
 
 ## 1. Plan des Monats
 

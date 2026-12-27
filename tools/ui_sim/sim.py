@@ -128,6 +128,11 @@ class Reminder(QObject):
     def setDone(self, day): Reminder.day = day
     @Slot(result=bool)
     def postNow(self): return self.accept
+    closed = 0
+    @Slot()
+    def closeCard(self): Reminder.closed += 1
+    @Slot(result=int)
+    def closings(self): return self.closed
     @Slot(bool)
     def answer(self, ok): Reminder.accept = ok   # what BB10 says
     @Slot(result='QVariantList')
@@ -143,4 +148,13 @@ ctx = QQmlEngine.contextForObject(r)
 from PySide6.QtQml import QQmlExpression
 x = QQmlExpression(ctx, r, '(function(){' + drv + '})()'); v = x.evaluate()
 if x.hasError(): print('FEHLER', x.error().toString()); sys.exit(1)
-print('driver:', v, '| donuts', Donut.n, '| files', sorted(st.f)); print('Probleme:', bad)
+print('driver:', v, '| donuts', Donut.n, '| files', sorted(st.f))
+if len(sys.argv) < 3:   # the card is a process of its own on the phone, so it gets its own engine and logic
+    e2 = QQmlEngine(); e2.addImportPath(OUT)
+    for n, o in (('storage', st), ('donut', dn), ('reminder', rem), ('device', dev)): e2.rootContext().setContextProperty(n, o)
+    c2 = QQmlComponent(e2, QUrl.fromLocalFile(OUT + '/app/Card.qml')); r2 = c2.create()
+    if not r2: print(c2.errorString()); sys.exit(1)
+    x2 = QQmlExpression(QQmlEngine.contextForObject(r2), r2, '(function(){' + open(HERE + '/drive_card.js').read() + '})()'); v2 = x2.evaluate()
+    if x2.hasError(): print('FEHLER', x2.error().toString()); sys.exit(1)
+    print('card:', v2)
+print('Probleme:', bad)

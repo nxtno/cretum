@@ -88,7 +88,7 @@ Page {
                 multiline: true
                 textStyle.fontSize: FontSize.Medium
                 textStyle.color: Color.create(Logic.color("muted", device.dark))
-                text: Logic.text("Öffne die bisherige Kakeibo-App, speichere dort eine Sicherung und lade sie hier.", device.lang)
+                text: Logic.text("Hier ist noch keine Sicherung. Wähle eine Datei von einem anderen Ort.", device.lang)
             }
             RowList {
                 id: list

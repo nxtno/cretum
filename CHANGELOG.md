@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.2
+
+- **Hub:** a tap on the Sunday message opens the routine right there, as a card above the Hub. The app itself is not started and leaves no tile. With a PIN, the card asks for it first. Messages from earlier versions still open the app.
+- The app reads its data again when it comes back, in case the card saved something.
+- **Introduction:** it explains the name Cretum (sifted, grown) and names Kakeibo as the inspiration. Texts that sounded as if Kakeibo were the old name of the app are gone.
+
 ## 1.3.1
 
 - **Wealth:** the chart of the net worth starts with a point in the first month and says that the line grows from the next one. Before, it stayed hidden without a word until there were two months.

@@ -22,6 +22,10 @@ public:
     Q_INVOKABLE void setDone(int day);
     Q_INVOKABLE bool postNow();
 
+    // The message in the Hub opens Card.qml in a process of its own, see main.cpp.
+    bool isCard() const;
+    Q_INVOKABLE void closeCard();
+
 Q_SIGNALS:
     // answers: InvokeReplyError of every way that was tried, such as 2-2-2-5 (x: not even sent)
     void scheduled(bool ok, const QString &answers);

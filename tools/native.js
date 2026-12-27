@@ -1570,8 +1570,9 @@ var TOUR_PAGES = 5;
 function tour(n) {
   var pages = [
     function () { return [T('Willkommen bei Cretum'), [
-      ['1', T('Bewusst ausgeben'), T('Kakeibo ist ein japanisches Haushaltsbuch: buchen, was du ausgibst, und jede Woche kurz zurückschauen.')],
-      ['2', T('Alles bleibt bei dir'), T('Deine Daten liegen nur auf diesem Gerät. Es gibt kein Konto und keinen Server.')]]]; },
+      ['1', T('Cretum: gesiebt, gewachsen'), T('Das Wort ist Latein. Du siebst aus, was dir nichts bringt, und dein Erspartes wächst.')],
+      ['2', T('Inspiriert von Kakeibo'), T('So heißt das Haushaltsbuch aus Japan: buchen, was du ausgibst, und jede Woche kurz zurückschauen.')],
+      ['3', T('Alles bleibt bei dir'), T('Deine Daten liegen nur auf diesem Gerät. Es gibt kein Konto und keinen Server.')]]]; },
     function () { return [T('So hängt alles zusammen'), [
       ['1', T('Netto'), T('Trage es einmal ein, unter ☰ Pockets.')],
       ['2', T('Pockets'), T('Dein Netto wird in Prozenten auf sie verteilt.')],
@@ -1592,7 +1593,7 @@ function tour(n) {
       ['image:menu', T('Alle Seiten'), T('Du kannst auch von Seite zu Seite wischen, auf dem Display und auf der Tastatur.')],
       ['image:language', T('Einstellungen'), T('PIN, Linkshänder, dunkles Design und Sprache. Dort findest du auch diese Einführung wieder.')],
       ['7', T('Sonntag'), T('Am Ende der Routine speichert die App von selbst eine Sicherung.')],
-      ['↓', T('Sicherung'), T('Jeden Tag von selbst, am besten auf eine SD-Karte. Laden kannst du sie unter ☰ Einstellungen, auch die aus der bisherigen Kakeibo-App.')]]]; }], p = pages[n](), dots = '', i;
+      ['↓', T('Sicherung'), T('Jeden Tag von selbst, am besten auf eine SD-Karte. Laden kannst du sie unter ☰ Einstellungen.')]]]; }], p = pages[n](), dots = '', i;
   for (i = 0; i < TOUR_PAGES; i++) { dots += i === n ? '● ' : '○ '; }
   return { title: p[0], steps: p[1], dots: dots.replace(/ $/, '') };
 }

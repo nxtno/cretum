@@ -34,7 +34,7 @@ Q_DECL_EXPORT int main(int argc, char **argv)
     Donut donut;
     Reminder reminder;
 
-    QmlDocument *document = QmlDocument::create("asset:///main.qml").parent(&app);
+    QmlDocument *document = QmlDocument::create(reminder.isCard() ? "asset:///Card.qml" : "asset:///main.qml").parent(&app);
     document->documentContext()->setContextProperty("storage", &storage);
     document->documentContext()->setContextProperty("device", &device);
     document->documentContext()->setContextProperty("donut", &donut);

@@ -1,6 +1,6 @@
 # Architektur von Cretum
 
-Stand: Version 1.3.1. So ist der Code aufgebaut, für alle, die mitlesen oder etwas ändern wollen.
+Stand: Version 1.3.2. So ist der Code aufgebaut, für alle, die mitlesen oder etwas ändern wollen.
 
 ## 1. Das Wichtigste zuerst
 
@@ -202,8 +202,12 @@ sunday.cpp        wird gestartet
      +--> ja:   endet still
      +--> nein: Nachricht in den Hub
      v
-Tipp darauf       öffnet Seite Sonntag
+Tipp darauf       öffnet die Routine als
+                  Karte (Card.qml)
 ```
+
+- **Karte:** Der Tipp startet nicht die App, sondern das Ziel `de.kakeibo.nativ.card`. BlackBerry 10 legt es als Karte über den Hub, im eigenen Prozess und ohne Kachel. `main.cpp` erkennt das am Startmodus und lädt `Card.qml` statt `main.qml`: nur die Routine, mit PIN-Abfrage, Buchen und Einnahmen. Nach „Fertig“ und der Sicherung schließt sich die Karte.
+- **Zwei Prozesse, eine Datei:** Die Karte liest die Datei vor jedem Speichern noch einmal. Hat die App inzwischen gespeichert, gelten deren Daten, und der letzte Schritt ist zu wiederholen. Die App lädt neu, sobald sie wieder nach vorn kommt (`sync()`).
 
 - **Texte:** `sunday.cpp` kennt keine Übersetzungen. Die App legt Titel und Text in der gewählten Sprache in den Einstellungen ab.
 - **Wecker:** BlackBerry 10 nimmt nicht jede Art von Wecker an. `timer.cpp` kennt vier: jede Woche, jeden Tag mit fester Stunde, jeden Tag ab einem Start, einmal am nächsten Sonntag. Die App nimmt die erste, die das System annimmt. Lehnt es alle ab, steht das in den Einstellungen, mit den Antworten in Klammern, zum Beispiel `2-2-2-5` (Bedeutung: `InvokeReplyError` im SDK).

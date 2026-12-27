@@ -6,6 +6,8 @@
 
 #include <QtCore/QDate>
 #include <QtCore/QSettings>
+#include <bb/system/ApplicationStartupMode>
+#include <bb/system/CardDoneMessage>
 #include <bb/system/InvokeManager>
 #include <bb/system/InvokeReply>
 #include <bb/system/InvokeRequest>
@@ -91,6 +93,18 @@ void Reminder::onReply()
     }
     m_answers += (m_answers.isEmpty() ? "" : "-") + QString::number(int(reply->error()));
     tryWay(way + 1);
+}
+
+bool Reminder::isCard() const
+{
+    return m_invoke->startupMode() == ApplicationStartupMode::InvokeCard;
+}
+
+void Reminder::closeCard()
+{
+    CardDoneMessage done;
+    done.setReason("closed");
+    m_invoke->sendCardDone(done);
 }
 
 void Reminder::onInvoked(const InvokeRequest &)

@@ -46,6 +46,19 @@ TabbedPane {
         settingsPage.showReminder();
     }
 
+    // The Sunday routine in the Hub (Card.qml) runs in its own process and may have saved something in the meantime.
+    function sync() {
+        var text = storage.load("private", "kakeibo.json");
+        if (text == "" || text == savedText || setupPage.trial) {
+            return;
+        }
+        if (Logic.loadState(text)) {
+            savedText = text;
+        } else {
+            Logic.loadState(savedText);
+        }
+    }
+
     // Nothing is shown before the PIN is right. What was open stays open below the lock.
     function lock() {
         if (Logic.hasPin()) {
@@ -87,6 +100,7 @@ TabbedPane {
     }
 
     function wake() {
+        sync();
         checkLock();
         if (!minimized) {
             leftAt = 0;
@@ -177,8 +191,10 @@ TabbedPane {
         remind();
     }
 
-    // from the message in the Hub
+    // from a message that an earlier version left in the Hub, newer ones open Card.qml
     function openSunday() {
+        sync();
+        refresh();
         activeTab = sundayTab;
     }
 
