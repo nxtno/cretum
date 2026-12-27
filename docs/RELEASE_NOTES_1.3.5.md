@@ -1,8 +1,8 @@
-# Cretum 1.3.4
+# Cretum 1.3.5
 
 An offline household book for BlackBerry 10, after the Japanese Kakeibo method. Native, no account, no tracking, no internet permission.
 
-**New since 1.2.2:** a setup at the first start. Five short pages ask for your net income, your fixed costs and what you have already spent this month. The app works out a plan, shows what is free today and offers a PIN. If you already use Cretum, you will not see it. Also new: the chart of your net worth starts with a point in the first month, and a tap on the Sunday message opens the routine right in the Hub, without starting the app. The date panel can skip whole years.
+**New since 1.2.2:** a setup at the first start. Five short pages ask for your net income, your fixed costs and what you have already spent this month. The app works out a plan, shows what is free today and offers a PIN. If you already use Cretum, you will not see it. Also new: the chart of your net worth starts with a point in the first month, and a tap on the Sunday message opens the routine right in the Hub, without starting the app. The date panel can skip whole years, and the PIN can be typed on the keyboard at once.
 
 **Highlights**
 
@@ -25,8 +25,8 @@ An offline household book for BlackBerry 10, after the Japanese Kakeibo method. 
 
 **Files**
 
-- `cretum-1.3.4.bar`: the app
-- `cretum-1.3.4-source.zip`: the source, MIT license
+- `cretum-1.3.5.bar`: the app
+- `cretum-1.3.5-source.zip`: the source, MIT license
 - `SHA256SUMS`: checksums of both
 
 **Feedback**
@@ -35,11 +35,11 @@ Please report what you find together with your phone model and system version. *
 
 ---
 
-# Cretum 1.3.4 (Deutsch)
+# Cretum 1.3.5 (Deutsch)
 
 Ein Haushaltsbuch für BlackBerry 10 nach der japanischen Kakeibo-Methode, ganz ohne Internet. Nativ, ohne Konto, ohne Tracking, ohne Berechtigung für das Internet.
 
-**Neu seit 1.2.2:** eine Einrichtung beim ersten Start. Fünf kurze Seiten fragen nach Netto, Fixkosten und dem, was diesen Monat schon ausgegeben ist. Die App macht daraus einen Plan, zeigt, was heute frei ist, und bietet eine PIN an. Nutzt du Cretum schon, siehst du sie nicht. Außerdem neu: Das Diagramm deines Nettovermögens beginnt schon im ersten Monat mit einem Punkt, und ein Tippen auf die Sonntags-Nachricht öffnet die Routine direkt im Hub, ohne die App zu starten. In der Datumsleiste kannst du ganze Jahre überspringen.
+**Neu seit 1.2.2:** eine Einrichtung beim ersten Start. Fünf kurze Seiten fragen nach Netto, Fixkosten und dem, was diesen Monat schon ausgegeben ist. Die App macht daraus einen Plan, zeigt, was heute frei ist, und bietet eine PIN an. Nutzt du Cretum schon, siehst du sie nicht. Außerdem neu: Das Diagramm deines Nettovermögens beginnt schon im ersten Monat mit einem Punkt, und ein Tippen auf die Sonntags-Nachricht öffnet die Routine direkt im Hub, ohne die App zu starten. In der Datumsleiste kannst du ganze Jahre überspringen, und die PIN tippst du sofort auf der Tastatur.
 
 **Das Wichtigste**
 
@@ -62,8 +62,8 @@ Ein Haushaltsbuch für BlackBerry 10 nach der japanischen Kakeibo-Methode, ganz 
 
 **Dateien**
 
-- `cretum-1.3.4.bar`: die App
-- `cretum-1.3.4-source.zip`: der Quelltext, MIT-Lizenz
+- `cretum-1.3.5.bar`: die App
+- `cretum-1.3.5-source.zip`: der Quelltext, MIT-Lizenz
 - `SHA256SUMS`: Prüfsummen von beiden
 
 **Rückmeldungen**

@@ -530,6 +530,17 @@ function reopenMonth(ym) { state.months[ym].closed = 0; }
 // ---- PIN: same rule and same hash as the HTML app, so a loaded backup keeps its PIN ----
 function hasPin() { return !!state.cfg.pinH; }
 function pinFits(text) { return hasPin() && pinHash(String(text).replace(/\s/g, '')) === state.cfg.pinH; }
+// The keyboard of the phone types digits like in a number field of BB10: Q W E R = 0 1 2 3, S D F = 4 5 6, X C V = 7 8 9.
+// code: key of a KeyEvent, a character or one of the KEYCODE_ values of the system
+function pinKey(code) {
+  var c, at;
+  if (code === 0xF008 || code === 8) { return 'back'; }
+  if (code === 0xF00D || code === 0xF08D || code === 13 || code === 10) { return 'enter'; }
+  if (!(code > 32 && code < 127)) { return ''; }
+  c = String.fromCharCode(code).toLowerCase(); at = 'qwersdfxcv'.indexOf(c);
+  return at >= 0 ? String(at) : (c >= '0' && c <= '9' ? c : '');
+}
+function pinShown(digits, seen) { return seen ? digits : digits.replace(/./g, '●'); }
 function setPin(pin, again) {
   if (!/^[0-9]{4,8}$/.test(pin)) { return T('Die PIN braucht 4 bis 8 Ziffern.'); }
   if (pin !== again) { return T('Die beiden PINs sind verschieden.'); }

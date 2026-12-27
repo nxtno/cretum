@@ -10,7 +10,7 @@ base = '''property var ui: ({du: function(x){return x*12}})
  property real leftMargin; property real rightMargin; property real topMargin; property real bottomMargin
  property real leftPadding; property real rightPadding; property real topPadding; property real bottomPadding
  property int horizontalAlignment; property int verticalAlignment; property var layoutProperties; property var layout
- property list<QtObject> gestureHandlers; property list<QtObject> eventHandlers; property int focusPolicy; property int focusAutoShow; property list<QtObject> attachedObjects; property list<QtObject> actions; property var shortcuts
+ property list<QtObject> gestureHandlers; property list<QtObject> eventHandlers; property list<QtObject> keyListeners; property int focusPolicy; property int focusAutoShow; property list<QtObject> attachedObjects; property list<QtObject> actions; property var shortcuts
  property real preferredWidth; property real preferredHeight; property real minHeight; property var background
  signal touch(var event); property real translationX; property int touchPropagationMode; property bool visible: true; property bool enabled: true; property real opacity: 1; property var textStyle_color; property var parentC: null
  property XTs textStyle: XTs {}
@@ -25,7 +25,7 @@ T = {
  'Page': 'default property var content; property var titleBar; property int actionBarVisibility', 'Tab': 'default property var content; property string title; property var imageSource',
  'NavigationPane': 'default property var content; property var pushed: null; property var top: content; signal popTransitionEnded(var page); signal pushTransitionEnded(var page); function push(p) { if (!p) throw "null"; pushed = p; top = p; pushTransitionEnded(p) } function pop() { var p = pushed; pushed = null; top = content; popTransitionEnded(p) }',
  'TabbedPane': 'default property list<QtObject> tabs; property bool showTabsOnActionBar; property int sidebarState; property var activeTab: tabs[0]; signal activePaneTransitionEnded(var p); onActiveTabChanged: activePaneTransitionEnded(activeTab); function count() { return tabs.length } function at(i) { return tabs[i] } function indexOf(t) { for (var i = 0; i < tabs.length; i++) if (tabs[i] === t) return i; return -1 }',
- 'FreeFormTitleBarKindProperties': 'default property var content', 'TouchKeyboardHandler': '',
+ 'FreeFormTitleBarKindProperties': 'default property var content', 'TouchKeyboardHandler': '', 'KeyListener': 'signal keyPressed(var event)',
  'TitleBar': 'property int kind; property var kindProperties; property string title; property var dismissAction; property var acceptAction', 'ActionItem': 'property string title; property var imageSource; signal triggered()',
  'Label': 'property string text; property bool multiline', 'Button': 'property string text; property var color; signal clicked()',
  'TextField': 'property string text; property string hintText; property int inputMode; property bool backgroundVisible; property int maximumLength; signal textChanging(string text)', 'Header': 'property string title',

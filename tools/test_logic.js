@@ -150,6 +150,8 @@ var FL = L.bookingList(202612, L.makeFilter('kino', 'Alltag', 1, 1, 2)); assert.
 L.closeMonth(202701, '100', 'gut'); assert.ok(L.monthView(202701).closed); assert.strictEqual(L.state.months[202701].snap.ok, true);
 assert.ok(/wieder öffnen/.test(L.saveBooking(0, '5', 'Kino', '', 20270113)));
 L.reopenMonth(202701); assert.strictEqual(L.saveBooking(0, '5', 'Kino', '', 20270113), ''); L.deleteBooking(L.state.bookings[4].id); same('end');
+assert.strictEqual('qwersdfxcvQ7'.split('').map(function (c) { return L.pinKey(c.charCodeAt(0)); }).join(''), '012345678907'); assert.ok(L.pinKey(0xF008) === 'back' && L.pinKey(0xF00D) === 'enter' && L.pinKey(97) === '' && L.pinKey(0xF0E1) === '');
+assert.ok(L.pinShown('123', false) === '●●●' && L.pinShown('123', true) === '123' && L.pinShown('', false) === '');
 assert.ok(L.setPin('123', '123')); assert.ok(L.setPin('1234', '1235')); assert.ok(!L.hasPin() && !L.pinFits('')); assert.strictEqual(L.setPin('1234', '1234'), ''); assert.ok(L.pinFits('1234') && !L.pinFits('1235'));
 var noPin = JSON.parse(L.stateJson()); delete noPin.cfg.pinH; L.importState(JSON.stringify(noPin)); assert.ok(L.pinFits('1234')); L.removePin(); assert.ok(!L.hasPin());
 assert.strictEqual(L.backupInfo('x'), -1); assert.strictEqual(L.backupInfo('{}'), -1); assert.strictEqual(L.backupInfo(L.stateJson()), 4);

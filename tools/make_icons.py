@@ -45,6 +45,12 @@ dark('bar_tour.png', tour); icon('bar_tour_dark.png', tour)
 dark('bar_menu.png', menu); dark('bar_date.png', date); dark('bar_search.png', search)
 icon('bar_menu_dark.png', menu); icon('bar_date_dark.png', date); icon('bar_search_dark.png', search)   # for the dark design
 dark('bar_month.png', sunday); icon('bar_month_dark.png', sunday)   # month closed
+def eye(d):   # shows the digits of the PIN
+    d.ellipse((30, 72, 294, 252), outline=W, width=20); d.ellipse((116, 116, 208, 208), fill=W)
+def back(d):   # deletes a digit
+    d.polygon([(30, 162), (112, 74), (290, 74), (290, 250), (112, 250)], outline=W, width=18)
+    d.line((152, 118, 240, 206), fill=W, width=20); d.line((240, 118, 152, 206), fill=W, width=20)
+dark('lock_eye.png', eye); icon('lock_eye_dark.png', eye); icon('lock_back.png', back)
 icon('ic_date.png', date); icon('ic_settings.png', settings)
 icon('ic_pockets.png', pockets); icon('ic_sunday.png', sunday); icon('ic_add.png', add); icon('ic_home.png', home); icon('ic_list.png', lst)
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.5
+
+- **PIN on the keyboard:** the keyboard of the phone types the PIN at once, without a tap on the field. The keys on the display stay closed; a swipe up opens them, a swipe down closes them, and both work together.
+- The PIN shows only dots, without a short look at the last digit. The eye shows the digits.
+
 ## 1.3.4
 
 - **Introduction:** a better first line about the name: "Less clutter, more freedom".

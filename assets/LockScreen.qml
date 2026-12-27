@@ -7,6 +7,12 @@ import "logic.js" as Logic
 Dialog {
     id: lockScreen
     property alias message: hint.text
+    property alias body: back
+    property string entered        // the digits so far
+    property bool seen: false      // the eye was tapped, digits instead of dots
+    property bool padOpen: false   // keys on the display: a swipe up opens them, down closes them
+    property bool swiped: false
+    property real startY: 0
     property bool leaving: false
     property bool closable: false   // in a card there is nothing else to go back with
     signal unlocked()
@@ -16,17 +22,50 @@ Dialog {
         fade.stop();
         leaving = false;
         back.opacity = 1;
+        padOpen = false;
         clear();
         open();
     }
 
     function clear() {
         message = "";
-        pin.text = "";
+        entered = "";
+        seen = false;
     }
 
+    // There is no TextField: it only takes keys while the keys on the display are open, or after a tap.
+    // The page itself has the focus and reads the keyboard at any time.
     function focusPin() {
-        pin.requestFocus();
+        back.requestFocus();
+    }
+
+    // key: a digit, "back" or "enter"
+    function type(key) {
+        if (leaving || key == "") {
+            return;
+        }
+        if (key == "back") {
+            entered = entered.substring(0, entered.length - 1);
+        } else if (key == "enter") {
+            if (entered != "" && !attempt(entered)) {
+                entered = "";
+                message = Logic.text("Falsche PIN.", device.lang);
+            }
+        } else if (entered.length < 8) {
+            message = "";
+            entered += key;
+            attempt(entered);
+        }
+    }
+
+    function follow(type, y) {
+        if (type == TouchType.Down) {
+            startY = y;
+            swiped = false;
+        } else if (type == TouchType.Move && !swiped && Math.abs(y - startY) > ui.du(8)) {
+            swiped = true;
+            padOpen = y < startY;
+        }
     }
 
     // Opens as soon as the PIN is right, without Enter.
@@ -48,6 +87,15 @@ Dialog {
         horizontalAlignment: HorizontalAlignment.Fill
         verticalAlignment: VerticalAlignment.Fill
         background: Color.create(Logic.color("page", device.dark))
+        focusPolicy: FocusPolicy.KeyAndTouch
+        focusAutoShow: FocusAutoShow.None
+        layout: DockLayout {}
+        onTouch: lockScreen.follow(event.touchType, event.windowY)
+        keyListeners: [
+            KeyListener {
+                onKeyPressed: lockScreen.type(Logic.pinKey(event.key))
+            }
+        ]
         attachedObjects: [
             ImplicitAnimationController {
                 propertyName: "opacity"
@@ -68,7 +116,7 @@ Dialog {
 
         Container {
             horizontalAlignment: HorizontalAlignment.Fill
-            topPadding: ui.du(24)
+            topPadding: ui.du(lockScreen.padOpen ? 18 : 24)
             leftPadding: ui.du(25)
             rightPadding: ui.du(25)
 
@@ -78,27 +126,52 @@ Dialog {
                 textStyle.fontSize: FontSize.XLarge
                 textStyle.color: Color.create(Logic.color("", device.dark))
             }
-            TextField {
-                id: pin
+            Container {
                 topMargin: ui.du(4)
-                hintText: Logic.text("PIN eingeben", device.lang)
-                inputMode: TextFieldInputMode.NumericPassword
-                textStyle.fontSize: FontSize.XLarge
-                input {
-                    submitKey: SubmitKey.Done
-                    onSubmitted: {
-                        if (!lockScreen.leaving && !lockScreen.attempt(pin.text)) {
-                            pin.text = "";
-                            lockScreen.message = Logic.text("Falsche PIN.", device.lang);
-                            pin.requestFocus();
-                        }
+                horizontalAlignment: HorizontalAlignment.Fill
+                minHeight: ui.du(9)
+                leftPadding: ui.du(2)
+                rightPadding: ui.du(1)
+                background: Color.create(Logic.color("tile", device.dark))
+                layout: StackLayout { orientation: device.rtl ? LayoutOrientation.RightToLeft : LayoutOrientation.LeftToRight }
+
+                Container {
+                    layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                    verticalAlignment: VerticalAlignment.Fill
+                    layout: DockLayout {}
+                    gestureHandlers: TapHandler { onTapped: lockScreen.padOpen = true }
+
+                    TextLabel {
+                        verticalAlignment: VerticalAlignment.Center
+                        visible: lockScreen.entered == ""
+                        text: Logic.text("PIN eingeben", device.lang)
+                        textStyle.fontSize: FontSize.Large
+                        textStyle.color: Color.create(Logic.color("muted", device.dark))
+                    }
+                    TextLabel {
+                        id: pin
+                        verticalAlignment: VerticalAlignment.Center
+                        visible: text != ""
+                        text: Logic.pinShown(lockScreen.entered, lockScreen.seen)
+                        textStyle.fontSize: FontSize.XLarge
+                        textStyle.color: Color.create(Logic.color("", device.dark))
                     }
                 }
-                onTextChanging: {
-                    if (text != "") {
-                        lockScreen.message = "";
-                        lockScreen.attempt(text);
+                Container {
+                    verticalAlignment: VerticalAlignment.Center
+                    preferredWidth: ui.du(9)
+                    preferredHeight: ui.du(9)
+                    layout: DockLayout {}
+                    opacity: lockScreen.seen ? 1 : 0.5
+                    ImageView {
+                        horizontalAlignment: HorizontalAlignment.Center
+                        verticalAlignment: VerticalAlignment.Center
+                        preferredWidth: ui.du(5)
+                        preferredHeight: ui.du(5)
+                        scalingMethod: ScalingMethod.AspectFit
+                        imageSource: device.dark ? "asset:///images/lock_eye_dark.png" : "asset:///images/lock_eye.png"
                     }
+                    gestureHandlers: TapHandler { onTapped: lockScreen.seen = !lockScreen.seen }
                 }
             }
             TextLabel {
@@ -112,6 +185,24 @@ Dialog {
                 topMargin: ui.du(2)
                 text: Logic.text("Schließen", device.lang)
                 onClicked: lockScreen.left()
+            }
+        }
+        TextLabel {
+            horizontalAlignment: HorizontalAlignment.Center
+            verticalAlignment: VerticalAlignment.Bottom
+            bottomMargin: ui.du(3)
+            visible: !lockScreen.padOpen
+            text: Logic.text("Hochwischen zeigt die Tasten", device.lang)
+            textStyle.fontSize: FontSize.Small
+            textStyle.color: Color.create(Logic.color("muted", device.dark))
+        }
+        PinPad {
+            verticalAlignment: VerticalAlignment.Bottom
+            visible: lockScreen.padOpen
+            onTyped: {
+                if (!lockScreen.swiped) {
+                    lockScreen.type(key);
+                }
             }
         }
     }
